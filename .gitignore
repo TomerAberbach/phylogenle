@@ -8,3 +8,5 @@
 /playwright-report/
 /.vitest/
 __screenshots__/
+/data/raw/
+/data/work/

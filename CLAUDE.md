@@ -17,6 +17,8 @@ phylogenle
 ├── server.ts   # Express entry point: middleware order, then Vite in development or the build in production
 ├── server/     # Express middleware: security headers, cross-origin checks, rate limits, request logs. Has its own CLAUDE.md
 ├── app/        # The React Router app. Has its own CLAUDE.md
+├── scripts/    # The data pipeline, which turns the dated tree and Wikidata names into the game's data
+├── data/       # Pipeline output. raw/ holds downloads and work/ holds intermediate files, both gitignored
 ├── test/       # Shared test helpers
 └── e2e/        # Playwright tests against the production build
 ```
@@ -31,6 +33,7 @@ pnpm dev        # Start the app on http://localhost:3000
 pnpm start      # Serve the build
 pnpm typecheck  # Generate route types, then run tsc
 pnpm knip       # Find unused files, dependencies, and exports
+pnpm data:download  # Download the pipeline's sources into data/raw/
 
 # Run one test file
 pnpm test --run server/security.test.ts
@@ -51,6 +54,17 @@ same copy of `react-router`.
 Copy `.env.example` to `.env` before running the app. Read variables with
 `requireEnv` from `app/env.server.ts`, which loads `.env` and fails with a
 message naming the missing variable.
+
+## Data pipeline
+
+- The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
+  https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
+  Credit it on the about page
+- Named nodes carry Open Tree Taxonomy IDs, which Wikidata stores as P9157.
+  Unnamed splits matter too, because a **Split age** is often an unnamed node's
+  age. Keep them with `induceSubtree` in `scripts/dated-tree.ts`
+- Where Open Tree has a polytomy, the dated tree resolved it at random, and the
+  resolving nodes' ages are interpolated
 
 ## Game rules
 
