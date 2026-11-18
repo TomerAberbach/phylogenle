@@ -3,7 +3,7 @@ import { shuffle } from '../app/shuffle.ts'
 import type { Candidate } from './candidates.ts'
 import { induceSubtree } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
-import type { Verdict } from './verdicts.ts'
+import type { AcceptedVerdict, Verdict } from './verdicts.ts'
 
 // Orders the Answers added to the schedule, so they don't follow the pool's
 // order
@@ -29,7 +29,7 @@ export const buildGameData = ({
 }): GameData => {
   const accepted = new Map(
     verdicts
-      .filter(({ accept }) => accept)
+      .filter((verdict): verdict is AcceptedVerdict => verdict.accept)
       .map(verdict => [verdict.ott, verdict]),
   )
   const subtree = induceSubtree(tree, node => accepted.has(tree.otts[node]!))
@@ -77,7 +77,7 @@ const scheduleAnswers = (
 // more than one Clade has, such as `Robin (Erithacus rubecula)`
 const disambiguate = (
   otts: number[],
-  verdicts: ReadonlyMap<number, Verdict>,
+  verdicts: ReadonlyMap<number, AcceptedVerdict>,
 ): Map<number, string> => {
   const counts = new Map<string, number>()
   for (const ott of otts) {
@@ -101,7 +101,7 @@ const disambiguate = (
 // name before disambiguation, so typing a name never means two things
 const listUniqueAliases = (
   otts: number[],
-  verdicts: ReadonlyMap<number, Verdict>,
+  verdicts: ReadonlyMap<number, AcceptedVerdict>,
 ): [number, string[]][] => {
   const taken = new Set(
     otts.map(ott => verdicts.get(ott)!.displayName.toLowerCase()),

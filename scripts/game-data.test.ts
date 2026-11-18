@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { parseDatedTree } from './dated-tree.ts'
 import { buildGameData } from './game-data.ts'
-import type { Verdict } from './verdicts.ts'
+import type { AcceptedVerdict } from './verdicts.ts'
 
 const TREE = parseDatedTree(
   `(((Bubo_ott1:20,Strix_ott2:20)Strigiformes_ott3:40,Aquila_ott4:60)Telluraves_ott5:40,Erithacus_ott6:100)Aves_ott7;`,
@@ -10,8 +10,8 @@ const TREE = parseDatedTree(
 const accept = (
   ott: number,
   displayName: string,
-  fields: Partial<Verdict> = {},
-): Verdict => ({
+  fields: Partial<AcceptedVerdict> = {},
+): AcceptedVerdict => ({
   ott,
   taxonName: `Taxon ${ott}`,
   accept: true,
@@ -29,7 +29,7 @@ test(`the game tree keeps accepted clades and the splits between them`, () => {
     verdicts: [
       accept(3, `Owls`),
       accept(4, `Eagles`),
-      { ...accept(6, ``), accept: false },
+      { ott: 6, taxonName: `Erithacus`, reason: ``, accept: false },
     ],
   })
 

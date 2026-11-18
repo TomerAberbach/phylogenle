@@ -68,11 +68,11 @@ test(`a rejected candidate has no name and can't be an answer`, async () => {
 
   const [verdict] = await reviewCandidates([candidate(2, `Lacertilia`)], review)
 
-  expect(verdict).toMatchObject({
+  expect(verdict).toStrictEqual({
+    ott: 2,
+    taxonName: `Lacertilia`,
+    reason: `Lizards exclude snakes`,
     accept: false,
-    displayName: ``,
-    aliases: [],
-    answer: false,
   })
 })
 
