@@ -1,32 +1,17 @@
 import { expect, test } from 'vitest'
-import { parseDatedTree } from '../scripts/dated-tree.ts'
+import { parseGameTree } from '../test/game-tree.ts'
 import { buildChronogram } from './chronogram.ts'
-import { computeDepths } from './game-tree.ts'
-import type { GameTree } from './game-tree.ts'
-
-const parseGameTree = (newick: string): GameTree => {
-  const tree = parseDatedTree(newick)
-  return {
-    parents: [...tree.parents],
-    ages: [...tree.ages],
-    otts: [...tree.otts],
-    names: tree.names,
-  }
-}
 
 const TREE = parseGameTree(
   `(((Owls_ott1:62,Eagles_ott2:62)Afroaves_ott3:2,Parrots_ott4:64)Telluraves_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
 )
-const DEPTHS = computeDepths(TREE)
 const node = (name: string): number => TREE.names.indexOf(name)
 
-// Every test's Answer is owls
-const build = (guesses: string[]) =>
+const build = (misses: string[], answer = `Owls`) =>
   buildChronogram({
     tree: TREE,
-    depths: DEPTHS,
-    guessNodes: guesses.map(node),
-    answerNode: node(`Owls`),
+    missNodes: misses.map(node),
+    answerNode: node(answer),
   })
 
 test(`guesses join the answer's lineage at the splits between them`, () => {
@@ -41,7 +26,7 @@ test(`guesses join the answer's lineage at the splits between them`, () => {
   ])
 })
 
-test(`splits that no two members meet at are left out`, () => {
+test(`splits that no two leaves meet at are left out`, () => {
   const chronogram = build([`Crocodiles`])
 
   expect(chronogram).toStrictEqual([
@@ -61,14 +46,13 @@ test(`a guess that contains the answer becomes a leaf at its own split`, () => {
   ])
 })
 
-test(`a guess of the answer takes the answer's leaf`, () => {
-  const chronogram = build([`Eagles`, `Owls`])
+test(`the node order is the same whichever answer the guesses surround`, () => {
+  const deepAnswer = build([`Crocodiles`], `Owls`)
+  const shallowAnswer = build([`Owls`], `Crocodiles`)
 
-  expect(chronogram).toStrictEqual([
-    { kind: `split`, parent: -1, age: 62 },
-    { kind: `guess`, parent: 0, guess: 0 },
-    { kind: `guess`, parent: 0, guess: 1 },
-  ])
+  expect(deepAnswer.map(({ kind }) => kind)).toStrictEqual(
+    shallowAnswer.map(({ kind }) => kind),
+  )
 })
 
 test(`before any guess, the chronogram is the answer alone`, () => {

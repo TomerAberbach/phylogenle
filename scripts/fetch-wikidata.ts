@@ -58,6 +58,24 @@ const fetched = new Set(
 const pending = [...otts.difference(fetched)]
 console.log(`Fetching details for ${pending.length} taxa`)
 
+const fetchRankLabels = async (
+  ranks: string[],
+): Promise<Map<string, string>> => {
+  // A rank can be a blank node, which has no item ID
+  const items = [...new Set(ranks)].filter(rank => /^Q\d+$/u.test(rank))
+  if (items.length === 0) {
+    return new Map()
+  }
+  return new Map(
+    (await querySparql(`
+      SELECT ?rank ?label WHERE {
+        VALUES ?rank { ${items.map(rank => `wd:${rank}`).join(` `)} }
+        ?rank rdfs:label ?label .
+        FILTER(LANG(?label) = "en")
+      }`)) as [string, string][],
+  )
+}
+
 for (let start = 0; start < pending.length; start += BATCH_SIZE) {
   const batch = pending.slice(start, start + BATCH_SIZE)
   console.log(`Taxa ${start + 1} to ${start + batch.length}`)
@@ -97,19 +115,3 @@ for (let start = 0; start < pending.length; start += BATCH_SIZE) {
   appendFileSync(WIKIDATA_FETCHED_OTTS_PATH, `${batch.join(`\n`)}\n`)
 }
 console.log(`Done`)
-
-async function fetchRankLabels(ranks: string[]): Promise<Map<string, string>> {
-  // A rank can be a blank node, which has no item ID
-  const items = [...new Set(ranks)].filter(rank => /^Q\d+$/u.test(rank))
-  if (items.length === 0) {
-    return new Map()
-  }
-  return new Map(
-    (await querySparql(`
-      SELECT ?rank ?label WHERE {
-        VALUES ?rank { ${items.map(rank => `wd:${rank}`).join(` `)} }
-        ?rank rdfs:label ?label .
-        FILTER(LANG(?label) = "en")
-      }`)) as [string, string][],
-  )
-}

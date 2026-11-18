@@ -71,27 +71,24 @@ const ERAS: Interval[] = [
   },
 ]
 
-// A column of the time axis. `x` and `width` are fractions of the plot's width
-export type Column = {
+// An Interval drawn on the time axis. `x` and `width` are fractions of the
+// plot's width
+type Column = {
   name: string
   abbreviation: string
-  era: string
-  // The column's index among its era's columns
-  indexInEra: number
-  // Whether the column is a whole era, or part of an expanded one
-  isEra: boolean
   x: number
   width: number
 }
 
+// An era on the time axis, drawn as one Column or split into several
+export type Era = Column & { columns: Column[]; to: number }
+
 export type ChronogramLayout = {
-  columns: Column[]
+  eras: Era[]
   // Each Chronogram node's position: `x` as a fraction of the plot's width,
   // with the present at 1, and `y` in rows, with each leaf on its own row
   positions: { x: number; y: number }[]
   rows: number
-  // Each era boundary's age, with its position
-  ticks: { age: number; x: number }[]
 }
 
 // In the zoomed scale, a column's width grows with the splits inside it, and
@@ -114,25 +111,33 @@ export const layOutChronogram = (
   const splitAges = chronogram
     .filter(node => node.kind === `split`)
     .map(({ age }) => age)
+  const intervals = chooseIntervals(splitAges, scale)
+  const weights = intervals.map(({ interval }) =>
+    weighInterval(interval, splitAges, scale),
+  )
+  const eras = placeColumns(intervals, weights)
+  return { eras, ...placeNodes(chronogram, createScale(eras, intervals)) }
+}
+
+// Each era older than the youngest split, or the present's, with the
+// Intervals it's drawn as. In the zoomed scale, an Interval that two splits
+// share is split into its subintervals, so they land in different columns or
+// in one wide one. The oldest column starts a little older than the oldest
+// split
+const chooseIntervals = (splitAges: number[], scale: TimeScale) => {
   const oldest = Math.max(0, ...splitAges)
-  const youngest = Math.min(...splitAges)
   const count = (interval: Interval) =>
     splitAges.filter(age => contains(interval, age)).length
-
-  // Expands an interval into its subintervals while two splits share it, so
-  // they land in different columns or in one wide one
   const expand = (interval: Interval): Interval[] =>
     scale === `zoomed` && interval.subintervals && count(interval) >= 2
       ? interval.subintervals.flatMap(expand)
       : [interval]
-
-  const columns = ERAS.filter(era => era.to < oldest || era.to === 0).flatMap(
-    era =>
-      expand(era)
-        .filter(interval => interval.to < oldest || interval.to === 0)
-        .map((interval, indexInEra) => ({ interval, era, indexInEra })),
+  const intervals = ERAS.flatMap(era =>
+    expand(era)
+      .filter(interval => interval.to < oldest || interval.to === 0)
+      .map(interval => ({ interval, era })),
   )
-  const first = columns[0]!
+  const first = intervals[0]!
   first.interval = {
     ...first.interval,
     from: Math.min(
@@ -140,105 +145,115 @@ export const layOutChronogram = (
       Math.max(oldest * ROOT_MARGIN, first.interval.to + 1),
     ),
   }
+  return intervals
+}
 
-  const weights = columns.map(({ interval }) =>
-    scale === `true`
-      ? interval.from - interval.to
-      : EMPTY_WEIGHT +
-        SPLIT_WEIGHT * count(interval) +
-        (contains(interval, youngest) ? FOCUS_WEIGHT : 0),
-  )
-  const totalWeight = weights.reduce((total, weight) => total + weight, 0)
-  let x = 0
-  const laidOut = columns.map(({ interval, era, indexInEra }, index) => {
-    const width = weights[index]! / totalWeight
-    const column = { interval, x, width }
-    x += width
-    return {
-      ...column,
-      column: {
-        name: interval.name,
-        abbreviation: interval.abbreviation,
-        era: era.name,
-        indexInEra,
-        isEra: interval.name === era.name,
-        x: column.x,
-        width,
-      },
-    }
-  })
-
-  const xOf = (age: number): number => {
-    const column =
-      laidOut.find(
-        ({ interval }) => age <= interval.from && age >= interval.to,
-      ) ?? laidOut[0]!
-    const { from, to } = column.interval
-    return column.x + (column.width * (from - age)) / (from - to)
+const weighInterval = (
+  interval: Interval,
+  splitAges: number[],
+  scale: TimeScale,
+): number => {
+  if (scale === `true`) {
+    return interval.from - interval.to
   }
+  const splits = splitAges.filter(age => contains(interval, age))
+  const youngest = Math.min(...splitAges)
+  return (
+    EMPTY_WEIGHT +
+    SPLIT_WEIGHT * splits.length +
+    (contains(interval, youngest) ? FOCUS_WEIGHT : 0)
+  )
+}
 
-  const ticks = laidOut
-    .filter(
-      ({ column }, index) => laidOut[index + 1]?.column.era !== column.era,
+// Gives each Interval its share of the width, and groups them by era
+const placeColumns = (
+  intervals: { interval: Interval; era: Interval }[],
+  weights: number[],
+): Era[] => {
+  const totalWeight = weights.reduce((total, weight) => total + weight, 0)
+  const eras: Era[] = []
+  let x = 0
+  for (const [index, { interval, era }] of intervals.entries()) {
+    const width = weights[index]! / totalWeight
+    const column = {
+      name: interval.name,
+      abbreviation: interval.abbreviation,
+      x,
+      width,
+    }
+    const current = eras.at(-1)
+    if (current?.name === era.name) {
+      current.columns.push(column)
+      current.width += width
+    } else {
+      eras.push({
+        name: era.name,
+        abbreviation: era.abbreviation,
+        to: era.to,
+        x,
+        width,
+        columns: [column],
+      })
+    }
+    x += width
+  }
+  return eras
+}
+
+// The x of an age: its column's x plus its share of the column's span
+const createScale = (
+  eras: Era[],
+  intervals: { interval: Interval }[],
+): ((age: number) => number) => {
+  const columns = eras.flatMap(era => era.columns)
+  return age => {
+    const index = Math.max(
+      0,
+      intervals.findIndex(
+        ({ interval }) => age <= interval.from && age >= interval.to,
+      ),
     )
-    .map(({ interval, x: columnX, width }) => ({
-      age: interval.to,
-      x: columnX + width,
-    }))
-
-  return {
-    columns: laidOut.map(({ column }) => column),
-    ...placeNodes(chronogram, xOf),
-    ticks,
+    const { from, to } = intervals[index]!.interval
+    const { x, width } = columns[index]!
+    return x + (width * (from - age)) / (from - to)
   }
 }
 
-// Lays out leaves one per row, in an order that puts the Answer's lineage last
-// at every split, so older splits branch off above it. A split sits midway
-// between its first and last child
+// Puts each leaf on its own row in the order the Chronogram lists them, which
+// is depth first, and each split midway between its first and last child
 const placeNodes = (
   chronogram: Chronogram,
   xOf: (age: number) => number,
 ): Pick<ChronogramLayout, `positions` | `rows`> => {
-  const children = chronogram.map((): number[] => [])
-  for (const [node, { parent }] of chronogram.entries()) {
-    if (parent !== -1) {
-      children[parent]!.push(node)
-    }
-  }
-  const leadsToAnswer = new Uint8Array(chronogram.length)
-  for (let node = chronogram.length - 1; node >= 0; node--) {
-    const { kind, parent } = chronogram[node]!
-    if (kind === `answer` || leadsToAnswer[node]) {
-      leadsToAnswer[node] = 1
-      if (parent !== -1) {
-        leadsToAnswer[parent] = 1
-      }
-    }
-  }
-
   const positions = chronogram.map(() => ({ x: 1, y: 0 }))
   let rows = 0
-  const place = (node: number): void => {
-    const nodeData = chronogram[node]!
-    if (nodeData.kind !== `split`) {
-      positions[node] = { x: 1, y: rows + 0.5 }
+  for (const [node, { kind }] of chronogram.entries()) {
+    if (kind !== `split`) {
+      positions[node]!.y = rows + 0.5
       rows++
-      return
-    }
-    const ordered = children[node]!.toSorted(
-      (first, second) => leadsToAnswer[first]! - leadsToAnswer[second]!,
-    )
-    for (const child of ordered) {
-      place(child)
-    }
-    positions[node] = {
-      x: xOf(nodeData.age),
-      y: (positions[ordered[0]!]!.y + positions[ordered.at(-1)!]!.y) / 2,
     }
   }
-  if (chronogram.length > 0) {
-    place(0)
+  const firstChildren = new Int32Array(chronogram.length).fill(-1)
+  const lastChildren = new Int32Array(chronogram.length).fill(-1)
+  for (const [node, { parent }] of chronogram.entries()) {
+    if (parent !== -1) {
+      if (firstChildren[parent] === -1) {
+        firstChildren[parent] = node
+      }
+      lastChildren[parent] = node
+    }
+  }
+  for (let node = chronogram.length - 1; node >= 0; node--) {
+    const nodeData = chronogram[node]!
+    if (nodeData.kind === `split`) {
+      positions[node] = {
+        x: xOf(nodeData.age),
+        y:
+          (positions[firstChildren[node]!]!.y +
+            positions[lastChildren[node]!]!.y) /
+          2,
+      }
+    }
   }
   return { positions, rows }
 }

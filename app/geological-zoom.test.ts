@@ -2,16 +2,22 @@ import { expect, test } from 'vitest'
 import type { Chronogram } from './chronogram.ts'
 import { layOutChronogram } from './geological-zoom.ts'
 
-// Guesses that split from the Answer 1500, 64, and 62 Mya
+// Guesses that split from the Answer 1500, 64, and 62 Mya, listed depth first
+// with the Answer's lineage last, as the server sends them
 const CHRONOGRAM: Chronogram = [
   { kind: `split`, parent: -1, age: 1500 },
   { kind: `guess`, parent: 0, guess: 0 },
   { kind: `split`, parent: 0, age: 64 },
   { kind: `guess`, parent: 2, guess: 1 },
   { kind: `split`, parent: 2, age: 62 },
-  { kind: `answer`, parent: 4 },
   { kind: `guess`, parent: 4, guess: 2 },
+  { kind: `answer`, parent: 4 },
 ]
+
+const zoomedColumnNames = () =>
+  layOutChronogram(CHRONOGRAM, `zoomed`).eras.flatMap(({ columns }) =>
+    columns.map(({ name }) => name),
+  )
 
 test(`the zoomed scale spreads close splits further apart than the true scale`, () => {
   const zoomed = layOutChronogram(CHRONOGRAM, `zoomed`)
@@ -24,25 +30,22 @@ test(`the zoomed scale spreads close splits further apart than the true scale`, 
 })
 
 test(`the zoomed scale splits an era holding two splits into its periods`, () => {
-  const { columns } = layOutChronogram(CHRONOGRAM, `zoomed`)
-
-  expect(columns.map(({ name }) => name)).toContain(`Paleocene`)
-  expect(columns.map(({ name }) => name)).not.toContain(`Cenozoic`)
+  expect(zoomedColumnNames()).toContain(`Paleocene`)
+  expect(zoomedColumnNames()).not.toContain(`Cenozoic`)
 })
 
 test(`the true scale sizes each era by how long it lasted`, () => {
-  const { columns } = layOutChronogram(CHRONOGRAM, `true`)
+  const { eras } = layOutChronogram(CHRONOGRAM, `true`)
 
-  const width = (name: string) =>
-    columns.find(column => column.name === name)!.width
+  const width = (name: string) => eras.find(era => era.name === name)!.width
   expect(width(`Paleozoic`) / width(`Cenozoic`)).toBeCloseTo(287.1 / 66)
 })
 
-test(`every leaf is at the present, on its own row, with the answer last`, () => {
+test(`every leaf is at the present, one row each, in the listed order`, () => {
   const { positions, rows } = layOutChronogram(CHRONOGRAM, `zoomed`)
 
   expect(rows).toBe(4)
-  expect([1, 3, 6, 5].map(node => positions[node])).toStrictEqual([
+  expect([1, 3, 5, 6].map(node => positions[node])).toStrictEqual([
     { x: 1, y: 0.5 },
     { x: 1, y: 1.5 },
     { x: 1, y: 2.5 },
@@ -63,7 +66,7 @@ test(`eras older than the oldest split are left off the axis`, () => {
     { kind: `answer`, parent: 0 },
   ]
 
-  const { columns } = layOutChronogram(chronogram, `zoomed`)
+  const { eras } = layOutChronogram(chronogram, `zoomed`)
 
-  expect(columns.map(({ era }) => era)).toStrictEqual([`Cenozoic`])
+  expect(eras.map(({ name }) => name)).toStrictEqual([`Cenozoic`])
 })

@@ -11,8 +11,9 @@ import { formatMya } from '~/format.ts'
 import type { GuessName, PuzzleView } from '~/game.ts'
 import type { TimeScale } from '~/geological-zoom.ts'
 import { localPuzzleNumber } from '~/puzzles.ts'
-import { loadSavedGames, storeSavedGames } from '~/saved-games.ts'
-import { writeShareText } from '~/share.ts'
+import { loadSavedPuzzles, storeSavedPuzzles } from '~/saved-puzzles.ts'
+import type { SavedPuzzle } from '~/saved-puzzles.ts'
+import { formatGuessCount, writeShareText } from '~/share.ts'
 
 // The player's Guesses are kept in the browser, and today's Puzzle depends on
 // the browser's time zone, so the page loads in the browser. `?puzzle=` picks
@@ -24,19 +25,42 @@ export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
     Number.isSafeInteger(requested) && requested >= 1 && requested <= today
       ? requested
       : today
-  const games = loadSavedGames()
-  const guesses = games[puzzle]?.guesses ?? []
+  const savedPuzzles = loadSavedPuzzles()
+  const saved = savedPuzzles[puzzle]
   const [view, names] = await Promise.all([
     fetchJson<PuzzleView>(
-      `${href(`/api/puzzles/:puzzle`, { puzzle: String(puzzle) })}?guesses=${guesses.join(`,`)}`,
+      `${href(`/api/puzzles/:puzzle`, { puzzle: String(puzzle) })}?guesses=${(saved?.guesses ?? []).join(`,`)}`,
     ),
     loadGuessNames(),
   ])
-  if (view.answer && !games[puzzle]?.isSolved) {
-    games[puzzle] = { guesses, isSolved: true }
-    storeSavedGames(games)
+  const placed = savePlacedGuesses(view, saved, puzzle === today)
+  if (
+    placed.guesses.join(`,`) !== saved?.guesses.join(`,`) ||
+    placed.status !== saved.status
+  ) {
+    savedPuzzles[puzzle] = placed
+    storeSavedPuzzles(savedPuzzles)
   }
-  return { today, puzzle, view, games, names }
+  return { today, puzzle, view, savedPuzzles, names }
+}
+
+// The saved puzzle as the server placed it, without any Guess it skipped,
+// such as one no longer in the Guess pool. A Puzzle solved on its own day
+// counts toward stats, and one solved from the Archive doesn't
+const savePlacedGuesses = (
+  view: PuzzleView,
+  saved: SavedPuzzle | undefined,
+  isToday: boolean,
+): SavedPuzzle => {
+  const misses = view.misses.map(({ ott }) => ott)
+  if (view.status === `playing`) {
+    return { guesses: misses, status: `playing` }
+  }
+  const wasSolved = saved !== undefined && saved.status !== `playing`
+  return {
+    guesses: [...misses, view.answer.ott],
+    status: wasSolved ? saved.status : isToday ? `solved` : `solved-late`,
+  }
 }
 
 const fetchJson = async <T,>(url: string): Promise<T> => {
@@ -60,11 +84,18 @@ export const clientAction = async ({ request }: Route.ClientActionArgs) => {
   const form = await request.formData()
   const puzzle = Number(form.get(`puzzle`))
   const ott = Number(form.get(`ott`))
-  const games = loadSavedGames()
-  const game = games[puzzle] ?? { guesses: [], isSolved: false }
-  if (!game.isSolved && !game.guesses.includes(ott)) {
-    games[puzzle] = { ...game, guesses: [...game.guesses, ott] }
-    storeSavedGames(games)
+  if (
+    !Number.isSafeInteger(puzzle) ||
+    puzzle < 1 ||
+    !Number.isSafeInteger(ott)
+  ) {
+    return null
+  }
+  const savedPuzzles = loadSavedPuzzles()
+  const saved = savedPuzzles[puzzle] ?? { guesses: [], status: `playing` }
+  if (saved.status === `playing` && !saved.guesses.includes(ott)) {
+    savedPuzzles[puzzle] = { ...saved, guesses: [...saved.guesses, ott] }
+    storeSavedPuzzles(savedPuzzles)
   }
   return null
 }
@@ -74,65 +105,37 @@ export const HydrateFallback = () => (
 )
 
 const Home = ({ loaderData }: Route.ComponentProps) => {
-  const { today, puzzle, view, games, names } = loaderData
+  const { today, puzzle, view, savedPuzzles, names } = loaderData
   const fetcher = useFetcher()
   const [scale, setScale] = useState<TimeScale>(`zoomed`)
-  const isPast = puzzle !== today
+  const isToday = puzzle === today
 
   return (
+    // The site header is the page's heading, so the page sets only its title
     <div className='flex min-h-full flex-col gap-3'>
       <title>{`phylogenle #${puzzle}`}</title>
-      <SiteHeader puzzle={puzzle} games={games} today={today} />
-      {isPast ? (
+      <SiteHeader puzzle={puzzle} savedPuzzles={savedPuzzles} today={today} />
+      {isToday ? null : (
         <p className='text-sm text-muted'>
           A past puzzle. It doesn’t count toward your streak.
         </p>
-      ) : null}
+      )}
       <StatusCards view={view} />
       <section
         aria-label='Your guesses on a geological time scale'
         className='flex flex-col gap-3 rounded-2xl border border-line bg-white p-3'
       >
-        <ToggleButtonGroup
-          aria-label='Time scale'
-          selectionMode='single'
-          disallowEmptySelection
-          selectedKeys={[scale]}
-          onSelectionChange={keys => {
-            setScale([...keys][0] as TimeScale)
-          }}
-          className='flex self-start rounded-xl bg-era p-1'
-        >
-          {(
-            [
-              [`zoomed`, `Zoomed`],
-              [`true`, `True scale`],
-            ] as const
-          ).map(([id, label]) => (
-            <ToggleButton
-              key={id}
-              id={id}
-              className='min-h-9 rounded-lg px-3 text-sm font-medium text-ink outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-selected:bg-white data-selected:shadow-sm'
-            >
-              {label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <ChronogramView view={view} scale={scale} />
-        <p className='text-xs text-muted'>
-          {scale === `zoomed`
-            ? `Columns are geological time. Periods that hold splits get more room, so close splits stay apart. Time runs evenly within each column.`
-            : `Time runs evenly across the whole axis, and each era is as wide as it was long.`}
-        </p>
+        <TimeScaleToggle scale={scale} onChange={setScale} />
+        <ChronogramView view={view} scale={scale} isToday={isToday} />
       </section>
-      {view.answer ? (
+      {view.status === `solved` ? (
         <SolvedCard view={view} />
       ) : (
         <div className='sticky bottom-0 mt-auto bg-paper py-3'>
           <GuessInput
-            key={view.guesses.length}
+            key={view.misses.length}
             names={names}
-            guessedOtts={new Set(view.guesses.map(({ ott }) => ott))}
+            guessedOtts={new Set(view.misses.map(({ ott }) => ott))}
             onGuess={ott => {
               void fetcher.submit(
                 { puzzle, ott },
@@ -147,18 +150,65 @@ const Home = ({ loaderData }: Route.ComponentProps) => {
 }
 export default Home
 
+const TIME_SCALES = [
+  {
+    id: `zoomed`,
+    label: `Zoomed`,
+    caption: `Columns are geological time. Periods that hold splits get more room, so close splits stay apart. Time runs evenly within each column.`,
+  },
+  {
+    id: `true`,
+    label: `True scale`,
+    caption: `Time runs evenly across the whole axis, and each era is as wide as it was long.`,
+  },
+] as const
+
+const TimeScaleToggle = ({
+  scale,
+  onChange,
+}: {
+  scale: TimeScale
+  onChange: (scale: TimeScale) => void
+}) => (
+  <>
+    <ToggleButtonGroup
+      aria-label='Time scale'
+      selectionMode='single'
+      disallowEmptySelection
+      selectedKeys={[scale]}
+      onSelectionChange={keys => {
+        onChange([...keys][0] as TimeScale)
+      }}
+      className='flex self-start rounded-xl bg-era p-1'
+    >
+      {TIME_SCALES.map(({ id, label }) => (
+        <ToggleButton
+          key={id}
+          id={id}
+          className='min-h-9 rounded-lg px-3 text-sm font-medium text-ink outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-selected:bg-white data-selected:shadow-sm'
+        >
+          {label}
+        </ToggleButton>
+      ))}
+    </ToggleButtonGroup>
+    <p className='order-last text-xs text-muted'>
+      {TIME_SCALES.find(({ id }) => id === scale)!.caption}
+    </p>
+  </>
+)
+
 const StatusCards = ({ view }: { view: PuzzleView }) => {
-  const wrongGuesses = view.answer ? view.guesses.slice(0, -1) : view.guesses
-  const closest = wrongGuesses.reduce<PuzzleView[`guesses`][number] | null>(
-    (best, guess) =>
-      best === null || guess.splitAge < best.splitAge ? guess : best,
+  const closest = view.misses.reduce<PuzzleView[`misses`][number] | null>(
+    (best, miss) =>
+      best === null || miss.splitAge < best.splitAge ? miss : best,
     null,
   )
+  const guessCount = view.misses.length + (view.status === `solved` ? 1 : 0)
   return (
     <div className='flex gap-2'>
       <div className='flex flex-1 flex-col rounded-xl border border-line bg-white px-3 py-2'>
         <span className='text-xs text-muted'>Guesses</span>
-        <span className='font-mono text-xl'>{view.guesses.length}</span>
+        <span className='font-mono text-xl'>{guessCount}</span>
       </div>
       <div
         className={`flex flex-2 flex-col rounded-xl px-3 py-2 ${
@@ -185,12 +235,16 @@ const StatusCards = ({ view }: { view: PuzzleView }) => {
   )
 }
 
-const SolvedCard = ({ view }: { view: PuzzleView }) => {
+const SolvedCard = ({
+  view,
+}: {
+  view: Extract<PuzzleView, { status: `solved` }>
+}) => {
   const [isCopied, setIsCopied] = useState(false)
-  const answer = view.answer!
+  const { answer } = view
   const shareText = writeShareText({
     puzzle: view.puzzle,
-    splitAges: view.guesses.map(({ splitAge }) => splitAge),
+    missAges: view.misses.map(({ splitAge }) => splitAge),
     isSolved: true,
   })
   return (
@@ -199,26 +253,11 @@ const SolvedCard = ({ view }: { view: PuzzleView }) => {
       className='flex flex-col gap-3 rounded-2xl bg-ink p-4 text-white'
     >
       <p className='text-lg'>
-        It was <strong>{answer.name}</strong>, in {view.guesses.length}
-        {` `}
-        {view.guesses.length === 1 ? `guess` : `guesses`}.
+        It was <strong>{answer.name}</strong>, in{` `}
+        {formatGuessCount(view.misses.length + 1)}.
       </p>
       {answer.image ? (
-        <figure className='flex flex-col gap-1'>
-          <img
-            src={`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(answer.image)}?width=640`}
-            alt={answer.name}
-            className='max-h-64 w-full rounded-xl object-cover'
-          />
-          <figcaption className='text-xs'>
-            <a
-              href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(answer.image)}`}
-              className='text-white'
-            >
-              Photo and license on Wikimedia Commons
-            </a>
-          </figcaption>
-        </figure>
+        <AnswerPhoto name={answer.name} image={answer.image} />
       ) : null}
       <pre className='rounded-xl bg-white/10 p-3 font-mono text-sm whitespace-pre-wrap'>
         {shareText}
@@ -236,3 +275,23 @@ const SolvedCard = ({ view }: { view: PuzzleView }) => {
     </section>
   )
 }
+
+// A Wikimedia Commons photo, linking to its page there, which credits its
+// author and license
+const AnswerPhoto = ({ name, image }: { name: string; image: string }) => (
+  <figure className='flex flex-col gap-1'>
+    <img
+      src={`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(image)}?width=640`}
+      alt={name}
+      className='max-h-64 w-full rounded-xl object-cover'
+    />
+    <figcaption className='text-xs'>
+      <a
+        href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(image)}`}
+        className='text-white'
+      >
+        Photo and license on Wikimedia Commons
+      </a>
+    </figcaption>
+  </figure>
+)

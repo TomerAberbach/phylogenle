@@ -1,35 +1,28 @@
 import { expect, test } from 'vitest'
-import { parseDatedTree } from '../scripts/dated-tree.ts'
+import { parseGameTree } from '../test/game-tree.ts'
 import { createGame } from './game.ts'
 import type { GameData } from './game.ts'
 
-const parsed = parseDatedTree(
-  `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,Parrots_ott4:64)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
-)
-
 // One Answer, so every Puzzle's Answer is owls
 const DATA: GameData = {
-  tree: {
-    parents: [...parsed.parents],
-    ages: [...parsed.ages],
-    otts: [...parsed.otts],
-    names: parsed.names,
-  },
+  tree: parseGameTree(
+    `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,Parrots_ott4:64)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
+  ),
   aliases: [[1, [`owl`, `Strigiformes`]]],
   answers: [{ ott: 1, image: `Owl.jpg` }],
 }
 
-test(`each guess shows when it split from the answer`, () => {
+test(`each missed guess shows when it split from the answer`, () => {
   const { viewPuzzle } = createGame(DATA)
 
   const view = viewPuzzle(1, [6, 4, 2])
 
-  expect(view.guesses).toStrictEqual([
+  expect(view.misses).toStrictEqual([
     { ott: 6, name: `Crocodiles`, splitAge: 250 },
     { ott: 4, name: `Parrots`, splitAge: 64 },
     { ott: 2, name: `Eagles`, splitAge: 62 },
   ])
-  expect(view.answer).toBeNull()
+  expect(view.status).toBe(`playing`)
 })
 
 test(`a guess that contains the answer splits at its own age`, () => {
@@ -37,7 +30,7 @@ test(`a guess that contains the answer splits at its own age`, () => {
 
   const view = viewPuzzle(1, [5])
 
-  expect(view.guesses).toStrictEqual([
+  expect(view.misses).toStrictEqual([
     { ott: 5, name: `Land birds`, splitAge: 64 },
   ])
 })
@@ -47,8 +40,11 @@ test(`guessing the answer reveals it and ends the guesses`, () => {
 
   const view = viewPuzzle(1, [2, 1, 6])
 
-  expect(view.guesses.map(({ name }) => name)).toStrictEqual([`Eagles`, `Owls`])
-  expect(view.answer).toStrictEqual({ name: `Owls`, image: `Owl.jpg` })
+  expect(view).toMatchObject({
+    status: `solved`,
+    misses: [{ name: `Eagles` }],
+    answer: { ott: 1, name: `Owls`, image: `Owl.jpg` },
+  })
 })
 
 test(`repeated and unknown guesses are skipped`, () => {
@@ -56,32 +52,52 @@ test(`repeated and unknown guesses are skipped`, () => {
 
   const view = viewPuzzle(1, [6, 6, 999])
 
-  expect(view.guesses.map(({ ott }) => ott)).toStrictEqual([6])
+  expect(view.misses.map(({ ott }) => ott)).toStrictEqual([6])
 })
 
-test(`each Puzzle's answer comes from the pool in a fixed order`, () => {
+test(`each Puzzle's answer comes from the pool in order`, () => {
   const { viewPuzzle } = createGame({
     ...DATA,
     answers: [
-      { ott: 1, image: `` },
       { ott: 2, image: `` },
       { ott: 4, image: `` },
+      { ott: 1, image: `` },
     ],
   })
-  const answerOf = (puzzle: number) =>
-    viewPuzzle(puzzle, [1, 2, 4]).guesses.at(-1)?.name
+  const answerOf = (puzzle: number) => {
+    const view = viewPuzzle(puzzle, [1, 2, 4])
+    return view.status === `solved` ? view.answer.name : null
+  }
 
-  const firstRound = [1, 2, 3].map(answerOf)
+  expect([1, 2, 3].map(answerOf)).toStrictEqual([`Eagles`, `Parrots`, `Owls`])
+})
 
-  expect(new Set(firstRound)).toStrictEqual(
-    new Set([`Owls`, `Eagles`, `Parrots`]),
+test(`each later pass through the pool comes in its own order`, () => {
+  const answers = Array.from({ length: 6 }, (_, index) => ({
+    ott: [1, 2, 4, 5, 6, 7][index]!,
+    image: ``,
+  }))
+  const { viewPuzzle } = createGame({ ...DATA, answers })
+  const allOtts = answers.map(({ ott }) => ott)
+  const answerOf = (puzzle: number) => {
+    const view = viewPuzzle(puzzle, allOtts)
+    return view.status === `solved` ? view.answer.ott : null
+  }
+
+  const passes = [1, 2, 3].map(pass =>
+    Array.from({ length: 6 }, (_, index) =>
+      answerOf((pass - 1) * 6 + index + 1),
+    ),
   )
-  expect([4, 5, 6].map(answerOf)).toStrictEqual(firstRound)
+
+  expect(passes.map(pass => new Set(pass).size)).toStrictEqual([6, 6, 6])
+  expect(passes[1]).not.toStrictEqual(passes[0])
+  expect(passes[2]).not.toStrictEqual(passes[1])
 })
 
 test(`players can type a clade's name or any of its aliases`, () => {
-  const { listGuessNames } = createGame(DATA)
+  const { guessNames } = createGame(DATA)
 
-  expect(listGuessNames()).toContainEqual([`Strigiformes`, 1])
-  expect(listGuessNames()).toContainEqual([`Owls`, 1])
+  expect(guessNames).toContainEqual([`Strigiformes`, 1])
+  expect(guessNames).toContainEqual([`Owls`, 1])
 })

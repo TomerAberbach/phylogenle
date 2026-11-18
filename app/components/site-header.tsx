@@ -2,18 +2,18 @@ import { Button, DialogTrigger, Link } from 'react-aria-components'
 import { href } from 'react-router'
 import { CalendarIcon, HelpIcon, StatsIcon } from './icons.tsx'
 import { ModalDialog } from './modal.tsx'
-import { computeStats } from '~/saved-games.ts'
-import type { SavedGames } from '~/saved-games.ts'
+import { computeStats } from '~/saved-puzzles.ts'
+import type { SavedPuzzles } from '~/saved-puzzles.ts'
 
 const ICON_BUTTON_CLASSES = `flex size-11 items-center justify-center rounded-full text-ink outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-hovered:bg-line`
 
 export const SiteHeader = ({
   puzzle,
-  games,
+  savedPuzzles,
   today,
 }: {
-  puzzle: number | null
-  games: SavedGames
+  puzzle: number
+  savedPuzzles: SavedPuzzles
   today: number
 }) => (
   <header className='flex items-center justify-between'>
@@ -26,9 +26,7 @@ export const SiteHeader = ({
           phylogenle
         </Link>
       </h1>
-      {puzzle === null ? null : (
-        <span className='font-mono text-sm text-muted'>#{puzzle}</span>
-      )}
+      <span className='font-mono text-sm text-muted'>#{puzzle}</span>
     </div>
     <nav aria-label='Game menu' className='flex'>
       <Link
@@ -43,7 +41,7 @@ export const SiteHeader = ({
           <StatsIcon />
         </Button>
         <ModalDialog title='Statistics'>
-          <StatsSummary games={games} today={today} />
+          <StatsSummary savedPuzzles={savedPuzzles} today={today} />
         </ModalDialog>
       </DialogTrigger>
       <DialogTrigger>
@@ -59,13 +57,13 @@ export const SiteHeader = ({
 )
 
 const StatsSummary = ({
-  games,
+  savedPuzzles,
   today,
 }: {
-  games: SavedGames
+  savedPuzzles: SavedPuzzles
   today: number
 }) => {
-  const stats = computeStats(games, today)
+  const stats = computeStats(savedPuzzles, today)
   const figures = [
     { label: `Solved`, value: String(stats.solved) },
     { label: `Current streak`, value: String(stats.currentStreak) },

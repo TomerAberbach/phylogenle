@@ -1,20 +1,31 @@
 import type { GameData } from '../app/game.ts'
+import { shuffle } from '../app/shuffle.ts'
 import type { Candidate } from './candidates.ts'
 import { induceSubtree } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 import type { Verdict } from './verdicts.ts'
 
+// Orders the Answers added to the schedule, so they don't follow the pool's
+// order
+const NEW_ANSWERS_SEED = 214_201_126
+
 // Builds the game's data from the accepted Verdicts: the Dated tree pruned to
 // the Guess pool and the splits between its Clades, every name players may
-// type, and the Answer pool
+// type, and the Answer schedule. The schedule keeps the previous one's order,
+// so Puzzles already played keep their Answers, and appends new Answers in a
+// shuffled order. An Answer that left the pool leaves the schedule, which
+// moves every later Puzzle's Answer
 export const buildGameData = ({
   tree,
   candidates,
   verdicts,
+  previousSchedule = [],
 }: {
   tree: DatedTree
   candidates: Candidate[]
   verdicts: Verdict[]
+  // The OTTs of the previous game data's Answers, in Puzzle order
+  previousSchedule?: number[]
 }): GameData => {
   const accepted = new Map(
     verdicts
@@ -38,11 +49,28 @@ export const buildGameData = ({
       otts,
       names: otts.map(ott => (ott ? displayNames.get(ott)! : ``)),
     },
-    aliases: listUniqueAliases(otts.filter(Boolean), accepted, displayNames),
-    answers: otts
-      .filter(ott => ott && accepted.get(ott)!.answer)
-      .map(ott => ({ ott, image: imagesByOtt.get(ott) ?? `` })),
+    aliases: listUniqueAliases(otts.filter(Boolean), accepted),
+    answers: scheduleAnswers(
+      otts.filter(ott => ott && accepted.get(ott)!.answer),
+      previousSchedule,
+    ).map(ott => ({ ott, image: imagesByOtt.get(ott) ?? `` })),
   }
+}
+
+const scheduleAnswers = (
+  answerOtts: number[],
+  previousSchedule: number[],
+): number[] => {
+  const pool = new Set(answerOtts)
+  const kept = previousSchedule.filter(ott => pool.has(ott))
+  const added = pool.difference(new Set(kept))
+  return [
+    ...kept,
+    ...shuffle(
+      [...added].toSorted((first, second) => first - second),
+      NEW_ANSWERS_SEED,
+    ),
+  ]
 }
 
 // Gives each Clade its display name, adding the scientific name to names that
@@ -70,13 +98,14 @@ const disambiguate = (
 }
 
 // Keeps the aliases that mean one Clade, and drops any that repeats a display
-// name, so typing a name never means two things
+// name before disambiguation, so typing a name never means two things
 const listUniqueAliases = (
   otts: number[],
   verdicts: ReadonlyMap<number, Verdict>,
-  displayNames: ReadonlyMap<number, string>,
 ): [number, string[]][] => {
-  const taken = new Set(displayNames.values().map(name => name.toLowerCase()))
+  const taken = new Set(
+    otts.map(ott => verdicts.get(ott)!.displayName.toLowerCase()),
+  )
   const owners = new Map<string, Set<number>>()
   for (const ott of otts) {
     for (const alias of verdicts.get(ott)!.aliases) {

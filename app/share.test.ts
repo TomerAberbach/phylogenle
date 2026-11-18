@@ -5,7 +5,7 @@ import { writeShareText } from './share.ts'
 test(`the share text counts down the closest split after each closer guess`, () => {
   const text = writeShareText({
     puzzle: 214,
-    splitAges: [1500, 465, 350, 350, 280, 250, 64, 62, 0],
+    missAges: [1500, 465, 350, 350, 280, 250, 64, 62],
     isSolved: true,
   })
 
@@ -17,7 +17,7 @@ test(`the share text counts down the closest split after each closer guess`, () 
 test(`an unsolved puzzle's share text ends at its closest split`, () => {
   const text = writeShareText({
     puzzle: 3,
-    splitAges: [465, 1500],
+    missAges: [465, 1500],
     isSolved: false,
   })
 
@@ -25,7 +25,7 @@ test(`an unsolved puzzle's share text ends at its closest split`, () => {
 })
 
 test(`a first-guess solve says one guess`, () => {
-  const text = writeShareText({ puzzle: 5, splitAges: [16], isSolved: true })
+  const text = writeShareText({ puzzle: 5, missAges: [], isSolved: true })
 
   expect(text).toBe(`Phylogenle #5 · 1 guess\n✅`)
 })

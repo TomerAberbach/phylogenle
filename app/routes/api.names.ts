@@ -1,8 +1,10 @@
-import { loadGame } from '~/game.server.ts'
+import { loadGuessNamesJson } from '~/game.server.ts'
 
-// Every name players can type, for suggestions as they type. It changes only
-// when the game's data does
+// Every name players can type. It changes only when the game's data does
 export const loader = (): Response =>
-  Response.json(loadGame().listGuessNames(), {
-    headers: { 'cache-control': `public, max-age=3600` },
+  new Response(loadGuessNamesJson(), {
+    headers: {
+      'content-type': `application/json`,
+      'cache-control': `public, max-age=3600`,
+    },
   })

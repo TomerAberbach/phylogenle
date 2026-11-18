@@ -95,3 +95,33 @@ test(`the answer pool is the accepted clades marked as answers`, () => {
 
   expect(answers).toStrictEqual([{ ott: 3, image: `Owl.jpg` }])
 })
+
+test(`an alias that a shared display name also uses is dropped`, () => {
+  const { aliases } = buildGameData({
+    tree: TREE,
+    candidates: [],
+    verdicts: [
+      accept(6, `Robin`, { taxonName: `Erithacus` }),
+      accept(2, `Robin`, { taxonName: `Strix`, aliases: [`robin`, `Strix`] }),
+    ],
+  })
+
+  expect(aliases).toStrictEqual([[2, [`Strix`]]])
+})
+
+test(`the schedule keeps the previous answers in order and adds new ones after`, () => {
+  const verdicts = [1, 2, 3, 4, 6].map(ott =>
+    accept(ott, `Clade ${ott}`, { answer: true }),
+  )
+
+  const { answers } = buildGameData({
+    tree: TREE,
+    candidates: [],
+    verdicts,
+    previousSchedule: [4, 99, 1],
+  })
+
+  const schedule = answers.map(({ ott }) => ott)
+  expect(schedule.slice(0, 2)).toStrictEqual([4, 1])
+  expect(new Set(schedule.slice(2))).toStrictEqual(new Set([2, 3, 6]))
+})

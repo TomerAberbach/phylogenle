@@ -67,6 +67,9 @@ server.use(
 )
 // Fly.io's health checks skip logging and rate limits
 server.get(`/healthz`, app)
+// The game's API gets a lower limit, so a script can't try the whole Guess
+// pool quickly
+server.use(`/api`, limitRequestsPerIp(120))
 server.use(
   logRequests,
   rejectCrossOriginRequests,

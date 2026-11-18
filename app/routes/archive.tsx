@@ -3,11 +3,12 @@ import { href } from 'react-router'
 import type { Route } from './+types/archive.ts'
 import { PageTitle } from '~/components/page-title.tsx'
 import { localPuzzleNumber } from '~/puzzles.ts'
-import { loadSavedGames } from '~/saved-games.ts'
+import { loadSavedPuzzles } from '~/saved-puzzles.ts'
+import { formatGuessCount } from '~/share.ts'
 
 export const clientLoader = () => ({
   today: localPuzzleNumber(new Date()),
-  games: loadSavedGames(),
+  savedPuzzles: loadSavedPuzzles(),
 })
 
 export const HydrateFallback = () => (
@@ -16,19 +17,19 @@ export const HydrateFallback = () => (
 
 // Every Puzzle up to today's, newest first, with how far the player got
 const Archive = ({ loaderData }: Route.ComponentProps) => {
-  const { today, games } = loaderData
+  const { today, savedPuzzles } = loaderData
   const puzzles = Array.from({ length: today }, (_, index) => today - index)
   return (
     <div className='flex flex-col gap-4'>
       <PageTitle>Past puzzles</PageTitle>
       <ol className='flex flex-col gap-2'>
         {puzzles.map(puzzle => {
-          const game = games[puzzle]
-          const status = game?.isSolved
-            ? `Solved in ${game.guesses.length}`
-            : game
-              ? `${game.guesses.length} guesses so far`
-              : `Not played`
+          const saved = savedPuzzles[puzzle]
+          const status = saved
+            ? saved.status === `playing`
+              ? `${formatGuessCount(saved.guesses.length)} so far`
+              : `Solved in ${formatGuessCount(saved.guesses.length)}`
+            : `Not played`
           return (
             <li key={puzzle}>
               <Link

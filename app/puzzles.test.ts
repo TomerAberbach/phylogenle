@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest'
-import { newestPuzzleNumber, puzzleNumberForDate } from './puzzles.ts'
+import {
+  localPuzzleNumber,
+  newestPuzzleNumber,
+  puzzleNumberForDate,
+} from './puzzles.ts'
 
 test.each([
   { date: { year: 2026, month: 11, day: 18 }, number: 1 },
@@ -15,4 +19,8 @@ test(`the newest Puzzle is the next day's once it's that day 14 hours ahead`, ()
 
   expect(newestPuzzleNumber(beforeKiribatiMidnight)).toBe(1)
   expect(newestPuzzleNumber(afterKiribatiMidnight)).toBe(2)
+})
+
+test(`a player whose date is before Puzzle 1's plays Puzzle 1`, () => {
+  expect(localPuzzleNumber(new Date(2026, 10, 17, 20))).toBe(1)
 })

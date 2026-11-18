@@ -2,9 +2,9 @@ import type { Route } from './+types/api.puzzle.ts'
 import { loadGame } from '~/game.server.ts'
 import { newestPuzzleNumber } from '~/puzzles.ts'
 
-// More than any player makes, so a request can't make the server place an
-// unbounded number of Guesses
-const MAX_GUESSES = 500
+// More than a player makes, and few enough that a script must spend many
+// requests to try the whole Guess pool
+const MAX_GUESSES = 100
 
 // Places a Puzzle's Guesses, listed by OTT in `?guesses=1,2,3`. A Puzzle
 // later than anyone's today isn't served, so its Answer stays hidden
@@ -22,5 +22,8 @@ export const loader = ({ params, request }: Route.LoaderArgs): Response => {
     .slice(0, MAX_GUESSES)
     .map(Number)
     .filter(ott => Number.isSafeInteger(ott) && ott > 0)
-  return Response.json(loadGame().viewPuzzle(puzzle, guesses))
+  // A shared cache could otherwise serve one player's solved view to another
+  return Response.json(loadGame().viewPuzzle(puzzle, guesses), {
+    headers: { 'cache-control': `no-store` },
+  })
 }
