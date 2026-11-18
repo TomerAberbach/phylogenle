@@ -14,7 +14,9 @@ const MAX_SUGGESTIONS = 8
 type Suggestion = { id: string; name: string; ott: number }
 
 // A text box that suggests the names of Clades as the player types, above
-// the box, so the Chronogram stays in view with a phone's keyboard open
+// the box, so the Chronogram stays in view with a phone's keyboard open. Give
+// it a new key after each Guess, which empties it and closes the suggestions
+// and a phone's keyboard, so the new Guess shows on the Chronogram
 export const GuessInput = ({
   names,
   guessedOtts,
@@ -60,7 +62,6 @@ export const GuessInput = ({
         const suggestion = suggestions.find(({ id }) => id === key)
         if (suggestion) {
           onGuess(suggestion.ott)
-          setInputValue(``)
         }
       }}
       className='w-full'

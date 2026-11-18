@@ -130,6 +130,7 @@ const Home = ({ loaderData }: Route.ComponentProps) => {
       ) : (
         <div className='sticky bottom-0 mt-auto bg-paper py-3'>
           <GuessInput
+            key={view.guesses.length}
             names={names}
             guessedOtts={new Set(view.guesses.map(({ ott }) => ott))}
             onGuess={ott => {

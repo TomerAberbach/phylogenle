@@ -84,7 +84,7 @@ export const ChronogramView = ({
           />
         ),
       )}
-      {ticks.map(({ age, x }) => (
+      {spaceTicks(ticks).map(({ age, x }) => (
         <span
           key={age}
           className='absolute -translate-x-1/2 font-mono text-xs text-muted'
@@ -95,6 +95,21 @@ export const ChronogramView = ({
       ))}
     </div>
   )
+}
+
+// The narrowest gap between tick labels, as a share of the tree's width
+const MIN_TICK_GAP = 0.14
+
+// Keeps the ticks whose labels have room, from the present back, since recent
+// boundaries are nearest the Guesses that matter most
+const spaceTicks = <Tick extends { x: number }>(ticks: Tick[]): Tick[] => {
+  const kept: Tick[] = []
+  for (const tick of ticks.toReversed()) {
+    if (kept.length === 0 || kept.at(-1)!.x - tick.x >= MIN_TICK_GAP) {
+      kept.push(tick)
+    }
+  }
+  return kept
 }
 
 // Every node on the path from the root to the Answer's leaf, or to the Guess
@@ -230,7 +245,7 @@ const LeafLabel = ({
         style={position}
       >
         <span className='font-bold'>?</span>
-        <span className='text-sm font-medium'>today’s clade</span>
+        <span className='truncate text-xs font-medium'>today’s clade</span>
       </div>
     )
   }
