@@ -1,7 +1,5 @@
 # server
 
-`app.ts` hands requests to React Router with the request's CSP nonce.
-
 - Logs drop query strings and client IP addresses
 - The content security policy blocks `<style>` elements, except ones whose hash
   `styleSrc` in `security.ts` lists, such as React Aria's pressable style. When

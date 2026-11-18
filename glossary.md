@@ -2,37 +2,51 @@
 
 Identifiers, tests, docs, and commit descriptions use these terms exactly. UI
 copy may use everyday phrasing where players expect it, such as "today's clade"
-for the **Answer**.
+for the **Answer**. "Game" alone means the whole app and its data.
 
 ## Game
 
-| Term           | Definition                                                                                                 | Aliases to avoid                           |
-| -------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| **Clade**      | A node of the tree of life together with all of its descendants                                            | Taxon, group, node (outside tree code)     |
-| **Puzzle**     | One day's game, numbered from the first day, with one **Answer**                                           | Game, round, challenge, daily              |
-| **Answer**     | The **Clade** a **Puzzle** asks for                                                                        | Secret, target, mystery clade, solution    |
-| **Guess**      | A **Clade** a player submits for a **Puzzle**                                                              | Attempt, try                               |
-| **Split age**  | The age, in **Mya**, of the most recent common ancestor of a **Guess** and the **Answer**                  | Score, distance, MRCA age, divergence time |
-| **Closeness**  | One of five bands of **Split age**, from 0 (distant) to 4 (close), which colors a **Guess**                | Heat, temperature                          |
-| **Mya**        | Millions of years ago                                                                                      | Ma, MYA, million years                     |
-| **Archive**    | Past **Puzzles**, which a player can play without changing their stats                                     | History, practice mode                     |
-| **Share text** | The summary a player copies after solving: the **Puzzle** number, the guess count, and each best split age | Results, emoji grid                        |
+| Term             | Definition                                                                                                       | Aliases to avoid                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **Clade**        | A node of the tree of life together with all of its descendants                                                  | Group, node (outside tree code)            |
+| **Puzzle**       | One day's challenge, numbered from the first day, with one **Answer**                                            | Game, round, daily                         |
+| **Answer**       | The **Clade** a **Puzzle** asks for                                                                              | Secret, target, mystery clade, solution    |
+| **Guess**        | A **Clade** a player submits for a **Puzzle**                                                                    | Attempt, try                               |
+| **Miss**         | A **Guess** that isn't the **Answer**                                                                            | Wrong guess                                |
+| **Solve**        | To guess the **Answer**                                                                                          | Win, finish                                |
+| **Split age**    | The age, in **Mya**, of the most recent common ancestor of a **Guess** and the **Answer**                        | Score, distance, MRCA age, divergence time |
+| **Closeness**    | One of five bands of **Split age**, from 0 (distant) to 4 (close), which colors a **Miss**                       | Heat, temperature                          |
+| **Mya**          | Millions of years ago                                                                                            | Ma, MYA, million years                     |
+| **Saved puzzle** | A player's **Guesses** on a **Puzzle** and whether they solved it on its own day, kept in their browser          | Saved game, progress                       |
+| **Streak**       | A run of consecutive daily **Puzzles** solved on their own day                                                   | Run, chain                                 |
+| **Archive**      | Past **Puzzles**, which a player can play without changing their stats                                           | History, practice mode                     |
+| **Share text**   | The summary a player copies after solving: the **Puzzle** number, the guess count, and each closer **Split age** | Results, emoji grid                        |
+| **Display name** | The name players see for a **Clade**                                                                             | Label, title                               |
+| **Guess name**   | A name a player can type for a **Clade**: its **Display name** or an alias                                       | Option, suggestion                         |
 
 ## Chronogram
 
-| Term                | Definition                                                                                                   | Aliases to avoid              |
-| ------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------- |
-| **Chronogram**      | The tree of a **Puzzle**'s **Guesses** and the hidden **Answer**, with branches drawn to time                | Tree view, phylogeny, diagram |
-| **Geological zoom** | The time axis whose geological columns widen with the number of splits they hold, so close splits stay apart | Adaptive axis, smart scale    |
-| **True scale**      | The time axis on which time runs evenly from the oldest split to now                                         | Linear view, real scale       |
-| **Interval**        | A named span of geological time: an era, period, or epoch                                                    | Band, column (outside the UI) |
+| Term                | Definition                                                                                                                    | Aliases to avoid              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| **Chronogram**      | The tree of a **Puzzle**'s **Misses** and its **Answer**, with branches drawn to time                                         | Tree view, phylogeny, diagram |
+| **Split**           | A node where lineages diverge, in the **Dated tree**, the **Game tree**, or a **Chronogram**                                  | Fork, branch point            |
+| **Geological zoom** | The time axis whose **Columns** widen with the number of **Splits** they hold, so close splits stay apart. "Zoomed" for short | Adaptive axis, smart scale    |
+| **True scale**      | The time axis on which time runs evenly from the oldest **Split** to now                                                      | Linear view, real scale       |
+| **Interval**        | A named span of geological time: an era, period, or epoch                                                                     | Band                          |
+| **Column**          | An **Interval** drawn as a vertical strip of the **Chronogram**'s time axis                                                   | Band, lane                    |
 
 ## Data
 
-| Term            | Definition                                                                                                           | Aliases to avoid        |
-| --------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| **Dated tree**  | The full tree of life with an age on every node, which every **Split age** is computed on                            | Full tree, source tree  |
-| **Candidate**   | A pairing of an English common name with a node of the **Dated tree**, waiting for a **Verdict**                     | Suggestion, match       |
-| **Verdict**     | The judgment on a **Candidate**: whether the name covers exactly that **Clade**, and whether it can be an **Answer** | Review, label, decision |
-| **Guess pool**  | The **Clades** a player may guess: every **Candidate** whose **Verdict** accepts it                                  | Vocabulary, dictionary  |
-| **Answer pool** | The **Clades** a **Puzzle** may use as its **Answer**, a subset of the **Guess pool**                                | Answer list, solutions  |
+| Term             | Definition                                                                                                                          | Aliases to avoid             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **Dated tree**   | The full tree of life with an age on every node                                                                                     | Full tree, source tree       |
+| **Game tree**    | The **Dated tree** pruned to the **Guess pool** and the **Splits** between its **Clades**, which every **Split age** is computed on | Pruned tree                  |
+| **Taxon**        | An entry in the Open Tree Taxonomy or Wikidata, which may not be a **Clade**. Only in the data pipeline                             | Clade (for a taxonomy entry) |
+| **Broken taxon** | A **Taxon** the Open Tree synthesis found non-monophyletic                                                                          | Non-monophyletic group       |
+| **Intruder**     | A species the **Dated tree** places inside a **Taxon**'s node though it's outside the **Taxon**                                     | Contaminant, outlier         |
+| **Sitelinks**    | How many Wikimedia sites have a page on a **Taxon**, the pipeline's measure of how well known it is                                 | Popularity, fame             |
+| **Candidate**    | A node of the **Dated tree** with its English common names, waiting for a **Verdict**                                               | Suggestion, match            |
+| **Review**       | To ask a model for a **Verdict** on each **Candidate**                                                                              | Classify, label              |
+| **Verdict**      | The judgment on a **Candidate**: whether a name covers exactly that **Clade**, and whether it can be an **Answer**                  | Label, decision              |
+| **Guess pool**   | The **Clades** a player may guess: every **Candidate** whose **Verdict** accepts it                                                 | Vocabulary, dictionary       |
+| **Answer pool**  | The **Clades** a **Puzzle** may use as its **Answer**, a subset of the **Guess pool**, in the order of the **Puzzles**              | Answer list, solutions       |

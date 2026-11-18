@@ -14,7 +14,7 @@ import { readTsv, writeTsv } from './tsv.ts'
 
 // The synthesis's broken taxa, summarized once into a small file, since the
 // full file takes a while to read
-export const loadBrokenTaxa = async (): Promise<BrokenTaxon[]> => {
+const loadBrokenTaxa = async (): Promise<BrokenTaxon[]> => {
   if (!existsSync(BROKEN_TAXA_SUMMARY_PATH)) {
     const taxa = await readBrokenTaxa(BROKEN_TAXA_PATH)
     writeTsv(
@@ -42,15 +42,16 @@ export const loadDatedTree = async (): Promise<{
   tree: DatedTree
   intruders: Map<number, number>
 }> => {
-  const splitOtts = new Map<string, number>()
   const chosen = new Map<string, BrokenTaxon>()
   for (const taxon of await loadBrokenTaxa()) {
     const current = chosen.get(taxon.split)
     if (!current || taxon.intruders < current.intruders) {
       chosen.set(taxon.split, taxon)
-      splitOtts.set(taxon.split, taxon.ott)
     }
   }
+  const splitOtts = new Map(
+    chosen.entries().map(([split, { ott }]) => [split, ott]),
+  )
   const tree = parseDatedTree(readFileSync(DATED_TREE_PATH, `utf8`), splitOtts)
   const intruders = nameSynthesisClades(
     tree,

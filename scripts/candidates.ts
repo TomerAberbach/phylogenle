@@ -1,7 +1,8 @@
+import { countTips, indexNodesByOtt } from '../app/tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 
-// A clade of the dated tree, with the English names Wikidata and Wikipedia
-// give it, waiting for a Verdict
+// A node of the dated tree, with its English names from Wikidata and
+// Wikipedia, waiting for a Verdict
 export type Candidate = {
   ott: number
   // The Wikidata item, such as `Q140`
@@ -24,8 +25,8 @@ export type Candidate = {
   lineage: string[]
   // The scientific names of other Candidates that share one of its names
   sharedNames: string[]
-  // How many species outside the taxon its node holds, for a taxon the
-  // synthesis found non-monophyletic or whose label the dated tree lost
+  // How many Intruders its node holds, for a Broken taxon or one whose label
+  // the dated tree lost
   intruders: number
 }
 
@@ -56,36 +57,12 @@ export const buildCandidates = ({
   // By Wikidata item
   sitelinks: ReadonlyMap<string, number>
 }): Candidate[] => {
-  const nodesByOtt = new Map<number, number>()
-  for (const [node, ott] of tree.otts.entries()) {
-    if (ott) {
-      nodesByOtt.set(ott, node)
-    }
-  }
-  const speciesCounts = countSpecies(tree)
-  const namesByItem = groupBy(commonNames, ({ item }) => item)
-
-  // Wikidata can list a property more than once, so a taxon can span rows, and
-  // two items can share an OTT. Each OTT keeps its best-known item
-  const taxaByOtt = new Map<number, WikidataTaxon>()
-  for (const taxon of taxa) {
-    const kept = taxaByOtt.get(taxon.ott)
-    if (!kept) {
-      taxaByOtt.set(taxon.ott, { ...taxon })
-    } else if (kept.item === taxon.item) {
-      kept.taxonName ||= taxon.taxonName
-      kept.rank ||= taxon.rank
-      kept.article ||= taxon.article
-      kept.image ||= taxon.image
-    } else if (
-      (sitelinks.get(taxon.item) ?? 0) > (sitelinks.get(kept.item) ?? 0)
-    ) {
-      taxaByOtt.set(taxon.ott, { ...taxon })
-    }
-  }
+  const nodesByOtt = indexNodesByOtt(tree.otts)
+  const speciesCounts = countTips(tree)
+  const namesByItem = Map.groupBy(commonNames, ({ item }) => item)
 
   const candidates: Candidate[] = []
-  for (const taxon of taxaByOtt.values()) {
+  for (const taxon of pickTaxonPerOtt(taxa, sitelinks)) {
     const node = nodesByOtt.get(taxon.ott)
     if (node === undefined) {
       continue
@@ -121,6 +98,38 @@ export const buildCandidates = ({
     })
   }
 
+  findSharedNames(candidates)
+  return candidates.sort(
+    (first, second) =>
+      second.sitelinks - first.sitelinks || first.ott - second.ott,
+  )
+}
+
+// Wikidata can list a property more than once, so a taxon can span rows, and
+// two items can share an OTT. Each OTT keeps its best-known item, filling in
+// properties from that item's other rows
+const pickTaxonPerOtt = (
+  taxa: WikidataTaxon[],
+  sitelinks: ReadonlyMap<string, number>,
+): Iterable<WikidataTaxon> => {
+  const links = ({ item }: WikidataTaxon) => sitelinks.get(item) ?? 0
+  const taxaByOtt = new Map<number, WikidataTaxon>()
+  for (const taxon of taxa) {
+    const kept = taxaByOtt.get(taxon.ott)
+    if (kept?.item === taxon.item) {
+      kept.taxonName ||= taxon.taxonName
+      kept.rank ||= taxon.rank
+      kept.article ||= taxon.article
+      kept.image ||= taxon.image
+    } else if (!kept || links(taxon) > links(kept)) {
+      taxaByOtt.set(taxon.ott, { ...taxon })
+    }
+  }
+  return taxaByOtt.values()
+}
+
+// Lists, on each Candidate, the other Candidates that share one of its names
+const findSharedNames = (candidates: Candidate[]): void => {
   const ottsByName = new Map<string, Set<number>>()
   for (const { ott, names } of candidates) {
     for (const name of names) {
@@ -142,41 +151,10 @@ export const buildCandidates = ({
     }
     candidate.sharedNames = [...others]
   }
-
-  return candidates.sort(
-    (first, second) =>
-      second.sitelinks - first.sitelinks || first.ott - second.ott,
-  )
 }
 
-const countSpecies = (tree: DatedTree): Uint32Array => {
-  const counts = new Uint32Array(tree.parents.length)
-  for (let node = tree.parents.length - 1; node >= 0; node--) {
-    if (counts[node] === 0) {
-      counts[node] = 1
-    }
-    const parent = tree.parents[node]!
-    if (parent !== -1) {
-      counts[parent]! += counts[node]!
-    }
-  }
-  return counts
-}
-
-const groupBy = <T>(values: T[], key: (value: T) => string) => {
-  const groups = new Map<string, T[]>()
-  for (const value of values) {
-    const group = groups.get(key(value))
-    if (group) {
-      group.push(value)
-    } else {
-      groups.set(key(value), [value])
-    }
-  }
-  return groups
-}
-
-// An article title such as `Robin_(bird)` names the taxon `Robin`
+// Reads the taxon's name from an article title, such as `Robin` from
+// `Robin_(bird)`
 const readArticleName = (article: string): string =>
   article
     .replaceAll(`_`, ` `)

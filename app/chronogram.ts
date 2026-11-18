@@ -1,4 +1,4 @@
-import type { GameTree } from './game-tree.ts'
+import type { GameTree } from './tree.ts'
 
 // A node of the Chronogram. Nodes are listed with every parent before its
 // children, and the root's parent is -1. Every leaf stands for a lineage that

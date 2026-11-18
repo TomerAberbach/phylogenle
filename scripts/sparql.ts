@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises'
+import { parseTsv } from './tsv.ts'
 
 const ENDPOINT = `https://query.wikidata.org/sparql`
 const ATTEMPTS = 3
@@ -30,11 +31,7 @@ export const querySparql = async (query: string): Promise<string[][]> => {
 
 // Reads the service's tab-separated results, without the header row
 export const parseSparqlTsv = (tsv: string): string[][] =>
-  tsv
-    .split(`\n`)
-    .slice(1)
-    .filter(line => line !== ``)
-    .map(line => line.split(`\t`).map(readTerm))
+  parseTsv(tsv).map(row => row.map(readTerm))
 
 // Reads an IRI, such as `<http://www.wikidata.org/entity/Q140>`, as its last
 // path segment, decoded, and a literal, such as `"Lion"@en`, as its text

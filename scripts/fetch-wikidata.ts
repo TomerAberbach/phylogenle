@@ -7,6 +7,7 @@
 // rerun after the tree changes is quick. Delete the files to fetch again
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
+import { findParents } from '../app/tree.ts'
 import { loadDatedTree } from './load-tree.ts'
 import {
   RAW_DIRECTORY,
@@ -15,7 +16,7 @@ import {
   WIKIDATA_TAXA_PATH,
 } from './paths.ts'
 import { querySparql } from './sparql.ts'
-import { readTsv, writeTsv } from './tsv.ts'
+import { appendTsv, readTsv, writeTsv } from './tsv.ts'
 
 // The service answers a query in at most 60 s, which a query for every taxon's
 // details exceeds, so they're fetched this many taxa at a time
@@ -36,20 +37,13 @@ if (!existsSync(WIKIDATA_NAMES_PATH)) {
 
 const { tree } = await loadDatedTree()
 const otts = new Set(readTsv(WIKIDATA_NAMES_PATH).map(row => row[1]!))
-for (let node = 1; node < tree.parents.length; node++) {
-  const parent = tree.parents[node]!
-  if (tree.otts[parent]) {
-    otts.add(String(tree.otts[parent]))
+const hasChildren = findParents(tree)
+for (const [node, ott] of tree.otts.entries()) {
+  if (ott && hasChildren[node]) {
+    otts.add(String(ott))
   }
 }
 
-if (!existsSync(WIKIDATA_TAXA_PATH)) {
-  writeTsv(
-    WIKIDATA_TAXA_PATH,
-    [`item`, `ott`, `label`, `taxonName`, `rank`, `article`, `image`],
-    [],
-  )
-}
 const fetched = new Set(
   existsSync(WIKIDATA_FETCHED_OTTS_PATH)
     ? readFileSync(WIKIDATA_FETCHED_OTTS_PATH, `utf8`).split(`\n`)
@@ -93,24 +87,18 @@ for (let start = 0; start < pending.length; start += BATCH_SIZE) {
       OPTIONAL { ?item wdt:P18 ?image }
     }`)
   const rankLabels = await fetchRankLabels(rows.map(row => row[4]!))
-  appendFileSync(
+  appendTsv(
     WIKIDATA_TAXA_PATH,
-    rows
-      .map(([item, ott, label, taxonName, rank, article, image]) =>
-        [
-          item!,
-          ott!,
-          label!,
-          taxonName!,
-          rankLabels.get(rank!) ?? ``,
-          article!,
-          image!,
-        ]
-          .map(value => value.replaceAll(/[\t\r\n]/gu, ` `))
-          .join(`\t`),
-      )
-      .map(line => `${line}\n`)
-      .join(``),
+    [`item`, `ott`, `label`, `taxonName`, `rank`, `article`, `image`],
+    rows.map(([item, ott, label, taxonName, rank, article, image]) => [
+      item!,
+      ott!,
+      label!,
+      taxonName!,
+      rankLabels.get(rank!) ?? ``,
+      article!,
+      image!,
+    ]),
   )
   appendFileSync(WIKIDATA_FETCHED_OTTS_PATH, `${batch.join(`\n`)}\n`)
 }

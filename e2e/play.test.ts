@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// The fixture game's only Answer is owls
+// The fixture data's only Answer is owls
 test(`a player closes in on the answer and shares the result`, async ({
   page,
 }) => {

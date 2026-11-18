@@ -1,8 +1,8 @@
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
-import { computeDepths, findCommonAncestor } from './game-tree.ts'
-import type { GameTree } from './game-tree.ts'
 import { shuffle } from './shuffle.ts'
+import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
+import type { GameTree } from './tree.ts'
 
 // What the pipeline writes to data/game/game.json
 export type GameData = {
@@ -42,12 +42,7 @@ export type Game = {
 export const createGame = (data: GameData): Game => {
   const { tree, answers } = data
   const depths = computeDepths(tree)
-  const nodesByOtt = new Map<number, number>()
-  for (const [node, ott] of tree.otts.entries()) {
-    if (ott) {
-      nodesByOtt.set(ott, node)
-    }
-  }
+  const nodesByOtt = indexNodesByOtt(tree.otts)
 
   // Places the Guesses that name a Clade in the pool, in order, skipping
   // repeats and anything after the Guess that solves the Puzzle

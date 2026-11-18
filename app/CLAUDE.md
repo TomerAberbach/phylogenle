@@ -4,7 +4,6 @@
 app
 ├── root.tsx          # Document layout and error boundary
 ├── app.css           # Fonts and theme colors
-├── routes.ts         # Route config
 ├── components/       # Shared UI built on React Aria Components
 ├── entry.server.tsx  # Renders with the CSP nonce
 └── *.server.ts       # Server-only modules
@@ -20,6 +19,7 @@ app
   scale lacks a value, add it to the theme in `app.css`
 - Build interactive controls on React Aria Components
 - Give each page a `PageTitle`, which sets both its heading and its tab title,
-  instead of a `meta` export
+  instead of a `meta` export. Pages under `SiteHeader`, whose heading is the
+  site's name, set only a `<title>`
 - Design for a phone first. The layout must work at 360px wide with the keyboard
   open

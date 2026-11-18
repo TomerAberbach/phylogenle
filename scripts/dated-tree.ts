@@ -230,7 +230,8 @@ export const induceSubtree = (
     }
   }
 
-  // The nearest retained ancestor-or-self of each node, as a subtree index
+  // The subtree index of each node's nearest kept ancestor, or of the node itself
+  // when it's kept
   const nearest = new Int32Array(size).fill(-1)
   const kept: number[] = []
   const parents: number[] = []

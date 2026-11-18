@@ -3,18 +3,20 @@
 // Wikipedia's pageviews would be closer, but its API limits clients without an
 // account to a pace that would take hours. Fetches only taxa it hasn't
 // fetched before
-import { appendFileSync, existsSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { SITELINKS_PATH, WIKIDATA_TAXA_PATH } from './paths.ts'
 import { querySparql } from './sparql.ts'
-import { readTsv, writeTsv } from './tsv.ts'
+import { appendTsv, readTsv } from './tsv.ts'
 
-// The service answers a query in at most 60 s
+// The service stops a query after 60 s, so taxa are fetched this many at a
+// time
 const BATCH_SIZE = 5000
 
-if (!existsSync(SITELINKS_PATH)) {
-  writeTsv(SITELINKS_PATH, [`item`, `sitelinks`], [])
-}
-const fetched = new Set(readTsv(SITELINKS_PATH).map(([item]) => item!))
+const fetched = new Set(
+  existsSync(SITELINKS_PATH)
+    ? readTsv(SITELINKS_PATH).map(([item]) => item!)
+    : [],
+)
 const pending = [
   ...new Set(readTsv(WIKIDATA_TAXA_PATH).map(([item]) => item!)).difference(
     fetched,
@@ -30,9 +32,6 @@ for (let start = 0; start < pending.length; start += BATCH_SIZE) {
       VALUES ?item { ${batch.map(item => `wd:${item}`).join(` `)} }
       ?item wikibase:sitelinks ?sitelinks .
     }`)
-  appendFileSync(
-    SITELINKS_PATH,
-    rows.map(([item, sitelinks]) => `${item}\t${sitelinks}\n`).join(``),
-  )
+  appendTsv(SITELINKS_PATH, [`item`, `sitelinks`], rows)
 }
 console.log(`Done`)

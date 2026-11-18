@@ -39,6 +39,7 @@ const reviewWithClaude: Reviewer = async (prompt, schema) => {
       `--setting-sources`,
       ``,
       `--no-session-persistence`,
+      `--strict-mcp-config`,
     ],
     // Outside the repository, so no project instructions load
     { cwd: tmpdir(), env, maxBuffer: 64 * 1024 * 1024 },
@@ -82,21 +83,25 @@ const save = () => {
   writeFileSync(VERDICTS_PATH, `${JSON.stringify(sorted, null, 1)}\n`)
 }
 
+// Retries a batch whose reply fails or misses a Candidate
+const reviewWithRetries = async (batch: Candidate[]): Promise<Verdict[]> => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await reviewCandidates(batch, reviewWithClaude)
+    } catch (error) {
+      if (attempt === ATTEMPTS) {
+        throw error
+      }
+      console.warn(`Retrying a batch after: ${String(error)}`)
+    }
+  }
+}
+
 let finished = 0
 const work = async (): Promise<void> => {
   for (let batch = batches.shift(); batch; batch = batches.shift()) {
-    for (let attempt = 1; ; attempt++) {
-      try {
-        for (const verdict of await reviewCandidates(batch, reviewWithClaude)) {
-          verdicts.set(verdict.ott, verdict)
-        }
-        break
-      } catch (error) {
-        if (attempt === ATTEMPTS) {
-          throw error
-        }
-        console.warn(`Retrying a batch after: ${String(error)}`)
-      }
+    for (const verdict of await reviewWithRetries(batch)) {
+      verdicts.set(verdict.ott, verdict)
     }
     save()
     finished++

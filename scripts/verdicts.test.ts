@@ -24,7 +24,7 @@ const replyWith =
   () =>
     Promise.resolve({ verdicts })
 
-test(`each candidate gets the reviewer's verdict, named by its taxon`, async () => {
+test(`each candidate gets the reviewer's verdict, with its scientific name`, async () => {
   const review = replyWith([
     {
       ott: 1,

@@ -1,22 +1,42 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 
-// Writes rows under a header row. Tabs and line breaks inside a value become
-// spaces, so every value stays in its column
+// Tabs and line breaks inside a value become spaces, so every value stays in
+// its column
+const formatRow = (row: readonly string[]): string =>
+  `${row.map(value => value.replaceAll(/[\t\r\n]/gu, ` `)).join(`\t`)}\n`
+
 export const writeTsv = (
   path: string,
   header: string[],
-  rows: string[][],
+  rows: readonly (readonly string[])[],
 ): void => {
-  const lines = [header, ...rows].map(row =>
-    row.map(value => value.replaceAll(/[\t\r\n]/gu, ` `)).join(`\t`),
-  )
-  writeFileSync(path, `${lines.join(`\n`)}\n`)
+  writeFileSync(path, [header, ...rows].map(formatRow).join(``))
 }
 
-// Reads the rows below the header row
-export const readTsv = (path: string): string[][] =>
-  readFileSync(path, `utf8`)
+// Adds rows to the file, first writing it with the header when it's missing
+export const appendTsv = (
+  path: string,
+  header: string[],
+  rows: readonly (readonly string[])[],
+): void => {
+  if (!existsSync(path)) {
+    writeTsv(path, header, [])
+  }
+  appendFileSync(path, rows.map(formatRow).join(``))
+}
+
+// The rows below the header row
+export const parseTsv = (tsv: string): string[][] =>
+  tsv
     .split(`\n`)
     .slice(1)
     .filter(line => line !== ``)
     .map(line => line.split(`\t`))
+
+export const readTsv = (path: string): string[][] =>
+  parseTsv(readFileSync(path, `utf8`))

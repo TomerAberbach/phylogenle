@@ -1,3 +1,9 @@
+import {
+  computeDepths,
+  countTips,
+  findCommonAncestor,
+  findParents,
+} from '../app/tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 
 // The most intruders a lost clade's node may hold, as a share of the clade's
@@ -22,25 +28,8 @@ export const nameSynthesisClades = (
       datedTips.set(ott, node)
     }
   }
-  const datedTipCounts = countTips(dated, datedHasChildren)
-  const datedDepths = new Int32Array(dated.parents.length)
-  for (let node = 1; node < dated.parents.length; node++) {
-    datedDepths[node] = datedDepths[dated.parents[node]!]! + 1
-  }
-  const findCommonAncestor = (first: number, second: number): number => {
-    let [deep, shallow] =
-      datedDepths[first]! >= datedDepths[second]!
-        ? [first, second]
-        : [second, first]
-    while (datedDepths[deep]! > datedDepths[shallow]!) {
-      deep = dated.parents[deep]!
-    }
-    while (deep !== shallow) {
-      deep = dated.parents[deep]!
-      shallow = dated.parents[shallow]!
-    }
-    return deep
-  }
+  const datedTipCounts = countTips(dated)
+  const datedDepths = computeDepths(dated)
 
   // Each synthesis node's tips that the dated tree has, counted, and the
   // dated tree's common ancestor of them
@@ -62,7 +51,12 @@ export const nameSynthesisClades = (
       ancestors[parent] =
         ancestors[parent] === -1
           ? ancestors[node]!
-          : findCommonAncestor(ancestors[parent]!, ancestors[node]!)
+          : findCommonAncestor(
+              dated,
+              datedDepths,
+              ancestors[parent]!,
+              ancestors[node]!,
+            )
     }
   }
 
@@ -84,25 +78,4 @@ export const nameSynthesisClades = (
     }
   }
   return intruders
-}
-
-const findParents = (tree: DatedTree): Uint8Array => {
-  const hasChildren = new Uint8Array(tree.parents.length)
-  for (let node = 1; node < tree.parents.length; node++) {
-    hasChildren[tree.parents[node]!] = 1
-  }
-  return hasChildren
-}
-
-const countTips = (tree: DatedTree, hasChildren: Uint8Array): Uint32Array => {
-  const counts = new Uint32Array(tree.parents.length)
-  for (let node = tree.parents.length - 1; node >= 0; node--) {
-    if (!hasChildren[node]) {
-      counts[node] = 1
-    }
-    if (node > 0) {
-      counts[tree.parents[node]!]! += counts[node]!
-    }
-  }
-  return counts
 }

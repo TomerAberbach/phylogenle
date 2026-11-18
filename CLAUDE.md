@@ -17,10 +17,10 @@ phylogenle
 ├── server.ts   # Express entry point: middleware order, then Vite in development or the build in production
 ├── server/     # Express middleware: security headers, cross-origin checks, rate limits, request logs. Has its own CLAUDE.md
 ├── app/        # The React Router app. Has its own CLAUDE.md
-├── scripts/    # The data pipeline, which turns the dated tree and Wikidata names into the game's data
-├── data/       # Pipeline output. raw/ holds downloads and work/ holds intermediate files, both gitignored
+├── scripts/    # The data pipeline, which turns the dated tree and Wikidata names into the game's data. Has its own CLAUDE.md
+├── data/       # Pipeline output. Only verdicts.json and game/game.json are committed
 ├── test/       # Shared test helpers
-└── e2e/        # Playwright tests against the production build
+└── e2e/        # Playwright tests against the production build, which serves e2e/fixtures/game.json. Its only Answer is owls
 ```
 
 ## Development
@@ -31,8 +31,6 @@ pnpm check
 
 pnpm dev        # Start the app on http://localhost:3000
 pnpm start      # Serve the build
-pnpm typecheck  # Generate route types, then run tsc
-pnpm knip       # Find unused files, dependencies, and exports
 
 # Run one test file
 pnpm test --run server/security.test.ts
@@ -50,14 +48,15 @@ never hydrates.
 `pnpm dev` runs Node with `--conditions=development`, so Node and Vite load the
 same copy of `react-router`.
 
-The server reads `PORT` and `APP_URL`, which defaults to
-`http://localhost:3000`. `fly.toml` sets the deployed `APP_URL`.
+The server reads `PORT`, `APP_URL`, which defaults to `http://localhost:3000`,
+and `GAME_DATA_PATH`, which defaults to `data/game/game.json`. `fly.toml` sets
+the deployed `APP_URL`. The app needs `data/game/game.json`, which
+`pnpm data:game` builds.
 
 ## Data pipeline
 
 Run the steps in order. Each caches its output in `data/raw/` or `data/work/`,
-both gitignored, and skips work it has done. `data/verdicts.json` and
-`data/game/game.json` are committed.
+both gitignored, and skips work it has done.
 
 ```sh
 pnpm data:download    # The dated tree, the synthesis tree, and its broken taxa
@@ -71,25 +70,20 @@ pnpm data:game        # The game's data from the accepted Verdicts
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
   Credit it on the about page
-- Load the tree with `loadDatedTree` in `scripts/load-tree.ts`, never by parsing
-  the file alone. The dated tree lost the labels of some clades, such as
-  Carnivora, and has none for taxa the synthesis found non-monophyletic. The
-  loader names both at the common ancestor of their tips, and reports how many
-  intruders each such node holds
-- Named nodes have Open Tree Taxonomy IDs, which Wikidata stores as P9157.
-  Unnamed splits matter too, because a **Split age** is often an unnamed node's
-  age. Keep them with `induceSubtree` in `scripts/dated-tree.ts`
-- Where Open Tree has a polytomy, the dated tree resolved it at random, and the
-  resolving nodes' ages are interpolated
-- Popularity is Wikidata's sitelink count. Wikipedia's pageviews API throttles
-  clients without an account too much to fetch views for every taxon
+- Review the diff of `data/verdicts.json` before building the game. Its names
+  come from Wikidata, which anyone can edit
+- `pnpm data:game` keeps the previous Answer schedule's order and appends new
+  Answers, so Puzzles already played keep their Answers. Dropping an Answer from
+  the pool moves every later Puzzle's Answer
 
 ## Game rules
 
-- Compute every **Split age** on the **Dated tree**. The **Guess pool** only
-  decides which nodes a player may name
-- Keep the **Answer** on the server. The client receives the chronogram with the
-  answer hidden
+- Compute every **Split age** on the **Game tree**, which keeps every **Split**
+  between two **Clades** of the **Guess pool**
+- Keep the **Answer** on the server. The client receives the **Chronogram** with
+  the **Answer** hidden, in an order that depends only on the **Guesses**
+- Keep each **Puzzle** before the newest date anywhere on Earth hidden, and keep
+  the Answer schedule's seed out of anything public
 - Show only what the player guessed. The chronogram never names a split or shows
   a clade the player didn't guess
 

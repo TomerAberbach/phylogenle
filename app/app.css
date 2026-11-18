@@ -7,7 +7,7 @@
 
 /* Text colors pass WCAG AA on white and on `paper` */
 @theme {
-  /* Only these fonts and colors exist, so Tailwind's defaults can't creep in */
+  /* Clears Tailwind's default fonts and colors, so only these exist */
   --font-*: initial;
   --color-*: initial;
 
@@ -22,7 +22,7 @@
   --color-accent: #c2410c;
   --color-accent-soft: #fff7ed;
 
-  /* Closeness of a guess's split to today's clade, from distant to close.
+  /* Closeness of a Miss's Split age, from distant to close.
      Each step is darker than the last, so they differ without hue. Ink text
      passes on closeness-0 to closeness-3, and white text on closeness-4 */
   --color-closeness-0: #eeece8;
@@ -31,7 +31,7 @@
   --color-closeness-3: #f29545;
   --color-closeness-4: #c2410c;
 
-  /* Alternate geological columns behind the chronogram. Only for decoration */
+  /* Alternate Columns behind the Chronogram, for decoration only */
   --color-era: #f1efea;
   --color-era-alt: #eae7e0;
 }
