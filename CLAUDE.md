@@ -60,7 +60,7 @@ message naming the missing variable.
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
   Credit it on the about page
-- Named nodes carry Open Tree Taxonomy IDs, which Wikidata stores as P9157.
+- Named nodes have Open Tree Taxonomy IDs, which Wikidata stores as P9157.
   Unnamed splits matter too, because a **Split age** is often an unnamed node's
   age. Keep them with `induceSubtree` in `scripts/dated-tree.ts`
 - Where Open Tree has a polytomy, the dated tree resolved it at random, and the

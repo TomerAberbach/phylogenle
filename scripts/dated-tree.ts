@@ -10,9 +10,14 @@ export type DatedTree = {
   names: string[]
 }
 
-// Matches the labels of named nodes, such as `Homo_sapiens_ott770315`.
-// Unnamed nodes have labels such as `mrcaott1ott2`, `mrcapoly`, and `mrcaimp`
-const NAMED_LABEL = /^(?<name>.+)_ott(?<ott>\d+)$/u
+// Matches the labels of named nodes, such as `Homo sapiens ott770315`, read
+// from `Homo_sapiens_ott770315`. Unnamed nodes have labels such as
+// `mrcaott1ott2`, `mrcapoly`, and `mrcaimp`
+const NAMED_LABEL = /^(?<name>.+)[ _]ott(?<ott>\d+)$/u
+
+// Ages are rounded to this many millions of years. The file rounds each branch
+// length, and the error summed from root to tip reaches about 0.001
+const AGE_PRECISION = 0.01
 
 const LABEL_END = new Set([`,`, `(`, `)`, `:`, `;`])
 
@@ -46,7 +51,15 @@ export const parseDatedTree = (newick: string): DatedTree => {
         if (current === -1) {
           addNode()
         }
-        current = char === `)` ? open.pop()! : -1
+        if (char === `)`) {
+          const closed = open.pop()
+          if (closed === undefined) {
+            throw new Error(`Unmatched ) at ${index}`)
+          }
+          current = closed
+        } else {
+          current = -1
+        }
         index++
 
         break
@@ -55,7 +68,11 @@ export const parseDatedTree = (newick: string): DatedTree => {
           current = addNode()
         }
         const end = findLabelEnd(newick, index + 1)
-        lengths[current] = Number(newick.slice(index + 1, end))
+        const length = Number(newick.slice(index + 1, end))
+        if (!Number.isFinite(length)) {
+          throw new SyntaxError(`Invalid branch length at ${index}`)
+        }
+        lengths[current] = length
         index = end
 
         break
@@ -74,6 +91,9 @@ export const parseDatedTree = (newick: string): DatedTree => {
     }
   }
 
+  if (open.length > 0) {
+    throw new Error(`${open.length} unclosed (`)
+  }
   return toDatedTree(parents, lengths, labels)
 }
 
@@ -85,12 +105,12 @@ const findLabelEnd = (newick: string, start: number): number => {
   return end
 }
 
-// Reads a plain label or a quoted one, in which a doubled quote stands for a
-// quote
+// Reads a plain label, in which underscores stand for spaces, or a quoted one,
+// in which underscores are literal and a doubled quote stands for a quote
 const readLabel = (newick: string, start: number): [string, number] => {
   if (newick[start] !== `'`) {
     const end = findLabelEnd(newick, start)
-    return [newick.slice(start, end).trim(), end]
+    return [newick.slice(start, end).trim().replaceAll(`_`, ` `), end]
   }
   let label = ``
   let index = start + 1
@@ -126,13 +146,14 @@ const toDatedTree = (
       return ``
     }
     otts[node] = Number(match.groups.ott)
-    // Newick uses underscores for spaces
-    return match.groups.name!.replaceAll(`_`, ` `)
+    return match.groups.name!
   })
 
   return {
     parents: Int32Array.from(parents),
-    ages: depths.map(depth => maxDepth - depth),
+    ages: depths.map(
+      depth => Math.round((maxDepth - depth) / AGE_PRECISION) * AGE_PRECISION,
+    ),
     otts,
     names,
   }
@@ -146,10 +167,13 @@ export const induceSubtree = (
   keep: (node: number) => boolean,
 ): DatedTree => {
   const size = tree.parents.length
+  const isKept = Uint8Array.from({ length: size }, (_, node) =>
+    keep(node) ? 1 : 0,
+  )
   // How many of each node's children have a kept node at or below them
   const keptBranches = new Uint32Array(size)
   for (let node = size - 1; node >= 0; node--) {
-    if (keep(node) || keptBranches[node]! > 0) {
+    if (isKept[node] || keptBranches[node]! > 0) {
       const parent = tree.parents[node]!
       if (parent !== -1) {
         keptBranches[parent]!++
@@ -157,8 +181,6 @@ export const induceSubtree = (
     }
   }
 
-  // The index of each retained node in the subtree, and -1 for the rest
-  const newIndex = new Int32Array(size).fill(-1)
   // The nearest retained ancestor-or-self of each node, as a subtree index
   const nearest = new Int32Array(size).fill(-1)
   const kept: number[] = []
@@ -166,11 +188,10 @@ export const induceSubtree = (
   for (let node = 0; node < size; node++) {
     const parent = tree.parents[node]!
     const inherited = parent === -1 ? -1 : nearest[parent]!
-    if (keep(node) || keptBranches[node]! >= 2) {
-      newIndex[node] = kept.length
+    if (isKept[node] || keptBranches[node]! >= 2) {
+      nearest[node] = kept.length
       kept.push(node)
       parents.push(inherited)
-      nearest[node] = newIndex[node]!
     } else {
       nearest[node] = inherited
     }

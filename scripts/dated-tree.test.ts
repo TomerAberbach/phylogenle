@@ -22,6 +22,25 @@ test(`an extinct tip is as old as the time since it ended`, () => {
   expect([...tree.ages]).toStrictEqual([10, 0, 6])
 })
 
+test(`a living tip is age 0 despite rounding in its branch lengths`, () => {
+  const tree = parseDatedTree(
+    `((A_ott1:0.1,B_ott2:0.1)C_ott3:0.2,D_ott4:0.3000001)R_ott5;`,
+  )
+
+  expect([...tree.ages]).toStrictEqual([0.3, 0.1, 0, 0, 0])
+})
+
+test.each([
+  { newick: `(A_ott1:1))B_ott2;`, error: `Unmatched ) at 10` },
+  { newick: `((A_ott1:1,B_ott2:1)C_ott3;`, error: `1 unclosed (` },
+  {
+    newick: `(A_ott1:1x,B_ott2:1)R_ott3;`,
+    error: `Invalid branch length at 7`,
+  },
+])(`parsing $newick fails with "$error"`, ({ newick, error }) => {
+  expect(() => parseDatedTree(newick)).toThrow(error)
+})
+
 test(`each node's parent comes before it`, () => {
   const tree = parseDatedTree(HOMININAE)
 
@@ -33,7 +52,8 @@ test.each([
   { label: `mrcaott1ott2`, name: ``, ott: 0 },
   { label: `mrcapoly`, name: ``, ott: 0 },
   { label: `mrcaimp`, name: ``, ott: 0 },
-  { label: `'Homo_sapiens_ott770315'`, name: `Homo sapiens`, ott: 770_315 },
+  { label: `'Homo sapiens_ott770315'`, name: `Homo sapiens`, ott: 770_315 },
+  { label: `'Snake_eater_ott7'`, name: `Snake_eater`, ott: 7 },
   { label: ``, name: ``, ott: 0 },
 ])(
   `a node labeled "$label" has name "$name" and ID $ott`,
@@ -47,7 +67,7 @@ test.each([
 
 test(`a quoted label keeps its doubled quotes as one quote`, () => {
   const tree = parseDatedTree(
-    `('Bird''s_nest_fern_ott5':1,Other_ott9:1)Root_ott8;`,
+    `('Bird''s nest fern_ott5':1,Other_ott9:1)Root_ott8;`,
   )
 
   expect(tree.names[1]).toBe(`Bird's nest fern`)
