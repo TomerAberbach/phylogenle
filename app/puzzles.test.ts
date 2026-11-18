@@ -1,0 +1,18 @@
+import { expect, test } from 'vitest'
+import { newestPuzzleNumber, puzzleNumberForDate } from './puzzles.ts'
+
+test.each([
+  { date: { year: 2026, month: 11, day: 18 }, number: 1 },
+  { date: { year: 2026, month: 11, day: 19 }, number: 2 },
+  { date: { year: 2027, month: 1, day: 1 }, number: 45 },
+])(`the Puzzle for $date is number $number`, ({ date, number }) => {
+  expect(puzzleNumberForDate(date)).toBe(number)
+})
+
+test(`the newest Puzzle is the next day's once it's that day 14 hours ahead`, () => {
+  const beforeKiribatiMidnight = new Date(`2026-11-18T09:59:00Z`)
+  const afterKiribatiMidnight = new Date(`2026-11-18T10:01:00Z`)
+
+  expect(newestPuzzleNumber(beforeKiribatiMidnight)).toBe(1)
+  expect(newestPuzzleNumber(afterKiribatiMidnight)).toBe(2)
+})

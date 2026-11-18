@@ -8,3 +8,5 @@ build
 .vitest
 test-results
 playwright-report
+data/raw
+data/work

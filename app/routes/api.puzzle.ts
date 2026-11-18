@@ -1,0 +1,26 @@
+import type { Route } from './+types/api.puzzle.ts'
+import { loadGame } from '~/game.server.ts'
+import { newestPuzzleNumber } from '~/puzzles.ts'
+
+// More than any player makes, so a request can't make the server place an
+// unbounded number of Guesses
+const MAX_GUESSES = 500
+
+// Places a Puzzle's Guesses, listed by OTT in `?guesses=1,2,3`. A Puzzle
+// later than anyone's today isn't served, so its Answer stays hidden
+export const loader = ({ params, request }: Route.LoaderArgs): Response => {
+  const puzzle = Number(params.puzzle)
+  if (
+    !Number.isSafeInteger(puzzle) ||
+    puzzle < 1 ||
+    puzzle > newestPuzzleNumber(new Date())
+  ) {
+    return new Response(null, { status: 404 })
+  }
+  const guesses = (new URL(request.url).searchParams.get(`guesses`) ?? ``)
+    .split(`,`)
+    .slice(0, MAX_GUESSES)
+    .map(Number)
+    .filter(ott => Number.isSafeInteger(ott) && ott > 0)
+  return Response.json(loadGame().viewPuzzle(puzzle, guesses))
+}

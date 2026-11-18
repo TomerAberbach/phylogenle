@@ -30,7 +30,13 @@ export const setContentSecurityPolicy = ({
       connectSrc: [`'self'`, ...(isDevelopment ? [`ws:`] : [])],
       formAction: [`'self'`],
       frameAncestors: [`'none'`],
-      imgSrc: [`'self'`, `data:`],
+      // The solved Puzzle's photo, which Commons redirects to its upload host
+      imgSrc: [
+        `'self'`,
+        `data:`,
+        `https://commons.wikimedia.org`,
+        `https://upload.wikimedia.org`,
+      ],
       objectSrc: [`'none'`],
       scriptSrc: [`'self'`, (_req, res) => `'nonce-${readNonce(res)}'`],
       // Vite injects styles inline in development. The hash allows the

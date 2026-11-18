@@ -18,6 +18,10 @@ export default defineConfig({
     command: `NODE_ENV=production node server.ts`,
     gracefulShutdown: { signal: `SIGTERM`, timeout: 5000 },
     url: BASE_URL,
-    env: { PORT: String(PORT), APP_URL: BASE_URL },
+    env: {
+      PORT: String(PORT),
+      APP_URL: BASE_URL,
+      GAME_DATA_PATH: `e2e/fixtures/game.json`,
+    },
   },
 })

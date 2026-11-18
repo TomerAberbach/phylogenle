@@ -1,0 +1,63 @@
+{
+ "tree": {
+  "parents": [
+   -1,
+   0,
+   1,
+   2,
+   3,
+   3,
+   2,
+   1,
+   0
+  ],
+  "ages": [
+   1500,
+   250,
+   64,
+   62,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "otts": [
+   9,
+   7,
+   0,
+   0,
+   1,
+   2,
+   4,
+   6,
+   8
+  ],
+  "names": [
+   "Eukaryotes",
+   "Archosaurs",
+   "",
+   "",
+   "Owls",
+   "Eagles",
+   "Parrots",
+   "Crocodiles",
+   "Flowering plants"
+  ]
+ },
+ "aliases": [
+  [
+   1,
+   [
+    "Owl",
+    "Strigiformes"
+   ]
+  ]
+ ],
+ "answers": [
+  {
+   "ott": 1,
+   "image": ""
+  }
+ ]
+}
