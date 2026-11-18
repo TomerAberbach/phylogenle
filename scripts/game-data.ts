@@ -1,5 +1,6 @@
 import type { GameData } from '../app/game.ts'
 import { shuffle } from '../app/shuffle.ts'
+import { indexNodesByOtt } from '../app/tree.ts'
 import type { Candidate } from './candidates.ts'
 import { induceSubtree } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
@@ -27,10 +28,10 @@ export const buildGameData = ({
   // The OTTs of the previous game data's Answers, in Puzzle order
   previousSchedule?: number[]
 }): GameData => {
-  const accepted = new Map(
-    verdicts
-      .filter((verdict): verdict is AcceptedVerdict => verdict.accept)
-      .map(verdict => [verdict.ott, verdict]),
+  const accepted = dropNestedNamesakes(
+    tree,
+    verdicts.filter((verdict): verdict is AcceptedVerdict => verdict.accept),
+    new Map(candidates.map(({ ott, sitelinks }) => [ott, sitelinks])),
   )
   const subtree = induceSubtree(tree, node => accepted.has(tree.otts[node]!))
   const displayNames = disambiguate(
@@ -55,6 +56,57 @@ export const buildGameData = ({
       previousSchedule,
     ).map(ott => ({ ott, image: imagesByOtt.get(ott) ?? `` })),
   }
+}
+
+// Keeps one of each set of Clades that share a display name where one contains
+// another, such as Celery for both the species and its genus: the best known.
+// Namesakes apart in the tree, such as two unrelated robins, stay
+const dropNestedNamesakes = (
+  tree: DatedTree,
+  verdicts: AcceptedVerdict[],
+  sitelinks: ReadonlyMap<number, number>,
+): Map<number, AcceptedVerdict> => {
+  const nodesByOtt = indexNodesByOtt(tree.otts)
+  const contains = (ancestorOtt: number, ott: number): boolean => {
+    const ancestor = nodesByOtt.get(ancestorOtt)
+    for (
+      let node = nodesByOtt.get(ott) ?? -1;
+      node !== -1;
+      node = tree.parents[node]!
+    ) {
+      if (node === ancestor) {
+        return true
+      }
+    }
+    return false
+  }
+  const dropped = new Set<number>()
+  for (const namesakes of Map.groupBy(verdicts, ({ displayName }) =>
+    displayName.toLowerCase(),
+  ).values()) {
+    const ranked = namesakes.toSorted(
+      (first, second) =>
+        (sitelinks.get(second.ott) ?? 0) - (sitelinks.get(first.ott) ?? 0),
+    )
+    for (const [index, verdict] of ranked.entries()) {
+      const isNestedInKept = ranked
+        .slice(0, index)
+        .some(
+          kept =>
+            !dropped.has(kept.ott) &&
+            (contains(kept.ott, verdict.ott) ||
+              contains(verdict.ott, kept.ott)),
+        )
+      if (isNestedInKept) {
+        dropped.add(verdict.ott)
+      }
+    }
+  }
+  return new Map(
+    verdicts
+      .filter(({ ott }) => !dropped.has(ott))
+      .map(verdict => [verdict.ott, verdict]),
+  )
 }
 
 const scheduleAnswers = (

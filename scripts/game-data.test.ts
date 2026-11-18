@@ -125,3 +125,32 @@ test(`the schedule keeps the previous answers in order and adds new ones after`,
   expect(schedule.slice(0, 2)).toStrictEqual([4, 1])
   expect(new Set(schedule.slice(2))).toStrictEqual(new Set([2, 3, 6]))
 })
+
+test(`of namesakes where one contains the other, only the best known stays`, () => {
+  const candidate = (ott: number, sitelinks: number) => ({
+    ott,
+    item: `Q${ott}`,
+    names: [],
+    taxonName: `Taxon ${ott}`,
+    rank: ``,
+    article: ``,
+    image: ``,
+    sitelinks,
+    age: 0,
+    species: 1,
+    lineage: [],
+    sharedNames: [],
+    intruders: 0,
+  })
+
+  const { tree } = buildGameData({
+    tree: TREE,
+    candidates: [candidate(3, 10), candidate(1, 20), candidate(4, 5)],
+    verdicts: [accept(3, `Owls`), accept(1, `Owls`), accept(4, `Owls`)],
+  })
+
+  expect(tree.names.filter(Boolean)).toStrictEqual([
+    `Owls (Taxon 1)`,
+    `Owls (Taxon 4)`,
+  ])
+})
