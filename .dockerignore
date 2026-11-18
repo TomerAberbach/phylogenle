@@ -6,6 +6,5 @@ node_modules
 build
 .react-router
 .vitest
-coverage
 test-results
 playwright-report

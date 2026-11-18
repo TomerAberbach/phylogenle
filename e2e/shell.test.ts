@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test'
-import { collectConsoleMessages } from './console.ts'
 
 test(`the health check reports the app as up`, async ({ request }) => {
   const response = await request.get(`/healthz`)
@@ -34,10 +33,6 @@ test(`pages set security headers`, async ({ request }) => {
 })
 
 test(`every script on the page has the policy's nonce`, async ({ page }) => {
-  const violations = collectConsoleMessages(page, message =>
-    message.text().includes(`Content Security Policy`),
-  )
-
   const response = await page.goto(`/`)
   const policy = response?.headers()[`content-security-policy`] ?? ``
   const nonce = /'nonce-(?<nonce>[^']+)'/u.exec(policy)?.groups?.nonce
@@ -47,6 +42,9 @@ test(`every script on the page has the policy's nonce`, async ({ page }) => {
 
   expect(nonce).toBeTruthy()
   expect(new Set(scriptNonces)).toStrictEqual(new Set([nonce]))
+  const violations = (await page.consoleMessages())
+    .map(message => message.text())
+    .filter(text => text.includes(`Content Security Policy`))
   expect(violations).toStrictEqual([])
 })
 

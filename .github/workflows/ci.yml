@@ -27,9 +27,8 @@ jobs:
         include:
           - name: Typecheck, lint, format, and knip
             script: check:static
-          - name: Unit and browser tests
+          - name: Unit tests
             script: check:test
-            browser: true
           - name: End-to-end tests
             script: test:e2e
             browser: true

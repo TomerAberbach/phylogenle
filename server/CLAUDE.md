@@ -8,7 +8,7 @@
   a React Aria upgrade fails `e2e/shell.test.ts` with a blocked inline style,
   update the hash from the error
 - Key what only HTTPS needs, such as HSTS, `upgrade-insecure-requests`, and
-  `trust proxy`, on `isServedOverHttps()` from `app/env.server.ts`. Keep
-  `isDevelopment()` for what Vite needs
+  `trust proxy`, on `IS_SERVED_OVER_HTTPS` from `env.ts`. Keep `IS_DEVELOPMENT`
+  for what Vite needs
 - Add request middleware after the `/healthz` route in `server.ts`, so Fly.io's
   health checks skip it

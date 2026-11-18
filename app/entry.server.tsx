@@ -34,10 +34,7 @@ const handleRequest = async (
     let shellRendered = false
     let statusCode = responseStatusCode
     // Abort after `streamTimeout` so rejected boundaries have time to flush
-    let timeoutId: ReturnType<typeof setTimeout> | undefined = setTimeout(
-      () => abort(),
-      streamTimeout + 1000,
-    )
+    const timeoutId = setTimeout(() => abort(), streamTimeout + 1000)
 
     const { pipe, abort } = renderToPipeableStream(
       <ServerRouter context={routerContext} url={request.url} nonce={nonce} />,
@@ -48,7 +45,6 @@ const handleRequest = async (
           const body = new PassThrough({
             final: callback => {
               clearTimeout(timeoutId)
-              timeoutId = undefined
               callback()
             },
           })

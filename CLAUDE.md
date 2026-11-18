@@ -51,9 +51,8 @@ never hydrates.
 `pnpm dev` runs Node with `--conditions=development`, so Node and Vite load the
 same copy of `react-router`.
 
-Copy `.env.example` to `.env` before running the app. Read variables with
-`requireEnv` from `app/env.server.ts`, which loads `.env` and fails with a
-message naming the missing variable.
+The server reads `PORT` and `APP_URL`, which defaults to
+`http://localhost:3000`. `fly.toml` sets the deployed `APP_URL`.
 
 ## Data pipeline
 
@@ -84,5 +83,4 @@ message naming the missing variable.
 
 ## Testing
 
-- `*.test.ts` files run in Node and `*.test.tsx` files run in Chromium, both
-  colocated with the code they test
+- `*.test.ts` files run in Node, colocated with the code they test

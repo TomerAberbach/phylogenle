@@ -4,10 +4,6 @@ description: Installs Chromium for Playwright. Run it after `setup`
 runs:
   using: composite
   steps:
-    - name: Copy the environment
-      shell: bash
-      run: cp .env.example .env
-
     - name: Get Playwright version
       id: playwright
       shell: bash

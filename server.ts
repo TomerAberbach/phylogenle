@@ -1,7 +1,7 @@
 import compression from 'compression'
 import express from 'express'
 import type { Express, RequestHandler } from 'express'
-import { isDevelopment, isServedOverHttps } from './app/env.server.ts'
+import { IS_DEVELOPMENT, IS_SERVED_OVER_HTTPS } from './server/env.ts'
 import { logRequests } from './server/logging.ts'
 import { limitRequestsPerIp } from './server/rate-limit.ts'
 import {
@@ -12,8 +12,6 @@ import {
 
 const PORT = Number.parseInt(process.env.PORT ?? `3000`, 10)
 const BUILD_PATH = `./build/server/index.js`
-const IS_DEVELOPMENT = isDevelopment()
-const IS_SERVED_OVER_HTTPS = isServedOverHttps()
 
 // Each serves its assets and returns the app's request handler
 const serveDevelopmentApp = async (
@@ -51,8 +49,7 @@ const serveProductionApp = async (server: Express): Promise<RequestHandler> => {
 
 const server = express()
 server.disable(`x-powered-by`)
-// The server listens over plain HTTP, so an HTTPS app URL means a proxy ends
-// TLS in front of it. Fly.io's proxy is the only hop
+// Fly.io's proxy is the only hop in front of the server
 if (IS_SERVED_OVER_HTTPS) {
   server.set(`trust proxy`, 1)
 }

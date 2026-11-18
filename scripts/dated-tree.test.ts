@@ -3,7 +3,7 @@ import { induceSubtree, parseDatedTree } from './dated-tree.ts'
 
 const HOMININAE = `((Homo_sapiens_ott1:6,Pan_ott2:6)Hominini_ott3:2,Gorilla_ott4:8)Homininae_ott5;`
 
-test(`a node's age is the time from it to the youngest tip`, () => {
+test(`a node's age is the time from it to the present`, () => {
   const tree = parseDatedTree(HOMININAE)
 
   expect(tree.names).toStrictEqual([
@@ -16,18 +16,11 @@ test(`a node's age is the time from it to the youngest tip`, () => {
   expect([...tree.ages]).toStrictEqual([8, 6, 0, 0, 0])
 })
 
-test(`an extinct tip is as old as the time since it ended`, () => {
-  const tree = parseDatedTree(`(Dodo_ott1:10,Pigeon_ott2:4)Columbidae_ott3;`)
+test(`a node whose branches differ in length takes the age of the longest`, () => {
+  // Rounded branch lengths leave sister lineages slightly unequal
+  const tree = parseDatedTree(`(A_ott1:1,B_ott2:1.0000001)R_ott3;`)
 
-  expect([...tree.ages]).toStrictEqual([10, 0, 6])
-})
-
-test(`a living tip is age 0 despite rounding in its branch lengths`, () => {
-  const tree = parseDatedTree(
-    `((A_ott1:0.1,B_ott2:0.1)C_ott3:0.2,D_ott4:0.3000001)R_ott5;`,
-  )
-
-  expect([...tree.ages]).toStrictEqual([0.3, 0.1, 0, 0, 0])
+  expect([...tree.ages]).toStrictEqual([1.0000001, 0, 0])
 })
 
 test.each([

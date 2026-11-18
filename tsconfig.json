@@ -23,7 +23,7 @@
     "noEmit": true,
     // Runtime
     "lib": ["esnext", "dom", "dom.iterable"],
-    "types": ["node", "vite/client", "@vitest/browser-playwright"],
+    "types": ["node", "vite/client"],
     "jsx": "react-jsx",
     // React Router
     "rootDirs": [".", "./.react-router/types"],
