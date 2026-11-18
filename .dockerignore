@@ -1,0 +1,11 @@
+.env*
+!.env.example
+.git
+.jj
+node_modules
+build
+.react-router
+.vitest
+coverage
+test-results
+playwright-report

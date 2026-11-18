@@ -1,0 +1,48 @@
+@import '@fontsource/space-grotesk/latin-400.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import 'tailwindcss';
+
+/* Text colors pass WCAG AA on white and on `paper` */
+@theme {
+  /* Only these fonts and colors exist, so Tailwind's defaults can't creep in */
+  --font-*: initial;
+  --color-*: initial;
+
+  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-white: #ffffff;
+  --color-paper: #f7f6f2;
+  --color-ink: #1c1b19;
+  --color-muted: #57534e;
+  --color-line: #e7e5e4;
+  --color-accent: #c2410c;
+  --color-accent-soft: #fff7ed;
+
+  /* Closeness of a guess's split to today's clade, from distant to close.
+     Each step is darker than the last, so they differ without hue. Ink text
+     passes on closeness-0 to closeness-3, and white text on closeness-4 */
+  --color-closeness-0: #eeece8;
+  --color-closeness-1: #fde7cf;
+  --color-closeness-2: #fbc48e;
+  --color-closeness-3: #f29545;
+  --color-closeness-4: #c2410c;
+
+  /* Alternate geological columns behind the chronogram. Only for decoration */
+  --color-era: #f1efea;
+  --color-era-alt: #eae7e0;
+}
+
+@layer base {
+  html {
+    @apply bg-paper font-sans text-ink;
+  }
+
+  /* Color alone doesn't mark a link inside text, per WCAG 1.4.1 */
+  a {
+    @apply text-accent underline underline-offset-2;
+  }
+}

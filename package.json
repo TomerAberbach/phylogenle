@@ -1,0 +1,63 @@
+{
+  "name": "phylogenle",
+  "private": true,
+  "description": "A daily game: guess the clade from where your guesses split off the tree of life",
+  "type": "module",
+  "engines": {
+    "node": ">= 24.10"
+  },
+  "scripts": {
+    "dev": "NODE_ENV=development node --conditions=development server.ts",
+    "build": "react-router build",
+    "start": "NODE_ENV=production node server.ts",
+    "format:base": "prettier --cache --write",
+    "format": "pnpm format:base .",
+    "format:check": "prettier --cache --check .",
+    "lint:base": "eslint --cache --cache-location node_modules/.cache/eslint/ --fix",
+    "lint": "pnpm lint:base .",
+    "typecheck": "react-router typegen && tsc --noEmit",
+    "knip": "knip",
+    "test": "vitest",
+    "test:e2e": "pnpm build && playwright test",
+    "check": "npm-run-all -c -l -p check:static check:test -s test:e2e",
+    "check:static": "npm-run-all -c -l -p typecheck \"lint --no-fix\" format:check knip",
+    "check:test": "vitest --run"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "@react-router/express": "^8.4.0",
+    "@react-router/node": "^8.4.0",
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.1",
+    "helmet": "^8.3.0",
+    "isbot": "^5.2.2",
+    "react": "^19.3.0",
+    "react-aria-components": "^1.22.1",
+    "react-dom": "^19.3.0",
+    "react-router": "^8.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "@react-router/dev": "^8.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@tomer/eslint-config": "^6.0.0",
+    "@tomer/prettier-config": "^5.0.0",
+    "@types/compression": "^1.8.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/browser-playwright": "^5.0.3",
+    "eslint": "^10.12.0",
+    "knip": "^6.41.0",
+    "npm-run-all2": "^9.0.3",
+    "playwright": "^1.64.0",
+    "prettier": "^3.9.10",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.3"
+  }
+}
