@@ -5,7 +5,8 @@ import type { DatedTree } from './dated-tree.ts'
 // Wikipedia, waiting for a Verdict
 export type Candidate = {
   ott: number
-  // The Wikidata item, such as `Q140`
+  // The Wikidata item, such as `Q140`, or an empty string for a node with only
+  // a suggested name
   item: string
   // English common names, from Wikidata's common names, its label, and the
   // English Wikipedia article's title, without the scientific name
@@ -48,6 +49,7 @@ export const buildCandidates = ({
   commonNames,
   taxa,
   sitelinks,
+  suggestedNames = [],
 }: {
   tree: DatedTree
   intruders: ReadonlyMap<number, number>
@@ -56,13 +58,25 @@ export const buildCandidates = ({
   taxa: WikidataTaxon[]
   // By Wikidata item
   sitelinks: ReadonlyMap<string, number>
+  // Names Claude suggested for nodes, which come after Wikidata's. A node with
+  // one and no Wikidata item is a Candidate without an item
+  suggestedNames?: { ott: number; name: string }[]
 }): Candidate[] => {
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const speciesCounts = countTips(tree)
   const namesByItem = Map.groupBy(commonNames, ({ item }) => item)
+  const suggestedByOtt = Map.groupBy(suggestedNames, ({ ott }) => ott)
+  const ottsWithItems = new Set(taxa.map(({ ott }) => ott))
+  const itemlessTaxa = suggestedByOtt
+    .keys()
+    .filter(ott => !ottsWithItems.has(ott))
+    .map(ott => ({ taxon: itemlessTaxon(ott), items: [] }))
 
   const candidates: Candidate[] = []
-  for (const taxon of pickTaxonPerOtt(taxa, sitelinks)) {
+  for (const { taxon, items } of [
+    ...mergeTaxaByOtt(taxa, sitelinks),
+    ...itemlessTaxa,
+  ]) {
     const node = nodesByOtt.get(taxon.ott)
     if (node === undefined) {
       continue
@@ -70,9 +84,12 @@ export const buildCandidates = ({
     const taxonName = taxon.taxonName || tree.names[node]!
     const names = distinctNames(
       [
-        ...(namesByItem.get(taxon.item) ?? []).map(({ name }) => name),
-        taxon.label,
-        readArticleName(taxon.article),
+        ...items.flatMap(item => [
+          ...(namesByItem.get(item.item) ?? []).map(({ name }) => name),
+          item.label,
+          readArticleName(item.article),
+        ]),
+        ...(suggestedByOtt.get(taxon.ott) ?? []).map(({ name }) => name),
       ],
       taxonName,
     )
@@ -106,26 +123,57 @@ export const buildCandidates = ({
 }
 
 // Wikidata can list a property more than once, so a taxon can span rows, and
-// two items can share an OTT. Each OTT keeps its best-known item, filling in
-// properties from that item's other rows
-const pickTaxonPerOtt = (
+// several items can share an OTT, such as a taxon and the item for its common
+// name. Each OTT takes its best-known item's properties, filling in the rest
+// from its other items, and lists its items best known first
+const mergeTaxaByOtt = (
   taxa: WikidataTaxon[],
   sitelinks: ReadonlyMap<string, number>,
-): Iterable<WikidataTaxon> => {
+): Iterable<{ taxon: WikidataTaxon; items: WikidataTaxon[] }> => {
   const links = ({ item }: WikidataTaxon) => sitelinks.get(item) ?? 0
-  const taxaByOtt = new Map<number, WikidataTaxon>()
-  for (const taxon of taxa) {
-    const kept = taxaByOtt.get(taxon.ott)
-    if (kept?.item === taxon.item) {
-      kept.taxonName ||= taxon.taxonName
-      kept.rank ||= taxon.rank
-      kept.article ||= taxon.article
-      kept.image ||= taxon.image
-    } else if (!kept || links(taxon) > links(kept)) {
-      taxaByOtt.set(taxon.ott, { ...taxon })
+  const itemsByOtt = new Map<number, Map<string, WikidataTaxon>>()
+  for (const row of taxa) {
+    const items = itemsByOtt.get(row.ott) ?? new Map<string, WikidataTaxon>()
+    itemsByOtt.set(row.ott, items)
+    const item = items.get(row.item)
+    if (item) {
+      fillTaxon(item, row)
+    } else {
+      items.set(row.item, { ...row })
     }
   }
-  return taxaByOtt.values()
+  return itemsByOtt.values().map(itemsOfOtt => {
+    const items = itemsOfOtt
+      .values()
+      .toArray()
+      .sort(
+        (first, second) =>
+          links(second) - links(first) || first.item.localeCompare(second.item),
+      )
+    const taxon = { ...items[0]! }
+    for (const item of items.slice(1)) {
+      fillTaxon(taxon, item)
+    }
+    return { taxon, items }
+  })
+}
+
+const itemlessTaxon = (ott: number): WikidataTaxon => ({
+  item: ``,
+  ott,
+  label: ``,
+  taxonName: ``,
+  rank: ``,
+  article: ``,
+  image: ``,
+})
+
+const fillTaxon = (taxon: WikidataTaxon, other: WikidataTaxon): void => {
+  taxon.label ||= other.label
+  taxon.taxonName ||= other.taxonName
+  taxon.rank ||= other.rank
+  taxon.article ||= other.article
+  taxon.image ||= other.image
 }
 
 // Lists, on each Candidate, the other Candidates that share one of its names

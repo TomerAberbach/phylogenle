@@ -18,7 +18,7 @@ phylogenle
 ├── server/     # Express middleware: security headers, cross-origin checks, rate limits, request logs. Has its own CLAUDE.md
 ├── app/        # The React Router app. Has its own CLAUDE.md
 ├── scripts/    # The data pipeline, which turns the dated tree and Wikidata names into the game's data. Has its own CLAUDE.md
-├── data/       # Pipeline output. Only verdicts.json and game/game.json are committed
+├── data/       # Pipeline output. Only verdicts.json, suggested-names.json, and game/game.json are committed
 ├── test/       # Shared test helpers
 └── e2e/        # Playwright tests against the production build, which serves e2e/fixtures/game.json. Its only Answer is owls
 ```
@@ -59,19 +59,27 @@ Run the steps in order. Each caches its output in `data/raw/` or `data/work/`,
 both gitignored, and skips work it has done.
 
 ```sh
-pnpm data:download    # The dated tree, the synthesis tree, and its broken taxa
-pnpm data:wikidata    # Common names and details of taxa, fetching only new ones
+pnpm data:download    # The dated tree, the synthesis tree, its broken taxa, and the taxonomy
+pnpm data:wikidata    # Names and details of taxa, and links to items that lack an OTT, fetching only new ones
 pnpm data:sitelinks   # How many Wikimedia sites cover each taxon
 pnpm data:candidates  # Candidates, best known first
 pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes a count
 pnpm data:game        # The game's data from the accepted Verdicts
+pnpm data:gaps        # Suggested names for well-known groups the game lacks
+pnpm data:audit       # Corrections to accepted names
 ```
+
+After `data:gaps` suggests names, run `data:candidates`, `data:review`, and
+`data:game` again. After `data:audit`, run `data:game` again.
 
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
   Credit it on the about page
-- Review the diff of `data/verdicts.json` before building the game. Its names
-  come from Wikidata, which anyone can edit
+- Review the diffs of `data/verdicts.json` and `data/suggested-names.json`
+  before building the game. Their names come from Wikidata, which anyone can
+  edit, and from Claude
+- A Verdict records the names it judged, and `data:review` reviews a Candidate
+  again when its names change
 - `pnpm data:game` keeps the previous Answer schedule's order and appends new
   Answers, so Puzzles already played keep their Answers. Dropping an Answer from
   the pool moves every later Puzzle's Answer

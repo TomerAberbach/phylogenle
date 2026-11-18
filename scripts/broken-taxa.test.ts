@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { readBrokenTaxa } from './broken-taxa.ts'
 
-test(`each broken taxon reads as its split and how many taxa intrude`, async () => {
+test(`each broken taxon with a split reads as its OTT`, async () => {
   const path = join(await mkdtemp(join(tmpdir(), `broken-taxa-`)), `b.json`)
   writeFileSync(
     path,
@@ -34,8 +34,5 @@ test(`each broken taxon reads as its split and how many taxa intrude`, async () 
 
   const taxa = await readBrokenTaxa(path)
 
-  expect(taxa).toStrictEqual([
-    { ott: 1_000_109, split: `mrcaott127113ott323576`, intruders: 2 },
-    { ott: 1_000_160, split: `mrcaott14798ott46749`, intruders: 0 },
-  ])
+  expect(taxa).toStrictEqual([1_000_109, 1_000_160])
 })

@@ -27,7 +27,9 @@
     "data:sitelinks": "node scripts/fetch-sitelinks.ts",
     "data:candidates": "node scripts/build-candidates.ts",
     "data:review": "node scripts/review-candidates.ts",
-    "data:game": "node scripts/build-game.ts"
+    "data:game": "node scripts/build-game.ts",
+    "data:gaps": "node scripts/find-gaps.ts",
+    "data:audit": "node scripts/audit-names.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

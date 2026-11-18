@@ -24,9 +24,17 @@ const About = () => (
         Many dates are estimates, so treat them as approximate
       </li>
       <li>
+        Groups the tree splits up, such as conifers, are placed using the{` `}
+        <a href='https://tree.opentreeoflife.org/about/taxonomy-version/ott3.7.3'>
+          Open Tree Taxonomy
+        </a>
+        , under CC0
+      </li>
+      <li>
         Common names, scientific names, and images come from{` `}
         <a href='https://www.wikidata.org/'>Wikidata</a>, under CC0, and how
-        well known each is from how many Wikipedias cover it
+        well known each is from how many Wikipedias cover it. Claude checked
+        which names fit each group and suggested names Wikidata lacks
       </li>
       <li>
         Photos come from{` `}

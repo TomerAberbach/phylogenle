@@ -3,7 +3,14 @@ import type { Candidate } from './candidates.ts'
 // The judgment on a Candidate, which data/verdicts.json records for review.
 // It accepts the Candidate when an English common name covers exactly its
 // clade, so players can guess it
-export type Verdict = { ott: number; taxonName: string; reason: string } & (
+export type Verdict = {
+  ott: number
+  taxonName: string
+  // The Candidate's names when it was reviewed, so a change to them calls for
+  // another review
+  names: string[]
+  reason: string
+} & (
   | {
       accept: true
       // The name players see, such as `Owls`
@@ -12,6 +19,8 @@ export type Verdict = { ott: number; taxonName: string; reason: string } & (
       aliases: string[]
       // Whether it's well known enough to be a Puzzle's Answer
       answer: boolean
+      // Whether an audit of the accepted names has checked it since its review
+      audited: boolean
     }
   | { accept: false }
 )
@@ -104,7 +113,7 @@ export const reviewCandidates = async (
   const verdictsByOtt = new Map(
     reply.verdicts.map(verdict => [verdict.ott, verdict]),
   )
-  return candidates.map(({ ott, taxonName }) => {
+  return candidates.map(({ ott, taxonName, names }) => {
     const verdict = verdictsByOtt.get(ott)
     if (!verdict) {
       throw new Error(`The reply has no verdict for OTT ${ott}`)
@@ -114,12 +123,14 @@ export const reviewCandidates = async (
       ? {
           ott,
           taxonName,
+          names,
           reason,
           accept: true,
           displayName: verdict.displayName.trim(),
           aliases: verdict.aliases,
           answer: verdict.answer,
+          audited: false,
         }
-      : { ott, taxonName, reason, accept: false }
+      : { ott, taxonName, names, reason, accept: false }
   })
 }

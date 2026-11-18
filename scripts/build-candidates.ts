@@ -1,8 +1,9 @@
-// Joins the dated tree, the Wikidata taxa, and their sitelinks into
-// data/work/candidates.json, best known first
+// Joins the dated tree, the Wikidata taxa, their sitelinks, and the suggested
+// names into data/work/candidates.json, best known first
 import { writeFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { buildCandidates } from './candidates.ts'
+import { readSuggestedNames } from './data-files.ts'
 import { loadDatedTree } from './load-tree.ts'
 import {
   CANDIDATES_PATH,
@@ -35,6 +36,7 @@ const candidates = buildCandidates({
   sitelinks: new Map(
     readTsv(SITELINKS_PATH).map(([item, count]) => [item!, Number(count)]),
   ),
+  suggestedNames: readSuggestedNames(),
 })
 
 await mkdir(WORK_DIRECTORY, { recursive: true })

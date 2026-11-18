@@ -1,14 +1,20 @@
 // Downloads the pipeline's sources into data/raw/, skipping any already there
+import { execFile } from 'node:child_process'
 import { createWriteStream, existsSync } from 'node:fs'
 import { mkdir, rename, rm } from 'node:fs/promises'
+import { basename } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import type { ReadableStream } from 'node:stream/web'
+import { promisify } from 'node:util'
 import {
   BROKEN_TAXA_PATH,
   DATED_TREE_PATH,
   RAW_DIRECTORY,
+  SYNONYMS_PATH,
   SYNTHESIS_TREE_PATH,
+  TAXONOMY_ARCHIVE_PATH,
+  TAXONOMY_PATH,
 } from './paths.ts'
 
 const SOURCES = [
@@ -29,6 +35,12 @@ const SOURCES = [
     // partly lost. CC0
     path: SYNTHESIS_TREE_PATH,
     url: `https://files.opentreeoflife.org/synthesis/opentree16.1/output/labelled_supertree/labelled_supertree_ottnames.tre`,
+  },
+  {
+    // The Open Tree Taxonomy the synthesis used, with each taxon's members and
+    // its IDs in other taxonomies. CC0
+    path: TAXONOMY_ARCHIVE_PATH,
+    url: `https://files.opentreeoflife.org/ott/ott3.7.3/ott3.7.3.tgz`,
   },
 ]
 
@@ -62,4 +74,18 @@ for (const { path, url } of SOURCES) {
   }
   await rename(partialPath, path)
   console.log(`Saved ${path}`)
+}
+
+for (const path of [TAXONOMY_PATH, SYNONYMS_PATH]) {
+  if (!existsSync(path)) {
+    console.log(`Extracting ${path}`)
+    await promisify(execFile)(`tar`, [
+      `-xzf`,
+      TAXONOMY_ARCHIVE_PATH,
+      `-C`,
+      RAW_DIRECTORY,
+      `--strip-components=1`,
+      `ott3.7.3/${basename(path)}`,
+    ])
+  }
 }

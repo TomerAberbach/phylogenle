@@ -14,10 +14,12 @@ const accept = (
 ): AcceptedVerdict => ({
   ott,
   taxonName: `Taxon ${ott}`,
+  names: [],
   accept: true,
   displayName,
   aliases: [],
   answer: false,
+  audited: true,
   reason: ``,
   ...fields,
 })
@@ -29,7 +31,7 @@ test(`the game tree keeps accepted clades and the splits between them`, () => {
     verdicts: [
       accept(3, `Owls`),
       accept(4, `Eagles`),
-      { ott: 6, taxonName: `Erithacus`, reason: ``, accept: false },
+      { ott: 6, taxonName: `Erithacus`, names: [], reason: ``, accept: false },
     ],
   })
 

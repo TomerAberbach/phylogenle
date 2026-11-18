@@ -27,3 +27,9 @@ test(`an unbound column reads as empty`, () => {
 
   expect(parseSparqlTsv(tsv)).toStrictEqual([[`Lion`, ``]])
 })
+
+test(`a response cut short within a row reads as undefined`, () => {
+  const tsv = `?item\t?name\n<http://www.wikidata.org/entity/Q140>\t"Lion"@en\n<http://www.wikidata.org/entity/Q14`
+
+  expect(parseSparqlTsv(tsv)).toBeUndefined()
+})

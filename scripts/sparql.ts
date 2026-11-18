@@ -5,7 +5,7 @@ const ENDPOINT = `https://query.wikidata.org/sparql`
 const ATTEMPTS = 3
 
 // Runs a query on the Wikidata Query Service and returns its rows, retrying
-// when the service is busy
+// when the service is busy or cuts its response short
 export const querySparql = async (query: string): Promise<string[][]> => {
   for (let attempt = 1; ; attempt++) {
     const response = await fetch(ENDPOINT, {
@@ -16,11 +16,16 @@ export const querySparql = async (query: string): Promise<string[][]> => {
       },
       body: new URLSearchParams({ query }),
     })
-    if (response.ok) {
-      return parseSparqlTsv(await response.text())
+    const text = await response.text()
+    const rows = response.ok ? parseSparqlTsv(text) : undefined
+    if (rows) {
+      return rows
     }
-    const message = `Wikidata responded with ${response.status}: ${(await response.text()).slice(0, 200)}`
-    const isBusy = response.status === 429 || response.status >= 500
+    const message = response.ok
+      ? `Wikidata cut its response short`
+      : `Wikidata responded with ${response.status}: ${text.slice(0, 200)}`
+    const isBusy =
+      response.ok || response.status === 429 || response.status >= 500
     if (!isBusy || attempt === ATTEMPTS) {
       throw new Error(message)
     }
@@ -29,9 +34,16 @@ export const querySparql = async (query: string): Promise<string[][]> => {
   }
 }
 
-// Reads the service's tab-separated results, without the header row
-export const parseSparqlTsv = (tsv: string): string[][] =>
-  parseTsv(tsv).map(row => row.map(readTerm))
+// Reads the service's tab-separated results, without the header row, or
+// undefined when a row lacks some of the header's columns, as in a response
+// cut short
+export const parseSparqlTsv = (tsv: string): string[][] | undefined => {
+  const columns = tsv.slice(0, tsv.indexOf(`\n`)).split(`\t`).length
+  const rows = parseTsv(tsv)
+  return rows.every(row => row.length === columns)
+    ? rows.map(row => row.map(readTerm))
+    : undefined
+}
 
 // Reads an IRI, such as `<http://www.wikidata.org/entity/Q140>`, as its last
 // path segment, decoded, and a literal, such as `"Lion"@en`, as its text

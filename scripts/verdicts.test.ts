@@ -3,10 +3,14 @@ import type { Candidate } from './candidates.ts'
 import { reviewCandidates } from './verdicts.ts'
 import type { Reviewer } from './verdicts.ts'
 
-const candidate = (ott: number, taxonName: string): Candidate => ({
+const candidate = (
+  ott: number,
+  taxonName: string,
+  names: string[] = [],
+): Candidate => ({
   ott,
   item: `Q${ott}`,
-  names: [],
+  names,
   taxonName,
   rank: ``,
   article: ``,
@@ -24,7 +28,7 @@ const replyWith =
   () =>
     Promise.resolve({ verdicts })
 
-test(`each candidate gets the reviewer's verdict, with its scientific name`, async () => {
+test(`each candidate gets the reviewer's verdict, with the names it judged`, async () => {
   const review = replyWith([
     {
       ott: 1,
@@ -37,7 +41,7 @@ test(`each candidate gets the reviewer's verdict, with its scientific name`, asy
   ])
 
   const verdicts = await reviewCandidates(
-    [candidate(1, `Strigiformes`)],
+    [candidate(1, `Strigiformes`, [`owl`])],
     review,
   )
 
@@ -45,10 +49,12 @@ test(`each candidate gets the reviewer's verdict, with its scientific name`, asy
     {
       ott: 1,
       taxonName: `Strigiformes`,
+      names: [`owl`],
       accept: true,
       displayName: `Owls`,
       aliases: [`owl`],
       answer: true,
+      audited: false,
       reason: `Owls are Strigiformes`,
     },
   ])
@@ -71,6 +77,7 @@ test(`a rejected candidate has no name and can't be an answer`, async () => {
   expect(verdict).toStrictEqual({
     ott: 2,
     taxonName: `Lacertilia`,
+    names: [],
     reason: `Lizards exclude snakes`,
     accept: false,
   })

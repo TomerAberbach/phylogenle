@@ -1,0 +1,78 @@
+import { execFile } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { promisify } from 'node:util'
+
+const ATTEMPTS = 3
+
+const runFile = promisify(execFile)
+
+// Sends a prompt to Claude through `claude -p` on the user's subscription,
+// with no tools, and returns its reply in the shape of the JSON schema
+export const askClaude = async (
+  prompt: string,
+  schema: object,
+): Promise<unknown> => {
+  // Without an API key in the environment, Claude Code uses the subscription
+  const { ANTHROPIC_API_KEY: _apiKey, ...env } = process.env
+  const { stdout } = await runFile(
+    `claude`,
+    [
+      `-p`,
+      prompt,
+      `--model`,
+      `sonnet`,
+      `--output-format`,
+      `json`,
+      `--json-schema`,
+      JSON.stringify(schema),
+      `--tools`,
+      ``,
+      `--system-prompt`,
+      `You review taxonomy data and reply only through the given schema.`,
+      `--setting-sources`,
+      ``,
+      `--no-session-persistence`,
+      `--strict-mcp-config`,
+    ],
+    // Outside the repository, so no project instructions load
+    { cwd: tmpdir(), env, maxBuffer: 64 * 1024 * 1024 },
+  )
+  const result = JSON.parse(stdout) as {
+    is_error: boolean
+    result: string
+    structured_output?: unknown
+  }
+  if (result.is_error || result.structured_output === undefined) {
+    throw new Error(`claude -p failed: ${result.result}`)
+  }
+  return result.structured_output
+}
+
+// Runs the task again when it throws, up to 3 attempts in all
+export const withRetries = async <T>(task: () => Promise<T>): Promise<T> => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await task()
+    } catch (error) {
+      if (attempt === ATTEMPTS) {
+        throw error
+      }
+      console.warn(`Retrying after: ${String(error)}`)
+    }
+  }
+}
+
+// Runs each task, this many at a time
+export const runConcurrently = async <T>(
+  items: T[],
+  concurrency: number,
+  run: (item: T) => Promise<void>,
+): Promise<void> => {
+  const queue = [...items]
+  const work = async (): Promise<void> => {
+    for (let item = queue.shift(); item !== undefined; item = queue.shift()) {
+      await run(item)
+    }
+  }
+  await Promise.all(Array.from({ length: concurrency }, work))
+}

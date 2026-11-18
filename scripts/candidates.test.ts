@@ -41,6 +41,58 @@ test(`a candidate gathers its names from common names, label, and article`, () =
   expect(owls?.names).toStrictEqual([`owls`, `Owl`])
 })
 
+test(`items sharing an OTT pool their names under the best-known item`, () => {
+  const [owls] = buildCandidates({
+    tree: TREE,
+    intruders: new Map(),
+    commonNames: [
+      { item: `Q1`, name: `Strigiformes owls` },
+      { item: `Q2`, name: `owls` },
+    ],
+    taxa: [
+      taxon({ item: `Q1`, ott: 3, taxonName: `Strigiformes` }),
+      taxon({ item: `Q2`, ott: 3, label: `owl`, article: `Owl` }),
+    ],
+    sitelinks: new Map([
+      [`Q1`, 5],
+      [`Q2`, 90],
+    ]),
+  })
+
+  expect(owls).toMatchObject({
+    item: `Q2`,
+    names: [`owls`, `owl`, `Strigiformes owls`],
+    taxonName: `Strigiformes`,
+    article: `Owl`,
+    sitelinks: 90,
+  })
+})
+
+test(`a suggested name follows Wikidata's, or makes a candidate of a node without an item`, () => {
+  const candidates = buildCandidates({
+    tree: TREE,
+    intruders: new Map(),
+    commonNames: [],
+    taxa: [taxon({ item: `Q1`, ott: 3, label: `Owl` })],
+    sitelinks: new Map(),
+    suggestedNames: [
+      { ott: 3, name: `Owls` },
+      { ott: 5, name: `Land birds` },
+    ],
+  })
+
+  expect(
+    candidates.map(({ item, taxonName, names }) => ({
+      item,
+      taxonName,
+      names,
+    })),
+  ).toStrictEqual([
+    { item: `Q1`, taxonName: `Strigiformes`, names: [`Owl`, `Owls`] },
+    { item: ``, taxonName: `Telluraves`, names: [`Land birds`] },
+  ])
+})
+
 test(`a candidate records its clade's age, size, and named ancestors`, () => {
   const [owls] = buildCandidates({
     tree: TREE,

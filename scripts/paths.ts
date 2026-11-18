@@ -11,6 +11,14 @@ export const WORK_DIRECTORY = join(DATA_DIRECTORY, `work`)
 export const DATED_TREE_PATH = join(RAW_DIRECTORY, `dated-tree.tre`)
 export const BROKEN_TAXA_PATH = join(RAW_DIRECTORY, `broken-taxa.json`)
 export const SYNTHESIS_TREE_PATH = join(RAW_DIRECTORY, `synthesis-tree.tre`)
+export const TAXONOMY_ARCHIVE_PATH = join(RAW_DIRECTORY, `taxonomy.tgz`)
+export const TAXONOMY_PATH = join(RAW_DIRECTORY, `taxonomy.tsv`)
+export const SYNONYMS_PATH = join(RAW_DIRECTORY, `synonyms.tsv`)
+// The OTTs of tips whose Wikidata items have an English Wikipedia article
+export const WIKIDATA_ARTICLE_OTTS_PATH = join(
+  RAW_DIRECTORY,
+  `wikidata-article-otts.txt`,
+)
 export const WIKIDATA_NAMES_PATH = join(RAW_DIRECTORY, `wikidata-names.tsv`)
 export const WIKIDATA_TAXA_PATH = join(RAW_DIRECTORY, `wikidata-taxa.tsv`)
 export const WIKIDATA_FETCHED_OTTS_PATH = join(
@@ -18,11 +26,22 @@ export const WIKIDATA_FETCHED_OTTS_PATH = join(
   `wikidata-fetched-otts.txt`,
 )
 export const SITELINKS_PATH = join(RAW_DIRECTORY, `sitelinks.tsv`)
+// Wikidata items that lack an OTT, each linked to one through another
+// taxonomy's ID or a taxon it's the common name of
+export const WIKIDATA_LINKS_PATH = join(RAW_DIRECTORY, `wikidata-links.tsv`)
+// The well-known groups the last search for gaps couldn't place on the tree
+export const GAPS_PATH = join(WORK_DIRECTORY, `gaps.txt`)
 export const CANDIDATES_PATH = join(WORK_DIRECTORY, `candidates.json`)
-export const BROKEN_TAXA_SUMMARY_PATH = join(WORK_DIRECTORY, `broken-taxa.tsv`)
+export const BROKEN_TAXA_PLACEMENTS_PATH = join(
+  WORK_DIRECTORY,
+  `broken-taxa.tsv`,
+)
 
 // Committed, so changes to the reviewed names show up in review
 export const VERDICTS_PATH = join(DATA_DIRECTORY, `verdicts.json`)
+
+// Committed, so the names Claude suggested show up in review
+export const SUGGESTED_NAMES_PATH = join(DATA_DIRECTORY, `suggested-names.json`)
 
 // The game's data, which the app reads. Committed
 export const GAME_DATA_PATH = join(DATA_DIRECTORY, `game`, `game.json`)

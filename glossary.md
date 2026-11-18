@@ -37,16 +37,18 @@ for the **Answer**. "Game" alone means the whole app and its data.
 
 ## Data
 
-| Term             | Definition                                                                                                                          | Aliases to avoid             |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| **Dated tree**   | The full tree of life with an age on every node                                                                                     | Full tree, source tree       |
-| **Game tree**    | The **Dated tree** pruned to the **Guess pool** and the **Splits** between its **Clades**, which every **Split age** is computed on | Pruned tree                  |
-| **Taxon**        | An entry in the Open Tree Taxonomy or Wikidata, which may not be a **Clade**. Only in the data pipeline                             | Clade (for a taxonomy entry) |
-| **Broken taxon** | A **Taxon** the Open Tree synthesis found non-monophyletic                                                                          | Non-monophyletic group       |
-| **Intruder**     | A species the **Dated tree** places inside a **Taxon**'s node though it's outside the **Taxon**                                     | Contaminant, outlier         |
-| **Sitelinks**    | How many Wikimedia sites have a page on a **Taxon**, the pipeline's measure of how well known it is                                 | Popularity, fame             |
-| **Candidate**    | A node of the **Dated tree** with its English common names, waiting for a **Verdict**                                               | Suggestion, match            |
-| **Review**       | To ask a model for a **Verdict** on each **Candidate**                                                                              | Classify, label              |
-| **Verdict**      | The judgment on a **Candidate**: whether a name covers exactly that **Clade**, and whether it can be an **Answer**                  | Label, decision              |
-| **Guess pool**   | The **Clades** a player may guess: every **Candidate** whose **Verdict** accepts it                                                 | Vocabulary, dictionary       |
-| **Answer pool**  | The **Clades** a **Puzzle** may use as its **Answer**, a subset of the **Guess pool**, in the order of the **Puzzles**              | Answer list, solutions       |
+| Term               | Definition                                                                                                                              | Aliases to avoid             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **Dated tree**     | The full tree of life with an age on every node                                                                                         | Full tree, source tree       |
+| **Game tree**      | The **Dated tree** pruned to the **Guess pool** and the **Splits** between its **Clades**, which every **Split age** is computed on     | Pruned tree                  |
+| **Taxon**          | An entry in the Open Tree Taxonomy or Wikidata, which may not be a **Clade**. Only in the data pipeline                                 | Clade (for a taxonomy entry) |
+| **Broken taxon**   | A **Taxon** the Open Tree synthesis found non-monophyletic, placed at the node that best matches its members                            | Non-monophyletic group       |
+| **Intruder**       | A species the **Dated tree** places inside a **Taxon**'s node though it's outside the **Taxon**                                         | Contaminant, outlier         |
+| **Sitelinks**      | How many Wikimedia sites have a page on a **Taxon**, the pipeline's measure of how well known it is                                     | Popularity, fame             |
+| **Candidate**      | A node of the **Dated tree** with its English common names, waiting for a **Verdict**                                                   | Suggestion, match            |
+| **Review**         | To ask a model for a **Verdict** on each **Candidate**                                                                                  | Classify, label              |
+| **Verdict**        | The judgment on a **Candidate**: whether a name covers exactly that **Clade**, and whether it can be an **Answer**                      | Label, decision              |
+| **Suggested name** | A common name Claude suggested for a node of the **Dated tree** that a well-known group lacks, which the node's **Verdict** then judges | Proposed name, gap name      |
+| **Audit**          | To ask a model to check the names of accepted **Verdicts** and correct them                                                             | Recheck, second review       |
+| **Guess pool**     | The **Clades** a player may guess: every **Candidate** whose **Verdict** accepts it                                                     | Vocabulary, dictionary       |
+| **Answer pool**    | The **Clades** a **Puzzle** may use as its **Answer**, a subset of the **Guess pool**, in the order of the **Puzzles**                  | Answer list, solutions       |

@@ -28,12 +28,7 @@ const isLabelEnd = (code: number): boolean =>
 const isWhitespace = (code: number): boolean =>
   code === 32 || (code >= 9 && code <= 13)
 
-// `splitOtts` names unnamed splits by their labels, such as the split that
-// stands for a taxon the synthesis found non-monophyletic
-export const parseDatedTree = (
-  newick: string,
-  splitOtts: ReadonlyMap<string, number> = new Map(),
-): DatedTree => {
+export const parseDatedTree = (newick: string): DatedTree => {
   const parents: number[] = []
   const lengths: number[] = []
   const labels: string[] = []
@@ -116,7 +111,7 @@ export const parseDatedTree = (
     throw new SyntaxError(`${open.length} unclosed (`)
   }
 
-  return toDatedTree({ parents, lengths, labels, quoted, splitOtts })
+  return toDatedTree({ parents, lengths, labels, quoted })
 }
 
 const findLabelEnd = (newick: string, start: number): number => {
@@ -157,13 +152,11 @@ const toDatedTree = ({
   lengths,
   labels,
   quoted,
-  splitOtts,
 }: {
   parents: number[]
   lengths: number[]
   labels: string[]
   quoted: boolean[]
-  splitOtts: ReadonlyMap<string, number>
 }): DatedTree => {
   // Ages build up from the tips, so each node's age has the rounding of only
   // the branches below it. Every child comes after its parent
@@ -180,10 +173,9 @@ const toDatedTree = ({
   const names = labels
   const otts = new Int32Array(parents.length)
   for (let node = 0; node < names.length; node++) {
-    const label = names[node]!
-    const [name, ott] = readNamedLabel(label, quoted[node]!)
+    const [name, ott] = readNamedLabel(names[node]!, quoted[node]!)
     names[node] = name
-    otts[node] = ott || (splitOtts.get(label) ?? 0)
+    otts[node] = ott
   }
 
   return { parents: Int32Array.from(parents), ages, otts, names }
