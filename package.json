@@ -24,7 +24,7 @@
     "check:test": "vitest --run",
     "data:download": "node scripts/download.ts",
     "data:wikidata": "node scripts/fetch-wikidata.ts",
-    "data:pageviews": "node scripts/fetch-pageviews.ts",
+    "data:sitelinks": "node scripts/fetch-sitelinks.ts",
     "data:candidates": "node scripts/build-candidates.ts",
     "data:review": "node scripts/review-candidates.ts",
     "data:game": "node scripts/build-game.ts"

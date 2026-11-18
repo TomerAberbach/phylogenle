@@ -24,6 +24,7 @@ const taxon = (
 test(`a candidate gathers its names from common names, label, and article`, () => {
   const [owls] = buildCandidates({
     tree: TREE,
+    intruders: new Map(),
     commonNames: [{ item: `Q1`, name: `owls` }],
     taxa: [
       taxon({
@@ -34,7 +35,7 @@ test(`a candidate gathers its names from common names, label, and article`, () =
         article: `Owl_(bird)`,
       }),
     ],
-    pageviews: new Map(),
+    sitelinks: new Map(),
   })
 
   expect(owls?.names).toStrictEqual([`owls`, `Owl`])
@@ -43,9 +44,10 @@ test(`a candidate gathers its names from common names, label, and article`, () =
 test(`a candidate records its clade's age, size, and named ancestors`, () => {
   const [owls] = buildCandidates({
     tree: TREE,
+    intruders: new Map(),
     commonNames: [],
     taxa: [taxon({ item: `Q1`, ott: 3, taxonName: `Strigiformes` })],
-    pageviews: new Map(),
+    sitelinks: new Map(),
   })
 
   expect(owls).toMatchObject({
@@ -58,6 +60,7 @@ test(`a candidate records its clade's age, size, and named ancestors`, () => {
 test(`candidates sharing a name each list the other`, () => {
   const candidates = buildCandidates({
     tree: TREE,
+    intruders: new Map(),
     commonNames: [
       { item: `Q2`, name: `Robin` },
       { item: `Q3`, name: `robin` },
@@ -66,7 +69,7 @@ test(`candidates sharing a name each list the other`, () => {
       taxon({ item: `Q2`, ott: 6, taxonName: `Erithacus rubecula` }),
       taxon({ item: `Q3`, ott: 2, taxonName: `Strix` }),
     ],
-    pageviews: new Map(),
+    sitelinks: new Map(),
   })
 
   expect(
@@ -80,9 +83,10 @@ test(`candidates sharing a name each list the other`, () => {
 test(`a species with no common name isn't a candidate`, () => {
   const candidates = buildCandidates({
     tree: TREE,
+    intruders: new Map(),
     commonNames: [],
     taxa: [taxon({ item: `Q4`, ott: 1, taxonName: `Bubo` })],
-    pageviews: new Map(),
+    sitelinks: new Map(),
   })
 
   expect(candidates).toStrictEqual([])
@@ -91,17 +95,19 @@ test(`a species with no common name isn't a candidate`, () => {
 test(`an OTT no node of the tree has isn't a candidate`, () => {
   const candidates = buildCandidates({
     tree: TREE,
+    intruders: new Map(),
     commonNames: [{ item: `Q5`, name: `dodo` }],
     taxa: [taxon({ item: `Q5`, ott: 99 })],
-    pageviews: new Map(),
+    sitelinks: new Map(),
   })
 
   expect(candidates).toStrictEqual([])
 })
 
-test(`candidates are ordered by pageviews, most viewed first`, () => {
+test(`candidates are ordered by sitelinks, best known first`, () => {
   const candidates = buildCandidates({
     tree: TREE,
+    intruders: new Map(),
     commonNames: [
       { item: `Q1`, name: `owls` },
       { item: `Q6`, name: `birds` },
@@ -110,9 +116,9 @@ test(`candidates are ordered by pageviews, most viewed first`, () => {
       taxon({ item: `Q1`, ott: 3, article: `Owl` }),
       taxon({ item: `Q6`, ott: 7, article: `Bird` }),
     ],
-    pageviews: new Map([
-      [`Owl`, 10],
-      [`Bird`, 20],
+    sitelinks: new Map([
+      [`Q1`, 10],
+      [`Q6`, 20],
     ]),
   })
 

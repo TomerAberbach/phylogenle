@@ -15,14 +15,18 @@ export type Candidate = {
   article: string
   // The Wikimedia Commons file name of an image
   image: string
-  // English Wikipedia views over 12 months
-  pageviews: number
+  // How many Wikimedia sites have a page on it, a measure of how well known
+  // it is
+  sitelinks: number
   age: number
   species: number
   // The scientific names of the nearest named ancestors, nearest first
   lineage: string[]
   // The scientific names of other Candidates that share one of its names
   sharedNames: string[]
+  // How many species outside the taxon its node holds, for a taxon the
+  // synthesis found non-monophyletic or whose label the dated tree lost
+  intruders: number
 }
 
 type WikidataTaxon = {
@@ -39,15 +43,18 @@ const LINEAGE_LENGTH = 5
 
 export const buildCandidates = ({
   tree,
+  intruders,
   commonNames,
   taxa,
-  pageviews,
+  sitelinks,
 }: {
   tree: DatedTree
+  intruders: ReadonlyMap<number, number>
   // Each row is an item and one of its English common names
   commonNames: { item: string; name: string }[]
   taxa: WikidataTaxon[]
-  pageviews: ReadonlyMap<string, number>
+  // By Wikidata item
+  sitelinks: ReadonlyMap<string, number>
 }): Candidate[] => {
   const nodesByOtt = new Map<number, number>()
   for (const [node, ott] of tree.otts.entries()) {
@@ -59,7 +66,7 @@ export const buildCandidates = ({
   const namesByItem = groupBy(commonNames, ({ item }) => item)
 
   // Wikidata can list a property more than once, so a taxon can span rows, and
-  // two items can share an OTT. Each OTT keeps its most viewed item
+  // two items can share an OTT. Each OTT keeps its best-known item
   const taxaByOtt = new Map<number, WikidataTaxon>()
   for (const taxon of taxa) {
     const kept = taxaByOtt.get(taxon.ott)
@@ -71,7 +78,7 @@ export const buildCandidates = ({
       kept.article ||= taxon.article
       kept.image ||= taxon.image
     } else if (
-      (pageviews.get(taxon.article) ?? 0) > (pageviews.get(kept.article) ?? 0)
+      (sitelinks.get(taxon.item) ?? 0) > (sitelinks.get(kept.item) ?? 0)
     ) {
       taxaByOtt.set(taxon.ott, { ...taxon })
     }
@@ -105,11 +112,12 @@ export const buildCandidates = ({
       rank: taxon.rank,
       article: taxon.article,
       image: taxon.image,
-      pageviews: pageviews.get(taxon.article) ?? 0,
+      sitelinks: sitelinks.get(taxon.item) ?? 0,
       age: tree.ages[node]!,
       species,
       lineage: readLineage(tree, node),
       sharedNames: [],
+      intruders: intruders.get(taxon.ott) ?? 0,
     })
   }
 
@@ -137,7 +145,7 @@ export const buildCandidates = ({
 
   return candidates.sort(
     (first, second) =>
-      second.pageviews - first.pageviews || first.ott - second.ott,
+      second.sitelinks - first.sitelinks || first.ott - second.ott,
   )
 }
 

@@ -3,18 +3,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { Candidate } from './candidates.ts'
-import { parseDatedTree } from './dated-tree.ts'
 import { buildGameData } from './game-data.ts'
-import {
-  CANDIDATES_PATH,
-  DATED_TREE_PATH,
-  GAME_DATA_PATH,
-  VERDICTS_PATH,
-} from './paths.ts'
+import { loadDatedTree } from './load-tree.ts'
+import { CANDIDATES_PATH, GAME_DATA_PATH, VERDICTS_PATH } from './paths.ts'
 import type { Verdict } from './verdicts.ts'
 
 const data = buildGameData({
-  tree: parseDatedTree(readFileSync(DATED_TREE_PATH, `utf8`)),
+  tree: (await loadDatedTree()).tree,
   candidates: JSON.parse(readFileSync(CANDIDATES_PATH, `utf8`)) as Candidate[],
   verdicts: JSON.parse(readFileSync(VERDICTS_PATH, `utf8`)) as Verdict[],
 })

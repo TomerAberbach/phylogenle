@@ -4,7 +4,12 @@ import { mkdir, rename, rm } from 'node:fs/promises'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import type { ReadableStream } from 'node:stream/web'
-import { DATED_TREE_PATH, RAW_DIRECTORY } from './paths.ts'
+import {
+  BROKEN_TAXA_PATH,
+  DATED_TREE_PATH,
+  RAW_DIRECTORY,
+  SYNTHESIS_TREE_PATH,
+} from './paths.ts'
 
 const SOURCES = [
   {
@@ -12,6 +17,18 @@ const SOURCES = [
     // CC BY 4.0: https://doi.org/10.5281/zenodo.19049120
     path: DATED_TREE_PATH,
     url: `https://zenodo.org/records/19049120/files/equal_splits_median_tree.tre?download=1`,
+  },
+  {
+    // The Open Tree synthesis's taxa that aren't monophyletic, with the split
+    // each one's members meet at. CC0
+    path: BROKEN_TAXA_PATH,
+    url: `https://files.opentreeoflife.org/synthesis/opentree16.1/output/labelled_supertree/broken_taxa.json`,
+  },
+  {
+    // The Open Tree synthesis itself, whose clade labels the dated tree
+    // partly lost. CC0
+    path: SYNTHESIS_TREE_PATH,
+    url: `https://files.opentreeoflife.org/synthesis/opentree16.1/output/labelled_supertree/labelled_supertree_ottnames.tre`,
   },
 ]
 

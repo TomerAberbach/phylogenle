@@ -3,54 +3,64 @@
 // Wikipedia article, and image of each taxon that has a common name or is a
 // named internal node of the dated tree. Internal nodes are fetched whether or
 // not they have a common name, because Wikidata lacks one for many well-known
-// clades, such as owls. Skips the fetch when both files exist
-import { existsSync, readFileSync } from 'node:fs'
+// clades, such as owls. Fetches only the taxa it hasn't fetched before, so a
+// rerun after the tree changes is quick. Delete the files to fetch again
+import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
-import { parseDatedTree } from './dated-tree.ts'
+import { loadDatedTree } from './load-tree.ts'
 import {
-  DATED_TREE_PATH,
   RAW_DIRECTORY,
+  WIKIDATA_FETCHED_OTTS_PATH,
   WIKIDATA_NAMES_PATH,
   WIKIDATA_TAXA_PATH,
 } from './paths.ts'
 import { querySparql } from './sparql.ts'
-import { writeTsv } from './tsv.ts'
+import { readTsv, writeTsv } from './tsv.ts'
 
 // The service answers a query in at most 60 s, which a query for every taxon's
 // details exceeds, so they're fetched this many taxa at a time
 const BATCH_SIZE = 5000
 
-if (existsSync(WIKIDATA_NAMES_PATH) && existsSync(WIKIDATA_TAXA_PATH)) {
-  console.log(`Wikidata files exist. Delete them to fetch again`)
-  process.exit(0)
-}
 await mkdir(RAW_DIRECTORY, { recursive: true })
 
-console.log(`Fetching common names`)
-const names = await querySparql(`
-  SELECT ?item ?ott ?name WHERE {
-    ?item wdt:P9157 ?ott ;
-      wdt:P1843 ?name .
-    FILTER(LANG(?name) = "en")
-  }`)
-console.log(`${names.length} names`)
+if (!existsSync(WIKIDATA_NAMES_PATH)) {
+  console.log(`Fetching common names`)
+  const names = await querySparql(`
+    SELECT ?item ?ott ?name WHERE {
+      ?item wdt:P9157 ?ott ;
+        wdt:P1843 ?name .
+      FILTER(LANG(?name) = "en")
+    }`)
+  writeTsv(WIKIDATA_NAMES_PATH, [`item`, `ott`, `name`], names)
+}
 
-const tree = parseDatedTree(readFileSync(DATED_TREE_PATH, `utf8`))
-const otts = new Set(names.map(row => row[1]!))
+const { tree } = await loadDatedTree()
+const otts = new Set(readTsv(WIKIDATA_NAMES_PATH).map(row => row[1]!))
 for (let node = 1; node < tree.parents.length; node++) {
   const parent = tree.parents[node]!
   if (tree.otts[parent]) {
     otts.add(String(tree.otts[parent]))
   }
 }
-const ottList = [...otts]
 
-const taxa: string[][] = []
-for (let start = 0; start < ottList.length; start += BATCH_SIZE) {
-  const batch = ottList.slice(start, start + BATCH_SIZE)
-  console.log(
-    `Fetching details for taxa ${start + 1} to ${start + batch.length} of ${ottList.length}`,
+if (!existsSync(WIKIDATA_TAXA_PATH)) {
+  writeTsv(
+    WIKIDATA_TAXA_PATH,
+    [`item`, `ott`, `label`, `taxonName`, `rank`, `article`, `image`],
+    [],
   )
+}
+const fetched = new Set(
+  existsSync(WIKIDATA_FETCHED_OTTS_PATH)
+    ? readFileSync(WIKIDATA_FETCHED_OTTS_PATH, `utf8`).split(`\n`)
+    : [],
+)
+const pending = [...otts.difference(fetched)]
+console.log(`Fetching details for ${pending.length} taxa`)
+
+for (let start = 0; start < pending.length; start += BATCH_SIZE) {
+  const batch = pending.slice(start, start + BATCH_SIZE)
+  console.log(`Taxa ${start + 1} to ${start + batch.length}`)
   const rows = await querySparql(`
     SELECT ?item ?ott ?label ?taxonName ?rank ?article ?image WHERE {
       VALUES ?ott { ${batch.map(ott => `"${ott}"`).join(` `)} }
@@ -64,34 +74,42 @@ for (let start = 0; start < ottList.length; start += BATCH_SIZE) {
       }
       OPTIONAL { ?item wdt:P18 ?image }
     }`)
-  taxa.push(...rows)
+  const rankLabels = await fetchRankLabels(rows.map(row => row[4]!))
+  appendFileSync(
+    WIKIDATA_TAXA_PATH,
+    rows
+      .map(([item, ott, label, taxonName, rank, article, image]) =>
+        [
+          item!,
+          ott!,
+          label!,
+          taxonName!,
+          rankLabels.get(rank!) ?? ``,
+          article!,
+          image!,
+        ]
+          .map(value => value.replaceAll(/[\t\r\n]/gu, ` `))
+          .join(`\t`),
+      )
+      .map(line => `${line}\n`)
+      .join(``),
+  )
+  appendFileSync(WIKIDATA_FETCHED_OTTS_PATH, `${batch.join(`\n`)}\n`)
 }
+console.log(`Done`)
 
-// A rank can be a blank node, which has no item ID
-const rankItems = [...new Set(taxa.map(row => row[4]!))].filter(rank =>
-  /^Q\d+$/u.test(rank),
-)
-const rankLabels = new Map(
-  (await querySparql(`
-    SELECT ?rank ?label WHERE {
-      VALUES ?rank { ${rankItems.map(rank => `wd:${rank}`).join(` `)} }
-      ?rank rdfs:label ?label .
-      FILTER(LANG(?label) = "en")
-    }`)) as [string, string][],
-)
-
-writeTsv(WIKIDATA_NAMES_PATH, [`item`, `ott`, `name`], names)
-writeTsv(
-  WIKIDATA_TAXA_PATH,
-  [`item`, `ott`, `label`, `taxonName`, `rank`, `article`, `image`],
-  taxa.map(([item, ott, label, taxonName, rank, article, image]) => [
-    item!,
-    ott!,
-    label!,
-    taxonName!,
-    rankLabels.get(rank!) ?? ``,
-    article!,
-    image!,
-  ]),
-)
-console.log(`Saved ${names.length} names and ${taxa.length} taxon rows`)
+async function fetchRankLabels(ranks: string[]): Promise<Map<string, string>> {
+  // A rank can be a blank node, which has no item ID
+  const items = [...new Set(ranks)].filter(rank => /^Q\d+$/u.test(rank))
+  if (items.length === 0) {
+    return new Map()
+  }
+  return new Map(
+    (await querySparql(`
+      SELECT ?rank ?label WHERE {
+        VALUES ?rank { ${items.map(rank => `wd:${rank}`).join(` `)} }
+        ?rank rdfs:label ?label .
+        FILTER(LANG(?label) = "en")
+      }`)) as [string, string][],
+  )
+}

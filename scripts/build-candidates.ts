@@ -1,21 +1,22 @@
-// Joins the dated tree, the Wikidata taxa, and the pageviews into
-// data/work/candidates.json, most viewed first
-import { readFileSync, writeFileSync } from 'node:fs'
+// Joins the dated tree, the Wikidata taxa, and their sitelinks into
+// data/work/candidates.json, best known first
+import { writeFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { buildCandidates } from './candidates.ts'
-import { parseDatedTree } from './dated-tree.ts'
+import { loadDatedTree } from './load-tree.ts'
 import {
   CANDIDATES_PATH,
-  DATED_TREE_PATH,
-  PAGEVIEWS_PATH,
+  SITELINKS_PATH,
   WIKIDATA_NAMES_PATH,
   WIKIDATA_TAXA_PATH,
   WORK_DIRECTORY,
 } from './paths.ts'
 import { readTsv } from './tsv.ts'
 
+const { tree, intruders } = await loadDatedTree()
 const candidates = buildCandidates({
-  tree: parseDatedTree(readFileSync(DATED_TREE_PATH, `utf8`)),
+  tree,
+  intruders,
   commonNames: readTsv(WIKIDATA_NAMES_PATH).map(([item, , name]) => ({
     item: item!,
     name: name!,
@@ -31,11 +32,8 @@ const candidates = buildCandidates({
       image: image!,
     }),
   ),
-  pageviews: new Map(
-    readTsv(PAGEVIEWS_PATH).map(([article, views]) => [
-      article!,
-      Number(views),
-    ]),
+  sitelinks: new Map(
+    readTsv(SITELINKS_PATH).map(([item, count]) => [item!, Number(count)]),
   ),
 })
 

@@ -25,8 +25,8 @@ const About = () => (
       </li>
       <li>
         Common names, scientific names, and images come from{` `}
-        <a href='https://www.wikidata.org/'>Wikidata</a>, under CC0, and
-        popularity from English Wikipedia’s pageviews
+        <a href='https://www.wikidata.org/'>Wikidata</a>, under CC0, and how
+        well known each is from how many Wikipedias cover it
       </li>
       <li>
         Photos come from{` `}

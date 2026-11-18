@@ -33,7 +33,6 @@ pnpm dev        # Start the app on http://localhost:3000
 pnpm start      # Serve the build
 pnpm typecheck  # Generate route types, then run tsc
 pnpm knip       # Find unused files, dependencies, and exports
-pnpm data:download  # Download the pipeline's sources into data/raw/
 
 # Run one test file
 pnpm test --run server/security.test.ts
@@ -56,14 +55,34 @@ The server reads `PORT` and `APP_URL`, which defaults to
 
 ## Data pipeline
 
+Run the steps in order. Each caches its output in `data/raw/` or `data/work/`,
+both gitignored, and skips work it has done. `data/verdicts.json` and
+`data/game/game.json` are committed.
+
+```sh
+pnpm data:download    # The dated tree, the synthesis tree, and its broken taxa
+pnpm data:wikidata    # Common names and details of taxa, fetching only new ones
+pnpm data:sitelinks   # How many Wikimedia sites cover each taxon
+pnpm data:candidates  # Candidates, best known first
+pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes a count
+pnpm data:game        # The game's data from the accepted Verdicts
+```
+
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
   Credit it on the about page
+- Load the tree with `loadDatedTree` in `scripts/load-tree.ts`, never by parsing
+  the file alone. The dated tree lost the labels of some clades, such as
+  Carnivora, and has none for taxa the synthesis found non-monophyletic. The
+  loader names both at the common ancestor of their tips, and reports how many
+  intruders each such node holds
 - Named nodes have Open Tree Taxonomy IDs, which Wikidata stores as P9157.
   Unnamed splits matter too, because a **Split age** is often an unnamed node's
   age. Keep them with `induceSubtree` in `scripts/dated-tree.ts`
 - Where Open Tree has a polytomy, the dated tree resolved it at random, and the
   resolving nodes' ages are interpolated
+- Popularity is Wikidata's sitelink count. Wikipedia's pageviews API throttles
+  clients without an account too much to fetch views for every taxon
 
 ## Game rules
 

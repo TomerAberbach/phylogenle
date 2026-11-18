@@ -1,5 +1,5 @@
 // Asks Claude, through `claude -p` on the user's subscription, for a Verdict
-// on each of the most viewed Candidates, and saves them to data/verdicts.json.
+// on each of the best-known Candidates, and saves them to data/verdicts.json.
 // Saves after every batch, so a rerun reviews only the Candidates still
 // missing. Pass a number to review that many Candidates
 import { execFile } from 'node:child_process'

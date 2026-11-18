@@ -27,7 +27,8 @@ For each entry, decide:
   - the only names are scientific, technical, or obscure. You may still accept when a common name is in wide use but missing from the list, such as "cats" for Felidae, and give it as displayName
   - the name covers a paraphyletic or polyphyletic group, such as "lizards" (excludes snakes), "fish", "reptiles" (excludes birds), "monkeys", "vultures", "algae", "worms", or "shrimp"
   - the name belongs to a different node, such as "cat" on a genus when it means the domestic cat species, or "robin" on a species when sharedNames shows it's ambiguous and this isn't the usual meaning
-  - the entry is a subspecies, variety, form, breed, or hybrid
+  - the entry is a hybrid, a breed, or a wild subspecies, variety, or form. Accept a domesticated form with a familiar name, such as "Dog", "Horse", "Chicken", or "Pig", since players know it as its own kind
+- Don't reject an entry for its intruders: species outside the taxon that the tree places inside its node. The pipeline already drops entries with too many, and a few don't change what the name means
 - displayName: the name players see, in sentence case. Use the plural for a group ("Owls", "Cats", "Flowering plants") and the singular for a species ("Snowy owl", "Lion"). Empty when rejected
 - aliases: other names a player might type for exactly this clade, such as "Strigiformes"' common names "owl", "owls". Include the scientific name. Leave out names that also mean another clade
 - answer: true only if a typical adult would recognize displayName and could plausibly guess it, such as "Owls", "Sharks", "Mushrooms", "Lion", or "Roses". False for most species and for groups only specialists know
@@ -76,6 +77,8 @@ const describeCandidate = (candidate: Candidate) => ({
   lineage: candidate.lineage,
   sharedNames: candidate.sharedNames,
   wikipedia: candidate.article,
+  wikimediaSites: candidate.sitelinks,
+  intruders: candidate.intruders,
 })
 
 type ReplyVerdict = Omit<Verdict, `taxonName`>

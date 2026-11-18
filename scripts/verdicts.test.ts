@@ -11,11 +11,12 @@ const candidate = (ott: number, taxonName: string): Candidate => ({
   rank: ``,
   article: ``,
   image: ``,
-  pageviews: 0,
+  sitelinks: 0,
   age: 0,
   species: 1,
   lineage: [],
   sharedNames: [],
+  intruders: 0,
 })
 
 const replyWith =

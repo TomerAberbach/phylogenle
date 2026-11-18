@@ -108,3 +108,12 @@ test(`a kept node stays under a kept ancestor with no other kept branch`, () => 
   expect(subtree.names).toStrictEqual([`Homininae`, `Homo sapiens`])
   expect([...subtree.parents]).toStrictEqual([-1, 0])
 })
+
+test(`a split named by its label takes that taxon's ID, without a name`, () => {
+  const tree = parseDatedTree(
+    `((A_ott1:1,B_ott2:1)mrcaott1ott2:2,C_ott3:3)R_ott4;`,
+    new Map([[`mrcaott1ott2`, 9]]),
+  )
+
+  expect([tree.names[1], tree.otts[1]]).toStrictEqual([``, 9])
+})

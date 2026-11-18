@@ -28,7 +28,12 @@ const isLabelEnd = (code: number): boolean =>
 const isWhitespace = (code: number): boolean =>
   code === 32 || (code >= 9 && code <= 13)
 
-export const parseDatedTree = (newick: string): DatedTree => {
+// `splitOtts` names unnamed splits by their labels, such as the split that
+// stands for a taxon the synthesis found non-monophyletic
+export const parseDatedTree = (
+  newick: string,
+  splitOtts: ReadonlyMap<string, number> = new Map(),
+): DatedTree => {
   const parents: number[] = []
   const lengths: number[] = []
   const labels: string[] = []
@@ -111,7 +116,7 @@ export const parseDatedTree = (newick: string): DatedTree => {
     throw new SyntaxError(`${open.length} unclosed (`)
   }
 
-  return toDatedTree(parents, lengths, labels, quoted)
+  return toDatedTree({ parents, lengths, labels, quoted, splitOtts })
 }
 
 const findLabelEnd = (newick: string, start: number): number => {
@@ -147,12 +152,19 @@ const readLabel = (
   throw new SyntaxError(`Unterminated quoted label at ${start}`)
 }
 
-const toDatedTree = (
-  parents: number[],
-  lengths: number[],
-  labels: string[],
-  quoted: boolean[],
-): DatedTree => {
+const toDatedTree = ({
+  parents,
+  lengths,
+  labels,
+  quoted,
+  splitOtts,
+}: {
+  parents: number[]
+  lengths: number[]
+  labels: string[]
+  quoted: boolean[]
+  splitOtts: ReadonlyMap<string, number>
+}): DatedTree => {
   // Ages build up from the tips, so each node's age has the rounding of only
   // the branches below it. Every child comes after its parent
   const ages = new Float64Array(parents.length)
@@ -168,9 +180,10 @@ const toDatedTree = (
   const names = labels
   const otts = new Int32Array(parents.length)
   for (let node = 0; node < names.length; node++) {
-    const [name, ott] = readNamedLabel(names[node]!, quoted[node]!)
+    const label = names[node]!
+    const [name, ott] = readNamedLabel(label, quoted[node]!)
     names[node] = name
-    otts[node] = ott
+    otts[node] = ott || (splitOtts.get(label) ?? 0)
   }
 
   return { parents: Int32Array.from(parents), ages, otts, names }

@@ -9,10 +9,17 @@ export const RAW_DIRECTORY = join(DATA_DIRECTORY, `raw`)
 export const WORK_DIRECTORY = join(DATA_DIRECTORY, `work`)
 
 export const DATED_TREE_PATH = join(RAW_DIRECTORY, `dated-tree.tre`)
+export const BROKEN_TAXA_PATH = join(RAW_DIRECTORY, `broken-taxa.json`)
+export const SYNTHESIS_TREE_PATH = join(RAW_DIRECTORY, `synthesis-tree.tre`)
 export const WIKIDATA_NAMES_PATH = join(RAW_DIRECTORY, `wikidata-names.tsv`)
 export const WIKIDATA_TAXA_PATH = join(RAW_DIRECTORY, `wikidata-taxa.tsv`)
-export const PAGEVIEWS_PATH = join(RAW_DIRECTORY, `pageviews.tsv`)
+export const WIKIDATA_FETCHED_OTTS_PATH = join(
+  RAW_DIRECTORY,
+  `wikidata-fetched-otts.txt`,
+)
+export const SITELINKS_PATH = join(RAW_DIRECTORY, `sitelinks.tsv`)
 export const CANDIDATES_PATH = join(WORK_DIRECTORY, `candidates.json`)
+export const BROKEN_TAXA_SUMMARY_PATH = join(WORK_DIRECTORY, `broken-taxa.tsv`)
 
 // Committed, so changes to the reviewed names show up in review
 export const VERDICTS_PATH = join(DATA_DIRECTORY, `verdicts.json`)
