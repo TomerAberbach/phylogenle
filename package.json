@@ -7,9 +7,9 @@
     "node": ">= 24.10"
   },
   "scripts": {
-    "dev": "NODE_ENV=development node --conditions=development server.ts",
+    "dev": "NODE_ENV=development node --env-file-if-exists=.env --conditions=development server.ts",
     "build": "react-router build",
-    "start": "NODE_ENV=production node server.ts",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env server.ts",
     "format:base": "prettier --cache --write",
     "format": "pnpm format:base .",
     "format:check": "prettier --cache --check .",
@@ -27,8 +27,8 @@
     "data:sitelinks": "node scripts/fetch-sitelinks.ts",
     "data:candidates": "node scripts/build-candidates.ts",
     "data:review": "node scripts/review-candidates.ts",
-    "data:game": "node scripts/build-game.ts",
-    "data:gaps": "node scripts/find-gaps.ts",
+    "data:game": "node --env-file-if-exists=.env scripts/build-game.ts",
+    "data:gaps": "node --env-file-if-exists=.env scripts/find-gaps.ts",
     "data:audit": "node scripts/audit-names.ts"
   },
   "dependencies": {

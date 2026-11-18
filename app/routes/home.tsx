@@ -8,7 +8,7 @@ import { CLOSENESS_CLASSES } from '~/components/closeness-classes.ts'
 import { GuessInput } from '~/components/guess-input.tsx'
 import { SiteHeader } from '~/components/site-header.tsx'
 import { formatMya } from '~/format.ts'
-import type { GuessName, PuzzleView } from '~/game.ts'
+import type { GuessName, Photo, PuzzleView } from '~/game.ts'
 import type { TimeScale } from '~/geological-zoom.ts'
 import { localPuzzleNumber } from '~/puzzles.ts'
 import { loadSavedPuzzles, storeSavedPuzzles } from '~/saved-puzzles.ts'
@@ -256,8 +256,8 @@ const SolvedCard = ({
         It was <strong>{answer.name}</strong>, in{` `}
         {formatGuessCount(view.misses.length + 1)}.
       </p>
-      {answer.image ? (
-        <AnswerPhoto name={answer.name} image={answer.image} />
+      {answer.photo ? (
+        <AnswerPhoto name={answer.name} photo={answer.photo} />
       ) : null}
       <pre className='rounded-xl bg-white/10 p-3 font-mono text-sm whitespace-pre-wrap'>
         {shareText}
@@ -278,16 +278,17 @@ const SolvedCard = ({
 
 // A Wikimedia Commons photo, linking to its page there, which credits its
 // author and license
-const AnswerPhoto = ({ name, image }: { name: string; image: string }) => (
+const AnswerPhoto = ({ name, photo }: { name: string; photo: Photo }) => (
   <figure className='flex flex-col gap-1'>
     <img
-      src={`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(image)}?width=640`}
-      alt={name}
+      src={`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(photo.file)}?width=640`}
+      alt={photo.member ?? name}
       className='max-h-64 w-full rounded-xl object-cover'
     />
     <figcaption className='text-xs'>
+      {photo.member ? `Pictured: ${photo.member}. ` : null}
       <a
-        href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(image)}`}
+        href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.file)}`}
         className='text-white'
       >
         Photo and license on Wikimedia Commons

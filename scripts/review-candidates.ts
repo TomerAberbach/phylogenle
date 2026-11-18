@@ -2,7 +2,8 @@
 // Candidate with a suggested name, and saves them to data/verdicts.json.
 // Saves after every batch, so a rerun reviews only the Candidates that lack a
 // Verdict for their current names. Pass a number to review that many of the
-// best-known Candidates
+// best-known Candidates, and `--rejected` to review rejected Candidates again,
+// as after the rules for accepting change
 import type { Candidate } from './candidates.ts'
 import { askClaude, runConcurrently, withRetries } from './claude.ts'
 import {
@@ -17,16 +18,23 @@ const DEFAULT_REVIEW_COUNT = 10_000
 const BATCH_SIZE = 50
 const CONCURRENCY = 4
 
-const reviewCount = Number(process.argv[2] ?? DEFAULT_REVIEW_COUNT)
+const options = process.argv.slice(2)
+const isReviewingRejected = options.includes(`--rejected`)
+const reviewCount = Number(
+  options.find(option => option !== `--rejected`) ?? DEFAULT_REVIEW_COUNT,
+)
 const suggested = new Set(readSuggestedNames().map(({ ott }) => ott))
 const candidates = readCandidates().filter(
   ({ ott }, index) => index < reviewCount || suggested.has(ott),
 )
 const verdicts = readVerdicts()
-const pending = candidates.filter(
-  ({ ott, names }) =>
-    JSON.stringify(verdicts.get(ott)?.names) !== JSON.stringify(names),
-)
+const pending = candidates.filter(({ ott, names }) => {
+  const verdict = verdicts.get(ott)
+  return (
+    JSON.stringify(verdict?.names) !== JSON.stringify(names) ||
+    (isReviewingRejected && !verdict!.accept)
+  )
+})
 const batches: Candidate[][] = []
 for (let start = 0; start < pending.length; start += BATCH_SIZE) {
   batches.push(pending.slice(start, start + BATCH_SIZE))

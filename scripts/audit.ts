@@ -5,10 +5,10 @@ const AUDIT_INSTRUCTIONS = `You audit the names in a daily guessing game about t
 
 Check each entry:
 
-- displayName and every alias must be a real English name, or the scientific name, for exactly this clade (taxonName, with its species count and lineage). Flag a joke, slur, vandalism, misspelling, or a name in another language that English speakers don't use
+- displayName and every alias must be a real name for exactly this clade (taxonName, with its species count and lineage): an everyday English name, a technical English name such as "squamates", or the scientific name. Flag a joke, slur, vandalism, misspelling, or a name in another language that English speakers don't use
 - a name must not mean a broader, narrower, or different group: "Bears" on a single bear genus, "Ape" on gibbons only, or a species' name on its genus
-- displayName must be the name an English speaker knows best, in sentence case, plural for a group and singular for a species
-- answer must be true only if a typical adult would recognize displayName and could plausibly guess it
+- displayName must be the everyday English name an English speaker knows best, or a technical English name when there's no everyday one, or else the scientific name. Write English names in sentence case, plural for a group and singular for a species
+- answer must be true only if displayName is an everyday name a typical adult would recognize and could plausibly guess, and false for technical and scientific names
 
 Reply only with the entries that need a change, giving every field's corrected value. To drop an entry from the game, set accept to false. Give the reason for the change in one short sentence.`
 

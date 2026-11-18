@@ -93,6 +93,32 @@ test(`a suggested name follows Wikidata's, or makes a candidate of a node withou
   ])
 })
 
+test(`a candidate lists the best-known candidates inside it as examples`, () => {
+  const [, owls] = buildCandidates({
+    tree: TREE,
+    intruders: new Map(),
+    commonNames: [
+      { item: `Q2`, name: `Wood owls` },
+      { item: `Q3`, name: `Eagle-owls` },
+    ],
+    taxa: [
+      taxon({ item: `Q1`, ott: 3, taxonName: `Strigiformes` }),
+      taxon({ item: `Q2`, ott: 2, taxonName: `Strix` }),
+      taxon({ item: `Q3`, ott: 1, taxonName: `Bubo` }),
+    ],
+    sitelinks: new Map([
+      [`Q1`, 3],
+      [`Q2`, 9],
+      [`Q3`, 1],
+    ]),
+  })
+
+  expect(owls).toMatchObject({
+    taxonName: `Strigiformes`,
+    examples: [`Wood owls`, `Eagle-owls`],
+  })
+})
+
 test(`a candidate records its clade's age, size, and named ancestors`, () => {
   const [owls] = buildCandidates({
     tree: TREE,

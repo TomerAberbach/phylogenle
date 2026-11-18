@@ -30,18 +30,17 @@ export type AcceptedVerdict = Extract<Verdict, { accept: true }>
 // Sends a prompt with a JSON schema for the reply, and returns the reply
 export type Reviewer = (prompt: string, schema: object) => Promise<unknown>
 
-const VERDICT_INSTRUCTIONS = `You review entries for a daily guessing game about the tree of life. Players type the English name of a clade, and the game places it on a time-scaled tree. Each entry is a node of the Open Tree of Life with the English names Wikidata and Wikipedia give it.
+const VERDICT_INSTRUCTIONS = `You review entries for a daily guessing game about the tree of life. Players type the English name of a clade, and the game places it on a time-scaled tree. Each entry is a node of the Open Tree of Life with the English names Wikidata and Wikipedia give it, and examples of the best-known organisms or groups inside it. Check that a name fits all of them.
 
 For each entry, decide:
 
-- accept: true only if an English common name that ordinary English speakers use covers exactly this clade: every member of it, and nothing outside it. Reject when:
-  - the only names are scientific, technical, or obscure. You may still accept when a common name is in wide use but missing from the list, such as "cats" for Felidae, and give it as displayName
-  - the name covers a paraphyletic or polyphyletic group, such as "lizards" (excludes snakes), "fish", "reptiles" (excludes birds), "monkeys", "vultures", "algae", "worms", or "shrimp"
-  - the name belongs to a different node, such as "cat" on a genus when it means the domestic cat species, or "robin" on a species when sharedNames shows it's ambiguous and this isn't the usual meaning
-  - the entry is a hybrid, a breed, or a wild subspecies, variety, or form. Accept a domesticated form with a familiar name, such as "Dog", "Horse", "Chicken", or "Pig", since players know it as its own kind
-- displayName: the name players see, in sentence case. Use the plural for a group ("Owls", "Cats", "Flowering plants") and the singular for a species ("Snowy owl", "Lion"). Empty when rejected
-- aliases: other names a player might type for exactly this clade, such as "Strigiformes"' common names "owl", "owls". Include the scientific name. Leave out names that also mean another clade
-- answer: true only if a typical adult would recognize displayName and could plausibly guess it, such as "Owls", "Sharks", "Mushrooms", "Lion", or "Roses". False for most species and for groups only specialists know
+- accept: true if a name covers exactly this clade: every member of it, and nothing outside it. The name may be an everyday English name, such as "owls", a technical English name, such as "squamates" or "amniotes", or the scientific name, which always covers the clade it names. Leave out names that don't cover it exactly, and reject only when no name does. A name doesn't cover the clade when:
+  - it names a paraphyletic or polyphyletic group, such as "lizards" (excludes snakes), "fish", "reptiles" (excludes birds), "monkeys", "vultures", "algae", "worms", or "shrimp"
+  - it belongs to a different node, such as "cat" on a genus when it means the domestic cat species, or "robin" on a species when sharedNames shows it's ambiguous and this isn't the usual meaning
+  Also reject a hybrid, a breed, or a wild subspecies, variety, or form. Accept a domesticated form with a familiar name, such as "Dog", "Horse", "Chicken", or "Pig", since players know it as its own kind
+- displayName: the name players see. Prefer an everyday English name, even one in wide use but missing from the list, such as "Cats" for Felidae. Without one, use a technical English name, and without that, the scientific name. Write English names in sentence case, in the plural for a group ("Owls", "Squamates", "Flowering plants") and the singular for a species ("Snowy owl", "Lion"). Empty when rejected
+- aliases: other names a player might type for exactly this clade, such as Strigiformes' "owl" and "owls". Include the scientific name and technical English names. Leave out names that also mean another clade
+- answer: true only if displayName is an everyday name a typical adult would recognize and could plausibly guess, such as "Owls", "Sharks", "Mushrooms", "Lion", or "Roses". False for technical and scientific names, for most species, and for groups only specialists know
 - reason: one short sentence
 
 Reply with one verdict per entry, in any order, identified by ott.`
@@ -86,6 +85,7 @@ const describeCandidate = (candidate: Candidate) => ({
   ageMya: Math.round(candidate.age * 10) / 10,
   lineage: candidate.lineage,
   sharedNames: candidate.sharedNames,
+  examples: candidate.examples,
   wikipedia: candidate.article,
   wikimediaSites: candidate.sitelinks,
 })

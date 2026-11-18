@@ -4,15 +4,23 @@ import { shuffle } from './shuffle.ts'
 import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
-// What the pipeline writes to data/game/game.json
+// What the pipeline writes, encrypted, to data/game/game.json.enc
 export type GameData = {
   tree: GameTree
   // Each named Clade's other names, which players may type
   aliases: [ott: number, aliases: string[]][]
   // In Puzzle order: Puzzle n's Answer is entry n - 1, wrapping around. The
   // pipeline only appends, so a Puzzle keeps its Answer as the pool grows
-  answers: { ott: number; image: string }[]
+  answers: { ott: number; photo: Photo | null }[]
+  // Once every Answer has had a Puzzle, each later pass through the pool comes
+  // in its own order, from this seed and the pass, so a past Puzzle never
+  // gives away a future one. Secret like the rest of the data
+  passSeed: number
 }
+
+// A Wikimedia Commons file showing an Answer, or one of its members, by name,
+// when the Answer has no photo of its own
+export type Photo = { file: string; member: string | null }
 
 type PlacedGuess = { ott: number; name: string; splitAge: number }
 
@@ -23,12 +31,11 @@ export type PuzzleView = {
   chronogram: Chronogram
 } & (
   | { status: `playing` }
-  | { status: `solved`; answer: { ott: number; name: string; image: string } }
+  | {
+      status: `solved`
+      answer: { ott: number; name: string; photo: Photo | null }
+    }
 )
-
-// Once every Answer has had a Puzzle, each later pass through the pool comes
-// in its own order, so a past Puzzle never gives away a future one
-const PASS_SEED = 214_201_126
 
 // A name a player can type, and the Clade it means
 export type GuessName = [name: string, ott: number]
@@ -40,7 +47,7 @@ export type Game = {
 }
 
 export const createGame = (data: GameData): Game => {
-  const { tree, answers } = data
+  const { tree, answers, passSeed } = data
   const depths = computeDepths(tree)
   const nodesByOtt = indexNodesByOtt(tree.otts)
 
@@ -49,7 +56,7 @@ export const createGame = (data: GameData): Game => {
   const viewPuzzle = (puzzle: number, guessOtts: number[]): PuzzleView => {
     const index = puzzle - 1
     const pass = Math.floor(index / answers.length)
-    const order = pass === 0 ? answers : shuffle(answers, PASS_SEED + pass)
+    const order = pass === 0 ? answers : shuffle(answers, passSeed + pass)
     const answer = order[index % answers.length]!
     const answerNode = nodesByOtt.get(answer.ott)!
     const missNodes: number[] = []

@@ -9,7 +9,8 @@ const DATA: GameData = {
     `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,Parrots_ott4:64)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
   ),
   aliases: [[1, [`owl`, `Strigiformes`]]],
-  answers: [{ ott: 1, image: `Owl.jpg` }],
+  answers: [{ ott: 1, photo: { file: `Owl.jpg`, member: null } }],
+  passSeed: 1,
 }
 
 test(`each missed guess shows when it split from the answer`, () => {
@@ -43,7 +44,11 @@ test(`guessing the answer reveals it and ends the guesses`, () => {
   expect(view).toMatchObject({
     status: `solved`,
     misses: [{ name: `Eagles` }],
-    answer: { ott: 1, name: `Owls`, image: `Owl.jpg` },
+    answer: {
+      ott: 1,
+      name: `Owls`,
+      photo: { file: `Owl.jpg`, member: null },
+    },
   })
 })
 
@@ -59,9 +64,9 @@ test(`each Puzzle's answer comes from the pool in order`, () => {
   const { viewPuzzle } = createGame({
     ...DATA,
     answers: [
-      { ott: 2, image: `` },
-      { ott: 4, image: `` },
-      { ott: 1, image: `` },
+      { ott: 2, photo: null },
+      { ott: 4, photo: null },
+      { ott: 1, photo: null },
     ],
   })
   const answerOf = (puzzle: number) => {
@@ -75,7 +80,7 @@ test(`each Puzzle's answer comes from the pool in order`, () => {
 test(`each later pass through the pool comes in its own order`, () => {
   const answers = Array.from({ length: 6 }, (_, index) => ({
     ott: [1, 2, 4, 5, 6, 7][index]!,
-    image: ``,
+    photo: null,
   }))
   const { viewPuzzle } = createGame({ ...DATA, answers })
   const allOtts = answers.map(({ ott }) => ott)

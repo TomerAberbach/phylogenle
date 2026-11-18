@@ -43,5 +43,6 @@ export const VERDICTS_PATH = join(DATA_DIRECTORY, `verdicts.json`)
 // Committed, so the names Claude suggested show up in review
 export const SUGGESTED_NAMES_PATH = join(DATA_DIRECTORY, `suggested-names.json`)
 
-// The game's data, which the app reads. Committed
-export const GAME_DATA_PATH = join(DATA_DIRECTORY, `game`, `game.json`)
+// The game's data, which the app reads. Committed, encrypted with
+// GAME_DATA_KEY, since it holds the Answer schedule
+export const GAME_DATA_PATH = join(DATA_DIRECTORY, `game`, `game.json.enc`)

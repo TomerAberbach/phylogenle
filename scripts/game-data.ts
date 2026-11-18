@@ -1,4 +1,4 @@
-import type { GameData } from '../app/game.ts'
+import type { GameData, Photo } from '../app/game.ts'
 import { shuffle } from '../app/shuffle.ts'
 import { indexNodesByOtt } from '../app/tree.ts'
 import type { Candidate } from './candidates.ts'
@@ -6,27 +6,26 @@ import { induceSubtree } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 import type { AcceptedVerdict, Verdict } from './verdicts.ts'
 
-// Orders the Answers added to the schedule, so they don't follow the pool's
-// order
-const NEW_ANSWERS_SEED = 214_201_126
-
 // Builds the game's data from the accepted Verdicts: the Dated tree pruned to
 // the Guess pool and the splits between its Clades, every name players may
 // type, and the Answer schedule. The schedule keeps the previous one's order,
-// so Puzzles already played keep their Answers, and appends new Answers in a
-// shuffled order. An Answer that left the pool leaves the schedule, which
-// moves every later Puzzle's Answer
+// so Puzzles already played keep their Answers, and appends new Answers in
+// the order `seed` shuffles them to. An Answer that left the pool leaves the
+// schedule, which moves every later Puzzle's Answer. Later passes through the
+// pool keep the previous data's seed, or else take `seed`
 export const buildGameData = ({
   tree,
   candidates,
   verdicts,
-  previousSchedule = [],
+  previous,
+  seed,
 }: {
   tree: DatedTree
   candidates: Candidate[]
   verdicts: Verdict[]
-  // The OTTs of the previous game data's Answers, in Puzzle order
-  previousSchedule?: number[]
+  previous?: Pick<GameData, `answers` | `passSeed`>
+  // Random, so no one can work out the schedule from the pool
+  seed: number
 }): GameData => {
   const accepted = dropNestedNamesakes(
     tree,
@@ -41,7 +40,6 @@ export const buildGameData = ({
 
   const isPooled = (ott: number) => displayNames.has(ott)
   const otts = [...subtree.otts].map(ott => (isPooled(ott) ? ott : 0))
-  const imagesByOtt = new Map(candidates.map(({ ott, image }) => [ott, image]))
 
   return {
     tree: {
@@ -51,10 +49,17 @@ export const buildGameData = ({
       names: otts.map(ott => (ott ? displayNames.get(ott)! : ``)),
     },
     aliases: listUniqueAliases(otts.filter(Boolean), accepted),
-    answers: scheduleAnswers(
-      otts.filter(ott => ott && accepted.get(ott)!.answer),
-      previousSchedule,
-    ).map(ott => ({ ott, image: imagesByOtt.get(ott) ?? `` })),
+    answers: choosePhotos(
+      tree,
+      scheduleAnswers(
+        otts.filter(ott => ott && accepted.get(ott)!.answer),
+        previous?.answers.map(({ ott }) => ott) ?? [],
+        seed,
+      ),
+      displayNames,
+      candidates,
+    ),
+    passSeed: previous?.passSeed ?? seed,
   }
 }
 
@@ -109,9 +114,59 @@ const dropNestedNamesakes = (
   )
 }
 
+// Gives each Answer its own photo, or else the photo of its best-known member
+// by sitelinks, from the Guess pool when one there has a photo
+const choosePhotos = (
+  tree: DatedTree,
+  answerOtts: number[],
+  displayNames: ReadonlyMap<number, string>,
+  candidates: Candidate[],
+): GameData[`answers`] => {
+  const imagesByOtt = new Map(
+    candidates
+      .filter(({ image }) => image)
+      .map(({ ott, image }) => [ott, image]),
+  )
+  const photos = new Map<number, Photo>()
+  for (const ott of answerOtts) {
+    const file = imagesByOtt.get(ott)
+    if (file) {
+      photos.set(ott, { file, member: null })
+    }
+  }
+  const lacking = new Set(answerOtts.filter(ott => !photos.has(ott)))
+  const nodesByOtt = indexNodesByOtt(tree.otts)
+  const members = candidates
+    .filter(({ image }) => image)
+    .toSorted(
+      (first, second) =>
+        Number(displayNames.has(second.ott)) -
+          Number(displayNames.has(first.ott)) ||
+        second.sitelinks - first.sitelinks,
+    )
+  for (const { ott, image, names, taxonName } of members) {
+    for (
+      let node = tree.parents[nodesByOtt.get(ott)!]!;
+      node !== -1 && lacking.size > 0;
+      node = tree.parents[node]!
+    ) {
+      const ancestor = tree.otts[node]!
+      if (lacking.has(ancestor)) {
+        lacking.delete(ancestor)
+        photos.set(ancestor, {
+          file: image,
+          member: displayNames.get(ott) ?? names[0] ?? taxonName,
+        })
+      }
+    }
+  }
+  return answerOtts.map(ott => ({ ott, photo: photos.get(ott) ?? null }))
+}
+
 const scheduleAnswers = (
   answerOtts: number[],
   previousSchedule: number[],
+  seed: number,
 ): number[] => {
   const pool = new Set(answerOtts)
   const kept = previousSchedule.filter(ott => pool.has(ott))
@@ -120,7 +175,7 @@ const scheduleAnswers = (
     ...kept,
     ...shuffle(
       [...added].toSorted((first, second) => first - second),
-      NEW_ANSWERS_SEED,
+      seed,
     ),
   ]
 }

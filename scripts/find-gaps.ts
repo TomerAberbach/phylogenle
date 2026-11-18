@@ -1,9 +1,9 @@
 // Asks Claude for the groups and organisms players would guess, finds those
-// that no Guess name in data/game/game.json matches, and suggests each one's
+// that no Guess name in the game's data matches, and suggests each one's
 // name for its node in data/suggested-names.json, which the next Candidates
 // and review take up. Lists the groups it couldn't place in data/work/gaps.txt
-import { readFileSync, writeFileSync } from 'node:fs'
-import type { GameData } from '../app/game.ts'
+import { writeFileSync } from 'node:fs'
+import { readGameData } from '../app/game-data-file.server.ts'
 import { askClaude, runConcurrently, withRetries } from './claude.ts'
 import { readSuggestedNames, writeSuggestedNames } from './data-files.ts'
 import { findMissingGroups, suggestNames } from './gaps.ts'
@@ -63,7 +63,7 @@ await runConcurrently(CATEGORIES, CONCURRENCY, async category => {
   console.log(`Listed ${category}`)
 })
 
-const game = JSON.parse(readFileSync(GAME_DATA_PATH, `utf8`)) as GameData
+const game = readGameData(GAME_DATA_PATH)
 const missing = findMissingGroups(groups, [
   ...game.tree.names,
   ...game.aliases.flatMap(([, aliases]) => aliases),

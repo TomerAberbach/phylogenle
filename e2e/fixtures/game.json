@@ -54,10 +54,11 @@
    ]
   ]
  ],
+ "passSeed": 1,
  "answers": [
   {
    "ott": 1,
-   "image": ""
+   "photo": null
   }
  ]
 }

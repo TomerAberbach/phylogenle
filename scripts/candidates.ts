@@ -26,6 +26,9 @@ export type Candidate = {
   lineage: string[]
   // The scientific names of other Candidates that share one of its names
   sharedNames: string[]
+  // The best-known Candidates inside it, by a common name or else the
+  // scientific name, which show what it holds
+  examples: string[]
   // How many Intruders its node holds, for a Broken taxon or one whose label
   // the dated tree lost
   intruders: number
@@ -111,15 +114,49 @@ export const buildCandidates = ({
       species,
       lineage: readLineage(tree, node),
       sharedNames: [],
+      examples: [],
       intruders: intruders.get(taxon.ott) ?? 0,
     })
   }
 
   findSharedNames(candidates)
-  return candidates.sort(
+  candidates.sort(
     (first, second) =>
       second.sitelinks - first.sitelinks || first.ott - second.ott,
   )
+  listExamples(tree, nodesByOtt, candidates)
+  return candidates
+}
+
+const EXAMPLE_COUNT = 5
+
+// Lists, on each Candidate, the best-known Candidates inside it. Expects the
+// Candidates best known first
+const listExamples = (
+  tree: DatedTree,
+  nodesByOtt: ReadonlyMap<number, number>,
+  candidates: Candidate[],
+): void => {
+  const byNode = new Map<number, Candidate>()
+  for (const candidate of candidates) {
+    const node = nodesByOtt.get(candidate.ott)
+    if (node !== undefined) {
+      byNode.set(node, candidate)
+    }
+  }
+  for (const candidate of candidates) {
+    const example = candidate.names[0] ?? candidate.taxonName
+    for (
+      let node = tree.parents[nodesByOtt.get(candidate.ott)!]!;
+      node !== -1;
+      node = tree.parents[node]!
+    ) {
+      const ancestor = byNode.get(node)
+      if (ancestor && ancestor.examples.length < EXAMPLE_COUNT) {
+        ancestor.examples.push(example)
+      }
+    }
+  }
 }
 
 // Wikidata can list a property more than once, so a taxon can span rows, and

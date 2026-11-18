@@ -26,6 +26,7 @@ const accept = (
 
 test(`the game tree keeps accepted clades and the splits between them`, () => {
   const { tree } = buildGameData({
+    seed: 1,
     tree: TREE,
     candidates: [],
     verdicts: [
@@ -45,6 +46,7 @@ test(`the game tree keeps accepted clades and the splits between them`, () => {
 
 test(`a display name two clades share gets each one's scientific name`, () => {
   const { tree } = buildGameData({
+    seed: 1,
     tree: TREE,
     candidates: [],
     verdicts: [
@@ -61,6 +63,7 @@ test(`a display name two clades share gets each one's scientific name`, () => {
 
 test(`an alias two clades share, or that is a display name, is dropped`, () => {
   const { aliases } = buildGameData({
+    seed: 1,
     tree: TREE,
     candidates: [],
     verdicts: [
@@ -74,6 +77,7 @@ test(`an alias two clades share, or that is a display name, is dropped`, () => {
 
 test(`the answer pool is the accepted clades marked as answers`, () => {
   const { answers } = buildGameData({
+    seed: 1,
     tree: TREE,
     candidates: [
       {
@@ -90,16 +94,87 @@ test(`the answer pool is the accepted clades marked as answers`, () => {
         lineage: [],
         sharedNames: [],
         intruders: 0,
+        examples: [],
       },
     ],
     verdicts: [accept(3, `Owls`, { answer: true }), accept(4, `Eagles`)],
   })
 
-  expect(answers).toStrictEqual([{ ott: 3, image: `Owl.jpg` }])
+  expect(answers).toStrictEqual([
+    { ott: 3, photo: { file: `Owl.jpg`, member: null } },
+  ])
+})
+
+test(`an answer without a photo shows its best-known member's`, () => {
+  const photographed = (ott: number, image: string, sitelinks: number) => ({
+    ott,
+    item: `Q${ott}`,
+    names: [],
+    taxonName: `Taxon ${ott}`,
+    rank: ``,
+    article: ``,
+    image,
+    sitelinks,
+    age: 0,
+    species: 1,
+    lineage: [],
+    sharedNames: [],
+    intruders: 0,
+    examples: [],
+  })
+
+  const { answers } = buildGameData({
+    seed: 1,
+    tree: TREE,
+    candidates: [
+      photographed(1, `Eagle-owl.jpg`, 10),
+      photographed(2, `Tawny owl.jpg`, 50),
+    ],
+    verdicts: [
+      accept(3, `Owls`, { answer: true }),
+      accept(1, `Eagle-owls`),
+      accept(2, `Wood owls`),
+    ],
+  })
+
+  expect(answers).toStrictEqual([
+    { ott: 3, photo: { file: `Tawny owl.jpg`, member: `Wood owls` } },
+  ])
+})
+
+test(`an answer whose pooled members lack photos shows another member's`, () => {
+  const { answers } = buildGameData({
+    seed: 1,
+    tree: TREE,
+    candidates: [
+      {
+        ott: 1,
+        item: `Q1`,
+        names: [`Eagle-owls`],
+        taxonName: `Bubo`,
+        rank: ``,
+        article: ``,
+        image: `Eagle-owl.jpg`,
+        sitelinks: 0,
+        age: 0,
+        species: 1,
+        lineage: [],
+        sharedNames: [],
+        intruders: 0,
+        examples: [],
+      },
+    ],
+    verdicts: [accept(3, `Owls`, { answer: true })],
+  })
+
+  expect(answers).toStrictEqual([
+    { ott: 3, photo: { file: `Eagle-owl.jpg`, member: `Eagle-owls` } },
+  ])
 })
 
 test(`an alias that a shared display name also uses is dropped`, () => {
   const { aliases } = buildGameData({
+    seed: 1,
     tree: TREE,
     candidates: [],
     verdicts: [
@@ -111,21 +186,26 @@ test(`an alias that a shared display name also uses is dropped`, () => {
   expect(aliases).toStrictEqual([[2, [`Strix`]]])
 })
 
-test(`the schedule keeps the previous answers in order and adds new ones after`, () => {
+test(`the schedule keeps the previous answers in order, adds new ones after, and keeps the pass seed`, () => {
   const verdicts = [1, 2, 3, 4, 6].map(ott =>
     accept(ott, `Clade ${ott}`, { answer: true }),
   )
 
-  const { answers } = buildGameData({
+  const { answers, passSeed } = buildGameData({
+    seed: 1,
     tree: TREE,
     candidates: [],
     verdicts,
-    previousSchedule: [4, 99, 1],
+    previous: {
+      answers: [4, 99, 1].map(ott => ({ ott, photo: null })),
+      passSeed: 7,
+    },
   })
 
   const schedule = answers.map(({ ott }) => ott)
   expect(schedule.slice(0, 2)).toStrictEqual([4, 1])
   expect(new Set(schedule.slice(2))).toStrictEqual(new Set([2, 3, 6]))
+  expect(passSeed).toBe(7)
 })
 
 test(`of namesakes where one contains the other, only the best known stays`, () => {
@@ -143,9 +223,11 @@ test(`of namesakes where one contains the other, only the best known stays`, () 
     lineage: [],
     sharedNames: [],
     intruders: 0,
+    examples: [],
   })
 
   const { tree } = buildGameData({
+    seed: 1,
     tree: TREE,
     candidates: [candidate(3, 10), candidate(1, 20), candidate(4, 5)],
     verdicts: [accept(3, `Owls`), accept(1, `Owls`), accept(4, `Owls`)],

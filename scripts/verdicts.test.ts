@@ -21,6 +21,7 @@ const candidate = (
   lineage: [],
   sharedNames: [],
   intruders: 0,
+  examples: [],
 })
 
 const replyWith =

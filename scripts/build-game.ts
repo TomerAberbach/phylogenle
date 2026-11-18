@@ -1,27 +1,26 @@
-// Builds data/game/game.json, which the app serves, from the accepted
-// Verdicts in data/verdicts.json
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+// Builds data/game/game.json.enc, which the app serves, from the accepted
+// Verdicts in data/verdicts.json, encrypted with GAME_DATA_KEY
+import { randomInt } from 'node:crypto'
+import { existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
-import type { GameData } from '../app/game.ts'
-import type { Candidate } from './candidates.ts'
+import { readGameData, writeGameData } from '../app/game-data-file.server.ts'
+import { readCandidates, readVerdicts } from './data-files.ts'
 import { buildGameData } from './game-data.ts'
 import { loadDatedTree } from './load-tree.ts'
-import { CANDIDATES_PATH, GAME_DATA_PATH, VERDICTS_PATH } from './paths.ts'
-import type { Verdict } from './verdicts.ts'
+import { GAME_DATA_PATH } from './paths.ts'
 
 const data = buildGameData({
   tree: (await loadDatedTree()).tree,
-  candidates: JSON.parse(readFileSync(CANDIDATES_PATH, `utf8`)) as Candidate[],
-  verdicts: JSON.parse(readFileSync(VERDICTS_PATH, `utf8`)) as Verdict[],
+  candidates: readCandidates(),
+  verdicts: readVerdicts().values().toArray(),
   // Puzzles already played keep their Answers
-  previousSchedule: existsSync(GAME_DATA_PATH)
-    ? (
-        JSON.parse(readFileSync(GAME_DATA_PATH, `utf8`)) as GameData
-      ).answers.map(({ ott }) => ott)
-    : [],
+  previous: existsSync(GAME_DATA_PATH)
+    ? readGameData(GAME_DATA_PATH)
+    : undefined,
+  seed: randomInt(2 ** 32),
 })
 mkdirSync(dirname(GAME_DATA_PATH), { recursive: true })
-writeFileSync(GAME_DATA_PATH, `${JSON.stringify(data)}\n`)
+writeGameData(GAME_DATA_PATH, data)
 console.log(
   `Saved ${data.tree.otts.filter(Boolean).length} clades in a tree of ${data.tree.parents.length} nodes, with ${data.answers.length} answers`,
 )
