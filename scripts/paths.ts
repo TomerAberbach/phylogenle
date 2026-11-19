@@ -31,6 +31,11 @@ export const SITELINKS_PATH = join(RAW_DIRECTORY, `sitelinks.tsv`)
 export const WIKIDATA_LINKS_PATH = join(RAW_DIRECTORY, `wikidata-links.tsv`)
 // The well-known groups the last search for gaps couldn't place on the tree
 export const GAPS_PATH = join(WORK_DIRECTORY, `gaps.txt`)
+// The groups and organisms Claude expects players to guess
+export const WELL_KNOWN_GROUPS_PATH = join(
+  WORK_DIRECTORY,
+  `well-known-groups.json`,
+)
 export const CANDIDATES_PATH = join(WORK_DIRECTORY, `candidates.json`)
 export const BROKEN_TAXA_PLACEMENTS_PATH = join(
   WORK_DIRECTORY,
@@ -42,6 +47,17 @@ export const VERDICTS_PATH = join(DATA_DIRECTORY, `verdicts.json`)
 
 // Committed, so the names Claude suggested show up in review
 export const SUGGESTED_NAMES_PATH = join(DATA_DIRECTORY, `suggested-names.json`)
+
+// Changes to the Dated tree for taxa it lacks or labels as others. Committed,
+// so each change and its source show up in review
+export const TREE_PATCHES_PATH = join(DATA_DIRECTORY, `tree-patches.json`)
+
+// Wikidata common-name statements to ignore, each an item for a common name
+// and a taxon it wrongly names. Committed, so each override shows up in review
+export const IGNORED_COMMON_NAMES_PATH = join(
+  DATA_DIRECTORY,
+  `ignored-common-names.json`,
+)
 
 // The game's data, which the app reads. Committed, encrypted with
 // GAME_DATA_KEY, since it holds the Answer schedule

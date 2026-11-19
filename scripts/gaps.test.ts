@@ -93,12 +93,110 @@ test(`a scientific name whose node lacks the group's members gives way to the me
   ])
 })
 
-test(`a group whose names each name several nodes or none is unmatched`, () => {
-  const mulberries = group(`Mulberries`, [`Morus`], [`Morus alba`])
+test(`a name that names nested nodes goes to the outermost`, () => {
+  const { suggestions } = suggestNames(
+    TREE,
+    [group(`Mulberries`, [`Morus`], [`Morus alba`])],
+    0,
+  )
 
-  const { unmatched } = suggestNames(TREE, [mulberries], 0)
+  expect(suggestions).toStrictEqual([
+    { ott: 7, taxonName: `Morus`, name: `Mulberries` },
+  ])
+})
 
-  expect(unmatched).toStrictEqual([mulberries])
+test(`a name that names separate nodes goes to the one holding the group's members`, () => {
+  const tree = parseDatedTree(
+    `((Homo_sapiens_ott1:90,Macropus_rufus_ott2:90)Theria_ott3:10,(Biston_ott4:1,Erannis_ott5:1)Theria_ott6:99)Root_ott7;`,
+  )
+
+  const { suggestions } = suggestNames(
+    tree,
+    [group(`Therians`, [`Theria`], [`Homo sapiens`, `Macropus rufus`])],
+    0,
+  )
+
+  expect(suggestions).toStrictEqual([
+    { ott: 3, taxonName: `Theria`, name: `Therians` },
+  ])
+})
+
+test.each([
+  { case: `separate nodes, without members`, names: [`Theria`] },
+  { case: `no node`, names: [`Felidae`] },
+])(`a group whose names each name $case is unmatched`, ({ names }) => {
+  const tree = parseDatedTree(
+    `((Homo_sapiens_ott1:90,Macropus_rufus_ott2:90)Theria_ott3:10,(Biston_ott4:1,Erannis_ott5:1)Theria_ott6:99)Root_ott7;`,
+  )
+  const therians = group(`Therians`, names)
+
+  const { unmatched } = suggestNames(tree, [therians], 0)
+
+  expect(unmatched).toStrictEqual([therians])
+})
+
+test(`a scientific name matches through a synonym of the node's taxon`, () => {
+  const synonyms = new Map([[4, [`Canoidea`]]])
+
+  const { suggestions } = suggestNames(
+    TREE,
+    [group(`Dog-like carnivorans`, [`Canoidea`])],
+    0,
+    synonyms,
+  )
+
+  expect(suggestions).toStrictEqual([
+    { ott: 4, taxonName: `Caniformia`, name: `Dog-like carnivorans` },
+  ])
+})
+
+test(`a name that names a node ignores another node's synonym`, () => {
+  const synonyms = new Map([[3, [`Phoca vitulina`]]])
+
+  const { suggestions } = suggestNames(
+    TREE,
+    [group(`Harbor seal`, [`Phoca vitulina`], [`Phoca vitulina`])],
+    0,
+    synonyms,
+  )
+
+  expect(suggestions).toStrictEqual([
+    { ott: 1, taxonName: `Phoca vitulina`, name: `Harbor seal` },
+  ])
+})
+
+test(`members the tree lacks are left out of the members' ancestor`, () => {
+  const { suggestions } = suggestNames(
+    TREE,
+    [
+      group(
+        `Pinnipeds`,
+        [],
+        [`Phoca vitulina`, `Zalophus californianus`, `Odobenus rosmarus`],
+      ),
+    ],
+    FIRST_SUGGESTED_OTT,
+  )
+
+  expect(suggestions).toStrictEqual([
+    {
+      ott: FIRST_SUGGESTED_OTT + 1,
+      members: [`Phoca vitulina`, `Odobenus rosmarus`],
+      name: `Pinnipeds`,
+    },
+  ])
+})
+
+test(`a group with only one of its members on the tree is unmatched`, () => {
+  const pinnipeds = group(
+    `Pinnipeds`,
+    [],
+    [`Phoca vitulina`, `Zalophus californianus`],
+  )
+
+  const { unmatched } = suggestNames(TREE, [pinnipeds], 0)
+
+  expect(unmatched).toStrictEqual([pinnipeds])
 })
 
 test(`a suggested clade names its members' unnamed ancestor`, () => {

@@ -8,7 +8,8 @@
 // a node, such as a genus with one species, and through items for a common
 // name, such as "snake", and fetches those items too. Fetches only
 // the taxa it hasn't fetched before, so a rerun after the tree changes is
-// quick. Delete the files to fetch again
+// quick. Delete the files to fetch again. After the tree or its patches
+// change, pass --relink to find the tips with an article and link again
 import {
   appendFileSync,
   existsSync,
@@ -17,6 +18,7 @@ import {
 } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { findParents } from '../app/tree.ts'
+import { readIgnoredCommonNames } from './data-files.ts'
 import type { DatedTree } from './dated-tree.ts'
 import { loadDatedTree } from './load-tree.ts'
 import {
@@ -117,7 +119,11 @@ for (const [node, ott] of tree.otts.entries()) {
 
 // Tips whose items have an English Wikipedia article, such as the cheetah's,
 // though Wikidata gives them no English common name
-if (!existsSync(WIKIDATA_ARTICLE_OTTS_PATH)) {
+// The tips and the nodes to link depend on the tree, so linking again finds
+// them again
+const isRelinking = process.argv.includes(`--relink`)
+
+if (isRelinking || !existsSync(WIKIDATA_ARTICLE_OTTS_PATH)) {
   console.log(`Finding tips with an English Wikipedia article`)
   const tips = tree.otts
     .filter((ott, node) => ott && !hasChildren[node] && !otts.has(String(ott)))
@@ -268,7 +274,8 @@ const matchSourceIds = async (
 // Items for a common name, such as "snake", each matched to the node of the
 // taxon it names, such as Serpentes. `ottsByItem` gives the nodes' OTTs of
 // taxa linked without an OTT of their own, and `sameNodeOtts` the node's OTT
-// of a taxon the tree has no node for
+// of a taxon the tree has no node for. Skips the statements listed in
+// data/ignored-common-names.json
 const matchCommonNames = async (
   ottsByItem: ReadonlyMap<string, number>,
   sameNodeOtts: ReadonlyMap<number, number>,
@@ -279,8 +286,14 @@ const matchCommonNames = async (
       OPTIONAL { ?taxon wdt:P9157 ?ott }
       FILTER NOT EXISTS { ?item wdt:P9157 [] }
     }`)
+  const ignored = new Set(
+    readIgnoredCommonNames().map(({ item, taxon }) => `${item} ${taxon}`),
+  )
   const matches: Link[] = []
   for (const [item, taxon, ott] of rows) {
+    if (ignored.has(`${item} ${taxon}`)) {
+      continue
+    }
     const linked = ott
       ? (sameNodeOtts.get(Number(ott)) ?? Number(ott))
       : ottsByItem.get(taxon!)
@@ -355,7 +368,28 @@ const writeLinks = async (tree: DatedTree): Promise<void> => {
   )
 }
 
-if (!existsSync(WIKIDATA_LINKS_PATH)) {
+// Removes the rows fetched for the previous links, so their nodes count as
+// unlinked again
+const forgetLinks = (): void => {
+  const linked = new Set(
+    readTsv(WIKIDATA_LINKS_PATH).map(([item, ott]) => `${item} ${ott}`),
+  )
+  for (const path of [WIKIDATA_TAXA_PATH, WIKIDATA_NAMES_PATH]) {
+    const [header, ...rows] = readFileSync(path, `utf8`).split(/(?<=\n)/u)
+    writeFileSync(
+      path,
+      [
+        header,
+        ...rows.filter(row => !linked.has(row.split(`\t`, 2).join(` `))),
+      ].join(``),
+    )
+  }
+}
+
+if (isRelinking && existsSync(WIKIDATA_LINKS_PATH)) {
+  forgetLinks()
+}
+if (isRelinking || !existsSync(WIKIDATA_LINKS_PATH)) {
   await writeLinks(tree)
 }
 // An item can have rows for its own OTT before it's linked to another node

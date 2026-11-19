@@ -39,7 +39,8 @@ for the **Answer**. "Game" alone means the whole app and its data.
 
 | Term               | Definition                                                                                                                              | Aliases to avoid             |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| **Dated tree**     | The full tree of life with an age on every node                                                                                         | Full tree, source tree       |
+| **Dated tree**     | The full tree of life with an age on every node, with the **Tree patches** applied                                                      | Full tree, source tree       |
+| **Tree patch**     | A change to the **Dated tree** for a taxon it lacks or labels as another, with its reason and, for an age, its source                   | Graft, tree fix              |
 | **Game tree**      | The **Dated tree** pruned to the **Guess pool** and the **Splits** between its **Clades**, which every **Split age** is computed on     | Pruned tree                  |
 | **Taxon**          | An entry in the Open Tree Taxonomy or Wikidata, which may not be a **Clade**. Only in the data pipeline                                 | Clade (for a taxonomy entry) |
 | **Broken taxon**   | A **Taxon** the Open Tree synthesis found non-monophyletic, placed at the node that best matches its members                            | Non-monophyletic group       |

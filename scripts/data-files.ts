@@ -3,9 +3,12 @@ import type { Candidate } from './candidates.ts'
 import type { SuggestedName } from './gaps.ts'
 import {
   CANDIDATES_PATH,
+  IGNORED_COMMON_NAMES_PATH,
   SUGGESTED_NAMES_PATH,
+  TREE_PATCHES_PATH,
   VERDICTS_PATH,
 } from './paths.ts'
+import type { TreePatch } from './tree-patches.ts'
 import type { Verdict } from './verdicts.ts'
 
 export const readCandidates = (): Candidate[] =>
@@ -40,3 +43,15 @@ export const readSuggestedNames = (): SuggestedName[] =>
 export const writeSuggestedNames = (names: SuggestedName[]): void => {
   writeFileSync(SUGGESTED_NAMES_PATH, `${JSON.stringify(names, null, 1)}\n`)
 }
+
+// An item for a common name, such as "snake", and a taxon Wikidata wrongly
+// gives it as naming
+export type IgnoredCommonName = { item: string; taxon: string; reason: string }
+
+export const readIgnoredCommonNames = (): IgnoredCommonName[] =>
+  JSON.parse(
+    readFileSync(IGNORED_COMMON_NAMES_PATH, `utf8`),
+  ) as IgnoredCommonName[]
+
+export const readTreePatches = (): TreePatch[] =>
+  JSON.parse(readFileSync(TREE_PATCHES_PATH, `utf8`)) as TreePatch[]

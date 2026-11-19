@@ -18,7 +18,7 @@ phylogenle
 ├── server/     # Express middleware: security headers, cross-origin checks, rate limits, request logs. Has its own CLAUDE.md
 ├── app/        # The React Router app. Has its own CLAUDE.md
 ├── scripts/    # The data pipeline, which turns the dated tree and Wikidata names into the game's data. Has its own CLAUDE.md
-├── data/       # Pipeline output. Only verdicts.json, suggested-names.json, and game/game.json.enc are committed
+├── data/       # Pipeline output. Only its JSON files at the top level and game/game.json.enc are committed
 ├── test/       # Shared test helpers
 └── e2e/        # Playwright tests against the production build, which serves e2e/fixtures/game.json. Its only Answer is owls
 ```
@@ -72,6 +72,7 @@ pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes 
 pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for well-known groups the game lacks
 pnpm data:audit       # Corrections to accepted names
+pnpm data:answers     # The game data's Answers, relatives together, to read with `less`
 ```
 
 After `data:gaps` suggests names, run `data:candidates`, `data:review`, and
@@ -80,9 +81,10 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`, and
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
   Credit it on the about page
-- Review the diffs of `data/verdicts.json` and `data/suggested-names.json`
-  before building the game. Their names come from Wikidata, which anyone can
-  edit, and from Claude
+- Names come from Wikidata, which anyone can edit, and from Claude. Review the
+  diffs of `data/verdicts.json` and `data/suggested-names.json` before building
+  the game, and read the Answers with `pnpm -s data:answers | less` before a
+  deploy
 - A Verdict records the names it judged, and `data:review` reviews a Candidate
   again when its names change
 - `pnpm data:game` keeps the previous Answer schedule's order and appends new

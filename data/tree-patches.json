@@ -1,0 +1,25 @@
+[
+ {
+  "replace": 7663184,
+  "with": { "ott": 6520246, "name": "Strigops habroptila" },
+  "reason": "The dated tree labels the kakapo with Strigops greyii, an OTT of its own, though its split from the kea and kaka at 27.3 Mya is the kakapo's"
+ },
+ {
+  "add": { "ott": 948469, "name": "Sarcophilus harrisii" },
+  "sister": 393367,
+  "age": 7.8,
+  "reason": "The dated tree lacks the Tasmanian devil, which is the quolls' (Dasyurus) closest relative. Wikipedia gives a split 10 to 15 Mya, older than the quolls' parent node at 7.90 Mya, so it splits just below that node (https://en.wikipedia.org/wiki/Tasmanian_devil, oldid 1385944198)"
+ },
+ {
+  "add": { "ott": 247333, "name": "Canis lupus familiaris" },
+  "sister": 247341,
+  "age": 0.03,
+  "reason": "The dated tree lacks the dog, a subspecies of the wolf. Dogs diverged genetically from wolves 20,000 to 40,000 years ago (https://en.wikipedia.org/wiki/Domestication_of_the_dog, oldid 1386474878)"
+ },
+ {
+  "add": { "ott": 923119, "name": "Mustela putorius furo" },
+  "sister": 923126,
+  "age": 0.0025,
+  "reason": "The dated tree lacks the ferret, a domesticated European polecat. Ferrets were domesticated around 2,500 years ago (https://en.wikipedia.org/wiki/Ferret, oldid 1369265547)"
+ }
+]

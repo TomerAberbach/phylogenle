@@ -1,15 +1,23 @@
 // Asks Claude for the groups and organisms players would guess, finds those
 // that no Guess name in the game's data matches, and suggests each one's
 // name for its node in data/suggested-names.json, which the next Candidates
-// and review take up. Lists the groups it couldn't place in data/work/gaps.txt
-import { writeFileSync } from 'node:fs'
+// and review take up. Lists the groups it couldn't place in data/work/gaps.txt.
+// Keeps Claude's groups in data/work/well-known-groups.json, so a rerun matches
+// the same groups. Delete it to ask again
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { readGameData } from '../app/game-data-file.server.ts'
 import { askClaude, runConcurrently, withRetries } from './claude.ts'
 import { readSuggestedNames, writeSuggestedNames } from './data-files.ts'
 import { findMissingGroups, suggestNames } from './gaps.ts'
 import type { SuggestedName, WellKnownGroup } from './gaps.ts'
 import { loadDatedTree } from './load-tree.ts'
-import { GAME_DATA_PATH, GAPS_PATH } from './paths.ts'
+import {
+  GAME_DATA_PATH,
+  GAPS_PATH,
+  SYNONYMS_PATH,
+  WELL_KNOWN_GROUPS_PATH,
+} from './paths.ts'
+import { forEachSynonym } from './taxonomy.ts'
 
 const CATEGORIES = [
   `mammals`,
@@ -57,11 +65,24 @@ For each, give:
   return reply.groups
 }
 
-const groups: WellKnownGroup[] = []
-await runConcurrently(CATEGORIES, CONCURRENCY, async category => {
-  groups.push(...(await withRetries(() => askForGroups(category))))
-  console.log(`Listed ${category}`)
-})
+const askForAllGroups = async (): Promise<WellKnownGroup[]> => {
+  const groups: WellKnownGroup[] = []
+  await runConcurrently(CATEGORIES, CONCURRENCY, async category => {
+    groups.push(...(await withRetries(() => askForGroups(category))))
+    console.log(`Listed ${category}`)
+  })
+  return groups
+}
+
+if (!existsSync(WELL_KNOWN_GROUPS_PATH)) {
+  writeFileSync(
+    WELL_KNOWN_GROUPS_PATH,
+    JSON.stringify(await askForAllGroups(), null, 1),
+  )
+}
+const groups = JSON.parse(
+  readFileSync(WELL_KNOWN_GROUPS_PATH, `utf8`),
+) as WellKnownGroup[]
 
 const game = readGameData(GAME_DATA_PATH)
 const missing = findMissingGroups(groups, [
@@ -81,12 +102,22 @@ const distinctByName = (names: SuggestedName[]): SuggestedName[] => {
   })
 }
 
+const { tree } = await loadDatedTree()
+const treeOtts = new Set(tree.otts)
+const synonyms = new Map<number, string[]>()
+await forEachSynonym(SYNONYMS_PATH, ({ name, ott }) => {
+  if (treeOtts.has(ott)) {
+    synonyms.set(ott, [...(synonyms.get(ott) ?? []), name])
+  }
+})
+
 const previous = readSuggestedNames()
 const suggestedNames = new Set(previous.map(({ name }) => name.toLowerCase()))
 const { suggestions, unmatched } = suggestNames(
-  (await loadDatedTree()).tree,
+  tree,
   missing.filter(({ name }) => !suggestedNames.has(name.toLowerCase())),
   Math.max(0, ...previous.map(({ ott }) => ott)),
+  synonyms,
 )
 writeSuggestedNames(
   [...previous, ...distinctByName(suggestions)].sort(

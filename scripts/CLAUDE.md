@@ -14,6 +14,16 @@
   or a synonym. It also links them through taxa whose members are all of a named
   node, and through items for a common name, which can hold the best-known
   article. Candidates pool the names of every item linked to their node
+- A common-name item linked to two taxa is dropped. To drop a wrong statement
+  instead, such as "snake" naming the legless lizard _Anniella_, list it in
+  `data/ignored-common-names.json`, then run `pnpm data:wikidata --relink` and
+  the rest of the pipeline. Don't delete `data/raw/wikidata-links.tsv` by hand,
+  because the rows fetched for its links would then mark their nodes linked
+- `data/tree-patches.json` adds taxa the Dated tree lacks, such as the dog and
+  the Tasmanian devil, and relabels tips it labels as another taxon. Give each
+  added tip's age a source. An added tip leaves every other node's age as it
+  was. After a change, run `pnpm data:wikidata --relink` and the rest of the
+  pipeline
 - Claude runs through `askClaude` in `claude.ts`, on the user's subscription
 - Named nodes have Open Tree Taxonomy IDs, which Wikidata stores as P9157.
   Unnamed **Splits** matter too, because a **Split age** is often an unnamed
