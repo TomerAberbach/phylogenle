@@ -30,7 +30,7 @@ export const SettingsPanel = ({
         }}
         className='flex flex-col gap-0.5 rounded-2xl border border-line p-3'
       >
-        <SwitchButton className='group flex items-center justify-between gap-3 font-bold outline-none data-disabled:opacity-60'>
+        <SwitchButton className='group flex cursor-pointer items-center justify-between gap-3 font-bold outline-none data-disabled:cursor-default data-disabled:opacity-60'>
           Hard mode
           <span className='flex h-7 w-11 shrink-0 items-center rounded-full bg-line p-1 transition-colors group-data-focus-visible:ring-2 group-data-focus-visible:ring-accent group-data-selected:bg-accent'>
             <span className='size-5 rounded-full bg-white shadow-sm transition-transform group-data-selected:translate-x-4' />

@@ -49,6 +49,11 @@
     @apply bg-paper font-sans text-ink;
   }
 
+  /* Tailwind 4 leaves buttons with the default cursor */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
   /* Color alone doesn't mark a link inside text, per WCAG 1.4.1 */
   a {
     @apply text-accent underline underline-offset-2;
