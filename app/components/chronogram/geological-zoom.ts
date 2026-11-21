@@ -1,124 +1,6 @@
 import type { Chronogram, ChronogramNode } from '../../game/chronogram.ts'
 import type { TimeScale } from '../../puzzle/time-scale.ts'
 
-type Interval = {
-  name: string
-  abbreviation: string
-  /** Mya at the interval's older and younger ends */
-  from: number
-  to: number
-  subintervals?: Interval[]
-}
-
-/**
- * Geological intervals from the International Chronostratigraphic Chart, in Mya
- */
-const ERAS: Interval[] = [
-  // From the Earth's formation, so the oldest Split in the Dated tree is inside
-  { name: `Precambrian`, abbreviation: `Pc`, from: 4567, to: 539 },
-  {
-    name: `Paleozoic`,
-    abbreviation: `Pz`,
-    from: 539,
-    to: 251.9,
-    subintervals: [
-      { name: `Cambrian`, abbreviation: `Cm`, from: 539, to: 485.4 },
-      { name: `Ordovician`, abbreviation: `O`, from: 485.4, to: 443.8 },
-      { name: `Silurian`, abbreviation: `S`, from: 443.8, to: 419.2 },
-      { name: `Devonian`, abbreviation: `D`, from: 419.2, to: 358.9 },
-      { name: `Carboniferous`, abbreviation: `C`, from: 358.9, to: 298.9 },
-      { name: `Permian`, abbreviation: `P`, from: 298.9, to: 251.9 },
-    ],
-  },
-  {
-    name: `Mesozoic`,
-    abbreviation: `Mz`,
-    from: 251.9,
-    to: 66,
-    subintervals: [
-      { name: `Triassic`, abbreviation: `T`, from: 251.9, to: 201.4 },
-      { name: `Jurassic`, abbreviation: `J`, from: 201.4, to: 145 },
-      { name: `Cretaceous`, abbreviation: `K`, from: 145, to: 66 },
-    ],
-  },
-  {
-    name: `Cenozoic`,
-    abbreviation: `Cz`,
-    from: 66,
-    to: 0,
-    subintervals: [
-      {
-        name: `Paleogene`,
-        abbreviation: `Pg`,
-        from: 66,
-        to: 23,
-        subintervals: [
-          { name: `Paleocene`, abbreviation: `Pal`, from: 66, to: 56 },
-          { name: `Eocene`, abbreviation: `Eo`, from: 56, to: 33.9 },
-          { name: `Oligocene`, abbreviation: `Ol`, from: 33.9, to: 23 },
-        ],
-      },
-      {
-        name: `Neogene`,
-        abbreviation: `N`,
-        from: 23,
-        to: 2.58,
-        subintervals: [
-          { name: `Miocene`, abbreviation: `Mi`, from: 23, to: 5.33 },
-          { name: `Pliocene`, abbreviation: `Pli`, from: 5.33, to: 2.58 },
-        ],
-      },
-      { name: `Quaternary`, abbreviation: `Q`, from: 2.58, to: 0 },
-    ],
-  },
-]
-
-/**
- * An Interval drawn on the time axis, spanning `from` to `to` Mya. `x` and
- * `width` are fractions of the plot's width
- */
-type Column = {
-  name: string
-  abbreviation: string
-  from: number
-  to: number
-  x: number
-  width: number
-}
-
-/** An era on the time axis, drawn as one Column or split into several */
-export type Era = Column & { columns: Column[] }
-
-/**
- * A Chronogram node with its position: `x` as a fraction of the plot's width,
- * with the present at 1, and `y` in rows, with each tip on its own row
- */
-export type PlacedNode = ChronogramNode & { x: number; y: number }
-
-export type ChronogramLayout = {
-  eras: Era[]
-  /** The Chronogram's nodes, in its order */
-  nodes: PlacedNode[]
-  rows: number
-}
-
-/**
- * In the zoomed scale, a column's width grows with the splits inside it, and
- * the column with the youngest split gets more still
- */
-const EMPTY_WEIGHT = 4
-const SPLIT_WEIGHT = 30
-const FOCUS_WEIGHT = 30
-
-/**
- * The oldest column starts this much older than the oldest split, so the root
- * has a short stem
- */
-const ROOT_MARGIN = 1.3
-
-const contains = (interval: Interval, age: number): boolean =>
-  age <= interval.from && age > interval.to
-
 export const layOutChronogram = (
   chronogram: Chronogram,
   scale: TimeScale,
@@ -263,4 +145,122 @@ const placeNodes = (
     }
   }
   return { nodes, rows }
+}
+
+const contains = (interval: Interval, age: number): boolean =>
+  age <= interval.from && age > interval.to
+
+export type ChronogramLayout = {
+  eras: Era[]
+  /** The Chronogram's nodes, in its order */
+  nodes: PlacedNode[]
+  rows: number
+}
+
+/**
+ * A Chronogram node with its position: `x` as a fraction of the plot's width,
+ * with the present at 1, and `y` in rows, with each tip on its own row
+ */
+export type PlacedNode = ChronogramNode & { x: number; y: number }
+
+/** An era on the time axis, drawn as one Column or split into several */
+export type Era = Column & { columns: Column[] }
+
+/**
+ * An Interval drawn on the time axis, spanning `from` to `to` Mya. `x` and
+ * `width` are fractions of the plot's width
+ */
+type Column = {
+  name: string
+  abbreviation: string
+  from: number
+  to: number
+  x: number
+  width: number
+}
+
+/**
+ * Geological intervals from the International Chronostratigraphic Chart, in Mya
+ */
+const ERAS: Interval[] = [
+  // From the Earth's formation, so the oldest Split in the Dated tree is inside
+  { name: `Precambrian`, abbreviation: `Pc`, from: 4567, to: 539 },
+  {
+    name: `Paleozoic`,
+    abbreviation: `Pz`,
+    from: 539,
+    to: 251.9,
+    subintervals: [
+      { name: `Cambrian`, abbreviation: `Cm`, from: 539, to: 485.4 },
+      { name: `Ordovician`, abbreviation: `O`, from: 485.4, to: 443.8 },
+      { name: `Silurian`, abbreviation: `S`, from: 443.8, to: 419.2 },
+      { name: `Devonian`, abbreviation: `D`, from: 419.2, to: 358.9 },
+      { name: `Carboniferous`, abbreviation: `C`, from: 358.9, to: 298.9 },
+      { name: `Permian`, abbreviation: `P`, from: 298.9, to: 251.9 },
+    ],
+  },
+  {
+    name: `Mesozoic`,
+    abbreviation: `Mz`,
+    from: 251.9,
+    to: 66,
+    subintervals: [
+      { name: `Triassic`, abbreviation: `T`, from: 251.9, to: 201.4 },
+      { name: `Jurassic`, abbreviation: `J`, from: 201.4, to: 145 },
+      { name: `Cretaceous`, abbreviation: `K`, from: 145, to: 66 },
+    ],
+  },
+  {
+    name: `Cenozoic`,
+    abbreviation: `Cz`,
+    from: 66,
+    to: 0,
+    subintervals: [
+      {
+        name: `Paleogene`,
+        abbreviation: `Pg`,
+        from: 66,
+        to: 23,
+        subintervals: [
+          { name: `Paleocene`, abbreviation: `Pal`, from: 66, to: 56 },
+          { name: `Eocene`, abbreviation: `Eo`, from: 56, to: 33.9 },
+          { name: `Oligocene`, abbreviation: `Ol`, from: 33.9, to: 23 },
+        ],
+      },
+      {
+        name: `Neogene`,
+        abbreviation: `N`,
+        from: 23,
+        to: 2.58,
+        subintervals: [
+          { name: `Miocene`, abbreviation: `Mi`, from: 23, to: 5.33 },
+          { name: `Pliocene`, abbreviation: `Pli`, from: 5.33, to: 2.58 },
+        ],
+      },
+      { name: `Quaternary`, abbreviation: `Q`, from: 2.58, to: 0 },
+    ],
+  },
+]
+
+/**
+ * In the zoomed scale, a column's width grows with the splits inside it, and
+ * the column with the youngest split gets more still
+ */
+const EMPTY_WEIGHT = 4
+const SPLIT_WEIGHT = 30
+const FOCUS_WEIGHT = 30
+
+/**
+ * The oldest column starts this much older than the oldest split, so the root
+ * has a short stem
+ */
+const ROOT_MARGIN = 1.3
+
+type Interval = {
+  name: string
+  abbreviation: string
+  /** Mya at the interval's older and younger ends */
+  from: number
+  to: number
+  subintervals?: Interval[]
 }

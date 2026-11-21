@@ -4,33 +4,6 @@ import { parsePuzzleNumber } from '../puzzle/puzzles.ts'
 import { readStoredJson, storeJson } from './storage.ts'
 
 /**
- * A player's Guesses on one Puzzle, which the browser keeps. A Puzzle solved
- * on its own day counts toward stats. One solved later, from the Archive,
- * doesn't
- */
-export type SavedPuzzle =
-  | {
-      /** Opened with no Guess placed, so the player's setting sets its mode */
-      guesses: []
-      status: `playing`
-    }
-  | {
-      /** By OTT, ending with the Answer once solved */
-      guesses: [...number[], number]
-      status: `playing` | `solved` | `solved-late`
-      /** The player's setting at the Puzzle's first Guess */
-      mode: Mode
-    }
-
-export type SavedPuzzles = Record<number, SavedPuzzle>
-
-const STORAGE_KEY = `phylogenle:puzzles`
-type Status = Extract<SavedPuzzle, { mode: Mode }>[`status`]
-
-const isStatus = (value: unknown): value is Status =>
-  value === `playing` || value === `solved` || value === `solved-late`
-
-/**
  * Reads the browser's saved puzzles, dropping any entry it can't read. A
  * browser that blocks storage starts with none
  */
@@ -50,14 +23,34 @@ export const loadSavedPuzzles = (): SavedPuzzles => {
   return puzzles
 }
 
+export const storeSavedPuzzles = (puzzles: SavedPuzzles): void => {
+  storeJson(STORAGE_KEY, puzzles)
+}
+
 /**
- * Gives a Saved puzzle stored before modes existed Hard mode, under which
- * every Guess counted as it did then
+ * Counts the daily Puzzles solved on their own day. A streak is a run of
+ * consecutive such Puzzles, and the current one ends at today's Puzzle or,
+ * when today's isn't solved yet, yesterday's
  */
-const addMissingMode = (value: unknown): unknown =>
-  typeof value === `object` && value !== null && !(`mode` in value)
-    ? { ...value, mode: `hard` }
-    : value
+export const computeStats = (puzzles: SavedPuzzles, today: number): Stats => {
+  const solved = new Set(
+    Object.entries(puzzles)
+      .filter(([, saved]) => saved.status === `solved`)
+      .map(([puzzle]) => Number(puzzle)),
+  )
+  const guessCounts = [...solved].map(puzzle => puzzles[puzzle]!.guesses.length)
+  return {
+    solved: solved.size,
+    currentStreak: countCurrentStreak(solved, today),
+    longestStreak: countLongestStreak(solved, today),
+    averageGuesses:
+      guessCounts.length === 0
+        ? null
+        : guessCounts.reduce((total, count) => total + count, 0) /
+          guessCounts.length,
+    guessCountRanges: countGuessCountRanges(guessCounts),
+  }
+}
 
 /**
  * A Saved puzzle from stored JSON, or null when it isn't one. The mode of one
@@ -86,51 +79,22 @@ export const parseSavedPuzzle = (value: unknown): SavedPuzzle | null => {
     : null
 }
 
+/**
+ * Gives a Saved puzzle stored before modes existed Hard mode, under which
+ * every Guess counted as it did then
+ */
+const addMissingMode = (value: unknown): unknown =>
+  typeof value === `object` && value !== null && !(`mode` in value)
+    ? { ...value, mode: `hard` }
+    : value
+
 /** Whether there's at least one Guess */
 export const hasGuesses = (
   guesses: number[],
 ): guesses is [...number[], number] => guesses.length > 0
 
-export const storeSavedPuzzles = (puzzles: SavedPuzzles): void => {
-  storeJson(STORAGE_KEY, puzzles)
-}
-
-export type Stats = {
-  solved: number
-  currentStreak: number
-  longestStreak: number
-  averageGuesses: number | null
-  /** How many Puzzles were solved in each range of guess counts */
-  guessCountRanges: { label: string; count: number }[]
-}
-
-/** The lowest guess count of each range, the last open-ended */
-const GUESS_COUNT_RANGE_STARTS = [1, 6, 11, 16, 21]
-
-/**
- * Counts the daily Puzzles solved on their own day. A streak is a run of
- * consecutive such Puzzles, and the current one ends at today's Puzzle or,
- * when today's isn't solved yet, yesterday's
- */
-export const computeStats = (puzzles: SavedPuzzles, today: number): Stats => {
-  const solved = new Set(
-    Object.entries(puzzles)
-      .filter(([, saved]) => saved.status === `solved`)
-      .map(([puzzle]) => Number(puzzle)),
-  )
-  const guessCounts = [...solved].map(puzzle => puzzles[puzzle]!.guesses.length)
-  return {
-    solved: solved.size,
-    currentStreak: countCurrentStreak(solved, today),
-    longestStreak: countLongestStreak(solved, today),
-    averageGuesses:
-      guessCounts.length === 0
-        ? null
-        : guessCounts.reduce((total, count) => total + count, 0) /
-          guessCounts.length,
-    guessCountRanges: countGuessCountRanges(guessCounts),
-  }
-}
+const isStatus = (value: unknown): value is Status =>
+  value === `playing` || value === `solved` || value === `solved-late`
 
 /** The current Streak's length, ending at today's Puzzle or yesterday's */
 const countCurrentStreak = (solved: Set<number>, today: number): number => {
@@ -169,3 +133,40 @@ const countGuessCountRanges = (
       ).length,
     }
   })
+
+const STORAGE_KEY = `phylogenle:puzzles`
+
+/** The lowest guess count of each range, the last open-ended */
+const GUESS_COUNT_RANGE_STARTS = [1, 6, 11, 16, 21]
+
+export type SavedPuzzles = Record<number, SavedPuzzle>
+
+export type Stats = {
+  solved: number
+  currentStreak: number
+  longestStreak: number
+  averageGuesses: number | null
+  /** How many Puzzles were solved in each range of guess counts */
+  guessCountRanges: { label: string; count: number }[]
+}
+
+type Status = Extract<SavedPuzzle, { mode: Mode }>[`status`]
+
+/**
+ * A player's Guesses on one Puzzle, which the browser keeps. A Puzzle solved
+ * on its own day counts toward stats. One solved later, from the Archive,
+ * doesn't
+ */
+export type SavedPuzzle =
+  | {
+      /** Opened with no Guess placed, so the player's setting sets its mode */
+      guesses: []
+      status: `playing`
+    }
+  | {
+      /** By OTT, ending with the Answer once solved */
+      guesses: [...number[], number]
+      status: `playing` | `solved` | `solved-late`
+      /** The player's setting at the Puzzle's first Guess */
+      mode: Mode
+    }

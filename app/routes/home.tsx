@@ -58,26 +58,6 @@ export const loader = ({ request }: Route.LoaderArgs): LoadedPuzzle | null => {
 }
 
 /**
- * The Puzzle `?puzzle=` asks for, or the player's today when it's missing or
- * later. Null when the time zone is invalid, or before Puzzle 1's day anywhere
- */
-const requestedPuzzle = (
-  request: Request,
-  timeZone: string,
-): { puzzle: PuzzleNumber; isToday: boolean } | null => {
-  const now = new Date()
-  const today = puzzleNumberInTimeZone(now, timeZone)
-  if (today === null || today > newestPuzzleNumber(now)) {
-    return null
-  }
-  const requested = parsePuzzleNumber(
-    new URL(request.url).searchParams.get(`puzzle`),
-  )
-  const puzzle = requested !== null && requested <= today ? requested : today
-  return { puzzle, isToday: puzzle === today }
-}
-
-/**
  * The page holds the player's Guesses, and a solved one the Answer, so no
  * cache may store it
  */
@@ -155,6 +135,7 @@ const Home = ({ loaderData }: Route.ComponentProps) =>
   ) : (
     <Puzzle key={loaderData.puzzle} data={loaderData} />
   )
+export default Home
 
 /** Runs the browser's loader, which reads the player's Guesses */
 const LoadInBrowser = () => {
@@ -169,7 +150,6 @@ const LoadInBrowser = () => {
   }, [revalidator])
   return <HydrateFallback />
 }
-export default Home
 
 const Puzzle = ({
   data: { puzzle, isToday, view, refusedName, timeScale },
@@ -304,24 +284,6 @@ const GuessStatus = ({
     <RefusedGuess name={refusedName} view={view} />
   )
 
-const IntroStep = ({
-  number,
-  children,
-}: {
-  number: number
-  children: React.ReactNode
-}) => (
-  <li className='flex gap-3'>
-    <span
-      aria-hidden
-      className='flex size-6.5 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-white'
-    >
-      {number}
-    </span>
-    <span>{children}</span>
-  </li>
-)
-
 /** What the game is, in place of the empty tree before the first Guess */
 const IntroCard = () => (
   <section
@@ -371,3 +333,41 @@ const IntroCard = () => (
     </DialogTrigger>
   </section>
 )
+
+const IntroStep = ({
+  number,
+  children,
+}: {
+  number: number
+  children: React.ReactNode
+}) => (
+  <li className='flex gap-3'>
+    <span
+      aria-hidden
+      className='flex size-6.5 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-white'
+    >
+      {number}
+    </span>
+    <span>{children}</span>
+  </li>
+)
+
+/**
+ * The Puzzle `?puzzle=` asks for, or the player's today when it's missing or
+ * later. Null when the time zone is invalid, or before Puzzle 1's day anywhere
+ */
+const requestedPuzzle = (
+  request: Request,
+  timeZone: string,
+): { puzzle: PuzzleNumber; isToday: boolean } | null => {
+  const now = new Date()
+  const today = puzzleNumberInTimeZone(now, timeZone)
+  if (today === null || today > newestPuzzleNumber(now)) {
+    return null
+  }
+  const requested = parsePuzzleNumber(
+    new URL(request.url).searchParams.get(`puzzle`),
+  )
+  const puzzle = requested !== null && requested <= today ? requested : today
+  return { puzzle, isToday: puzzle === today }
+}

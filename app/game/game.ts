@@ -6,83 +6,6 @@ import { writeThumbnailUrl } from './commons.ts'
 import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
-/** What the pipeline writes, encrypted, to data/game/game.json.enc */
-export type GameData = {
-  tree: GameTree
-  /** Each named Clade's other names, which players may type */
-  aliases: [ott: number, aliases: string[]][]
-  /** Each Answer in the schedule, sorted by OTT */
-  answers: ({ ott: number } & AnswerDetails)[]
-  /**
-   * Each Puzzle's Answer by OTT: Puzzle n's is entry n - 1, wrapping around.
-   * The pipeline writes years of Puzzles ahead, in a random order, and keeps
-   * the Answers of Puzzles that may have been played
-   */
-  schedule: number[]
-}
-
-/**
- * A Wikimedia Commons file showing an Answer, or one of its members, by name,
- * when the Answer has no photo of its own
- */
-export type Photo = { file: string; member: string | null }
-
-/** What the solved Puzzle shows about its Answer besides its name */
-type AnswerDetails = {
-  photo: Photo | null
-  /** The English Wikipedia article's title, with underscores, or an empty string */
-  article: string
-  /** The scientific name, or an empty string for a clade without one */
-  taxonName: string
-  /** Wikidata's rank, such as `tribe`, or an empty string */
-  rank: string
-}
-
-/** An Answer's details as the solved Puzzle shows them */
-export type AnswerView = Omit<AnswerDetails, `photo`> & {
-  photo: (Photo & { thumbnailUrl: string }) | null
-}
-
-type PlacedMiss = { ott: number; name: string; splitAge: number }
-
-/** A Puzzle with the player's Guesses placed */
-export type PuzzleView = {
-  puzzle: PuzzleNumber
-  chronogram: Chronogram
-} & (
-  | {
-      /** No Guess placed yet */
-      status: `new`
-      misses: []
-    }
-  | {
-      status: `playing`
-      /** The Guesses that aren't the Answer, in the order the player made them */
-      misses: [...PlacedMiss[], PlacedMiss]
-    }
-  | {
-      status: `solved`
-      /** The Guesses before the Answer, in the order the player made them */
-      misses: PlacedMiss[]
-      answer: { ott: number; name: string } & AnswerView
-      /** The mode the Guesses were placed in */
-      mode: Mode
-    }
-)
-
-/** A name a player can type, and the Clade it means */
-export type GuessName = [name: string, ott: number]
-
-export type Game = {
-  viewPuzzle: (
-    puzzle: PuzzleNumber,
-    guessOtts: number[],
-    mode: Mode,
-  ) => PuzzleView
-  /** Every name players can type, sorted alphabetically */
-  guessNames: GuessName[]
-}
-
 export const createGame = (data: GameData): Game => {
   const { tree } = data
   const depths = computeDepths(tree)
@@ -142,12 +65,6 @@ export const createGame = (data: GameData): Game => {
 
   return { viewPuzzle, guessNames: listGuessNames(data) }
 }
-
-const hasMisses = (
-  misses: PlacedMiss[],
-): misses is [...PlacedMiss[], PlacedMiss] => misses.length > 0
-
-type ScheduledAnswer = { node: number; details: AnswerView }
 
 /**
  * Each scheduled Answer's node and details, checked once so a bad data file
@@ -222,6 +139,10 @@ const placeGuesses = ({
   return { misses, isSolved: false }
 }
 
+const hasMisses = (
+  misses: PlacedMiss[],
+): misses is [...PlacedMiss[], PlacedMiss] => misses.length > 0
+
 /** Each named Clade's Display name and Aliases, sorted alphabetically */
 const listGuessNames = ({ tree, aliases }: GameData): GuessName[] => {
   const guessNames: GuessName[] = []
@@ -236,3 +157,82 @@ const listGuessNames = ({ tree, aliases }: GameData): GuessName[] => {
   guessNames.sort(([first], [second]) => first.localeCompare(second))
   return guessNames
 }
+
+type ScheduledAnswer = { node: number; details: AnswerView }
+
+export type Game = {
+  viewPuzzle: (
+    puzzle: PuzzleNumber,
+    guessOtts: number[],
+    mode: Mode,
+  ) => PuzzleView
+  /** Every name players can type, sorted alphabetically */
+  guessNames: GuessName[]
+}
+
+/** A Puzzle with the player's Guesses placed */
+export type PuzzleView = {
+  puzzle: PuzzleNumber
+  chronogram: Chronogram
+} & (
+  | {
+      /** No Guess placed yet */
+      status: `new`
+      misses: []
+    }
+  | {
+      status: `playing`
+      /** The Guesses that aren't the Answer, in the order the player made them */
+      misses: [...PlacedMiss[], PlacedMiss]
+    }
+  | {
+      status: `solved`
+      /** The Guesses before the Answer, in the order the player made them */
+      misses: PlacedMiss[]
+      answer: { ott: number; name: string } & AnswerView
+      /** The mode the Guesses were placed in */
+      mode: Mode
+    }
+)
+
+type PlacedMiss = { ott: number; name: string; splitAge: number }
+
+/** A name a player can type, and the Clade it means */
+export type GuessName = [name: string, ott: number]
+
+/** What the pipeline writes, encrypted, to data/game/game.json.enc */
+export type GameData = {
+  tree: GameTree
+  /** Each named Clade's other names, which players may type */
+  aliases: [ott: number, aliases: string[]][]
+  /** Each Answer in the schedule, sorted by OTT */
+  answers: ({ ott: number } & AnswerDetails)[]
+  /**
+   * Each Puzzle's Answer by OTT: Puzzle n's is entry n - 1, wrapping around.
+   * The pipeline writes years of Puzzles ahead, in a random order, and keeps
+   * the Answers of Puzzles that may have been played
+   */
+  schedule: number[]
+}
+
+/** An Answer's details as the solved Puzzle shows them */
+export type AnswerView = Omit<AnswerDetails, `photo`> & {
+  photo: (Photo & { thumbnailUrl: string }) | null
+}
+
+/** What the solved Puzzle shows about its Answer besides its name */
+type AnswerDetails = {
+  photo: Photo | null
+  /** The English Wikipedia article's title, with underscores, or an empty string */
+  article: string
+  /** The scientific name, or an empty string for a clade without one */
+  taxonName: string
+  /** Wikidata's rank, such as `tribe`, or an empty string */
+  rank: string
+}
+
+/**
+ * A Wikimedia Commons file showing an Answer, or one of its members, by name,
+ * when the Answer has no photo of its own
+ */
+export type Photo = { file: string; member: string | null }

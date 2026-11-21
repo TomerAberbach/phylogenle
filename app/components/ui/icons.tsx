@@ -1,33 +1,5 @@
 import type { ReactNode } from 'react'
 
-/**
- * Stroke icons drawn in the text color. Decorative, so labels go on their
- * buttons and links
- */
-const Icon = ({
-  size = 20,
-  strokeWidth = 1.8,
-  children,
-}: {
-  size?: number
-  strokeWidth?: number
-  children: ReactNode
-}) => (
-  <svg
-    aria-hidden
-    width={size}
-    height={size}
-    viewBox='0 0 24 24'
-    fill='none'
-    stroke='currentColor'
-    strokeWidth={strokeWidth}
-    strokeLinecap='round'
-    strokeLinejoin='round'
-  >
-    {children}
-  </svg>
-)
-
 export const CalendarIcon = () => (
   <Icon>
     <rect x='3.5' y='5' width='17' height='15.5' rx='2' />
@@ -103,4 +75,32 @@ export const AlertIcon = () => (
     <circle cx='12' cy='12' r='9' />
     <path d='M12 8v5M12 16.5h.01' />
   </Icon>
+)
+
+/**
+ * Stroke icons drawn in the text color. Decorative, so labels go on their
+ * buttons and links
+ */
+const Icon = ({
+  size = 20,
+  strokeWidth = 1.8,
+  children,
+}: {
+  size?: number
+  strokeWidth?: number
+  children: ReactNode
+}) => (
+  <svg
+    aria-hidden
+    width={size}
+    height={size}
+    viewBox='0 0 24 24'
+    fill='none'
+    stroke='currentColor'
+    strokeWidth={strokeWidth}
+    strokeLinecap='round'
+    strokeLinejoin='round'
+  >
+    {children}
+  </svg>
 )

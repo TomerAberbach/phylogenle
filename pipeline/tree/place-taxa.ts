@@ -3,16 +3,6 @@ import { findTipAncestors } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 
 /**
- * The most a placed taxon's node may differ from the taxon, counting its
- * members outside the node and the node's Intruders, as a share of its members
- */
-const MAX_ERROR_SHARE = 0.25
-
-export type Placement = { ott: number; node: number; intruders: number }
-
-type ScoredPlacement = Placement & { error: number }
-
-/**
  * Places each Broken taxon at the node of the Dated tree that best matches its
  * members in the taxonomy: the node with the fewest of its members outside
  * plus Intruders inside. Taking the node that holds every member instead
@@ -50,6 +40,37 @@ export const placeBrokenTaxa = (
     .values()
     .map(({ ott, node, intruders }) => ({ ott, node, intruders }))
     .toArray()
+}
+
+/**
+ * Matches each taxon the tree has no node for to the named node whose tips
+ * are exactly its members, such as a genus with one species to the species,
+ * or a family that is all of its order to the order. Returns the OTT of each
+ * node it matches by the taxon's OTT
+ */
+export const matchSameNodeTaxa = (
+  tree: DatedTree,
+  taxonomy: TaxonomyOrder,
+): Map<number, number> => {
+  const size = taxonomy.otts.length
+  const { tipCounts: counts, ancestors } = findTaxonTipAncestors(tree, taxonomy)
+
+  const named = new Set(tree.otts)
+  const tipCounts = countTips(tree)
+  const matches = new Map<number, number>()
+  for (let row = 0; row < size; row++) {
+    const ott = taxonomy.otts[row]!
+    const node = ancestors[row]!
+    if (
+      node !== -1 &&
+      !named.has(ott) &&
+      tree.otts[node] &&
+      tipCounts[node] === counts[row]
+    ) {
+      matches.set(ott, tree.otts[node])
+    }
+  }
+  return matches
 }
 
 /**
@@ -118,40 +139,6 @@ const findBestNode = (
   return best
 }
 
-/** The taxonomy's taxa in order, with each parent before its children */
-export type TaxonomyOrder = { otts: Int32Array; parents: Int32Array }
-
-/**
- * Matches each taxon the tree has no node for to the named node whose tips
- * are exactly its members, such as a genus with one species to the species,
- * or a family that is all of its order to the order. Returns the OTT of each
- * node it matches by the taxon's OTT
- */
-export const matchSameNodeTaxa = (
-  tree: DatedTree,
-  taxonomy: TaxonomyOrder,
-): Map<number, number> => {
-  const size = taxonomy.otts.length
-  const { tipCounts: counts, ancestors } = findTaxonTipAncestors(tree, taxonomy)
-
-  const named = new Set(tree.otts)
-  const tipCounts = countTips(tree)
-  const matches = new Map<number, number>()
-  for (let row = 0; row < size; row++) {
-    const ott = taxonomy.otts[row]!
-    const node = ancestors[row]!
-    if (
-      node !== -1 &&
-      !named.has(ott) &&
-      tree.otts[node] &&
-      tipCounts[node] === counts[row]
-    ) {
-      matches.set(ott, tree.otts[node])
-    }
-  }
-  return matches
-}
-
 /**
  * For each row of the taxonomy, how many of the tree's tips the taxon holds and
  * their most recent common ancestor in the tree, or -1 when it holds none
@@ -176,3 +163,16 @@ const findTaxonTipAncestors = (
   }
   return findTipAncestors(tree, parentRows, tipOfRow)
 }
+
+type ScoredPlacement = Placement & { error: number }
+
+export type Placement = { ott: number; node: number; intruders: number }
+
+/** The taxonomy's taxa in order, with each parent before its children */
+export type TaxonomyOrder = { otts: Int32Array; parents: Int32Array }
+
+/**
+ * The most a placed taxon's node may differ from the taxon, counting its
+ * members outside the node and the node's Intruders, as a share of its members
+ */
+const MAX_ERROR_SHARE = 0.25

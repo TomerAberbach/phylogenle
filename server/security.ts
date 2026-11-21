@@ -52,8 +52,6 @@ export const setContentSecurityPolicy = ({
   }),
 ]
 
-const SAFE_METHODS = new Set([`GET`, `HEAD`, `OPTIONS`])
-
 /**
  * Rejects requests that change data when a browser sent them from another
  * site, following the checks in Go's `http.CrossOriginProtection`
@@ -76,3 +74,5 @@ const isSameOrigin = (req: Request): boolean => {
   const origin = req.get(`origin`)
   return !origin || URL.parse(origin)?.host === req.get(`host`)
 }
+
+const SAFE_METHODS = new Set([`GET`, `HEAD`, `OPTIONS`])

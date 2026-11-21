@@ -1,25 +1,6 @@
 import { computeDepths, findCommonAncestor } from '../../app/game/tree.ts'
 
 /**
- * A tree whose nodes are stored in arrays indexed by node, with every parent
- * before its children. The root's parent is -1
- */
-export type DatedTree = {
-  parents: Int32Array
-  /**
-   * Millions of years before the present. Every tip is a living taxon, so tips
-   * are 0
-   */
-  ages: Float64Array
-  /** The Open Tree Taxonomy ID, or 0 for a node the taxonomy doesn't name */
-  otts: Int32Array
-  /**
-   * The taxon's name, or an empty string for a node the taxonomy doesn't name
-   */
-  names: string[]
-}
-
-/**
  * Keeps the nodes `keep` selects and every node where the lineages of two kept
  * nodes meet, so the most recent common ancestor of any two kept nodes, and its
  * age, stays in the tree. Every other node is collapsed into its parent
@@ -100,4 +81,23 @@ export const findTipAncestors = (
         : findCommonAncestor(tree, depths, ancestors[parent]!, ancestors[node]!)
   }
   return { tipCounts, ancestors }
+}
+
+/**
+ * A tree whose nodes are stored in arrays indexed by node, with every parent
+ * before its children. The root's parent is -1
+ */
+export type DatedTree = {
+  parents: Int32Array
+  /**
+   * Millions of years before the present. Every tip is a living taxon, so tips
+   * are 0
+   */
+  ages: Float64Array
+  /** The Open Tree Taxonomy ID, or 0 for a node the taxonomy doesn't name */
+  otts: Int32Array
+  /**
+   * The taxon's name, or an empty string for a node the taxonomy doesn't name
+   */
+  names: string[]
 }

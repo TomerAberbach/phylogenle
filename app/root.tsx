@@ -70,16 +70,6 @@ export const Layout = ({ children }: { children: ReactNode }) => {
   )
 }
 
-/** Whether a matched route's `handle` sets `fillsScreen` */
-const useFillsScreen = (): boolean =>
-  useMatches().some(
-    ({ handle }) =>
-      typeof handle === `object` &&
-      handle !== null &&
-      `fillsScreen` in handle &&
-      handle.fillsScreen === true,
-  )
-
 const App = () => <Outlet />
 export default App
 
@@ -105,6 +95,16 @@ export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) =>
         </pre>
       ) : null}
     </div>
+  )
+
+/** Whether a matched route's `handle` sets `fillsScreen` */
+const useFillsScreen = (): boolean =>
+  useMatches().some(
+    ({ handle }) =>
+      typeof handle === `object` &&
+      handle !== null &&
+      `fillsScreen` in handle &&
+      handle.fillsScreen === true,
   )
 
 const PlayTodayLink = () => (

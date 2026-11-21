@@ -1,16 +1,4 @@
 /**
- * Wikidata's property for each taxonomy that Open Tree Taxonomy rows cite as
- * a source
- */
-export const SOURCE_PROPERTIES = {
-  ncbi: `P685`,
-  gbif: `P846`,
-  worms: `P850`,
-  irmng: `P5055`,
-  if: `P1391`,
-} as const
-
-/**
  * Reads a taxon's sourceinfo, such as `ncbi:8570,worms:196112`, as its IDs in
  * the taxonomies Wikidata also records, such as `ncbi:8570`
  */
@@ -20,8 +8,6 @@ export const parseSourceIds = (sourceinfo: string): string[] =>
     .filter(sourceId =>
       Object.hasOwn(SOURCE_PROPERTIES, sourceId.split(`:`)[0]!),
     )
-
-export type Link = { item: string; ott: number }
 
 /**
  * Links each item to the OTT its Links agree on, leaving out an item whose
@@ -58,3 +44,17 @@ export const keepLinksWithTaxonNames = (
       names.some(name => taxonNames.get(ott)?.has(name) ?? false)
     )
   })
+
+/**
+ * Wikidata's property for each taxonomy that Open Tree Taxonomy rows cite as
+ * a source
+ */
+export const SOURCE_PROPERTIES = {
+  ncbi: `P685`,
+  gbif: `P846`,
+  worms: `P850`,
+  irmng: `P5055`,
+  if: `P1391`,
+} as const
+
+export type Link = { item: string; ott: number }

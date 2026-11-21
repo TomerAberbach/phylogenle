@@ -1,27 +1,5 @@
 import type { Era } from './geological-zoom.ts'
 
-/** Where the columns' shading starts, below the era brackets */
-const COLUMN_TOP = 20
-/** Estimates of the width of a 10px label's characters */
-const CHARACTER_WIDTH = 5.8
-/** The narrowest column that gets a vertical name */
-const MIN_NAMED_COLUMN_WIDTH = 12
-/** The narrowest gap between two tick labels */
-const MIN_TICK_GAP = 28
-/** Era boundaries that get a tick, from the present back */
-const TICK_AGES = new Set([0, 66, 251.9, 539])
-
-/** The labels above the branches, in pixels from the plot's top left */
-type Header = {
-  /** An era's bracket, labeled with its name when the name fits */
-  brackets: { x: number; width: number; label: string }[]
-  /** A column's name, written vertically */
-  columnNames: { x: number; y: number; name: string }[]
-  /** Where the columns' shading starts */
-  columnTop: number
-  height: number
-}
-
 /**
  * Places the era brackets and the vertical column names. Every era whose name
  * fits gets a bracket with its name. An era split into periods always gets
@@ -92,3 +70,25 @@ export const layOutTicks = (
   }
   return ticks
 }
+
+/** The labels above the branches, in pixels from the plot's top left */
+type Header = {
+  /** An era's bracket, labeled with its name when the name fits */
+  brackets: { x: number; width: number; label: string }[]
+  /** A column's name, written vertically */
+  columnNames: { x: number; y: number; name: string }[]
+  /** Where the columns' shading starts */
+  columnTop: number
+  height: number
+}
+
+/** Where the columns' shading starts, below the era brackets */
+const COLUMN_TOP = 20
+/** Estimates of the width of a 10px label's characters */
+const CHARACTER_WIDTH = 5.8
+/** The narrowest column that gets a vertical name */
+const MIN_NAMED_COLUMN_WIDTH = 12
+/** The narrowest gap between two tick labels */
+const MIN_TICK_GAP = 28
+/** Era boundaries that get a tick, from the present back */
+const TICK_AGES = new Set([0, 66, 251.9, 539])

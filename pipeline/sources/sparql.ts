@@ -1,7 +1,5 @@
 import { fetchWithRetries } from './fetch-with-retries.ts'
 
-const ENDPOINT = `https://query.wikidata.org/sparql`
-
 /**
  * The service stops a query after 60 s, so a query that lists more values than
  * this in a VALUES clause risks running out of time
@@ -23,11 +21,6 @@ export const querySparql = (query: string): Promise<string[][]> =>
     `Wikidata`,
     parseSparqlJson,
   )
-
-type SparqlResults = {
-  head: { vars: string[] }
-  results: { bindings: Record<string, { type: string; value: string }>[] }
-}
 
 /**
  * Reads the service's JSON results as rows of values in the order of the
@@ -63,3 +56,10 @@ const readTerm = (
     ? decodeURIComponent(value.slice(value.lastIndexOf(`/`) + 1))
     : value
 }
+
+type SparqlResults = {
+  head: { vars: string[] }
+  results: { bindings: Record<string, { type: string; value: string }>[] }
+}
+
+const ENDPOINT = `https://query.wikidata.org/sparql`

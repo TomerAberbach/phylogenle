@@ -6,28 +6,9 @@ import {
 import type { DatedTree } from '../tree/dated-tree.ts'
 import type { WellKnownGroup } from './well-known-groups.ts'
 
-/**
- * Starts the scientific name the pipeline makes up for a clade with a
- * Suggested name and no name in the taxonomy
- */
-const MADE_UP_NAME_PREFIX = `Clade of `
-
 /** Whether the pipeline made up the scientific name */
 export const isMadeUpName = (name: string): boolean =>
   name.startsWith(MADE_UP_NAME_PREFIX)
-
-/**
- * A common name Claude suggested for a node of the Dated tree that lacks it,
- * which the node's Verdict then judges. The node is a taxon's, such as
- * Pinidae's for `Conifers`, or the most recent common ancestor of members,
- * such as seals' and walruses' for `Pinnipeds`, which the tree leaves unnamed.
- * Such a node gets an ID from `FIRST_SUGGESTED_OTT` up
- */
-export type SuggestedName = { ott: number; name: string } & (
-  { taxonName: string } | { members: string[] }
-)
-
-export const FIRST_SUGGESTED_OTT = 100_000_000
 
 /**
  * The groups no Guess name matches, in the singular or the plural, leaving
@@ -48,20 +29,6 @@ export const findMissingGroups = (
         scientificName => scientificName.toLowerCase() === name.toLowerCase(),
       ),
   )
-}
-
-/** The spellings of a name in the singular and the plural, lowercased */
-const spellings = (name: string): string[] => {
-  const lower = name.trim().toLowerCase()
-  return [
-    lower,
-    `${lower}s`,
-    `${lower}es`,
-    lower.replace(/s$/u, ``),
-    lower.replace(/es$/u, ``),
-    lower.replace(/ies$/u, `y`),
-    lower.replace(/y$/u, `ies`),
-  ]
 }
 
 /**
@@ -131,28 +98,6 @@ export const suggestNames = (
 }
 
 /**
- * The outermost node a scientific name names among those that hold
- * `membersAncestor`, when there's exactly one
- */
-const findTaxonNode = (
-  tree: DatedTree,
-  depths: Int32Array,
-  nodesByName: ReadonlyMap<string, number[]>,
-  scientificName: string,
-  membersAncestor: number | undefined,
-): number | undefined => {
-  const holding = (nodesByName.get(scientificName.toLowerCase()) ?? []).filter(
-    node =>
-      membersAncestor === undefined ||
-      isAncestor(tree, depths, node, membersAncestor),
-  )
-  const outermost = holding.filter(node =>
-    holding.every(other => isAncestor(tree, depths, node, other)),
-  )
-  return outermost.length === 1 ? outermost[0] : undefined
-}
-
-/**
  * Names each unnamed node that Suggested names place by members, with its
  * suggested ID. Its name lists the members, since the taxonomy has none.
  * Throws when a Suggested name's members no longer meet at an unnamed node,
@@ -186,6 +131,26 @@ export const nameSuggestedClades = (
     tree.otts[node] = ott
     tree.names[node] = `${MADE_UP_NAME_PREFIX}${members.join(` and `)}`
   }
+}
+
+/**
+ * Starts the scientific name the pipeline makes up for a clade with a
+ * Suggested name and no name in the taxonomy
+ */
+const MADE_UP_NAME_PREFIX = `Clade of `
+
+/** The spellings of a name in the singular and the plural, lowercased */
+const spellings = (name: string): string[] => {
+  const lower = name.trim().toLowerCase()
+  return [
+    lower,
+    `${lower}s`,
+    `${lower}es`,
+    lower.replace(/s$/u, ``),
+    lower.replace(/es$/u, ``),
+    lower.replace(/ies$/u, `y`),
+    lower.replace(/y$/u, `ies`),
+  ]
 }
 
 /**
@@ -238,6 +203,8 @@ const addNode = (
   }
 }
 
+export const FIRST_SUGGESTED_OTT = 100_000_000
+
 /**
  * The most recent common ancestor of the members the tree has, and their names
  * on the tree. A group needs two of its members, and a species its one
@@ -269,3 +236,36 @@ const findNamedNode = (
   const nodes = nodesByName.get(name.toLowerCase())
   return nodes?.length === 1 ? nodes[0] : undefined
 }
+
+/**
+ * The outermost node a scientific name names among those that hold
+ * `membersAncestor`, when there's exactly one
+ */
+const findTaxonNode = (
+  tree: DatedTree,
+  depths: Int32Array,
+  nodesByName: ReadonlyMap<string, number[]>,
+  scientificName: string,
+  membersAncestor: number | undefined,
+): number | undefined => {
+  const holding = (nodesByName.get(scientificName.toLowerCase()) ?? []).filter(
+    node =>
+      membersAncestor === undefined ||
+      isAncestor(tree, depths, node, membersAncestor),
+  )
+  const outermost = holding.filter(node =>
+    holding.every(other => isAncestor(tree, depths, node, other)),
+  )
+  return outermost.length === 1 ? outermost[0] : undefined
+}
+
+/**
+ * A common name Claude suggested for a node of the Dated tree that lacks it,
+ * which the node's Verdict then judges. The node is a taxon's, such as
+ * Pinidae's for `Conifers`, or the most recent common ancestor of members,
+ * such as seals' and walruses' for `Pinnipeds`, which the tree leaves unnamed.
+ * Such a node gets an ID from `FIRST_SUGGESTED_OTT` up
+ */
+export type SuggestedName = { ott: number; name: string } & (
+  { taxonName: string } | { members: string[] }
+)

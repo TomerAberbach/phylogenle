@@ -13,23 +13,6 @@ import { closenessOf } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
 import type { TimeScale } from '~/puzzle/time-scale.ts'
 
-/** The branches take this share of the width */
-const PLOT_SHARE = 0.58
-/** The tips start at this share of the width, after a gap from the branches */
-const TIP_SHARE = 0.6
-/** The tallest row and tip when the rows share the tree's height */
-const FILL_ROW_HEIGHT = 42
-const FILL_TIP_HEIGHT = 40
-/** The row and tip heights once the branches scroll */
-const SCROLL_ROW_HEIGHT = 30
-const SCROLL_TIP_HEIGHT = 26
-const SCROLL_PADDING = 6
-/**
- * The tree's size on a phone, before the browser measures it. The rows share
- * its height, as they do until they no longer fit
- */
-const ESTIMATED_SIZE = { width: 340, height: Infinity }
-
 /**
  * The Chronogram drawn over geological time. Era names stay put above the
  * branches. The rows share the tree's height until the tips no longer fit, or
@@ -181,12 +164,6 @@ const EraHeader = ({
     </div>
   )
 }
-
-/**
- * Spelled out so Tailwind finds the class names. Eras and the columns within
- * each era alternate between them
- */
-const COLUMN_FILLS = [`bg-era`, `bg-era-alt`] as const
 
 const ColumnShading = ({
   eras,
@@ -408,3 +385,26 @@ const TickLabels = ({
     ))}
   </div>
 )
+
+/**
+ * Spelled out so Tailwind finds the class names. Eras and the columns within
+ * each era alternate between them
+ */
+const COLUMN_FILLS = [`bg-era`, `bg-era-alt`] as const
+
+/** The branches take this share of the width */
+const PLOT_SHARE = 0.58
+/** The tips start at this share of the width, after a gap from the branches */
+const TIP_SHARE = 0.6
+/** The tallest row and tip when the rows share the tree's height */
+const FILL_ROW_HEIGHT = 42
+const FILL_TIP_HEIGHT = 40
+/** The row and tip heights once the branches scroll */
+const SCROLL_ROW_HEIGHT = 30
+const SCROLL_TIP_HEIGHT = 26
+const SCROLL_PADDING = 6
+/**
+ * The tree's size on a phone, before the browser measures it. The rows share
+ * its height, as they do until they no longer fit
+ */
+const ESTIMATED_SIZE = { width: 340, height: Infinity }

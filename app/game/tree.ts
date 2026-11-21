@@ -1,10 +1,4 @@
 /**
- * A tree whose nodes are indexed with every parent before its children. The
- * root's parent is -1
- */
-type Tree = { parents: ArrayLike<number> }
-
-/**
  * The Dated tree pruned to the Guess pool and every split between two of its
  * Clades
  */
@@ -25,6 +19,14 @@ export const computeDepths = (tree: Tree): Int32Array => {
   }
   return depths
 }
+
+/** Whether `ancestor` is `node` or contains it */
+export const isAncestor = (
+  tree: Tree,
+  depths: Int32Array,
+  ancestor: number,
+  node: number,
+): boolean => findCommonAncestor(tree, depths, ancestor, node) === ancestor
 
 /**
  * The most recent common ancestor of two nodes, which is one of them when it
@@ -47,14 +49,6 @@ export const findCommonAncestor = (
   }
   return deep
 }
-
-/** Whether `ancestor` is `node` or contains it */
-export const isAncestor = (
-  tree: Tree,
-  depths: Int32Array,
-  ancestor: number,
-  node: number,
-): boolean => findCommonAncestor(tree, depths, ancestor, node) === ancestor
 
 export const markParents = (tree: Tree): Uint8Array => {
   const hasChildren = new Uint8Array(tree.parents.length)
@@ -90,3 +84,9 @@ export const indexNodesByOtt = (
   }
   return nodes
 }
+
+/**
+ * A tree whose nodes are indexed with every parent before its children. The
+ * root's parent is -1
+ */
+type Tree = { parents: ArrayLike<number> }

@@ -8,14 +8,6 @@ import { ServerRouter } from 'react-router'
 import type { EntryContext, RouterContextProvider } from 'react-router'
 import { nonceContext } from './nonce.ts'
 
-export const streamTimeout = 5000
-
-/** The render callback after which the response starts streaming */
-type ReadyOption = keyof Pick<
-  RenderToPipeableStreamOptions,
-  `onAllReady` | `onShellReady`
->
-
 const handleRequest = async (
   request: Request,
   responseStatusCode: number,
@@ -100,3 +92,11 @@ const streamHtml = (
       },
     })
   })
+
+export const streamTimeout = 5000
+
+/** The render callback after which the response starts streaming */
+type ReadyOption = keyof Pick<
+  RenderToPipeableStreamOptions,
+  `onAllReady` | `onShellReady`
+>

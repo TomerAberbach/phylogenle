@@ -1,19 +1,6 @@
 import { createReadStream } from 'node:fs'
 import { createInterface } from 'node:readline'
 
-/** A row of the Open Tree Taxonomy's taxonomy.tsv */
-export type Taxon = {
-  ott: number
-  /** 0 for the root */
-  parent: number
-  name: string
-  /**
-   * The taxon's IDs in the taxonomies it was built from, such as
-   * `ncbi:8570,worms:196112`
-   */
-  sourceinfo: string
-}
-
 /** Reads taxonomy.tsv, which lists each parent before its children */
 export const forEachTaxon = (
   path: string,
@@ -68,4 +55,17 @@ const forEachRow = async (
     }
     isHeader = false
   }
+}
+
+/** A row of the Open Tree Taxonomy's taxonomy.tsv */
+export type Taxon = {
+  ott: number
+  /** 0 for the root */
+  parent: number
+  name: string
+  /**
+   * The taxon's IDs in the taxonomies it was built from, such as
+   * `ncbi:8570,worms:196112`
+   */
+  sourceinfo: string
 }

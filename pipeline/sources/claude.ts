@@ -2,10 +2,6 @@ import { execFile } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { promisify } from 'node:util'
 
-const ATTEMPTS = 3
-
-const runFile = promisify(execFile)
-
 /**
  * Sends a prompt to Claude through `claude -p` on the user's subscription,
  * with no tools, and returns its reply, which matches the JSON schema
@@ -78,3 +74,7 @@ export const runConcurrently = async <T>(
   }
   await Promise.all(Array.from({ length: concurrency }, work))
 }
+
+const runFile = promisify(execFile)
+
+const ATTEMPTS = 3

@@ -2,8 +2,42 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { GameData } from './game.ts'
 
-const IV_LENGTH = 12
-const TAG_LENGTH = 16
+export const readGameData = (path: string): GameData =>
+  readJsonFile(path) as GameData
+
+export const writeGameData = (path: string, data: GameData): void => {
+  writeJsonFile(path, data)
+}
+
+/** Reads JSON from the file, decrypting it when its name ends in `.enc` */
+export const readJsonFile = (path: string): unknown => {
+  const file = readFileSync(path)
+  return JSON.parse(
+    isEncrypted(path) ? decrypt(file, requireKey()) : file.toString(`utf8`),
+  )
+}
+
+/** Writes JSON to the file, encrypting it when its name ends in `.enc` */
+export const writeJsonFile = (path: string, value: unknown): void => {
+  const json = `${JSON.stringify(value)}\n`
+  writeFileSync(path, isEncrypted(path) ? encrypt(json, requireKey()) : json)
+}
+
+/**
+ * A file whose name ends in `.enc` is encrypted with the GAME_DATA_KEY
+ * environment variable. Any other is plain JSON, such as a test fixture
+ */
+const isEncrypted = (path: string) => path.endsWith(`.enc`)
+
+const requireKey = (): string => {
+  const key = process.env.GAME_DATA_KEY
+  if (!key) {
+    throw new Error(
+      `Set GAME_DATA_KEY to read or write the encrypted data. Locally, put it in .env`,
+    )
+  }
+  return key
+}
 
 /**
  * Encrypts with AES-256-GCM, so a changed file fails to decrypt. The result is
@@ -41,39 +75,5 @@ const readKey = (key: string): Buffer => {
   return bytes
 }
 
-/**
- * A file whose name ends in `.enc` is encrypted with the GAME_DATA_KEY
- * environment variable. Any other is plain JSON, such as a test fixture
- */
-const isEncrypted = (path: string) => path.endsWith(`.enc`)
-
-const requireKey = (): string => {
-  const key = process.env.GAME_DATA_KEY
-  if (!key) {
-    throw new Error(
-      `Set GAME_DATA_KEY to read or write the encrypted data. Locally, put it in .env`,
-    )
-  }
-  return key
-}
-
-/** Reads JSON from the file, decrypting it when its name ends in `.enc` */
-export const readJsonFile = (path: string): unknown => {
-  const file = readFileSync(path)
-  return JSON.parse(
-    isEncrypted(path) ? decrypt(file, requireKey()) : file.toString(`utf8`),
-  )
-}
-
-/** Writes JSON to the file, encrypting it when its name ends in `.enc` */
-export const writeJsonFile = (path: string, value: unknown): void => {
-  const json = `${JSON.stringify(value)}\n`
-  writeFileSync(path, isEncrypted(path) ? encrypt(json, requireKey()) : json)
-}
-
-export const readGameData = (path: string): GameData =>
-  readJsonFile(path) as GameData
-
-export const writeGameData = (path: string, data: GameData): void => {
-  writeJsonFile(path, data)
-}
+const IV_LENGTH = 12
+const TAG_LENGTH = 16

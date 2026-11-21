@@ -1,12 +1,6 @@
 import { createHash } from 'node:crypto'
 
 /**
- * Commons renders thumbnails only at standard widths, and this one is the
- * smallest above twice the photo's 96px
- */
-const THUMBNAIL_WIDTH = 250
-
-/**
  * The URL of a Wikimedia Commons file's thumbnail on its upload host. The
  * path holds the MD5 hash of the file's name. `Special:FilePath` would
  * redirect through hosts the content security policy blocks
@@ -34,3 +28,9 @@ const writeThumbnailName = (encoded: string): string => {
     ? `page1-${THUMBNAIL_WIDTH}px-${encoded}.jpg`
     : `${THUMBNAIL_WIDTH}px-${encoded}`
 }
+
+/**
+ * Commons renders thumbnails only at standard widths, and this one is the
+ * smallest above twice the photo's 96px
+ */
+const THUMBNAIL_WIDTH = 250

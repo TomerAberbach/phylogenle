@@ -1,19 +1,6 @@
 import type { GameTree } from './tree.ts'
 
 /**
- * A node of the Chronogram. Nodes are listed with every parent before its
- * children, and the root's parent is -1. Every tip stands for a lineage that
- * reaches the present: a Miss, or the Answer, which shows once solved
- */
-export type ChronogramNode =
-  | { kind: `split`; parent: number; age: number }
-  // The index of the Miss in the order the player made them
-  | { kind: `miss`; parent: number; miss: number }
-  | { kind: `answer`; parent: number }
-
-export type Chronogram = ChronogramNode[]
-
-/**
  * Builds the Chronogram of the Misses and the Answer from the Game
  * tree, keeping only the splits between them. A Guess that contains other
  * Guesses or the Answer, such as Mammals beside Lions, becomes a split at its
@@ -126,3 +113,16 @@ const orderCanonically = (chronogram: ChronogramNode[]): Chronogram => {
   visit(0, -1)
   return ordered
 }
+
+export type Chronogram = ChronogramNode[]
+
+/**
+ * A node of the Chronogram. Nodes are listed with every parent before its
+ * children, and the root's parent is -1. Every tip stands for a lineage that
+ * reaches the present: a Miss, or the Answer, which shows once solved
+ */
+export type ChronogramNode =
+  | { kind: `split`; parent: number; age: number }
+  // The index of the Miss in the order the player made them
+  | { kind: `miss`; parent: number; miss: number }
+  | { kind: `answer`; parent: number }

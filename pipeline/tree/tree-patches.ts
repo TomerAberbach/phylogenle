@@ -1,20 +1,5 @@
 import type { DatedTree } from './dated-tree.ts'
 
-type Taxon = { ott: number; name: string }
-
-/**
- * A change to the Dated tree for a taxon it lacks or labels as another, with
- * the reason and, for an age, its source
- */
-export type TreePatch = { reason: string } &
-  // Relabels the node of the OTT `replace`
-  (
-    | { replace: number; with: Taxon }
-    // Adds a tip as the sister of the node of the OTT `sister`, splitting from
-    // it `age` Mya
-    | { add: Taxon; sister: number; age: number }
-  )
-
 /**
  * Applies the patches and returns the tree renumbered, so every parent still
  * comes before its children
@@ -76,12 +61,6 @@ export const patchTree = (
 
   return renumberInPreorder({ parents, ages, otts, names }, children, nodeCount)
 }
-
-/**
- * Each node's children as a linked list: its first child, and each child's
- * next sibling, or -1 for none
- */
-type Children = { firstChildren: Int32Array; nextSiblings: Int32Array }
 
 /** The tree's columns copied into arrays with room for `capacity` nodes */
 const copyWithCapacity = (tree: DatedTree, capacity: number): DatedTree => {
@@ -207,3 +186,24 @@ const listPreorder = (
   }
   return order
 }
+
+/**
+ * A change to the Dated tree for a taxon it lacks or labels as another, with
+ * the reason and, for an age, its source
+ */
+export type TreePatch = { reason: string } &
+  // Relabels the node of the OTT `replace`
+  (
+    | { replace: number; with: Taxon }
+    // Adds a tip as the sister of the node of the OTT `sister`, splitting from
+    // it `age` Mya
+    | { add: Taxon; sister: number; age: number }
+  )
+
+type Taxon = { ott: number; name: string }
+
+/**
+ * Each node's children as a linked list: its first child, and each child's
+ * next sibling, or -1 for none
+ */
+type Children = { firstChildren: Int32Array; nextSiblings: Int32Array }

@@ -24,6 +24,9 @@ export const writeShareText = ({
   return `${title}\n${steps.join(` → `)}`
 }
 
+export const formatGuessCount = (count: number): string =>
+  `${count} ${count === 1 ? `guess` : `guesses`}`
+
 /** The Split age of each Miss closer than every earlier one */
 const listCloserAges = (missAges: number[]): number[] => {
   const closer: number[] = []
@@ -34,6 +37,3 @@ const listCloserAges = (missAges: number[]): number[] => {
   }
   return closer
 }
-
-export const formatGuessCount = (count: number): string =>
-  `${count} ${count === 1 ? `guess` : `guesses`}`

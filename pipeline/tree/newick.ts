@@ -1,22 +1,5 @@
 import type { DatedTree } from './dated-tree.ts'
 
-const OPEN = 40 // (
-const CLOSE = 41 // )
-const COMMA = 44 // ,
-const COLON = 58 // :
-const SEMICOLON = 59 // ;
-const QUOTE = 39 // '
-
-const isLabelEnd = (code: number): boolean =>
-  code === COMMA ||
-  code === OPEN ||
-  code === CLOSE ||
-  code === COLON ||
-  code === SEMICOLON
-
-const isWhitespace = (code: number): boolean =>
-  code === 32 || (code >= 9 && code <= 13)
-
 /**
  * Reads a tree written in Newick, such as `(A_ott1:1,B_ott2:1)R_ott3;`, taking
  * each node's age from the branch lengths below it and its name and OTT from
@@ -149,6 +132,16 @@ const findLabelEnd = (newick: string, start: number): number => {
   return end
 }
 
+const isLabelEnd = (code: number): boolean =>
+  code === COMMA ||
+  code === OPEN ||
+  code === CLOSE ||
+  code === COLON ||
+  code === SEMICOLON
+
+const isWhitespace = (code: number): boolean =>
+  code === 32 || (code >= 9 && code <= 13)
+
 const toDatedTree = ({
   parents,
   lengths,
@@ -205,3 +198,10 @@ const readNamedLabel = (label: string, isQuoted: boolean): [string, number] => {
   const name = label.slice(0, separator)
   return [isQuoted ? name : name.replaceAll(`_`, ` `), ott]
 }
+
+const OPEN = 40 // (
+const CLOSE = 41 // )
+const COMMA = 44 // ,
+const COLON = 58 // :
+const SEMICOLON = 59 // ;
+const QUOTE = 39 // '

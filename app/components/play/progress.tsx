@@ -3,18 +3,6 @@ import type { PuzzleView } from '~/game/game.ts'
 import { closenessOf } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
 
-/** A Puzzle with a Miss placed and the Answer still hidden */
-type PlayingView = Extract<PuzzleView, { status: `playing` }>
-
-/** A placed Miss */
-type Miss = PlayingView[`misses`][number]
-
-/** The Miss with the youngest Split age, the earliest of any tie */
-const closestMiss = (view: PlayingView): Miss =>
-  view.misses.reduce((best, miss) =>
-    miss.splitAge < best.splitAge ? miss : best,
-  )
-
 /** Names the closest Miss, which a Refused guess wasn't closer than */
 export const RefusedGuess = ({
   name,
@@ -87,3 +75,15 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
     </section>
   )
 }
+
+/** The Miss with the youngest Split age, the earliest of any tie */
+const closestMiss = (view: PlayingView): Miss =>
+  view.misses.reduce((best, miss) =>
+    miss.splitAge < best.splitAge ? miss : best,
+  )
+
+/** A placed Miss */
+type Miss = PlayingView[`misses`][number]
+
+/** A Puzzle with a Miss placed and the Answer still hidden */
+type PlayingView = Extract<PuzzleView, { status: `playing` }>

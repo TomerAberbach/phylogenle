@@ -3,12 +3,6 @@ import { findTipAncestors } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 
 /**
- * The most Intruders a Lost clade's node may hold, as a share of the clade's
- * own tips there
- */
-const MAX_INTRUDER_SHARE = 0.25
-
-/**
  * Names the Dated tree's unnamed nodes that are clades of the Open Tree
  * synthesis whose labels the Dated tree lost, such as Carnivora. Each such
  * clade goes to the most recent common ancestor of its tips in the Dated tree.
@@ -75,3 +69,9 @@ const matchSynthesisTips = (
   }
   return datedTipOfNode
 }
+
+/**
+ * The most Intruders a Lost clade's node may hold, as a share of the clade's
+ * own tips there
+ */
+const MAX_INTRUDER_SHARE = 0.25

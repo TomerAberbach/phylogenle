@@ -5,21 +5,16 @@ import type { TimeScale } from '../puzzle/time-scale.ts'
 import { parseSavedPuzzle } from './saved-puzzles.ts'
 import type { SavedPuzzle } from './saved-puzzles.ts'
 
-/**
- * What the server needs to render the Puzzle the player last opened, which
- * the browser copies into a cookie from its storage
- */
-export type PuzzleCookie = {
-  /** An IANA time zone, such as `Europe/Paris`, which sets the player's today */
-  timeZone: string
-  timeScale: TimeScale
-  puzzle: PuzzleNumber
-  saved: SavedPuzzle
-}
+/** Changes the browser's cookie, keeping the fields left out */
+export const updatePuzzleCookie = (changes: Partial<PuzzleCookie>): void => {
+  const current = parsePuzzleCookie(document.cookie)
+  const next = readPuzzleCookie({ ...current, ...changes })
+  if (!next) {
+    return
+  }
 
-const NAME = `phylogenle`
-/** A year, renewed whenever the player opens a Puzzle */
-const MAX_AGE = 365 * 24 * 60 * 60
+  document.cookie = `${NAME}=${encodeURIComponent(JSON.stringify(next))}; Path=/; Max-Age=${MAX_AGE}; SameSite=Lax${location.protocol === `https:` ? `; Secure` : ``}`
+}
 
 /** Reads the cookie from a `Cookie` header, or null when it's missing or bad */
 export const parsePuzzleCookie = (
@@ -67,13 +62,18 @@ const readPuzzleCookie = (value: unknown): PuzzleCookie | null => {
     : { timeZone: value.timeZone, timeScale: value.timeScale, puzzle, saved }
 }
 
-/** Changes the browser's cookie, keeping the fields left out */
-export const updatePuzzleCookie = (changes: Partial<PuzzleCookie>): void => {
-  const current = parsePuzzleCookie(document.cookie)
-  const next = readPuzzleCookie({ ...current, ...changes })
-  if (!next) {
-    return
-  }
+const NAME = `phylogenle`
+/** A year, renewed whenever the player opens a Puzzle */
+const MAX_AGE = 365 * 24 * 60 * 60
 
-  document.cookie = `${NAME}=${encodeURIComponent(JSON.stringify(next))}; Path=/; Max-Age=${MAX_AGE}; SameSite=Lax${location.protocol === `https:` ? `; Secure` : ``}`
+/**
+ * What the server needs to render the Puzzle the player last opened, which
+ * the browser copies into a cookie from its storage
+ */
+export type PuzzleCookie = {
+  /** An IANA time zone, such as `Europe/Paris`, which sets the player's today */
+  timeZone: string
+  timeScale: TimeScale
+  puzzle: PuzzleNumber
+  saved: SavedPuzzle
 }

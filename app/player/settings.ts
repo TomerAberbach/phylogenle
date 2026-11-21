@@ -6,17 +6,6 @@ import { updatePuzzleCookie } from './puzzle-cookie.ts'
 import type { SavedPuzzle } from './saved-puzzles.ts'
 import { readStoredJson, storeJson } from './storage.ts'
 
-/** The player's choices, which the browser keeps */
-export type Settings = {
-  /** The mode of each Puzzle the player starts */
-  mode: Mode
-  /** The Time scale each Puzzle opens with */
-  timeScale: TimeScale
-}
-
-const STORAGE_KEY = `phylogenle:settings`
-const DEFAULT_SETTINGS: Settings = { mode: `default`, timeScale: `zoomed` }
-
 /**
  * Reads the browser's settings, keeping the default for any it can't read. A
  * browser that blocks storage gets the defaults
@@ -51,3 +40,14 @@ export const modeOf = (
   saved: SavedPuzzle | undefined,
   settings: Settings,
 ): Mode => (saved !== undefined && `mode` in saved ? saved.mode : settings.mode)
+
+const STORAGE_KEY = `phylogenle:settings`
+const DEFAULT_SETTINGS: Settings = { mode: `default`, timeScale: `zoomed` }
+
+/** The player's choices, which the browser keeps */
+export type Settings = {
+  /** The mode of each Puzzle the player starts */
+  mode: Mode
+  /** The Time scale each Puzzle opens with */
+  timeScale: TimeScale
+}

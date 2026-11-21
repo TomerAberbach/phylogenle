@@ -2,6 +2,41 @@ import { Link } from 'react-aria-components'
 import { href } from 'react-router'
 import { PageTitle } from '~/components/ui/page-title.tsx'
 
+const About = () => (
+  <div className='flex flex-col gap-3.5 pt-4.5'>
+    <PageTitle>About</PageTitle>
+    <p>
+      A daily puzzle on the tree of life. Each guess joins a{` `}
+      <a href='https://en.wikipedia.org/wiki/Phylogenetic_tree'>
+        phylogenetic tree
+      </a>
+      {` `}at the{` `}
+      <a href='https://en.wikipedia.org/wiki/Most_recent_common_ancestor'>
+        most recent common ancestor
+      </a>
+      {` `}it shares with the mystery{` `}
+      <a href='https://en.wikipedia.org/wiki/Clade'>clade</a>. The tree is dated
+      in millions of years.
+    </p>
+    <h2 className='mt-1 font-bold'>Where the data comes from</h2>
+    <dl className='flex flex-col gap-3 text-sm'>
+      {SOURCES.map(({ term, description }) => (
+        <div key={term}>
+          <dt className='font-semibold'>{term}</dt>
+          <dd className='mt-0.5 text-muted'>{description}</dd>
+        </div>
+      ))}
+    </dl>
+    <Link
+      href={href(`/`)}
+      className='mt-1 flex h-12 items-center self-start rounded-full bg-ink px-5 font-semibold text-white no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-offset-2'
+    >
+      Play today’s puzzle
+    </Link>
+  </div>
+)
+export default About
+
 const SOURCES = [
   {
     term: `The tree and its dates`,
@@ -50,38 +85,3 @@ const SOURCES = [
     ),
   },
 ]
-
-const About = () => (
-  <div className='flex flex-col gap-3.5 pt-4.5'>
-    <PageTitle>About</PageTitle>
-    <p>
-      A daily puzzle on the tree of life. Each guess joins a{` `}
-      <a href='https://en.wikipedia.org/wiki/Phylogenetic_tree'>
-        phylogenetic tree
-      </a>
-      {` `}at the{` `}
-      <a href='https://en.wikipedia.org/wiki/Most_recent_common_ancestor'>
-        most recent common ancestor
-      </a>
-      {` `}it shares with the mystery{` `}
-      <a href='https://en.wikipedia.org/wiki/Clade'>clade</a>. The tree is dated
-      in millions of years.
-    </p>
-    <h2 className='mt-1 font-bold'>Where the data comes from</h2>
-    <dl className='flex flex-col gap-3 text-sm'>
-      {SOURCES.map(({ term, description }) => (
-        <div key={term}>
-          <dt className='font-semibold'>{term}</dt>
-          <dd className='mt-0.5 text-muted'>{description}</dd>
-        </div>
-      ))}
-    </dl>
-    <Link
-      href={href(`/`)}
-      className='mt-1 flex h-12 items-center self-start rounded-full bg-ink px-5 font-semibold text-white no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-offset-2'
-    >
-      Play today’s puzzle
-    </Link>
-  </div>
-)
-export default About

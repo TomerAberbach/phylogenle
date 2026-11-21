@@ -1,16 +1,6 @@
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components'
 import type { TimeScale } from '~/puzzle/time-scale.ts'
 
-const TIME_SCALES = [
-  { id: `zoomed`, label: `Zoomed` },
-  { id: `true`, label: `To scale` },
-] as const
-
-/** The toggle's accessible name: its own text, or the ID of a visible label */
-type ToggleLabel =
-  | { 'aria-label': string; 'aria-labelledby'?: never }
-  | { 'aria-labelledby': string; 'aria-label'?: never }
-
 /** Switches the Chronogram between the zoomed and the true Time scale */
 export const TimeScaleToggle = ({
   scale,
@@ -41,3 +31,13 @@ export const TimeScaleToggle = ({
     ))}
   </ToggleButtonGroup>
 )
+
+/** The toggle's accessible name: its own text, or the ID of a visible label */
+type ToggleLabel =
+  | { 'aria-label': string; 'aria-labelledby'?: never }
+  | { 'aria-labelledby': string; 'aria-label'?: never }
+
+const TIME_SCALES = [
+  { id: `zoomed`, label: `Zoomed` },
+  { id: `true`, label: `To scale` },
+] as const

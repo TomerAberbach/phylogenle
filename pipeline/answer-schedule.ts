@@ -1,6 +1,3 @@
-/** Puzzles to schedule after the kept ones, about ten years */
-const PUZZLES_AHEAD = 3650
-
 /**
  * Keeps the Answers of Puzzles that may have been played, then schedules the
  * pool for years ahead. The first pass puts Answers never scheduled first,
@@ -69,3 +66,6 @@ const shuffle = <T>(
   }
   return shuffled
 }
+
+/** Puzzles to schedule after the kept ones, about ten years */
+const PUZZLES_AHEAD = 3650

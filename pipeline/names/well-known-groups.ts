@@ -2,14 +2,18 @@ import { runConcurrently, withRetries } from '../sources/claude.ts'
 import type { Reviewer } from './verdicts.ts'
 
 /**
- * A group or organism players would guess, with the scientific names that
- * cover it, best first, and species from both sides of its oldest split,
- * whose most recent common ancestor is the group
+ * Asks Claude, through `ask`, for the groups and organisms players would guess
+ * in each category
  */
-export type WellKnownGroup = {
-  name: string
-  scientificNames: string[]
-  members: string[]
+export const askForWellKnownGroups = async (
+  ask: Reviewer,
+): Promise<WellKnownGroup[]> => {
+  const groups: WellKnownGroup[] = []
+  await runConcurrently(CATEGORIES, CONCURRENCY, async category => {
+    groups.push(...(await withRetries(() => askForGroups(category, ask))))
+    console.log(`Listed ${category}`)
+  })
+  return groups
 }
 
 /** What to ask Claude for, one category at a time */
@@ -23,7 +27,24 @@ const CATEGORIES = [
   `fungi, algae, protists, bacteria, and archaea`,
   `large groups across the tree of life, from domains to orders, such as vertebrates, flowering plants, or beetles`,
 ]
+
 const CONCURRENCY = 4
+
+const askForGroups = async (
+  category: string,
+  ask: Reviewer,
+): Promise<WellKnownGroup[]> => {
+  const reply = (await ask(
+    `Players of a daily guessing game about the tree of life type the English names of groups of living things and of familiar organisms. List about 120 of ${category} that a typical adult would think to type, at every level from large groups to familiar species and domesticated forms. Only list groups that are clades: every descendant of one ancestor, such as "owls" or "flowering plants", not "fish", "lizards", or "monkeys".
+
+For each, give:
+- name: the English name, plural for a group, such as "Owls", and singular for a species, such as "Lion"
+- scientificNames: the scientific names that cover exactly it, best first, including common synonyms
+- members: two or three living species, by scientific name, from both sides of its oldest split, so their most recent common ancestor is the group's. For a species, give the species itself`,
+    GROUPS_SCHEMA,
+  )) as { groups: WellKnownGroup[] }
+  return reply.groups
+}
 
 /** The shape of Claude's reply */
 const GROUPS_SCHEMA = {
@@ -48,32 +69,12 @@ const GROUPS_SCHEMA = {
 }
 
 /**
- * Asks Claude, through `ask`, for the groups and organisms players would guess
- * in each category
+ * A group or organism players would guess, with the scientific names that
+ * cover it, best first, and species from both sides of its oldest split,
+ * whose most recent common ancestor is the group
  */
-export const askForWellKnownGroups = async (
-  ask: Reviewer,
-): Promise<WellKnownGroup[]> => {
-  const groups: WellKnownGroup[] = []
-  await runConcurrently(CATEGORIES, CONCURRENCY, async category => {
-    groups.push(...(await withRetries(() => askForGroups(category, ask))))
-    console.log(`Listed ${category}`)
-  })
-  return groups
-}
-
-const askForGroups = async (
-  category: string,
-  ask: Reviewer,
-): Promise<WellKnownGroup[]> => {
-  const reply = (await ask(
-    `Players of a daily guessing game about the tree of life type the English names of groups of living things and of familiar organisms. List about 120 of ${category} that a typical adult would think to type, at every level from large groups to familiar species and domesticated forms. Only list groups that are clades: every descendant of one ancestor, such as "owls" or "flowering plants", not "fish", "lizards", or "monkeys".
-
-For each, give:
-- name: the English name, plural for a group, such as "Owls", and singular for a species, such as "Lion"
-- scientificNames: the scientific names that cover exactly it, best first, including common synonyms
-- members: two or three living species, by scientific name, from both sides of its oldest split, so their most recent common ancestor is the group's. For a species, give the species itself`,
-    GROUPS_SCHEMA,
-  )) as { groups: WellKnownGroup[] }
-  return reply.groups
+export type WellKnownGroup = {
+  name: string
+  scientificNames: string[]
+  members: string[]
 }

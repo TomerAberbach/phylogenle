@@ -1,8 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import type { RefObject } from 'react'
 
-type Size = { width: number; height: number }
-
 /**
  * The element's size in pixels, kept up to date as it changes. Until the
  * browser measures it, such as on the server, it's the estimate
@@ -28,3 +26,5 @@ export const useSize = (
   }, [ref])
   return size
 }
+
+type Size = { width: number; height: number }

@@ -23,8 +23,6 @@ import { nameSynthesisClades } from './tree/synthesis-clades.ts'
 import { forEachTaxon } from './tree/taxonomy.ts'
 import { patchTree } from './tree/tree-patches.ts'
 
-type NamedPlacement = Placement & { name: string }
-
 /**
  * The Dated tree with the patches in data/tree-patches.json applied, the
  * synthesis clades whose labels it lost named again, each Broken taxon at its
@@ -120,3 +118,5 @@ const placeBrokenTaxaByName = async (
     name: names.get(placement.ott)!,
   }))
 }
+
+type NamedPlacement = Placement & { name: string }

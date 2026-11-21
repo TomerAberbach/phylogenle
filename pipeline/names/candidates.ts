@@ -2,62 +2,6 @@ import { countTips, indexNodesByOtt } from '../../app/game/tree.ts'
 import type { DatedTree } from '../tree/dated-tree.ts'
 
 /**
- * A node of the Dated tree, with its English names from Wikidata and
- * Wikipedia, waiting for a Verdict
- */
-export type Candidate = {
-  ott: number
-  /**
-   * The Wikidata item, such as `Q140`, or an empty string for a node with only
-   * a Suggested name
-   */
-  item: string
-  /**
-   * English common names, from Wikidata's common names, its label, and the
-   * English Wikipedia article's title, without the scientific name
-   */
-  names: string[]
-  taxonName: string
-  rank: string
-  /** The English Wikipedia article's title, with underscores */
-  article: string
-  /** The Wikimedia Commons file name of a photo */
-  photo: string
-  /**
-   * How many Wikimedia sites have a page on it, a measure of how well known
-   * it is
-   */
-  sitelinks: number
-  age: number
-  species: number
-  /** The scientific names of the nearest named ancestors, nearest first */
-  lineage: string[]
-  /** The scientific names of other Candidates that share one of its names */
-  sharedNames: string[]
-  /**
-   * The best-known Candidates inside it, by a common name or else the
-   * scientific name, which show what it holds
-   */
-  examples: string[]
-  /**
-   * How many Intruders its node holds, for a Broken taxon or one whose label
-   * the Dated tree lost
-   */
-  intruders: number
-}
-
-/** A row of Wikidata's details of a taxon, one item's for one OTT */
-export type WikidataTaxon = {
-  item: string
-  ott: number
-  label: string
-  taxonName: string
-  rank: string
-  article: string
-  photo: string
-}
-
-/**
  * Builds a Candidate for each node of the Dated tree with a Wikidata item or a
  * Suggested name, best known first
  */
@@ -245,8 +189,6 @@ const distinctNames = (names: string[], taxonName: string): string[] => {
   return distinct
 }
 
-const LINEAGE_LENGTH = 5
-
 const readLineage = (tree: DatedTree, node: number): string[] => {
   const lineage: string[] = []
   for (
@@ -260,6 +202,8 @@ const readLineage = (tree: DatedTree, node: number): string[] => {
   }
   return lineage
 }
+
+const LINEAGE_LENGTH = 5
 
 /**
  * Lists, on each Candidate, the other Candidates that share one of its names
@@ -287,8 +231,6 @@ const findSharedNames = (candidates: Candidate[]): void => {
     candidate.sharedNames = [...others]
   }
 }
-
-const EXAMPLE_COUNT = 5
 
 /**
  * Lists, on each Candidate, the best-known Candidates inside it. Expects the
@@ -323,4 +265,62 @@ const listExamples = (
       }
     }
   }
+}
+
+const EXAMPLE_COUNT = 5
+
+/**
+ * A node of the Dated tree, with its English names from Wikidata and
+ * Wikipedia, waiting for a Verdict
+ */
+export type Candidate = {
+  ott: number
+  /**
+   * The Wikidata item, such as `Q140`, or an empty string for a node with only
+   * a Suggested name
+   */
+  item: string
+  /**
+   * English common names, from Wikidata's common names, its label, and the
+   * English Wikipedia article's title, without the scientific name
+   */
+  names: string[]
+  taxonName: string
+  rank: string
+  /** The English Wikipedia article's title, with underscores */
+  article: string
+  /** The Wikimedia Commons file name of a photo */
+  photo: string
+  /**
+   * How many Wikimedia sites have a page on it, a measure of how well known
+   * it is
+   */
+  sitelinks: number
+  age: number
+  species: number
+  /** The scientific names of the nearest named ancestors, nearest first */
+  lineage: string[]
+  /** The scientific names of other Candidates that share one of its names */
+  sharedNames: string[]
+  /**
+   * The best-known Candidates inside it, by a common name or else the
+   * scientific name, which show what it holds
+   */
+  examples: string[]
+  /**
+   * How many Intruders its node holds, for a Broken taxon or one whose label
+   * the Dated tree lost
+   */
+  intruders: number
+}
+
+/** A row of Wikidata's details of a taxon, one item's for one OTT */
+export type WikidataTaxon = {
+  item: string
+  ott: number
+  label: string
+  taxonName: string
+  rank: string
+  article: string
+  photo: string
 }

@@ -21,29 +21,8 @@ import {
 } from './paths.ts'
 import { readTsv } from './tsv.ts'
 
-/**
- * Reads the file's JSON, or returns `fallback` when it's given and the file is
- * missing
- */
-export const readJson = <T>(path: string, fallback?: T): T =>
-  fallback !== undefined && !existsSync(path)
-    ? fallback
-    : (JSON.parse(readFileSync(path, `utf8`)) as T)
-
-/** One value per line, so a change shows up as a small diff */
-export const writeJson = (path: string, value: unknown): void => {
-  writeFileSync(path, `${JSON.stringify(value, null, 1)}\n`)
-}
-
 export const readCandidates = (): Candidate[] =>
   readJson<Candidate[]>(CANDIDATES_PATH)
-
-/** What an accepted Verdict keeps encrypted */
-type AnswerJudgment = Pick<AcceptedVerdict, `ott` | `answer` | `reason`>
-
-/** A Verdict as data/verdicts.json stores it */
-type ShownVerdict =
-  Exclude<Verdict, AcceptedVerdict> | Omit<AcceptedVerdict, `answer` | `reason`>
 
 /**
  * By OTT. Throws when the encrypted file lacks an accepted Verdict's `answer`
@@ -68,15 +47,6 @@ export const readVerdicts = (): Map<number, Verdict> => {
     ),
   )
 }
-
-/** The encrypted part of each accepted Verdict, by OTT */
-const readAnswerJudgments = (): Map<number, AnswerJudgment> =>
-  new Map(
-    (existsSync(ANSWER_JUDGMENTS_PATH)
-      ? (readJsonFile(ANSWER_JUDGMENTS_PATH) as AnswerJudgment[])
-      : []
-    ).map(judgment => [judgment.ott, judgment]),
-  )
 
 /**
  * In OTT order, so a change shows up as a small diff. Each accepted Verdict's
@@ -116,14 +86,14 @@ export const writeSuggestedNames = (names: SuggestedName[]): void => {
   writeJson(SUGGESTED_NAMES_PATH, names)
 }
 
+export const readIgnoredCommonNames = (): IgnoredCommonName[] =>
+  readJson<IgnoredCommonName[]>(IGNORED_COMMON_NAMES_PATH)
+
 /**
  * An item for a common name, such as "snake", and a taxon Wikidata wrongly
  * gives it as naming
  */
 export type IgnoredCommonName = { item: string; taxon: string; reason: string }
-
-export const readIgnoredCommonNames = (): IgnoredCommonName[] =>
-  readJson<IgnoredCommonName[]>(IGNORED_COMMON_NAMES_PATH)
 
 export const readTreePatches = (): TreePatch[] =>
   readJson<TreePatch[]>(TREE_PATCHES_PATH)
@@ -173,3 +143,33 @@ export const readSitelinks = (): Map<string, number> =>
   new Map(
     readTsv(SITELINKS_PATH).map(([item, count]) => [item!, Number(count)]),
   )
+
+/**
+ * Reads the file's JSON, or returns `fallback` when it's given and the file is
+ * missing
+ */
+export const readJson = <T>(path: string, fallback?: T): T =>
+  fallback !== undefined && !existsSync(path)
+    ? fallback
+    : (JSON.parse(readFileSync(path, `utf8`)) as T)
+
+/** One value per line, so a change shows up as a small diff */
+export const writeJson = (path: string, value: unknown): void => {
+  writeFileSync(path, `${JSON.stringify(value, null, 1)}\n`)
+}
+
+/** The encrypted part of each accepted Verdict, by OTT */
+const readAnswerJudgments = (): Map<number, AnswerJudgment> =>
+  new Map(
+    (existsSync(ANSWER_JUDGMENTS_PATH)
+      ? (readJsonFile(ANSWER_JUDGMENTS_PATH) as AnswerJudgment[])
+      : []
+    ).map(judgment => [judgment.ott, judgment]),
+  )
+
+/** What an accepted Verdict keeps encrypted */
+type AnswerJudgment = Pick<AcceptedVerdict, `ott` | `answer` | `reason`>
+
+/** A Verdict as data/verdicts.json stores it */
+type ShownVerdict =
+  Exclude<Verdict, AcceptedVerdict> | Omit<AcceptedVerdict, `answer` | `reason`>

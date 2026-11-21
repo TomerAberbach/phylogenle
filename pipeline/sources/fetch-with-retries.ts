@@ -1,7 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const ATTEMPTS = 3
-
 /**
  * Fetches a URL and reads its body with `read`, retrying with backoff when the
  * service is busy or cuts its response short. `read` returns undefined for a
@@ -36,3 +34,5 @@ export const fetchWithRetries = async <T>(
     await sleep(10_000 * attempt)
   }
 }
+
+const ATTEMPTS = 3

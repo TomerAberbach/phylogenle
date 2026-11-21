@@ -10,9 +10,6 @@ import {
   setSecurityHeaders,
 } from './server/security.ts'
 
-const PORT = Number.parseInt(process.env.PORT ?? `3000`, 10)
-const BUILD_PATH = `./build/server/index.js`
-
 /** Each serves its assets and returns the app's request handler */
 const serveDevelopmentApp = async (
   server: Express,
@@ -46,6 +43,10 @@ const serveProductionApp = async (server: Express): Promise<RequestHandler> => {
   const { app } = (await import(BUILD_PATH)) as { app: RequestHandler }
   return app
 }
+
+const BUILD_PATH = `./build/server/index.js`
+
+const PORT = Number.parseInt(process.env.PORT ?? `3000`, 10)
 
 const server = express()
 server.disable(`x-powered-by`)

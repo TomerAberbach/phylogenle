@@ -11,28 +11,6 @@ import {
 import { ArrowRightIcon } from '../ui/icons.tsx'
 import type { GuessName } from '~/game/game.ts'
 
-const MAX_SUGGESTIONS = 8
-
-type GuessNameOption = { id: string; name: string; ott: number }
-
-/** What the typed text matches */
-type Matches =
-  | { kind: `blank` }
-  | { kind: `options`; options: [GuessNameOption, ...GuessNameOption[]] }
-  /** The text matches no Clade the player can still pick */
-  | {
-      kind: `none`
-      /** The guessed Clade the text matches, if any */
-      guessedName: string | null
-    }
-
-/** Lowercased, without accents, so "é" matches "e" */
-const normalize = (text: string): string =>
-  text
-    .normalize(`NFD`)
-    .replaceAll(/\p{Mn}/gu, ``)
-    .toLowerCase()
-
 /**
  * A text box that suggests the names of Clades in one row of chips above the
  * box as the player types, so the Chronogram stays in view with a phone's
@@ -141,8 +119,6 @@ export const GuessInput = ({
     </Autocomplete>
   )
 }
-/** A searchable Guess name, with its normalized text */
-type SearchableName = { name: string; ott: number; key: string }
 
 /**
  * The Guess names that match the query, those that start with it first and
@@ -260,3 +236,28 @@ const MatchedName = ({ name, query }: { name: string; query: string }) => {
     </span>
   )
 }
+
+/** Lowercased, without accents, so "é" matches "e" */
+const normalize = (text: string): string =>
+  text
+    .normalize(`NFD`)
+    .replaceAll(/\p{Mn}/gu, ``)
+    .toLowerCase()
+
+const MAX_SUGGESTIONS = 8
+
+/** A searchable Guess name, with its normalized text */
+type SearchableName = { name: string; ott: number; key: string }
+
+/** What the typed text matches */
+type Matches =
+  | { kind: `blank` }
+  | { kind: `options`; options: [GuessNameOption, ...GuessNameOption[]] }
+  /** The text matches no Clade the player can still pick */
+  | {
+      kind: `none`
+      /** The guessed Clade the text matches, if any */
+      guessedName: string | null
+    }
+
+type GuessNameOption = { id: string; name: string; ott: number }

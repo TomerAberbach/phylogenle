@@ -13,36 +13,6 @@ import type { SavedPuzzle, SavedPuzzles } from './saved-puzzles.ts'
 import { loadSettings, modeOf } from './settings.ts'
 import type { Settings } from './settings.ts'
 
-/** A Puzzle with the player's Guesses placed, as the home page renders it */
-export type LoadedPuzzle = {
-  puzzle: PuzzleNumber
-  /** Whether it's the player's today, so a Solve counts toward Stats */
-  isToday: boolean
-  view: PuzzleView
-  saved: SavedPuzzle
-  /**
-   * The name of the Guess just made, when it was a Refused guess on a Puzzle
-   * with a Miss placed
-   */
-  refusedName: string | null
-  timeScale: TimeScale
-}
-
-/** A Guess the player just made, by OTT and the name they picked */
-type Guess = {
-  puzzle: PuzzleNumber
-  isToday: boolean
-  ott: number
-  name: string
-}
-
-/**
- * The Guess just made. The load after the Guess shows its Puzzle, and counts
- * it as the player's today if it was when they guessed, even after midnight
- * has passed since
- */
-let latestGuess: Guess | undefined
-
 /**
  * Saves a Guess in the browser, for the next `loadPuzzle` to place. The
  * Puzzle's first Guess sets its mode from the player's settings
@@ -181,4 +151,34 @@ const placeSavedPuzzle = (
     status: wasSolved ? saved.status : isToday ? `solved` : `solved-late`,
     mode: view.mode,
   }
+}
+
+/**
+ * The Guess just made. The load after the Guess shows its Puzzle, and counts
+ * it as the player's today if it was when they guessed, even after midnight
+ * has passed since
+ */
+let latestGuess: Guess | undefined
+
+/** A Puzzle with the player's Guesses placed, as the home page renders it */
+export type LoadedPuzzle = {
+  puzzle: PuzzleNumber
+  /** Whether it's the player's today, so a Solve counts toward Stats */
+  isToday: boolean
+  view: PuzzleView
+  saved: SavedPuzzle
+  /**
+   * The name of the Guess just made, when it was a Refused guess on a Puzzle
+   * with a Miss placed
+   */
+  refusedName: string | null
+  timeScale: TimeScale
+}
+
+/** A Guess the player just made, by OTT and the name they picked */
+type Guess = {
+  puzzle: PuzzleNumber
+  isToday: boolean
+  ott: number
+  name: string
 }

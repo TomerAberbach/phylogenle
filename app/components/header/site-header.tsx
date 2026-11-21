@@ -15,12 +15,6 @@ import { computeStats, loadSavedPuzzles } from '~/player/saved-puzzles.ts'
 import type { Stats } from '~/player/saved-puzzles.ts'
 import { localPuzzleNumber } from '~/puzzle/puzzles.ts'
 
-const NAV_ITEM_CLASSES = `flex h-12 w-12.5 flex-col items-center justify-center gap-0.5 rounded-xl text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-hovered:bg-era aria-expanded:bg-era aria-[current=page]:bg-era`
-
-const NavLabel = ({ children }: { children: string }) => (
-  <span className='text-2xs font-medium'>{children}</span>
-)
-
 /**
  * The site's name and its menu, on every page. Stats and Settings read the
  * browser's data as they open
@@ -86,6 +80,10 @@ const SheetItem = ({
   </DialogTrigger>
 )
 
+const NavLabel = ({ children }: { children: string }) => (
+  <span className='text-2xs font-medium'>{children}</span>
+)
+
 const StatsSummary = () => {
   const stats = computeStats(loadSavedPuzzles(), localPuzzleNumber(new Date()))
   const figures = [
@@ -148,3 +146,5 @@ const GuessCountBars = ({ ranges }: { ranges: Stats[`guessCountRanges`] }) => {
     </dl>
   )
 }
+
+const NAV_ITEM_CLASSES = `flex h-12 w-12.5 flex-col items-center justify-center gap-0.5 rounded-xl text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-hovered:bg-era aria-expanded:bg-era aria-[current=page]:bg-era`

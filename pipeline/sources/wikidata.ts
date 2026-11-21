@@ -1,19 +1,6 @@
 import { chunk } from './chunk.ts'
 import { MAX_VALUES_PER_QUERY, querySparql } from './sparql.ts'
 
-/** A Wikidata item, such as `Q140`, and a value of one of its statements */
-type Statement = [item: string, value: string]
-
-/**
- * Wikidata classes of articles about organisms: a taxon, a fossil taxon, a
- * clade, and a group known by a common name. An article in none, such as
- * candy for "Mints", is about something else
- */
-const ORGANISM_CLASSES = [`Q16521`, `Q23038290`, `Q713623`, `Q55983715`]
-
-/** The English labels of ranks, by item, or an empty string for one without */
-const rankLabels = new Map<string, string>()
-
 /**
  * Every English common name of an item with an Open Tree Taxonomy ID, as rows
  * of the item, the OTT, and the name
@@ -73,43 +60,6 @@ export const fetchTaxonDetails = async (
     article!,
     image!,
   ])
-}
-
-/** A VALUES clause that binds the item with each OTT to it */
-const bindOtts = (otts: readonly string[]): string => `
-    VALUES ?ott { ${otts.map(ott => `"${ott}"`).join(` `)} }
-    ?item wdt:P9157 ?ott .`
-
-/** A VALUES clause that binds each item, such as `Q140`, to an OTT */
-const bindLinks = (links: readonly (readonly string[])[]): string =>
-  `VALUES (?item ?ott) { ${links
-    .map(([item, ott]) => `(wd:${item} "${ott}")`)
-    .join(` `)} }`
-
-/**
- * Adds the English labels of the ranks that `rankLabels` lacks, and an empty
- * label for a rank without one, so each rank is queried once
- */
-const labelRanks = async (ranks: string[]): Promise<void> => {
-  // A rank can be a blank node, which has no item ID
-  const items = [...new Set(ranks)].filter(
-    rank => /^Q\d+$/u.test(rank) && !rankLabels.has(rank),
-  )
-  if (items.length === 0) {
-    return
-  }
-  const rows = await querySparql(`
-    SELECT ?rank ?label WHERE {
-      VALUES ?rank { ${items.map(rank => `wd:${rank}`).join(` `)} }
-      ?rank rdfs:label ?label .
-      FILTER(LANG(?label) = "en")
-    }`)
-  for (const item of items) {
-    rankLabels.set(item, ``)
-  }
-  for (const [rank, label] of rows) {
-    rankLabels.set(rank!, label!)
-  }
 }
 
 /** The items with the OTTs, each with its OTT */
@@ -196,6 +146,43 @@ export const findOrganismItems = async (
   return found
 }
 
+/** A VALUES clause that binds the item with each OTT to it */
+const bindOtts = (otts: readonly string[]): string => `
+    VALUES ?ott { ${otts.map(ott => `"${ott}"`).join(` `)} }
+    ?item wdt:P9157 ?ott .`
+
+/** A VALUES clause that binds each item, such as `Q140`, to an OTT */
+const bindLinks = (links: readonly (readonly string[])[]): string =>
+  `VALUES (?item ?ott) { ${links
+    .map(([item, ott]) => `(wd:${item} "${ott}")`)
+    .join(` `)} }`
+
+/**
+ * Adds the English labels of the ranks that `rankLabels` lacks, and an empty
+ * label for a rank without one, so each rank is queried once
+ */
+const labelRanks = async (ranks: string[]): Promise<void> => {
+  // A rank can be a blank node, which has no item ID
+  const items = [...new Set(ranks)].filter(
+    rank => /^Q\d+$/u.test(rank) && !rankLabels.has(rank),
+  )
+  if (items.length === 0) {
+    return
+  }
+  const rows = await querySparql(`
+    SELECT ?rank ?label WHERE {
+      VALUES ?rank { ${items.map(rank => `wd:${rank}`).join(` `)} }
+      ?rank rdfs:label ?label .
+      FILTER(LANG(?label) = "en")
+    }`)
+  for (const item of items) {
+    rankLabels.set(item, ``)
+  }
+  for (const [rank, label] of rows) {
+    rankLabels.set(rank!, label!)
+  }
+}
+
 /**
  * Queries the statements of a property whose items or values are among the
  * given ones, in batches, and returns each item with its value
@@ -225,3 +212,16 @@ const queryStatements = async (
   }
   return statements
 }
+
+/** A Wikidata item, such as `Q140`, and a value of one of its statements */
+type Statement = [item: string, value: string]
+
+/**
+ * Wikidata classes of articles about organisms: a taxon, a fossil taxon, a
+ * clade, and a group known by a common name. An article in none, such as
+ * candy for "Mints", is about something else
+ */
+const ORGANISM_CLASSES = [`Q16521`, `Q23038290`, `Q713623`, `Q55983715`]
+
+/** The English labels of ranks, by item, or an empty string for one without */
+const rankLabels = new Map<string, string>()
