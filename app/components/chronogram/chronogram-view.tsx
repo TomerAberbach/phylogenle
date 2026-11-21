@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, RefObject } from 'react'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { layOutHeader, layOutTicks } from './axis-labels.ts'
 import { layOutChronogram } from '~/components/chronogram/geological-zoom.ts'
@@ -17,10 +17,11 @@ import type { TimeScale } from '~/puzzle/time-scale.ts'
 
 /**
  * The Chronogram drawn over geological time. Era names stay put above the
- * branches. The rows share the visible height until the tips no longer fit,
- * such as when a phone's keyboard covers part of the tree, and then the
- * branches scroll, starting at the most recent. Without room for them, the
- * vertical column names give way too
+ * branches. The rows share the visible height until they'd be too short, such
+ * as when a phone's keyboard covers part of the tree, and then the branches
+ * scroll, starting at the most recent. Without room for them, the vertical
+ * column names give way too. CSS sizes all of it, so the server renders the
+ * tree at its final size
  */
 export const ChronogramView = ({
   view,
@@ -35,72 +36,49 @@ export const ChronogramView = ({
     [chronogram, scale],
   )
   const rootRef = useRef<HTMLDivElement>(null)
-  const frameRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const keyboardInset = useKeyboardInset()
-  // The whole view's height sets the header, so hiding the column names, which
-  // gives the branches more room, can't bring them back
-  const showsColumnNames =
-    useSize(rootRef, ESTIMATED_SIZE).height - keyboardInset >=
-    MIN_HEIGHT_WITH_COLUMN_NAMES
-  const { width, height: frameHeight } = useSize(frameRef, ESTIMATED_SIZE)
-  const height = frameHeight - keyboardInset
-  const scrolls = rows * FILL_ROW_HEIGHT > height
-  // Bottom-anchored, so any scroll offset leaves clades above the view
-  const [hasCladesAbove, setHasCladesAbove] = useState(false)
-
-  // Starts at the most recent splits, and returns to them after each Guess
-  useLayoutEffect(() => {
-    const scroller = scrollerRef.current
-    if (scroller) {
-      scroller.scrollTop = scroller.scrollHeight
-    }
-  }, [scrolls, rows, height])
-
-  const plotWidth = width * PLOT_SHARE
+  // Only decides which era labels have room, since everything else is placed
+  // in shares of the width
+  const plotWidth = useSize(rootRef, ESTIMATED_SIZE).width * PLOT_SHARE
+  const hasCladesAbove = useHasCladesAbove(
+    scrollerRef,
+    `${rows} ${keyboardInset}`,
+  )
   const latestMiss = view.status === `playing` ? view.misses.length - 1 : -1
-  const rowY = (y: number) =>
-    scrolls
-      ? `${SCROLL_PADDING + y * SCROLL_ROW_HEIGHT}px`
-      : `${(y / rows) * 100}%`
 
   return (
-    <div ref={rootRef} className='flex min-h-0 flex-1 flex-col'>
-      <EraHeader
-        eras={eras}
-        plotWidth={plotWidth}
-        showsColumnNames={showsColumnNames}
-      />
-      <div ref={frameRef} className='relative min-h-0 flex-1'>
+    <div
+      ref={rootRef}
+      data-keyboard={keyboardInset > 0 || undefined}
+      className='group flex min-h-0 flex-1 flex-col chronogram-view'
+    >
+      <EraHeader eras={eras} plotWidth={plotWidth} />
+      <div className='relative min-h-0 flex-1 chronogram-frame'>
         {/* Behind the rows, so it spans the frame however few rows there are */}
         <ColumnShading eras={eras} className='inset-y-0' />
+        {/* Reversed, so it starts scrolled to the most recent splits */}
         <div
           ref={scrollerRef}
-          onScroll={event => {
-            setHasCladesAbove(event.currentTarget.scrollTop > 0)
-          }}
-          className={`absolute inset-0 flex flex-col ${scrolls ? `overflow-y-auto` : `overflow-hidden`}`}
+          className='absolute inset-0 flex flex-col-reverse overflow-y-auto'
         >
-          {/* Anchored at the bottom, beside the guess box */}
           <div
-            className='relative mt-auto shrink-0'
-            style={{
-              height: scrolls
-                ? SCROLL_PADDING * 2 + rows * SCROLL_ROW_HEIGHT
-                : `100%`,
-            }}
+            className='relative shrink-0'
+            style={
+              {
+                '--rows': rows,
+                '--row': `max(${MIN_ROW_HEIGHT}px, (100cqh - ${keyboardInset}px) / var(--rows))`,
+                height: `calc(var(--row) * var(--rows))`,
+              } as CSSProperties
+            }
           >
-            <Branches
-              nodes={nodes}
-              rows={rows}
-              padding={scrolls ? SCROLL_PADDING : 0}
-            />
+            <Branches nodes={nodes} rows={rows} />
             {nodes.map((node, index) =>
               node.kind === `split` ? (
                 <SplitDot
                   key={index}
                   left={toPlotPercent(node.x)}
-                  top={rowY(node.y)}
+                  top={toRowTop(node.y)}
                 />
               ) : (
                 <Tip
@@ -108,14 +86,13 @@ export const ChronogramView = ({
                   node={node}
                   view={view}
                   isLatest={node.kind === `miss` && node.miss === latestMiss}
-                  isCompact={scrolls}
-                  top={rowY(node.y)}
+                  top={toRowTop(node.y)}
                 />
               ),
             )}
           </div>
         </div>
-        {scrolls && hasCladesAbove ? <MoreCladesHint /> : null}
+        {hasCladesAbove ? <MoreCladesHint /> : null}
       </div>
       <TickLabels eras={eras} plotWidth={plotWidth} />
       <p className='text-2xs text-muted'>Million years ago (Mya)</p>
@@ -123,22 +100,59 @@ export const ChronogramView = ({
   )
 }
 
-/** The era brackets and the vertical column names above the branches */
-const EraHeader = ({
-  eras,
-  plotWidth,
-  showsColumnNames,
-}: {
-  eras: Era[]
-  plotWidth: number
-  showsColumnNames: boolean
-}) => {
-  const header = layOutHeader(eras, plotWidth, showsColumnNames)
+/**
+ * Whether clades are scrolled above the view. It returns to the most recent
+ * splits whenever `resetKey` changes, such as after each Guess
+ */
+const useHasCladesAbove = (
+  scrollerRef: RefObject<HTMLDivElement | null>,
+  resetKey: string,
+): boolean => {
+  const [hasCladesAbove, setHasCladesAbove] = useState(false)
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current
+    if (!scroller) {
+      return
+    }
+    // Reversed, so the most recent splits are at 0 and earlier ones above it
+    const update = () => {
+      setHasCladesAbove(
+        scroller.scrollHeight - scroller.clientHeight + scroller.scrollTop > 1,
+      )
+    }
+    scroller.scrollTop = 0
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(scroller)
+    scroller.addEventListener(`scroll`, update)
+    return () => {
+      observer.disconnect()
+      scroller.removeEventListener(`scroll`, update)
+    }
+  }, [scrollerRef, resetKey])
+  return hasCladesAbove
+}
+
+/** A row's position, in the rows' height that CSS sets */
+const toRowTop = (y: number): string => `calc(var(--row) * ${y})`
+
+/**
+ * The era brackets and the vertical column names above the branches. The
+ * names give way when the view is short or a keyboard covers it
+ */
+const EraHeader = ({ eras, plotWidth }: { eras: Era[]; plotWidth: number }) => {
+  const header = layOutHeader(eras, plotWidth, true)
+  const heightWithoutNames = layOutHeader(eras, plotWidth, false).height
   return (
     <div
       aria-hidden
-      className='relative shrink-0'
-      style={{ height: header.height }}
+      className='relative h-(--with-names) shrink-0 group-data-keyboard:h-(--without-names) short-view:h-(--without-names)'
+      style={
+        {
+          '--with-names': `${header.height}px`,
+          '--without-names': `${heightWithoutNames}px`,
+        } as CSSProperties
+      }
     >
       <ColumnShading
         eras={eras}
@@ -164,7 +178,7 @@ const EraHeader = ({
       {header.columnNames.map(({ x, y, name }) => (
         <span
           key={name}
-          className='absolute text-3xs font-medium tracking-wide whitespace-nowrap text-ink'
+          className='absolute text-3xs font-medium tracking-wide whitespace-nowrap text-ink group-data-keyboard:hidden short-view:hidden'
           style={{
             left: `calc(${toPlotPercent(x)} - 6px)`,
             top: y,
@@ -207,15 +221,7 @@ const ColumnShading = ({
  * the tips. The Answer's lineage, from the root to the Answer's tip, is
  * thicker and in the accent color
  */
-const Branches = ({
-  nodes,
-  rows,
-  padding,
-}: {
-  nodes: PlacedNode[]
-  rows: number
-  padding: number
-}) => {
+const Branches = ({ nodes, rows }: { nodes: PlacedNode[]; rows: number }) => {
   const lineage = answerLineage(nodes)
   const root = nodes[0]
   const strokeOf = (node: number) =>
@@ -225,12 +231,8 @@ const Branches = ({
   return (
     <svg
       aria-hidden
-      className='absolute left-0'
-      style={{
-        top: padding,
-        width: toPlotPercent(1),
-        height: `calc(100% - ${padding * 2}px)`,
-      }}
+      className='absolute top-0 left-0 h-full'
+      style={{ width: toPlotPercent(1) }}
       viewBox={`0 0 1000 ${rows}`}
       preserveAspectRatio='none'
     >
@@ -282,76 +284,75 @@ const SplitDot = ({ left, top }: { left: string; top: string }) => (
   />
 )
 
+/**
+ * A Miss's or the Answer's card, at the end of its branch. It takes two lines
+ * when its row has room, and one when the rows are short
+ */
 const Tip = ({
   node,
   view,
   isLatest,
-  isCompact,
   top,
 }: {
   node: Exclude<ChronogramNode, { kind: `split` }>
   view: PuzzleView
   isLatest: boolean
-  /** One line instead of two, once the branches scroll */
-  isCompact: boolean
   top: string
 }) => {
-  const height = isCompact ? SCROLL_TIP_HEIGHT : FILL_TIP_HEIGHT
   const style = {
     top,
     left: `${TIP_SHARE * 100}%`,
-    height,
-    marginTop: -height / 2,
+    height: `min(${MAX_TIP_HEIGHT}px, var(--row) - ${TIP_GAP}px)`,
   }
-  const box = `@container absolute right-0 flex rounded-lg px-2`
+  const box = `chronogram-tip absolute right-0 -translate-y-1/2 rounded-lg px-2`
+  const layout = `flex size-full short-tip:flex-row short-tip:items-center short-tip:justify-between short-tip:gap-1`
   if (node.kind === `answer`) {
     return view.status === `solved` ? (
-      <div
-        className={`${box} flex-col justify-center bg-ink text-white`}
-        style={style}
-      >
-        <span
-          className='truncate leading-tight font-semibold'
-          style={fitToCard(view.answer.name)}
-        >
-          {view.answer.name}
-        </span>
-        {isCompact ? null : (
-          <span className='text-2xs text-line'>The answer</span>
-        )}
+      <div className={`${box} bg-ink text-white`} style={style}>
+        <div className={`${layout} flex-col justify-center`}>
+          <span
+            className='truncate leading-tight font-semibold'
+            style={fitToCard(view.answer.name)}
+          >
+            {view.answer.name}
+          </span>
+          <span className='text-2xs text-line short-tip:hidden'>
+            The answer
+          </span>
+        </div>
       </div>
     ) : (
       <div
-        className={`${box} items-center gap-1.5 border-2 border-dashed border-accent bg-accent-soft text-accent`}
+        className={`${box} border-2 border-dashed border-accent bg-accent-soft text-accent`}
         style={style}
       >
-        <span className='font-bold'>?</span>
-        <span className='truncate text-sm font-semibold'>Mystery clade</span>
+        <div className='flex size-full items-center gap-1.5'>
+          <span className='font-bold'>?</span>
+          <span className='truncate text-sm font-semibold'>Mystery clade</span>
+        </div>
       </div>
     )
   }
   const miss = view.misses[node.miss]!
   return (
     <div
-      className={`${box} ${
-        isCompact
-          ? `items-center justify-between gap-1`
-          : `flex-col justify-center`
-      } ${CLOSENESS_CLASSES[closenessOf(miss.splitAge)]} ${
+      className={`${box} ${CLOSENESS_CLASSES[closenessOf(miss.splitAge)]} ${
         isLatest ? `ring-2 ring-ink ring-inset` : ``
       }`}
       style={style}
     >
-      <span
-        className='truncate leading-tight font-semibold'
-        style={fitToCard(miss.name)}
-      >
-        {miss.name}
-      </span>
-      <span className='shrink-0 font-mono text-2xs'>
-        {formatMya(miss.splitAge)}
-        {isCompact ? `` : ` Mya`}
-      </span>
+      <div className={`${layout} flex-col justify-center`}>
+        <span
+          className='truncate leading-tight font-semibold'
+          style={fitToCard(miss.name)}
+        >
+          {miss.name}
+        </span>
+        <span className='shrink-0 font-mono text-2xs'>
+          {formatMya(miss.splitAge)}
+          <span className='short-tip:hidden'> Mya</span>
+        </span>
+      </div>
     </div>
   )
 }
@@ -416,21 +417,14 @@ const toPlotPercent = (share: number): string => `${share * PLOT_SHARE * 100}%`
 const PLOT_SHARE = 0.58
 /** The tips start at this share of the width, after a gap from the branches */
 const TIP_SHARE = 0.6
-/** The tallest row and tip when the rows share the tree's height */
-const FILL_ROW_HEIGHT = 42
-const FILL_TIP_HEIGHT = 40
-/** The row and tip heights once the branches scroll */
-const SCROLL_ROW_HEIGHT = 30
-const SCROLL_TIP_HEIGHT = 26
-const SCROLL_PADDING = 6
+/** The shortest row, below which the branches scroll */
+const MIN_ROW_HEIGHT = 30
+/** The tallest tip card, which tall rows leave room around */
+const MAX_TIP_HEIGHT = 40
+/** The least room between two tip cards */
+const TIP_GAP = 4
 /**
- * The tree's size on a phone, before the browser measures it, which decides
- * which labels have room. The rows share its height, as they do until they no
- * longer fit
+ * The tree's width on a phone, before the browser measures it, which decides
+ * which era labels have room
  */
-const ESTIMATED_SIZE = { width: 340, height: Infinity }
-/**
- * The shortest view that keeps the vertical column names, which take about
- * 90px, and still has room for a few rows
- */
-const MIN_HEIGHT_WITH_COLUMN_NAMES = 260
+const ESTIMATED_SIZE = { width: 340, height: 0 }

@@ -68,3 +68,32 @@
     @apply ring-2 ring-accent;
   }
 }
+
+/*
+ * The chronogram sizes itself in CSS, so the server renders it at its final
+ * size. The view hides its column names when it's short, the frame sets the
+ * rows' height, and each tip card switches to one line when it's short
+ */
+@utility chronogram-view {
+  container: chronogram-view / size;
+}
+
+@utility chronogram-frame {
+  container: chronogram-frame / size;
+}
+
+@utility chronogram-tip {
+  container: chronogram-tip / size;
+}
+
+@custom-variant short-view {
+  @container chronogram-view (height < 260px) {
+    @slot;
+  }
+}
+
+@custom-variant short-tip {
+  @container chronogram-tip (height < 34px) {
+    @slot;
+  }
+}
