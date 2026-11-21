@@ -8,6 +8,7 @@
 // its name means. Batches hold related Clades
 // together, so the audit can compare their names. Saves after every batch, so a
 // rerun without a flag audits only what's left
+import { parseArgs } from 'node:util'
 import {
   readCandidates,
   readNameForms,
@@ -55,12 +56,12 @@ const looksWrongInNumber = ({ ott, displayName }: AcceptedVerdict) =>
  * Verdict no audit has checked
  */
 const PASSES = {
-  '--plurals': { select: looksWrongInNumber, focus: PLURALS_FOCUS },
-  '--aliases': {
+  plurals: { select: looksWrongInNumber, focus: PLURALS_FOCUS },
+  aliases: {
     select: ({ answer }: AcceptedVerdict) => answer,
     focus: ALIASES_FOCUS,
   },
-  '--members': {
+  members: {
     select: ({ taxonName }: AcceptedVerdict) => isMadeUpName(taxonName),
     focus: MEMBERS_FOCUS,
   },
@@ -74,8 +75,16 @@ const verdicts = readStoredVerdicts()
 /** Ordered by lineage from the root, so relatives share a batch */
 const lineageOf = ({ ott }: AcceptedVerdict) =>
   (candidates.get(ott)?.lineage ?? []).toReversed().join(` `)
-const { select, focus } = Object.entries(PASSES).find(([flag]) =>
-  process.argv.includes(flag),
+// Throws on an unknown flag
+const { values: flags } = parseArgs({
+  options: {
+    plurals: { type: `boolean` },
+    aliases: { type: `boolean` },
+    members: { type: `boolean` },
+  },
+})
+const { select, focus } = Object.entries(PASSES).find(
+  ([flag]) => flags[flag as keyof typeof PASSES],
 )?.[1] ?? {
   select: (verdict: AcceptedVerdict) => !verdict.audited,
   focus: undefined,

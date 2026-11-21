@@ -4,7 +4,7 @@
 // Verdict for their current names. Pass a number to review that many of the
 // best-known Candidates, and `--rejected` to review rejected Candidates again,
 // as after the rules for accepting change
-import { isDeepStrictEqual } from 'node:util'
+import { isDeepStrictEqual, parseArgs } from 'node:util'
 import {
   readCandidates,
   readStoredVerdicts,
@@ -22,11 +22,18 @@ import {
 const DEFAULT_REVIEW_COUNT = 10_000
 const BATCH_SIZE = 50
 
-const options = process.argv.slice(2)
-const isReviewingRejected = options.includes(`--rejected`)
-const reviewCount = Number(
-  options.find(option => option !== `--rejected`) ?? DEFAULT_REVIEW_COUNT,
-)
+// Throws on an unknown flag, such as a misspelled `--rejected`
+const { values, positionals } = parseArgs({
+  options: { rejected: { type: `boolean`, default: false } },
+  allowPositionals: true,
+})
+const isReviewingRejected = values.rejected
+const reviewCount = Number(positionals[0] ?? DEFAULT_REVIEW_COUNT)
+if (positionals.length > 1 || !Number.isSafeInteger(reviewCount)) {
+  throw new Error(
+    `Pass at most one argument besides --rejected, a number of Candidates, not ${positionals.join(` `)}`,
+  )
+}
 const suggested = new Set(readSuggestedNames().map(({ ott }) => ott))
 const candidates = readCandidates().filter(
   ({ ott }, index) => index < reviewCount || suggested.has(ott),

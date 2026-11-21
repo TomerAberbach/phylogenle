@@ -14,6 +14,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
+import { parseArgs } from 'node:util'
 import { markParents } from '../app/game/tree.ts'
 import {
   RAW_DIRECTORY,
@@ -49,7 +50,10 @@ const main = async (): Promise<void> => {
   const hasChildren = markParents(tree)
   // The tips and the nodes to link depend on the tree, so linking again finds
   // them again
-  const isRelinking = process.argv.includes(`--relink`)
+  // Throws on an unknown flag
+  const isRelinking = parseArgs({
+    options: { relink: { type: `boolean`, default: false } },
+  }).values.relink
   await fetchNewDetails(await listOttsToFetch(tree, hasChildren, isRelinking))
   const fetchedTaxa = await relink(tree, hasChildren, isRelinking)
   await fetchLinkedItems(fetchedTaxa)
