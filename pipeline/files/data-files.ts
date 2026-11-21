@@ -10,6 +10,7 @@ import type { TreePatch } from '../tree/tree-patches.ts'
 import {
   ANSWER_JUDGMENTS_PATH,
   CANDIDATES_PATH,
+  CASING_PATH,
   IGNORED_COMMON_NAMES_PATH,
   SITELINKS_PATH,
   SUGGESTED_NAMES_PATH,
@@ -76,6 +77,23 @@ export const writeVerdicts = (verdicts: Map<number, Verdict>): void => {
         answer,
         reason,
       })),
+  )
+}
+
+/**
+ * Whether each judged Display name keeps its first capital in the middle of a
+ * sentence, by name
+ */
+export const readCasing = (): Map<string, boolean> =>
+  new Map(Object.entries(readJson<Record<string, boolean>>(CASING_PATH, {})))
+
+/** Sorted by name, so a change shows up as a small diff */
+export const writeCasing = (casing: ReadonlyMap<string, boolean>): void => {
+  writeJson(
+    CASING_PATH,
+    Object.fromEntries(
+      [...casing].sort(([first], [second]) => first.localeCompare(second)),
+    ),
   )
 }
 

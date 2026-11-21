@@ -68,6 +68,13 @@ export const ANSWER_JUDGMENTS_PATH = join(
   `answer-judgments.json.enc`,
 )
 
+/**
+ * Whether each Display name keeps its first capital in the middle of a
+ * sentence, as one starting with a proper noun does. Committed, so Claude's
+ * judgments show up in review
+ */
+export const CASING_PATH = join(DATA_DIRECTORY, `casing.json`)
+
 /** Committed, so the names Claude suggested show up in review */
 export const SUGGESTED_NAMES_PATH = join(DATA_DIRECTORY, `suggested-names.json`)
 
