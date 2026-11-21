@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 // The fixture data's only Answer is owls
 test(`a player closes in on the answer and copies the share text`, async ({
@@ -12,10 +13,8 @@ test(`a player closes in on the answer and copies the share text`, async ({
   })
   await context.grantPermissions([`clipboard-read`, `clipboard-write`])
   await page.goto(`/`)
-  const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })
 
-  await guessBox.fill(`Croc`)
-  await page.getByRole(`option`, { name: `Crocodiles` }).click()
+  await guess(page, `Croc`, `Crocodiles`)
 
   await expect(page.getByText(`250 Mya`).first()).toBeVisible()
   await expect(page.getByText(`Mystery clade`)).toBeVisible()
@@ -23,8 +22,7 @@ test(`a player closes in on the answer and copies the share text`, async ({
     page.getByRole(`region`, { name: `Closest relative so far` }),
   ).toContainText(`Both are archosaurs.`)
 
-  await guessBox.fill(`Strig`)
-  await page.getByRole(`option`, { name: `Strigiformes` }).click()
+  await guess(page, `Strig`, `Strigiformes`)
 
   const result = page.getByRole(`region`, { name: `Result` })
   await expect(result).toContainText(`Solved in 2 guesses`)
@@ -45,8 +43,7 @@ test(`a player closes in on the answer and copies the share text`, async ({
 
 test(`a guess made earlier is still there after a reload`, async ({ page }) => {
   await page.goto(`/`)
-  await page.getByRole(`textbox`, { name: `Guess a clade` }).fill(`Parr`)
-  await page.getByRole(`option`, { name: `Parrots` }).click()
+  await guess(page, `Parr`, `Parrots`)
   await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 
   await page.reload()
@@ -67,8 +64,7 @@ test(`a clade matching by its name and an alias shows up once`, async ({
 test(`a guessed clade drops out of the matching names`, async ({ page }) => {
   await page.goto(`/`)
   const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })
-  await guessBox.fill(`Parr`)
-  await page.getByRole(`option`, { name: `Parrots` }).click()
+  await guess(page, `Parr`, `Parrots`)
   await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 
   await guessBox.fill(`Parr`)
@@ -84,12 +80,10 @@ test(`a guess no closer than an earlier miss doesn't count`, async ({
 }) => {
   await page.goto(`/`)
   const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })
-  await guessBox.fill(`Parr`)
-  await page.getByRole(`option`, { name: `Parrots` }).click()
+  await guess(page, `Parr`, `Parrots`)
   await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 
-  await guessBox.fill(`Croc`)
-  await page.getByRole(`option`, { name: `Crocodiles` }).click()
+  await guess(page, `Croc`, `Crocodiles`)
 
   await expect(page.getByRole(`status`)).toContainText(
     `Crocodiles isn’t closer than Parrots`,
@@ -107,13 +101,10 @@ test(`in hard mode, a guess no closer than an earlier miss counts`, async ({
   await page.getByText(`Hard mode`, { exact: true }).click()
   await expect(page.getByRole(`switch`, { name: `Hard mode` })).toBeChecked()
   await page.keyboard.press(`Escape`)
-  const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })
-  await guessBox.fill(`Parr`)
-  await page.getByRole(`option`, { name: `Parrots` }).click()
+  await guess(page, `Parr`, `Parrots`)
   await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 
-  await guessBox.fill(`Croc`)
-  await page.getByRole(`option`, { name: `Crocodiles` }).click()
+  await guess(page, `Croc`, `Crocodiles`)
 
   await expect(page.getByText(`250 Mya`).first()).toBeVisible()
 })
@@ -143,8 +134,7 @@ test(`after a guess, the server renders the puzzle with it`, async ({
   page,
 }) => {
   await page.goto(`/`)
-  await page.getByRole(`textbox`, { name: `Guess a clade` }).fill(`Parr`)
-  await page.getByRole(`option`, { name: `Parrots` }).click()
+  await guess(page, `Parr`, `Parrots`)
   await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 
   // Shares the page's cookies
@@ -153,3 +143,13 @@ test(`after a guess, the server renders the puzzle with it`, async ({
   expect(html).toContain(`Closest relative so far`)
   expect(html).not.toContain(`Growing today’s tree`)
 })
+
+/** Types into the guess box and picks the matching name */
+const guess = async (
+  page: Page,
+  typed: string,
+  name: string,
+): Promise<void> => {
+  await page.getByRole(`textbox`, { name: `Guess a clade` }).fill(typed)
+  await page.getByRole(`option`, { name }).click()
+}
