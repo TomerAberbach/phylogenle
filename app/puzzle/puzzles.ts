@@ -33,8 +33,15 @@ export const puzzleNumberInTimeZone = (
   now: Date,
   timeZone: string,
 ): PuzzleNumber | null => {
-  const format = zoneDateFormat(timeZone)
-  if (!format) {
+  let format
+  try {
+    format = new Intl.DateTimeFormat(`en-US`, {
+      timeZone,
+      year: `numeric`,
+      month: `numeric`,
+      day: `numeric`,
+    })
+  } catch {
     return null
   }
   const parts = format.formatToParts(now)
@@ -79,34 +86,6 @@ const WEEKDAY_AND_DAY: Intl.DateTimeFormatOptions = {
 
 /** Date formatters in UTC, by their options as JSON */
 const dateFormats = new Map<string, Intl.DateTimeFormat>()
-
-/**
- * A numeric date formatter for the time zone, cached when the name is
- * canonical, or null for a time zone the runtime doesn't know
- */
-const zoneDateFormat = (timeZone: string): Intl.DateTimeFormat | null => {
-  let format = zoneDateFormats.get(timeZone)
-  if (!format) {
-    try {
-      format = new Intl.DateTimeFormat(`en-US`, {
-        timeZone,
-        year: `numeric`,
-        month: `numeric`,
-        day: `numeric`,
-      })
-    } catch {
-      return null
-    }
-    // Only canonical names, so the cookie's spellings can't grow the cache
-    if (format.resolvedOptions().timeZone === timeZone) {
-      zoneDateFormats.set(timeZone, format)
-    }
-  }
-  return format
-}
-
-/** Numeric date formatters, by canonical time zone name */
-const zoneDateFormats = new Map<string, Intl.DateTimeFormat>()
 
 /** The day's Puzzle, or Puzzle 1 on a day before it */
 const clampToFirstPuzzle = (puzzle: number): PuzzleNumber =>

@@ -6,20 +6,9 @@ import type { GuessName } from '../game/game.ts'
 export const useGuessNames = (): GuessName[] => {
   const [names, setNames] = useState<GuessName[]>([])
   useEffect(() => {
-    let isCurrent = true
-    loadGuessNames().then(
-      loaded => {
-        if (isCurrent) {
-          setNames(loaded)
-        }
-      },
-      () => {
-        // Typing shows no matches, and the next load tries again
-      },
-    )
-    return () => {
-      isCurrent = false
-    }
+    loadGuessNames().then(setNames, () => {
+      // Typing shows no matches, and the next load tries again
+    })
   }, [])
   return names
 }

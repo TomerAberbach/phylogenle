@@ -13,10 +13,7 @@ export const loader = ({ params, request }: Route.LoaderArgs): Response => {
     return new Response(null, { status: 404 })
   }
   const { searchParams } = new URL(request.url)
-  const guesses = (searchParams.get(`guesses`) ?? ``)
-    .split(`,`)
-    .map(Number)
-    .filter(ott => Number.isSafeInteger(ott) && ott > 0)
+  const guesses = (searchParams.get(`guesses`) ?? ``).split(`,`).map(Number)
   // A shared cache could otherwise serve one player's solved view to another
   return Response.json(
     loadGame().viewPuzzle(

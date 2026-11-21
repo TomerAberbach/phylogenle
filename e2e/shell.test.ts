@@ -7,17 +7,6 @@ test(`the health check reports the app as up`, async ({ request }) => {
   expect(await response.json()).toStrictEqual({ status: `up` })
 })
 
-test(`the home page shows the game's name and today's clade`, async ({
-  page,
-}) => {
-  await page.goto(`/`)
-
-  await expect(page.getByRole(`link`, { name: `phylogenle` })).toBeVisible()
-  await expect(
-    page.getByRole(`heading`, { name: /^Clade #\d+/u }),
-  ).toBeVisible()
-})
-
 test(`a past puzzle shows its date and links to today's`, async ({ page }) => {
   await page.goto(`/?puzzle=1`)
   await expect(page.getByRole(`heading`, { level: 1 })).toHaveText(

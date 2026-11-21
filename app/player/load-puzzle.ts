@@ -57,13 +57,8 @@ export const loadPuzzle = async (
   const isToday = guess?.isToday ?? puzzle === today
   const saved = savedPuzzles[puzzle]
   const placed = placeSavedPuzzle(view, saved, settings, isToday)
-  if (
-    placed.guesses.join(`,`) !== saved?.guesses.join(`,`) ||
-    placed.status !== saved.status
-  ) {
-    savedPuzzles[puzzle] = placed
-    storeSavedPuzzles(savedPuzzles)
-  }
+  savedPuzzles[puzzle] = placed
+  storeSavedPuzzles(savedPuzzles)
   const { timeScale } = settings
   const placedGuesses: readonly number[] = placed.guesses
   updatePuzzleCookie({
