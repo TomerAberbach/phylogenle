@@ -143,20 +143,25 @@ const hasMisses = (
   misses: PlacedMiss[],
 ): misses is [...PlacedMiss[], PlacedMiss] => misses.length > 0
 
-/** Each named Clade's Display name and Aliases, sorted alphabetically */
+/**
+ * Each named Clade's Display name, then every Alias, each group sorted
+ * alphabetically
+ */
 const listGuessNames = ({ tree, aliases }: GameData): GuessName[] => {
-  const guessNames: GuessName[] = []
+  const displayNames: GuessName[] = []
   for (const [node, ott] of tree.otts.entries()) {
     if (ott) {
-      guessNames.push([tree.names[node]!, ott])
+      displayNames.push([tree.names[node]!, ott])
     }
   }
-  for (const [ott, cladeAliases] of aliases) {
-    guessNames.push(...cladeAliases.map((alias): GuessName => [alias, ott]))
-  }
-  guessNames.sort(([first], [second]) => first.localeCompare(second))
-  return guessNames
+  const aliasNames = aliases.flatMap(([ott, cladeAliases]) =>
+    cladeAliases.map((alias): GuessName => [alias, ott]),
+  )
+  return [...sortByName(displayNames), ...sortByName(aliasNames)]
 }
+
+const sortByName = (names: GuessName[]): GuessName[] =>
+  names.sort(([first], [second]) => first.localeCompare(second))
 
 type ScheduledAnswer = { node: number; details: AnswerView }
 
@@ -166,7 +171,10 @@ export type Game = {
     guessOtts: number[],
     mode: Mode,
   ) => PuzzleView
-  /** Every name players can type, sorted alphabetically */
+  /**
+   * Every name players can type: the Display names, then the Aliases, each
+   * group sorted alphabetically
+   */
   guessNames: GuessName[]
 }
 

@@ -51,6 +51,16 @@ test(`a guess made earlier is still there after a reload`, async ({ page }) => {
   await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 })
 
+test(`a clade matching by its name and an alias shows up once`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+
+  await page.getByRole(`textbox`, { name: `Guess a clade` }).fill(`Owl`)
+
+  await expect(page.getByRole(`option`)).toHaveText([`Owls`])
+})
+
 test(`a guessed clade drops out of the matching names`, async ({ page }) => {
   await page.goto(`/`)
   const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })

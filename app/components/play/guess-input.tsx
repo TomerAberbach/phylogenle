@@ -110,8 +110,10 @@ const findMatches = (
   if (query === ``) {
     return { kind: `blank` }
   }
-  const prefixMatches: SearchableName[] = []
-  const otherMatches: SearchableName[] = []
+  // One name per Clade, keyed by OTT. The names list Display names first, so
+  // a Clade shows its Display name when that matches
+  const prefixMatches = new Map<number, SearchableName>()
+  const otherMatches = new Map<number, SearchableName>()
   let guessed: string | null = null
   for (const entry of searchable) {
     const isPrefix = entry.key.startsWith(query)
@@ -121,15 +123,17 @@ const findMatches = (
     if (guessedOtts.has(entry.ott)) {
       guessed ??= entry.name
     } else if (isPrefix) {
-      prefixMatches.push(entry)
-      if (prefixMatches.length === MAX_SUGGESTIONS) {
-        break
+      if (!prefixMatches.has(entry.ott)) {
+        prefixMatches.set(entry.ott, entry)
       }
-    } else if (otherMatches.length < MAX_SUGGESTIONS) {
-      otherMatches.push(entry)
+    } else if (!otherMatches.has(entry.ott)) {
+      otherMatches.set(entry.ott, entry)
     }
   }
-  const [first, ...rest] = [...prefixMatches, ...otherMatches]
+  const [first, ...rest] = [
+    ...prefixMatches.values(),
+    ...otherMatches.values().filter(({ ott }) => !prefixMatches.has(ott)),
+  ]
     .slice(0, MAX_SUGGESTIONS)
     .map(({ name, ott }) => ({ id: `${ott}:${name}`, name, ott }))
   return first
