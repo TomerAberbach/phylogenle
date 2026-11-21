@@ -16,6 +16,7 @@ import {
   TAXONOMY_ARCHIVE_PATH,
   TAXONOMY_PATH,
 } from '../pipeline/files/paths.ts'
+import { USER_AGENT } from '../pipeline/sources/fetch-with-retries.ts'
 
 const SOURCES = [
   {
@@ -52,9 +53,7 @@ const runFile = promisify(execFile)
  */
 const downloadFile = async (url: string, path: string): Promise<void> => {
   // Zenodo refuses fetch's default user agent
-  const response = await fetch(url, {
-    headers: { 'user-agent': `phylogenle-data-pipeline` },
-  })
+  const response = await fetch(url, { headers: { 'user-agent': USER_AGENT } })
   if (!response.ok || !response.body) {
     throw new Error(`${url} responded with ${response.status}`)
   }

@@ -9,6 +9,14 @@ and `answer-schedule.ts` build the game's data.
 
 Keep every SPARQL query in `sources/wikidata.ts`.
 
+Send every request to Wikidata and Wikipedia through `fetchWithRetries` in
+`sources/fetch-with-retries.ts`, one at a time. It sends the User-Agent with the
+maintainer's contact, which Wikimedia's rate limits require for 200 requests a
+minute instead of 10, spaces requests to each service a second apart, and waits
+as long as `Retry-After` asks. Pass `maxlag` to the Action APIs, as
+`sources/wikipedia.ts` does. Pace one-off lookups outside the pipeline the same
+way.
+
 - Load the tree with `loadDatedTree` in `pipeline/load-tree.ts`, never by
   parsing the file alone. The Dated tree lost the labels of some clades, such as
   Carnivora, and has none for **Broken taxa** or for groups the taxonomy lacks,

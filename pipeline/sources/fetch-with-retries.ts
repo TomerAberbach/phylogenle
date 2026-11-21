@@ -4,8 +4,8 @@ import { setTimeout as sleep } from 'node:timers/promises'
  * Fetches a URL and reads its body with `read`, retrying with backoff when the
  * service is busy or cuts its response short, and waiting as long as a busy
  * service asks. Requests to one service go at most one a second. `read`
- * returns undefined for a body cut short. The service's name goes in the
- * errors
+ * returns undefined for a body cut short or one asking to retry. The service's
+ * name goes in the errors
  */
 export const fetchWithRetries = async <T>(
   url: string,
@@ -14,7 +14,7 @@ export const fetchWithRetries = async <T>(
   read: (body: string) => T | undefined,
 ): Promise<T> => {
   const headers = new Headers(init.headers)
-  headers.set(`user-agent`, `phylogenle-data-pipeline`)
+  headers.set(`user-agent`, USER_AGENT)
   for (let attempt = 1; ; attempt++) {
     await waitForTurn(serviceName)
     const response = await fetch(url, { ...init, headers })
@@ -25,9 +25,11 @@ export const fetchWithRetries = async <T>(
       return value
     }
     const message =
-      response.ok || body === undefined
+      body === undefined
         ? `${serviceName} cut its response short`
-        : `${serviceName} responded with ${response.status}: ${body.slice(0, 200)}`
+        : response.ok
+          ? `${serviceName} sent a response cut short or asked to retry`
+          : `${serviceName} responded with ${response.status}: ${body.slice(0, 200)}`
     const isBusy =
       response.ok || response.status === 429 || response.status >= 500
     if (!isBusy || attempt === ATTEMPTS) {
@@ -37,6 +39,13 @@ export const fetchWithRetries = async <T>(
     await sleep(waitBeforeRetry(response, attempt))
   }
 }
+
+/**
+ * Names the pipeline and how to reach its maintainer, as Wikimedia's
+ * User-Agent policy asks. A client without contact details gets a far lower
+ * rate limit
+ */
+export const USER_AGENT = `phylogenle-data-pipeline/1.0 (tomer@aberba.ch)`
 
 /**
  * Waits until `MIN_REQUEST_INTERVAL` has passed since the last request to the
@@ -55,7 +64,11 @@ const waitForTurn = async (serviceName: string): Promise<void> => {
 /** When each service last received a request, by `performance.now()` */
 const lastRequestTimes = new Map<string, number>()
 
-/** The least time between two requests to one service, in milliseconds */
+/**
+ * The least time between two requests to one service, in milliseconds. It
+ * keeps the pipeline under Wikimedia's 200 requests a minute for a client
+ * with contact details in its User-Agent
+ */
 const MIN_REQUEST_INTERVAL = 1000
 
 /**

@@ -55,10 +55,15 @@ const queryPageProps = (titles: readonly string[]): Promise<QueryResponse> => {
     prop: `pageprops`,
     ppprop: `disambiguation|wikibase_item`,
     titles: titles.join(`|`),
+    // Asks the API to refuse the request while its replicas lag, as it asks
+    // of clients nobody waits on
+    maxlag: `5`,
   })
   return fetchWithRetries(`${ENDPOINT}?${params}`, {}, `Wikipedia`, body => {
     try {
-      return JSON.parse(body) as QueryResponse
+      const response = JSON.parse(body) as QueryResponse
+      // A lagging API asks to retry after its Retry-After header's seconds
+      return response.error?.code === `maxlag` ? undefined : response
     } catch {
       return undefined
     }
@@ -69,6 +74,7 @@ const queryPageProps = (titles: readonly string[]): Promise<QueryResponse> => {
 export type Article = { title: string; item: string }
 
 type QueryResponse = {
+  error?: { code: string }
   query?: {
     normalized?: { from: string; to: string }[]
     redirects?: { from: string; to: string }[]
