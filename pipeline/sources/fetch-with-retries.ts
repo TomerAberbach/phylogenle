@@ -2,10 +2,10 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 /**
  * Fetches a URL and reads its body with `read`, retrying with backoff when the
- * service is busy or cuts its response short, and waiting as long as a busy
- * service asks. Requests to one service go at most one a second. `read`
- * returns undefined for a body cut short or one asking to retry. The service's
- * name goes in the errors
+ * connection fails or the service is busy or cuts its response short, and
+ * waiting as long as a busy service asks. Requests to one service go at most
+ * one a second. `read` returns undefined for a body cut short or one asking to
+ * retry. The service's name goes in the errors
  */
 export const fetchWithRetries = async <T>(
   url: string,
@@ -17,7 +17,20 @@ export const fetchWithRetries = async <T>(
   headers.set(`user-agent`, USER_AGENT)
   for (let attempt = 1; ; attempt++) {
     await waitForTurn(serviceName)
-    const response = await fetch(url, { ...init, headers })
+    const response = await fetch(url, { ...init, headers }).catch(
+      (error: unknown) => error,
+    )
+    if (!(response instanceof Response)) {
+      // The connection failed before a response, such as on a reset or a
+      // failed DNS lookup
+      const message = `${serviceName} couldn't be reached: ${String(response)}`
+      if (attempt === ATTEMPTS) {
+        throw new Error(message)
+      }
+      console.warn(`${message}. Retrying`)
+      await sleep(waitBeforeRetry(undefined, attempt))
+      continue
+    }
     // Rejects when the connection closes before the body ends
     const body = await response.text().catch(() => undefined)
     const value = response.ok && body !== undefined ? read(body) : undefined
@@ -75,8 +88,11 @@ const MIN_REQUEST_INTERVAL = 1000
  * How long to wait before the next attempt: as long as the service's
  * `Retry-After` header asks, in seconds, or else longer after each attempt
  */
-const waitBeforeRetry = (response: Response, attempt: number): number => {
-  const seconds = Number(response.headers.get(`retry-after`))
+const waitBeforeRetry = (
+  response: Response | undefined,
+  attempt: number,
+): number => {
+  const seconds = Number(response?.headers.get(`retry-after`))
   return Number.isFinite(seconds) && seconds > 0
     ? seconds * 1000
     : 10_000 * attempt
