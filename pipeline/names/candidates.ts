@@ -304,3 +304,9 @@ export type WikidataTaxon = {
   article: string
   photo: string
 }
+
+/** The ranks of species and the taxa below them */
+export const SPECIES_RANKS: ReadonlySet<string> = new Set([
+  `species`,
+  `subspecies`,
+])

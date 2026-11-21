@@ -2,6 +2,7 @@ import type { GameData, Photo } from '../app/game/game.ts'
 import { computeDepths, indexNodesByOtt, isAncestor } from '../app/game/tree.ts'
 import type { GameTree } from '../app/game/tree.ts'
 import { scheduleAnswers } from './answer-schedule.ts'
+import { SPECIES_RANKS } from './names/candidates.ts'
 import type { Candidate } from './names/candidates.ts'
 import { isMadeUpName } from './names/gaps.ts'
 import type { AcceptedVerdict, Verdict } from './names/verdicts.ts'
@@ -324,9 +325,6 @@ const listUniqueAliases = (
  */
 const capitalize = (name: string): string =>
   name.charAt(0).toLocaleUpperCase(`en`) + name.slice(1)
-
-/** Ranks of Answers that must be famous to schedule */
-const SPECIES_RANKS = new Set([`species`, `subspecies`])
 
 /**
  * The fewest Wikimedia sites covering a species Answer. Species with fewer,

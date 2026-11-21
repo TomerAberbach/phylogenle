@@ -1,6 +1,6 @@
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import type { Clue, NameInSentence, PuzzleView } from '~/game/game.ts'
-import { closenessOf } from '~/puzzle/closeness.ts'
+import { closenessOf, findClosestMiss } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
 
 /** Names the closest Miss, which a Refused guess wasn't closer than */
@@ -70,7 +70,7 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
   )
 }
 
-/** What the closest Miss says about the mystery clade */
+/** What the closest Miss says about the Answer */
 const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
   switch (clue.kind) {
     case `includes`:
@@ -91,7 +91,7 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
       return (
         <>
           <span className='text-sm'>
-            Both are <SentenceName name={clue.group} />.
+            Both are <SentenceName name={clue.clade} />.
           </span>
           <AncestorAge splitAge={splitAge} />
         </>
@@ -101,6 +101,7 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
   }
 }
 
+/** When the closest Miss and the Answer last shared an ancestor */
 const AncestorAge = ({ splitAge }: { splitAge: number }) => (
   <span className='text-sm'>
     Common ancestor lived{` `}
@@ -115,11 +116,7 @@ const SentenceName = ({ name }: { name: NameInSentence }) => (
   <strong>{name.isScientific ? <em>{name.text}</em> : name.text}</strong>
 )
 
-/** The Miss with the youngest Split age, the earliest of any tie */
-const closestMiss = (view: PlayingView): Miss =>
-  view.misses.reduce((best, miss) =>
-    miss.splitAge < best.splitAge ? miss : best,
-  )
+const closestMiss = (view: PlayingView): Miss => findClosestMiss(view.misses)
 
 /** A placed Miss */
 type Miss = PlayingView[`misses`][number]

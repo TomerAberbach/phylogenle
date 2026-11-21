@@ -2,7 +2,8 @@ import type { Reviewer } from './verdicts.ts'
 
 /**
  * Asks the reviewer which of the English names keep their first capital in the
- * middle of a sentence, and returns each name's answer
+ * middle of a sentence, and returns each name's answer. Throws when the reply
+ * lists a name it wasn't asked about
  */
 export const judgeCasing = async (
   names: string[],
@@ -13,6 +14,13 @@ export const judgeCasing = async (
     REPLY_SCHEMA,
   )) as { capitalized: string[] }
   const capitalized = new Set(reply.capitalized)
+  const unknown = capitalized.difference(new Set(names))
+  if (unknown.size > 0) {
+    // A changed name would otherwise record its original as lowercased
+    throw new Error(
+      `The reply lists names it wasn't asked about: ${[...unknown].join(`, `)}`,
+    )
+  }
   return new Map(names.map(name => [name, capitalized.has(name)]))
 }
 

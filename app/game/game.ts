@@ -1,3 +1,4 @@
+import { findClosestMiss } from '../puzzle/closeness.ts'
 import type { Mode } from '../puzzle/mode.ts'
 import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { buildChronogram } from './chronogram.ts'
@@ -70,9 +71,7 @@ export const createGame = (data: GameData): Game => {
     if (!hasMisses(placedMisses)) {
       return { ...view, status: `new`, misses: [] }
     }
-    const closest = misses.reduce((best, miss) =>
-      miss.splitAge < best.splitAge ? miss : best,
-    )
+    const closest = findClosestMiss(misses)
     return {
       ...view,
       status: `playing`,
@@ -94,7 +93,7 @@ export const createGame = (data: GameData): Game => {
 /**
  * How the closest Miss relates to the Answer. In every mode, the player learns
  * when the Answer includes it. Outside Hard mode, the player also learns when
- * the Answer is one of it, or else the narrowest named group holding both,
+ * the Answer is one of it, or else the narrowest named Clade holding both,
  * except the whole tree, which says nothing
  */
 const findClue = ({
@@ -122,12 +121,12 @@ const findClue = ({
   if (ancestor === node) {
     return { kind: `one-of`, name: writeInSentence(node) }
   }
-  let group = ancestor
-  while (!tree.otts[group] && tree.parents[group] !== -1) {
-    group = tree.parents[group]!
+  let clade = ancestor
+  while (!tree.otts[clade] && tree.parents[clade] !== -1) {
+    clade = tree.parents[clade]!
   }
-  return tree.otts[group] && tree.parents[group] !== -1
-    ? { kind: `shared`, group: writeInSentence(group) }
+  return tree.otts[clade] && tree.parents[clade] !== -1
+    ? { kind: `shared`, clade: writeInSentence(clade) }
     : { kind: `none` }
 }
 
@@ -256,6 +255,7 @@ const listGuessNames = ({ tree, aliases }: GameData): GuessName[] => {
   return [...sortByName(displayNames), ...sortByName(aliasNames)]
 }
 
+/** Sorts the names in place, alphabetically */
 const sortByName = (names: GuessName[]): GuessName[] =>
   names.sort(([first], [second]) => first.localeCompare(second))
 
@@ -305,12 +305,12 @@ type PlacedMiss = { ott: number; name: string } & Relation
 
 /**
  * What the closest relative card says about the closest Miss: the Answer
- * includes it, is one of it, or shares a named group with it
+ * includes it, is one of it, or shares a named Clade with it
  */
 export type Clue =
   | { kind: `includes`; name: NameInSentence }
   | { kind: `one-of`; name: NameInSentence }
-  | { kind: `shared`; group: NameInSentence }
+  | { kind: `shared`; clade: NameInSentence }
   | { kind: `none` }
 
 /** A Clade's name as it reads in the middle of a sentence */

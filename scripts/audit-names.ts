@@ -11,6 +11,7 @@ import {
   writeVerdicts,
 } from '../pipeline/files/data-files.ts'
 import { auditVerdicts } from '../pipeline/names/audit.ts'
+import { SPECIES_RANKS } from '../pipeline/names/candidates.ts'
 import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
 import { chunk } from '../pipeline/sources/chunk.ts'
 import {
@@ -23,9 +24,6 @@ const BATCH_SIZE = 100
 
 /** The rule the `--plurals` pass checks */
 const PLURALS_FOCUS = `a group's English displayName is plural ("Abalones", "Pumas"), and a species' is singular ("Puna ibis", whose "s" is part of the name). Leave a scientific name, an irregular plural ("Deer", "Sac fungi"), and a mass noun ("Cotton", "Rye") as they are. Correct aliases only where they're wrong for another reason`
-
-/** Species ranks, whose Display names are singular */
-const SPECIES_RANKS = new Set([`species`, `subspecies`])
 
 /**
  * Whether a Display name may be singular for a group, or plural for a species,

@@ -126,15 +126,20 @@ const findMatches = (
     } else if (isPrefix) {
       if (!prefixMatches.has(entry.ott)) {
         prefixMatches.set(entry.ott, entry)
+        otherMatches.delete(entry.ott)
+        if (prefixMatches.size === MAX_SUGGESTIONS) {
+          break
+        }
       }
-    } else if (!otherMatches.has(entry.ott)) {
+    } else if (
+      otherMatches.size < MAX_SUGGESTIONS &&
+      !prefixMatches.has(entry.ott) &&
+      !otherMatches.has(entry.ott)
+    ) {
       otherMatches.set(entry.ott, entry)
     }
   }
-  const [first, ...rest] = [
-    ...prefixMatches.values(),
-    ...otherMatches.values().filter(({ ott }) => !prefixMatches.has(ott)),
-  ]
+  const [first, ...rest] = [...prefixMatches.values(), ...otherMatches.values()]
     .slice(0, MAX_SUGGESTIONS)
     .map(({ name, ott }) => ({ id: `${ott}:${name}`, name, ott }))
   return first

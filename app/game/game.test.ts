@@ -140,7 +140,7 @@ test.each([
     guesses: [4],
     clue: {
       kind: `shared`,
-      group: { text: `land birds`, isScientific: false },
+      clade: { text: `land birds`, isScientific: false },
     },
   },
   {
@@ -148,7 +148,7 @@ test.each([
     guesses: [2],
     clue: {
       kind: `shared`,
-      group: { text: `land birds`, isScientific: false },
+      clade: { text: `land birds`, isScientific: false },
     },
   },
   {
@@ -193,7 +193,7 @@ test(`a name that starts with a proper noun keeps its capital`, () => {
   expect(view).toMatchObject({
     clue: {
       kind: `shared`,
-      group: { text: `Land birds`, isScientific: false },
+      clade: { text: `Land birds`, isScientific: false },
     },
   })
 })
