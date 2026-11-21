@@ -297,3 +297,16 @@ test(`an answer whose candidate lacks an article gets the one its names lead to`
 
   expect(answers).toMatchObject([{ ott: 3, article: `Owl` }])
 })
+
+test(`an answer whose scientific name the pipeline made up has none`, () => {
+  const { answers } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [],
+    verdicts: [
+      accept(3, `Owls`, { answer: true, taxonName: `Clade of Strix and Bubo` }),
+    ],
+  })
+
+  expect(answers).toMatchObject([{ ott: 3, taxonName: `` }])
+})

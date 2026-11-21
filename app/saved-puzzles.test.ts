@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest'
-import { computeStats } from './saved-puzzles.ts'
+import { expect, test, vi } from 'vitest'
+import { computeStats, loadSavedPuzzles } from './saved-puzzles.ts'
 import type { SavedPuzzle, SavedPuzzles } from './saved-puzzles.ts'
 
 const solved = (
@@ -79,4 +79,17 @@ test(`solves are counted by ranges of guess counts`, () => {
     { label: `16–20`, count: 0 },
     { label: `21+`, count: 1 },
   ])
+})
+
+test(`a puzzle saved before modes existed loads in hard mode`, () => {
+  vi.stubGlobal(`localStorage`, {
+    getItem: () =>
+      JSON.stringify({ 3: { guesses: [1, 2], status: `playing` } }),
+  })
+
+  expect(loadSavedPuzzles()).toStrictEqual({
+    3: { guesses: [1, 2], status: `playing`, mode: `hard` },
+  })
+
+  vi.unstubAllGlobals()
 })

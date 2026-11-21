@@ -22,15 +22,23 @@ export const puzzleNumberForDate = ({
   Math.floor((Date.UTC(year, month - 1, day) - FIRST_PUZZLE_DATE) / DAY) + 1
 
 /** A Puzzle's date, at midnight UTC */
-export const puzzleDate = (puzzle: number): Date =>
+const puzzleDate = (puzzle: number): Date =>
   new Date(FIRST_PUZZLE_DATE + (puzzle - 1) * DAY)
 
-/** A Puzzle's date, such as "Friday, Nov 20" */
-export const formatPuzzleDate = (puzzle: number): string =>
+/** The default date format, the weekday with the month and day */
+const WEEKDAY_AND_DAY: Intl.DateTimeFormatOptions = {
+  weekday: `long`,
+  month: `short`,
+  day: `numeric`,
+}
+
+/** A Puzzle's date, by default such as "Friday, Nov 20" */
+export const formatPuzzleDate = (
+  puzzle: number,
+  options = WEEKDAY_AND_DAY,
+): string =>
   puzzleDate(puzzle).toLocaleDateString(`en-US`, {
-    weekday: `long`,
-    month: `short`,
-    day: `numeric`,
+    ...options,
     timeZone: `UTC`,
   })
 

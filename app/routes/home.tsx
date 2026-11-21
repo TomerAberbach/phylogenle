@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Button,
   DialogTrigger,
@@ -72,6 +72,14 @@ export const loader = ({ request }: Route.LoaderArgs) => {
     timeScale: cookie.timeScale,
   }
 }
+
+/**
+ * The page holds the player's Guesses, and a solved one the Answer, so no
+ * cache may store it
+ */
+export const headers: Route.HeadersFunction = () => ({
+  'cache-control': `no-store`,
+})
 
 /**
  * Places the player's Guesses from the browser's storage, and copies them
@@ -327,6 +335,10 @@ const Puzzle = ({
   // Counts the Guesses made on this page, which a Refused guess also changes
   const [guessKey, setGuessKey] = useState(0)
   const isFirstVisit = view.status === `playing` && view.misses.length === 0
+  const guessedOtts = useMemo(
+    () => new Set(view.misses.map(({ ott }) => ott)),
+    [view],
+  )
 
   return (
     <div className='flex min-h-0 flex-1 flex-col gap-2.5'>
@@ -378,7 +390,7 @@ const Puzzle = ({
           <GuessInput
             key={guessKey}
             names={names}
-            guessedOtts={new Set(view.misses.map(({ ott }) => ott))}
+            guessedOtts={guessedOtts}
             status={
               refusedName === null ? (
                 isFirstVisit ? (

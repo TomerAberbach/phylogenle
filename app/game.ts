@@ -30,6 +30,7 @@ export type AnswerDetails = {
   photo: Photo | null
   /** The English Wikipedia article's title, with underscores, or an empty string */
   article: string
+  /** The scientific name, or an empty string for a clade without one */
   taxonName: string
   /** Wikidata's rank, such as `tribe`, or an empty string */
   rank: string

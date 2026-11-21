@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Button } from 'react-aria-components'
 import { CheckIcon, ExternalLinkIcon, ShareIcon } from './icons.tsx'
 import type { AnswerView, Mode, PuzzleView } from '~/game.ts'
@@ -107,17 +107,32 @@ const AnswerPhoto = ({
   </figure>
 )
 
-/** Counts down to midnight in the player's time zone, once a minute */
+/** Notifies a subscriber of the clock once a minute */
+const subscribeToMinutes = (onChange: () => void) => {
+  const timer = setInterval(onChange, 60_000)
+  return () => {
+    clearInterval(timer)
+  }
+}
+
+/** The current minute, so the snapshot holds between ticks */
+const readMinute = (): number => Math.floor(Date.now() / 60_000) * 60_000
+
+/**
+ * Counts down to midnight in the player's time zone, once a minute. The
+ * server renders nothing, since its time zone and clock differ from the
+ * browser's
+ */
 const NextPuzzleCountdown = () => {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(new Date())
-    }, 60_000)
-    return () => {
-      clearInterval(timer)
-    }
-  }, [])
+  const minute = useSyncExternalStore(
+    subscribeToMinutes,
+    readMinute,
+    () => null,
+  )
+  if (minute === null) {
+    return <span />
+  }
+  const now = new Date(minute)
   const midnight = new Date(now)
   midnight.setHours(24, 0, 0, 0)
   const minutes = Math.ceil((midnight.getTime() - now.getTime()) / 60_000)

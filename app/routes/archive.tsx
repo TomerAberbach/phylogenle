@@ -3,7 +3,7 @@ import { href } from 'react-router'
 import type { Route } from './+types/archive.ts'
 import { ChevronRightIcon } from '~/components/icons.tsx'
 import { PageTitle } from '~/components/page-title.tsx'
-import { localPuzzleNumber, puzzleDate } from '~/puzzles.ts'
+import { formatPuzzleDate, localPuzzleNumber } from '~/puzzles.ts'
 import { loadSavedPuzzles } from '~/saved-puzzles.ts'
 import type { SavedPuzzle } from '~/saved-puzzles.ts'
 import { formatGuessCount } from '~/share.ts'
@@ -17,18 +17,12 @@ export const HydrateFallback = () => (
   <p className='py-10 text-center text-muted'>Loading past puzzles…</p>
 )
 
-const formatDate = (puzzle: number, options: Intl.DateTimeFormatOptions) =>
-  puzzleDate(puzzle).toLocaleDateString(`en-US`, {
-    ...options,
-    timeZone: `UTC`,
-  })
-
 /** Every Puzzle up to today's, newest first and by month, with its progress */
 const Archive = ({ loaderData }: Route.ComponentProps) => {
   const { today, savedPuzzles } = loaderData
   const puzzles = Array.from({ length: today }, (_, index) => today - index)
   const months = Map.groupBy(puzzles, puzzle =>
-    formatDate(puzzle, { month: `long`, year: `numeric` }),
+    formatPuzzleDate(puzzle, { month: `long`, year: `numeric` }),
   )
   return (
     <div className='flex flex-col gap-3 pt-4.5'>
@@ -59,7 +53,7 @@ const Archive = ({ loaderData }: Route.ComponentProps) => {
       ))}
       <p className='mx-1 text-sm text-muted'>
         The first puzzle, Clade&nbsp;#1, was on{` `}
-        {formatDate(1, {
+        {formatPuzzleDate(1, {
           weekday: `long`,
           month: `long`,
           day: `numeric`,
@@ -102,10 +96,10 @@ const PuzzleRow = ({
         className='flex w-11 shrink-0 flex-col items-center rounded-lg bg-era py-1'
       >
         <span className='text-3xs font-semibold tracking-wider text-muted uppercase'>
-          {formatDate(puzzle, { weekday: `short` })}
+          {formatPuzzleDate(puzzle, { weekday: `short` })}
         </span>
         <span className='text-lg leading-tight font-bold'>
-          {formatDate(puzzle, { day: `numeric` })}
+          {formatPuzzleDate(puzzle, { day: `numeric` })}
         </span>
       </span>
       <span className='flex min-w-0 flex-1 flex-col gap-0.5'>

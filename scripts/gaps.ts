@@ -2,16 +2,16 @@ import { computeDepths, findCommonAncestor, isAncestor } from '../app/tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 
 /**
- * A group or organism players would guess, with the scientific names that
- * cover it, best first, and species from both sides of its oldest split,
- * whose most recent common ancestor is the group
- */
-/**
  * Starts the scientific name the pipeline makes up for a clade with a
  * Suggested name and no name in the taxonomy
  */
 export const MADE_UP_NAME_PREFIX = `Clade of `
 
+/**
+ * A group or organism players would guess, with the scientific names that
+ * cover it, best first, and species from both sides of its oldest split,
+ * whose most recent common ancestor is the group
+ */
 export type WellKnownGroup = {
   name: string
   scientificNames: string[]

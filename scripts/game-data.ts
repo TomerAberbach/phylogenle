@@ -4,6 +4,7 @@ import type { GameTree } from '../app/tree.ts'
 import type { Candidate } from './candidates.ts'
 import { induceSubtree } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
+import { MADE_UP_NAME_PREFIX } from './gaps.ts'
 import type { AcceptedVerdict, Verdict } from './verdicts.ts'
 
 /**
@@ -222,12 +223,18 @@ const describeAnswers = (
     const details: AnswerDetails = {
       photo: photos.get(ott) ?? null,
       article: [candidate?.article, articles.get(ott)].find(Boolean) ?? ``,
-      taxonName: candidate?.taxonName ?? verdicts.get(ott)!.taxonName,
+      taxonName: writeRealTaxonName(
+        candidate?.taxonName ?? verdicts.get(ott)!.taxonName,
+      ),
       rank: candidate?.rank ?? ``,
     }
     return { ott, ...details }
   })
 }
+
+/** The scientific name, or an empty string for one the pipeline made up */
+const writeRealTaxonName = (taxonName: string): string =>
+  taxonName.startsWith(MADE_UP_NAME_PREFIX) ? `` : taxonName
 
 /**
  * Gives each Answer its own photo, or else the photo of its best-known member
