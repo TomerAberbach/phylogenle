@@ -152,7 +152,7 @@ const MatchChips = ({
         onGuess(option)
       }
     }}
-    className='-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 outline-none'
+    className='-mx-4 flex scroll-fade-x [scrollbar-width:none] gap-2 overflow-x-auto px-4 outline-none'
   >
     {option => (
       <ListBoxItem
