@@ -19,6 +19,7 @@ export const createGame = (data: GameData): Game => {
   const schedule = resolveSchedule(data, nodesByOtt)
   const writeInSentence = createSentenceNamer(data)
   const examplesByOtt = new Map(data.examples)
+  const singularNames = new Set(data.singularNames)
 
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
@@ -53,6 +54,30 @@ export const createGame = (data: GameData): Game => {
         )
         .filter(example => example !== undefined)
         .map(example => writeInSentence(example, { withThe: true }))
+    /**
+     * A Refused guess, its Clue, and the group it rules out: one that shares
+     * no more than a named group with the Answer can't hold it. A species
+     * rules out too little to say
+     */
+    const describeRefusal = (node: number, guess: MissRecord): Refusal => {
+      const clue = findClue({
+        tree,
+        guess,
+        mode,
+        writeInSentence,
+        listExamples,
+      })
+      return {
+        name: tree.names[node]!,
+        clue,
+        rulesOut:
+          clue.kind !== `includes` &&
+          clue.kind !== `one-of` &&
+          !singularNames.has(tree.otts[node]!)
+            ? writeInSentence(node)
+            : null,
+      }
+    }
     const relate = (node: number): MissRecord => {
       const ancestor = findCommonAncestor(tree, depths, node, answer.node)
       return {
@@ -116,16 +141,7 @@ export const createGame = (data: GameData): Game => {
         listExamples,
       }),
       refusal: isLastRefused
-        ? {
-            name: tree.names[lastNode]!,
-            clue: findClue({
-              tree,
-              guess: relate(lastNode),
-              mode,
-              writeInSentence,
-              listExamples,
-            }),
-          }
+        ? describeRefusal(lastNode, relate(lastNode))
         : null,
     }
   }
@@ -377,7 +393,12 @@ export type Clue =
   | { kind: `none` }
 
 /** A Refused guess, and how it relates to the Answer */
-export type Refusal = { name: string; clue: Clue }
+export type Refusal = {
+  name: string
+  clue: Clue
+  /** The group the Refused guess shows the Answer is outside, if it says */
+  rulesOut: NameInSentence | null
+}
 
 /** A Clade's name as it reads in the middle of a sentence */
 export type NameInSentence = {

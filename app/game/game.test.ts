@@ -211,6 +211,33 @@ test.each([
   expect(view).toMatchObject({ refusal })
 })
 
+test.each([
+  {
+    case: `a group sharing a named group with the answer rules itself out`,
+    singularNames: [],
+    rulesOut: { text: `parrots`, isScientific: false },
+  },
+  {
+    case: `a species rules out nothing`,
+    singularNames: [4],
+    rulesOut: null,
+  },
+])(`$case`, ({ singularNames, rulesOut }) => {
+  const { viewPuzzle } = createGame({ ...DATA, singularNames })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [2, 4], `default`)
+
+  expect(view).toMatchObject({ refusal: { name: `Parrots`, rulesOut } })
+})
+
+test(`a refused group holding the answer rules out nothing`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, [2, 5], `default`)
+
+  expect(view).toMatchObject({ refusal: { rulesOut: null } })
+})
+
 test(`only the last guess's refusal is reported`, () => {
   const { viewPuzzle } = createGame(DATA)
 

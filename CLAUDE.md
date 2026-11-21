@@ -137,7 +137,8 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   group holding both. That group comes with a well-known member from each of up
   to four of its oldest branches, swapping any related to the **Answer** or the
   **Miss** for the branch's next best known. A **Refused guess** gets the same
-  **Clue** about itself
+  **Clue** about itself, and says the **Answer** is outside it, unless it's a
+  species
 
 ## Conventions
 

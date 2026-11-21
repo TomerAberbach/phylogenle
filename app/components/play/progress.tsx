@@ -10,7 +10,7 @@ import { formatMya } from '~/puzzle/format.ts'
  * row two lines tall
  */
 export const RefusedGuess = ({
-  refusal: { name, clue },
+  refusal: { name, clue, rulesOut },
   view,
 }: {
   refusal: Refusal
@@ -22,7 +22,12 @@ export const RefusedGuess = ({
       <strong>{findClosestMiss(view.misses).name}</strong>, so it doesn’t count.
     </span>
     <span className='truncate'>
-      {clue.kind === `shared` ? (
+      {clue.kind === `shared` && rulesOut ? (
+        <>
+          Both are <SentenceName name={clue.clade} />, but the mystery clade
+          isn’t one of the <SentenceName name={rulesOut} />.
+        </>
+      ) : clue.kind === `shared` ? (
         <>
           <strong>{name}</strong> and the mystery clade are both{` `}
           <SentenceName name={clue.clade} />.
@@ -30,6 +35,10 @@ export const RefusedGuess = ({
       ) : clue.kind === `one-of` ? (
         <>
           The mystery clade is one of the <SentenceName name={clue.clade} />.
+        </>
+      ) : rulesOut ? (
+        <>
+          The mystery clade isn’t one of the <SentenceName name={rulesOut} />.
         </>
       ) : (
         `Try a closer relative.`
@@ -127,13 +136,13 @@ const CLUE_SENTENCES: Record<
 }
 
 /**
- * Members of the shared Clade, after its name, such as ", like bats, bears,
- * and camels"
+ * Members of the shared Clade, after its name, such as ", which also include
+ * bats, bears, and camels"
  */
 const Examples = ({ examples }: { examples: NameInSentence[] }) =>
   examples.length > 0 && (
     <>
-      , like{` `}
+      , which also include{` `}
       {new Intl.ListFormat(`en`, { type: `conjunction` })
         .formatToParts(examples.map((_, index) => String(index)))
         .map((part, index) =>

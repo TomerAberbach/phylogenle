@@ -109,7 +109,7 @@ test(`a guess no closer than an earlier miss doesn't count`, async ({
 
   await expect(page.getByRole(`status`)).toHaveText(
     `Crocodiles isn’t closer than Parrots, so it doesn’t count.` +
-      `Crocodiles and the mystery clade are both archosaurs.`,
+      `Both are archosaurs, but the mystery clade isn’t one of the crocodiles.`,
   )
   await expect(page.getByText(`250 Mya`)).toHaveCount(0)
   await expect(guessBox).toHaveValue(``)
