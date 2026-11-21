@@ -1,5 +1,7 @@
-import type { Mode } from './game.ts'
+import { isMode } from './mode.ts'
+import type { Mode } from './mode.ts'
 import { parsePuzzleNumber } from './puzzles.ts'
+import { readStoredJson, storeJson } from './storage.ts'
 
 /**
  * A player's Guesses on one Puzzle, which the browser keeps. A Puzzle solved
@@ -16,19 +18,13 @@ export type SavedPuzzles = Record<number, SavedPuzzle>
 
 const STORAGE_KEY = `phylogenle:puzzles`
 const STATUSES = new Set([`playing`, `solved`, `solved-late`])
-const MODES = new Set([`default`, `hard`])
 
 /**
  * Reads the browser's saved puzzles, dropping any entry it can't read. A
  * browser that blocks storage starts with none
  */
 export const loadSavedPuzzles = (): SavedPuzzles => {
-  let stored: unknown
-  try {
-    stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? `{}`)
-  } catch {
-    return {}
-  }
+  const stored = readStoredJson(STORAGE_KEY)
   if (typeof stored !== `object` || stored === null) {
     return {}
   }
@@ -61,14 +57,10 @@ export const isSavedPuzzle = (value: unknown): value is SavedPuzzle =>
   `status` in value &&
   STATUSES.has(value.status as string) &&
   `mode` in value &&
-  MODES.has(value.mode as string)
+  isMode(value.mode)
 
 export const storeSavedPuzzles = (puzzles: SavedPuzzles): void => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(puzzles))
-  } catch {
-    // The game still works without storage, and forgets on reload
-  }
+  storeJson(STORAGE_KEY, puzzles)
 }
 
 export type Stats = {

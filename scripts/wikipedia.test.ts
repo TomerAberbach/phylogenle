@@ -16,7 +16,7 @@ test(`each title leads to its article through normalizing and redirects`, () => 
           { title: `Termite`, pageprops: { wikibase_item: `Q2` } },
           { title: `Talk:Bee` },
           { title: `Mercury`, pageprops: { disambiguation: `` } },
-          { title: `Zzz`, missing: true },
+          { title: `Zzz` },
         ],
       },
     },

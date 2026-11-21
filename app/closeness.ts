@@ -5,7 +5,7 @@ export type Closeness = 0 | 1 | 2 | 3 | 4
  * The youngest Split age, in Mya, of each level from 0 to 3. Younger splits
  * are closeness 4
  */
-const CLOSENESS_FLOORS = [1000, 400, 200, 100] as const
+export const CLOSENESS_FLOORS = [1000, 400, 200, 100] as const
 
 export const closenessOf = (splitAge: number): Closeness => {
   const level = CLOSENESS_FLOORS.findIndex(floor => splitAge >= floor)

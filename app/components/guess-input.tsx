@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   Autocomplete,
@@ -8,7 +8,7 @@ import {
   ListBoxItem,
   TextField,
 } from 'react-aria-components'
-import { SubmitIcon } from './icons.tsx'
+import { ArrowRightIcon } from './icons.tsx'
 import type { GuessName } from '~/game.ts'
 
 const MAX_SUGGESTIONS = 8
@@ -27,8 +27,8 @@ const normalize = (text: string): string =>
  * box as the player types, so the Chronogram stays in view with a phone's
  * keyboard open. Guessed Clades drop out of the chips. The row keeps its
  * height, showing the status while the box is empty, so nothing above it
- * moves. Give it a new key after each Guess. The new key empties the box and
- * closes a phone's keyboard, so the new Guess shows on the Chronogram
+ * moves. Each Guess empties the box and closes a phone's keyboard, so the new
+ * Guess shows on the Chronogram
  */
 export const GuessInput = ({
   names,
@@ -48,6 +48,7 @@ export const GuessInput = ({
 }) => {
   const [inputValue, setInputValue] = useState(``)
   const [isFocused, setIsFocused] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
   const searchable = useMemo(
     () => names.map(([name, ott]) => ({ name, ott, key: normalize(name) })),
     [names],
@@ -94,6 +95,14 @@ export const GuessInput = ({
     onTypingChange(focused || value.trim() !== ``)
   }
   const first = matchingNames[0]
+  const guess = ({ ott, name }: GuessNameOption) => {
+    setInputValue(``)
+    // The blur closes a phone's keyboard. Its handler reads the text from
+    // before the box emptied, so the end of typing is reported here
+    inputRef.current?.blur()
+    onTypingChange(false)
+    onGuess(ott, name)
+  }
   return (
     <Autocomplete
       inputValue={inputValue}
@@ -130,7 +139,7 @@ export const GuessInput = ({
               onAction={key => {
                 const option = matchingNames.find(({ id }) => id === key)
                 if (option) {
-                  onGuess(option.ott, option.name)
+                  guess(option)
                 }
               }}
               className='-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 outline-none'
@@ -150,6 +159,7 @@ export const GuessInput = ({
         <div className='flex gap-2'>
           <TextField aria-label='Guess a clade' className='min-w-0 flex-1'>
             <Input
+              ref={inputRef}
               placeholder='Guess a clade, like “sharks”'
               onFocus={() => {
                 setIsFocused(true)
@@ -167,12 +177,12 @@ export const GuessInput = ({
             isDisabled={first === undefined}
             onPress={() => {
               if (first) {
-                onGuess(first.ott, first.name)
+                guess(first)
               }
             }}
             className='flex size-12.5 shrink-0 items-center justify-center rounded-full bg-accent text-white outline-none data-disabled:bg-line data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-offset-2'
           >
-            <SubmitIcon />
+            <ArrowRightIcon size={22} strokeWidth={2.2} />
           </Button>
         </div>
       </div>

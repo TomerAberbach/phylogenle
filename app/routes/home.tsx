@@ -1,14 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  Button,
-  DialogTrigger,
-  Link,
-  ToggleButton,
-  ToggleButtonGroup,
-} from 'react-aria-components'
+import { Button, DialogTrigger, Link } from 'react-aria-components'
 import { href, useFetcher, useRevalidator } from 'react-router'
 import type { Route } from './+types/home.ts'
 import { closenessOf } from '~/closeness.ts'
+import { PRIMARY_BUTTON_CLASSES } from '~/components/button-classes.ts'
 import { ChronogramView } from '~/components/chronogram.tsx'
 import { CLOSENESS_CLASSES } from '~/components/closeness-classes.ts'
 import { GuessInput } from '~/components/guess-input.tsx'
@@ -17,9 +12,10 @@ import { AlertIcon, ArrowRightIcon } from '~/components/icons.tsx'
 import { PageTitle } from '~/components/page-title.tsx'
 import { Sheet } from '~/components/sheet.tsx'
 import { SolvedCard } from '~/components/solved-card.tsx'
+import { TimeScaleToggle } from '~/components/time-scale-toggle.tsx'
 import { formatMya } from '~/format.ts'
 import { loadGame } from '~/game.server.ts'
-import type { GuessName, Mode, PuzzleView } from '~/game.ts'
+import type { GuessName, PuzzleView } from '~/game.ts'
 import type { TimeScale } from '~/geological-zoom.ts'
 import { parsePuzzleCookie, updatePuzzleCookie } from '~/puzzle-cookie.ts'
 import {
@@ -31,8 +27,9 @@ import {
   puzzleNumberInTimeZone,
 } from '~/puzzles.ts'
 import { loadSavedPuzzles, storeSavedPuzzles } from '~/saved-puzzles.ts'
-import type { SavedPuzzle } from '~/saved-puzzles.ts'
-import { loadSettings } from '~/settings.ts'
+import type { SavedPuzzle, SavedPuzzles } from '~/saved-puzzles.ts'
+import { loadSettings, modeOf } from '~/settings.ts'
+import type { Settings } from '~/settings.ts'
 
 /**
  * Renders the Puzzle the cookie holds, when it's the one requested: `?puzzle=`
@@ -67,7 +64,7 @@ export const loader = ({ request }: Route.LoaderArgs) => {
       saved.guesses.slice(0, MAX_GUESSES),
       saved.mode,
     ),
-    savedPuzzles: { [puzzle]: saved },
+    saved,
     refusedName: null,
     timeScale: cookie.timeScale,
   }
@@ -89,14 +86,17 @@ export const headers: Route.HeadersFunction = () => ({
 export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
   const guessed = guessedPuzzle
   guessedPuzzle = undefined
+  const savedPuzzles = loadSavedPuzzles()
+  const settings = loadSettings()
   const { today, puzzle, view } = await fetchPuzzleView(
     guessed?.puzzle ??
       parsePuzzleNumber(new URL(request.url).searchParams.get(`puzzle`)),
+    savedPuzzles,
+    settings,
   )
   const isToday = guessed?.isToday ?? puzzle === today
-  const savedPuzzles = loadSavedPuzzles()
   const saved = savedPuzzles[puzzle]
-  const placed = placeSavedPuzzle(view, saved, isToday)
+  const placed = placeSavedPuzzle(view, saved, settings, isToday)
   if (
     placed.guesses.join(`,`) !== saved?.guesses.join(`,`) ||
     placed.status !== saved.status
@@ -104,7 +104,7 @@ export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
     savedPuzzles[puzzle] = placed
     storeSavedPuzzles(savedPuzzles)
   }
-  const { timeScale } = loadSettings()
+  const { timeScale } = settings
   updatePuzzleCookie({
     timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
     timeScale,
@@ -115,7 +115,7 @@ export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
     puzzle,
     isToday,
     view,
-    savedPuzzles,
+    saved: placed,
     // The server places every Guess but a Refused guess
     refusedName:
       guessed && !placed.guesses.includes(guessed.ott) ? guessed.name : null,
@@ -138,14 +138,16 @@ let guessedPuzzle:
  */
 const fetchPuzzleView = async (
   requested: number | null,
+  savedPuzzles: SavedPuzzles,
+  settings: Settings,
 ): Promise<{ today: number; puzzle: number; view: PuzzleView }> => {
   const localToday = localPuzzleNumber(new Date())
   for (const today of [localToday, localToday - 1]) {
     const puzzle = requested !== null && requested <= today ? requested : today
-    const saved = loadSavedPuzzles()[puzzle]
+    const saved = savedPuzzles[puzzle]
     const params = new URLSearchParams({
       guesses: (saved?.guesses ?? []).join(`,`),
-      mode: saved?.mode ?? loadSettings().mode,
+      mode: modeOf(saved, settings),
     })
     const response = await fetch(
       `${href(`/api/puzzles/:puzzle`, { puzzle: String(puzzle) })}?${params}`,
@@ -168,10 +170,11 @@ const fetchPuzzleView = async (
 const placeSavedPuzzle = (
   view: PuzzleView,
   saved: SavedPuzzle | undefined,
+  settings: Settings,
   isToday: boolean,
 ): SavedPuzzle => {
   const misses = view.misses.map(({ ott }) => ott)
-  const mode: Mode = saved?.mode ?? loadSettings().mode
+  const mode = modeOf(saved, settings)
   if (view.status === `playing`) {
     return { guesses: misses, status: `playing`, mode }
   }
@@ -246,14 +249,11 @@ export const clientAction = async ({ request }: Route.ClientActionArgs) => {
   guessedPuzzle = { puzzle, isToday: form.get(`isToday`) === `true`, ott, name }
   const savedPuzzles = loadSavedPuzzles()
   const saved = savedPuzzles[puzzle]
-  const { guesses, status, mode } =
+  const { guesses, status }: Pick<SavedPuzzle, `guesses` | `status`> =
     saved && saved.guesses.length > 0
       ? saved
-      : ({
-          guesses: [],
-          status: `playing`,
-          mode: loadSettings().mode,
-        } satisfies SavedPuzzle)
+      : { guesses: [], status: `playing` }
+  const mode = modeOf(saved, loadSettings())
   if (status === `playing` && !guesses.includes(ott)) {
     savedPuzzles[puzzle] = { guesses: [...guesses, ott], status, mode }
     storeSavedPuzzles(savedPuzzles)
@@ -289,7 +289,7 @@ export const ErrorBoundary = () => {
           void revalidator.revalidate()
         }}
         isPending={revalidator.state === `loading`}
-        className='mt-1 h-12 self-start rounded-full bg-accent px-5.5 font-semibold text-white outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-offset-2 data-pending:opacity-70'
+        className={`mt-1 data-pending:opacity-70 ${PRIMARY_BUTTON_CLASSES}`}
       >
         Try again
       </Button>
@@ -324,7 +324,7 @@ const LoadInBrowser = () => {
 export default Home
 
 const Puzzle = ({
-  data: { puzzle, isToday, view, savedPuzzles, refusedName, timeScale },
+  data: { puzzle, isToday, view, saved, refusedName, timeScale },
 }: {
   data: NonNullable<Route.ComponentProps[`loaderData`]>
 }) => {
@@ -332,8 +332,6 @@ const Puzzle = ({
   const names = useGuessNames()
   const [scale, setScale] = useState<TimeScale>(timeScale)
   const [isTyping, setIsTyping] = useState(false)
-  // Counts the Guesses made on this page, which a Refused guess also changes
-  const [guessKey, setGuessKey] = useState(0)
   const isFirstVisit = view.status === `playing` && view.misses.length === 0
   const guessedOtts = useMemo(
     () => new Set(view.misses.map(({ ott }) => ott)),
@@ -361,11 +359,7 @@ const Puzzle = ({
         )}
       </div>
       {view.status === `solved` ? (
-        <SolvedCard
-          view={view}
-          mode={savedPuzzles[puzzle]?.mode ?? `default`}
-          isToday={isToday}
-        />
+        <SolvedCard view={view} mode={saved.mode} isToday={isToday} />
       ) : isFirstVisit ? null : (
         <ClosestCard view={view} />
       )}
@@ -380,7 +374,11 @@ const Puzzle = ({
             <h2 id='tree-heading' className='text-sm font-semibold'>
               Your phylogeny
             </h2>
-            <TimeScaleToggle scale={scale} onChange={setScale} />
+            <TimeScaleToggle
+              aria-label='Time axis'
+              scale={scale}
+              onChange={setScale}
+            />
           </div>
           <ChronogramView view={view} scale={scale} isTyping={isTyping} />
         </section>
@@ -388,7 +386,6 @@ const Puzzle = ({
       {view.status === `solved` ? null : (
         <div className='mt-auto bg-paper pt-1'>
           <GuessInput
-            key={guessKey}
             names={names}
             guessedOtts={guessedOtts}
             status={
@@ -405,9 +402,6 @@ const Puzzle = ({
               )
             }
             onGuess={(ott, name) => {
-              // The new key remounts the box without a blur
-              setGuessKey(key => key + 1)
-              setIsTyping(false)
               void fetcher.submit(
                 { puzzle, ott, name, isToday },
                 { method: `post`, action: `${href(`/`)}?index` },
@@ -565,38 +559,4 @@ const IntroCard = () => (
       </Sheet>
     </DialogTrigger>
   </section>
-)
-
-const TIME_SCALES = [
-  { id: `zoomed`, label: `Zoomed` },
-  { id: `true`, label: `To scale` },
-] as const
-
-const TimeScaleToggle = ({
-  scale,
-  onChange,
-}: {
-  scale: TimeScale
-  onChange: (scale: TimeScale) => void
-}) => (
-  <ToggleButtonGroup
-    aria-label='Time axis'
-    selectionMode='single'
-    disallowEmptySelection
-    selectedKeys={[scale]}
-    onSelectionChange={keys => {
-      onChange([...keys][0] as TimeScale)
-    }}
-    className='flex rounded-xl bg-era p-0.5'
-  >
-    {TIME_SCALES.map(({ id, label }) => (
-      <ToggleButton
-        key={id}
-        id={id}
-        className='h-8 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-ink outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-selected:bg-white data-selected:shadow-sm'
-      >
-        {label}
-      </ToggleButton>
-    ))}
-  </ToggleButtonGroup>
 )

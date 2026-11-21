@@ -1,10 +1,9 @@
 import bodyFont from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url'
 import type { ReactNode } from 'react'
-import { RouterProvider } from 'react-aria-components'
+import { Link, RouterProvider } from 'react-aria-components'
 import {
   href,
   isRouteErrorResponse,
-  Link,
   Links,
   Meta,
   Outlet,
@@ -16,6 +15,7 @@ import {
 } from 'react-router'
 import type { Route } from './+types/root.ts'
 import stylesheet from './app.css?url'
+import { PRIMARY_BUTTON_CLASSES } from './components/button-classes.ts'
 import { PageTitle } from './components/page-title.tsx'
 import { SiteHeader } from './components/site-header.tsx'
 
@@ -104,10 +104,7 @@ export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) =>
   )
 
 const PlayTodayLink = () => (
-  <Link
-    to={href(`/`)}
-    className='mt-1.5 flex h-12 items-center self-start rounded-full bg-accent px-5 font-semibold text-white no-underline'
-  >
+  <Link href={href(`/`)} className={`mt-1.5 ${PRIMARY_BUTTON_CLASSES}`}>
     Play today’s puzzle
   </Link>
 )

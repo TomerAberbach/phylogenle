@@ -1,7 +1,6 @@
-import { setTimeout as sleep } from 'node:timers/promises'
+import { fetchWithRetries } from './fetch-with-retries.ts'
 
 const ENDPOINT = `https://query.wikidata.org/sparql`
-const ATTEMPTS = 3
 
 /**
  * The service stops a query after 60 s, so a query that lists more values than
@@ -13,36 +12,17 @@ export const MAX_VALUES_PER_QUERY = 5000
  * Runs a query on the Wikidata Query Service and returns its rows, retrying
  * when the service is busy or cuts its response short
  */
-export const querySparql = async (query: string): Promise<string[][]> => {
-  for (let attempt = 1; ; attempt++) {
-    const response = await fetch(ENDPOINT, {
+export const querySparql = (query: string): Promise<string[][]> =>
+  fetchWithRetries(
+    ENDPOINT,
+    {
       method: `POST`,
-      headers: {
-        accept: `application/sparql-results+json`,
-        'user-agent': `phylogenle-data-pipeline`,
-      },
+      headers: { accept: `application/sparql-results+json` },
       body: new URLSearchParams({ query }),
-    })
-    // Rejects when the connection closes before the body ends
-    const text = await response.text().catch(() => undefined)
-    const rows =
-      response.ok && text !== undefined ? parseSparqlJson(text) : undefined
-    if (rows) {
-      return rows
-    }
-    const message =
-      response.ok || text === undefined
-        ? `Wikidata cut its response short`
-        : `Wikidata responded with ${response.status}: ${text.slice(0, 200)}`
-    const isBusy =
-      response.ok || response.status === 429 || response.status >= 500
-    if (!isBusy || attempt === ATTEMPTS) {
-      throw new Error(message)
-    }
-    console.warn(`${message}. Retrying`)
-    await sleep(10_000 * attempt)
-  }
-}
+    },
+    `Wikidata`,
+    parseSparqlJson,
+  )
 
 type SparqlResults = {
   head: { vars: string[] }

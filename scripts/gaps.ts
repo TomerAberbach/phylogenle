@@ -5,7 +5,11 @@ import type { DatedTree } from './dated-tree.ts'
  * Starts the scientific name the pipeline makes up for a clade with a
  * Suggested name and no name in the taxonomy
  */
-export const MADE_UP_NAME_PREFIX = `Clade of `
+const MADE_UP_NAME_PREFIX = `Clade of `
+
+/** Whether the pipeline made up the scientific name */
+export const isMadeUpName = (name: string): boolean =>
+  name.startsWith(MADE_UP_NAME_PREFIX)
 
 /**
  * A group or organism players would guess, with the scientific names that

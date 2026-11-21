@@ -1,12 +1,6 @@
 import { useState } from 'react'
-import {
-  SwitchButton,
-  SwitchField,
-  Text,
-  ToggleButton,
-  ToggleButtonGroup,
-} from 'react-aria-components'
-import type { TimeScale } from '~/geological-zoom.ts'
+import { SwitchButton, SwitchField, Text } from 'react-aria-components'
+import { TimeScaleToggle } from './time-scale-toggle.tsx'
 import { loadSettings, storeSettings } from '~/settings.ts'
 import type { Settings } from '~/settings.ts'
 
@@ -54,31 +48,13 @@ export const SettingsPanel = ({
           </span>
           <p className='text-sm text-muted'>How the tree starts each day.</p>
         </div>
-        <ToggleButtonGroup
+        <TimeScaleToggle
           aria-labelledby='time-axis-label'
-          selectionMode='single'
-          disallowEmptySelection
-          selectedKeys={[settings.timeScale]}
-          onSelectionChange={keys => {
-            update({ timeScale: [...keys][0] as TimeScale })
+          scale={settings.timeScale}
+          onChange={timeScale => {
+            update({ timeScale })
           }}
-          className='flex shrink-0 rounded-xl bg-era p-0.5'
-        >
-          {(
-            [
-              [`zoomed`, `Zoomed`],
-              [`true`, `To scale`],
-            ] as const
-          ).map(([id, label]) => (
-            <ToggleButton
-              key={id}
-              id={id}
-              className='min-h-8 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-ink outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-selected:bg-white data-selected:shadow-sm'
-            >
-              {label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+        />
       </div>
       <p className='text-sm text-muted'>Settings are saved on this device.</p>
     </div>

@@ -62,14 +62,14 @@ export const CloseIcon = () => (
   </Icon>
 )
 
-export const ArrowRightIcon = () => (
-  <Icon size={14} strokeWidth={2.4}>
-    <path d='M5 12h14M13 6l6 6-6 6' />
-  </Icon>
-)
-
-export const SubmitIcon = () => (
-  <Icon size={22} strokeWidth={2.2}>
+export const ArrowRightIcon = ({
+  size = 14,
+  strokeWidth = 2.4,
+}: {
+  size?: number
+  strokeWidth?: number
+}) => (
+  <Icon size={size} strokeWidth={strokeWidth}>
     <path d='M5 12h14M13 6l6 6-6 6' />
   </Icon>
 )

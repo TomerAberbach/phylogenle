@@ -10,7 +10,7 @@ import {
   readVerdicts,
   readWikipediaArticles,
 } from './data-files.ts'
-import { MADE_UP_NAME_PREFIX } from './gaps.ts'
+import { isMadeUpName } from './gaps.ts'
 import { WIKIPEDIA_ARTICLES_PATH } from './paths.ts'
 import { MAX_VALUES_PER_QUERY, querySparql } from './sparql.ts'
 import { writeTsv } from './tsv.ts'
@@ -69,19 +69,26 @@ const listCandidatesWithoutArticles = (): {
         ...new Set([
           verdict.displayName,
           ...verdict.aliases,
-          ...(verdict.taxonName.startsWith(MADE_UP_NAME_PREFIX)
-            ? []
-            : [verdict.taxonName]),
+          ...(isMadeUpName(verdict.taxonName) ? [] : [verdict.taxonName]),
         ]),
       ].filter(title => !title.includes(SEPARATOR)),
     }))
     .toArray()
 }
 
-const wanted = listCandidatesWithoutArticles()
 const cached = readWikipediaArticles()
+const wanted = listCandidatesWithoutArticles().map(({ ott, titles }) => {
+  const joined = titles.join(SEPARATOR)
+  const cachedRow = cached.get(ott)
+  return {
+    ott,
+    titles,
+    joined,
+    cachedArticle: cachedRow?.titles === joined ? cachedRow.article : undefined,
+  }
+})
 const pending = wanted.filter(
-  ({ ott, titles }) => cached.get(ott)?.titles !== titles.join(SEPARATOR),
+  ({ cachedArticle }) => cachedArticle === undefined,
 )
 console.log(`Looking up articles for ${pending.length} Candidates`)
 
@@ -89,18 +96,15 @@ const found = await fetchArticles(pending.flatMap(({ titles }) => titles))
 const organismItems = await findOrganismItems([
   ...new Set(found.values().map(({ item }) => item)),
 ])
-const rows = wanted.map(({ ott, titles }) => {
-  const joined = titles.join(SEPARATOR)
-  const cachedRow = cached.get(ott)
-  const article =
-    cachedRow?.titles === joined
-      ? cachedRow.article
-      : (titles
-          .map(title => found.get(title))
-          .find(article => article && organismItems.has(article.item))?.title ??
-        ``)
-  return [String(ott), joined, article]
-})
+const rows = wanted.map(({ ott, titles, joined, cachedArticle }) => [
+  String(ott),
+  joined,
+  cachedArticle ??
+    titles
+      .map(title => found.get(title))
+      .find(article => article && organismItems.has(article.item))?.title ??
+    ``,
+])
 writeTsv(WIKIPEDIA_ARTICLES_PATH, [`ott`, `titles`, `article`], rows)
 console.log(
   `${rows.filter(row => row[2]).length} of ${rows.length} have an article`,

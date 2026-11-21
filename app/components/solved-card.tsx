@@ -1,7 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Button } from 'react-aria-components'
+import { PRIMARY_BUTTON_CLASSES } from './button-classes.ts'
 import { CheckIcon, ExternalLinkIcon, ShareIcon } from './icons.tsx'
-import type { AnswerView, Mode, PuzzleView } from '~/game.ts'
+import type { AnswerView, PuzzleView } from '~/game.ts'
+import type { Mode } from '~/mode.ts'
 import { formatGuessCount, writeShareText } from '~/share.ts'
 
 /** Ranks whose scientific names are italicized */
@@ -191,7 +193,7 @@ const ShareButton = ({ text }: { text: string }) => {
         onPress={() => {
           void share()
         }}
-        className='flex h-12 items-center gap-2 rounded-full bg-accent px-5 font-semibold text-white outline-none data-focus-visible:ring-2 data-focus-visible:ring-white'
+        className={PRIMARY_BUTTON_CLASSES}
       >
         {isCopied ? <CheckIcon /> : <ShareIcon />}
         {isCopied ? `Copied` : `Share`}

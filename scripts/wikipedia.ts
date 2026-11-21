@@ -1,8 +1,7 @@
-import { setTimeout as sleep } from 'node:timers/promises'
 import { chunk } from './chunk.ts'
+import { fetchWithRetries } from './fetch-with-retries.ts'
 
 const ENDPOINT = `https://en.wikipedia.org/w/api.php`
-const ATTEMPTS = 3
 /** The most titles the API takes in one query from a client without an account */
 const MAX_TITLES_PER_QUERY = 50
 
@@ -12,8 +11,6 @@ type QueryResponse = {
     redirects?: { from: string; to: string }[]
     pages?: {
       title: string
-      missing?: boolean
-      invalid?: boolean
       pageprops?: { disambiguation?: string; wikibase_item?: string }
     }[]
   }
@@ -24,8 +21,8 @@ export type Article = { title: string; item: string }
 
 /**
  * Reads which English Wikipedia article each title leads to, following
- * redirects, from the API's response. A missing page, a disambiguation page,
- * or a page without a Wikidata item leads nowhere
+ * redirects, from the API's response. A disambiguation page or a page without
+ * a Wikidata item, such as a missing one, leads nowhere
  */
 export const readArticles = (
   titles: readonly string[],
@@ -40,13 +37,7 @@ export const readArticles = (
     const target = redirectTargets.get(normalizedTitle) ?? normalizedTitle
     const page = pages.find(candidate => candidate.title === target)
     const item = page?.pageprops?.wikibase_item
-    if (
-      page &&
-      item &&
-      !page.missing &&
-      !page.invalid &&
-      page.pageprops?.disambiguation === undefined
-    ) {
+    if (page && item && page.pageprops?.disambiguation === undefined) {
       articles.set(title, { title: page.title.replaceAll(` `, `_`), item })
     }
   }
@@ -78,24 +69,11 @@ export const fetchArticles = async (
   return articles
 }
 
-const queryWikipedia = async (
-  params: URLSearchParams,
-): Promise<QueryResponse> => {
-  for (let attempt = 1; ; attempt++) {
-    const response = await fetch(`${ENDPOINT}?${params}`, {
-      headers: { 'user-agent': `phylogenle-data-pipeline` },
-    })
-    if (response.ok) {
-      return (await response.json()) as QueryResponse
+const queryWikipedia = (params: URLSearchParams): Promise<QueryResponse> =>
+  fetchWithRetries(`${ENDPOINT}?${params}`, {}, `Wikipedia`, body => {
+    try {
+      return JSON.parse(body) as QueryResponse
+    } catch {
+      return undefined
     }
-    const message = `Wikipedia responded with ${response.status}`
-    if (response.status !== 429 && response.status < 500) {
-      throw new Error(message)
-    }
-    if (attempt === ATTEMPTS) {
-      throw new Error(message)
-    }
-    console.warn(`${message}. Retrying`)
-    await sleep(10_000 * attempt)
-  }
-}
+  })

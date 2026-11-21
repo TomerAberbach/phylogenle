@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CLOSENESS_CLASSES } from './closeness-classes.ts'
 import type { Chronogram, ChronogramNode } from '~/chronogram.ts'
 import { closenessOf } from '~/closeness.ts'
@@ -52,7 +52,10 @@ export const ChronogramView = ({
   isTyping: boolean
 }) => {
   const { chronogram } = view
-  const { eras, positions, rows } = layOutChronogram(chronogram, scale)
+  const { eras, positions, rows } = useMemo(
+    () => layOutChronogram(chronogram, scale),
+    [chronogram, scale],
+  )
   const frameRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const { width, height } = useSize(frameRef, ESTIMATED_SIZE)

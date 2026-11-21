@@ -1,5 +1,5 @@
 import { formatMya } from './format.ts'
-import type { Mode } from './game.ts'
+import type { Mode } from './mode.ts'
 
 /**
  * The Share text of a solved Puzzle: the Puzzle number, the guess count, and

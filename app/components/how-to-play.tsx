@@ -1,12 +1,20 @@
 import { Link } from 'react-aria-components'
 import { href } from 'react-router'
+import { CLOSENESS_BACKGROUNDS } from './closeness-classes.ts'
+import { CLOSENESS_FLOORS } from '~/closeness.ts'
+import type { Closeness } from '~/closeness.ts'
+import { formatMya } from '~/format.ts'
 
+/** Each Closeness's color and the youngest Split age in it, from distant to close */
 const CLOSENESS_LEGEND = [
-  { label: `1,000+`, className: `bg-closeness-0` },
-  { label: `400`, className: `bg-closeness-1` },
-  { label: `200`, className: `bg-closeness-2` },
-  { label: `100`, className: `bg-closeness-3` },
-  { label: `<100 Mya`, className: `bg-closeness-4` },
+  ...CLOSENESS_FLOORS.map((floor, level) => ({
+    label: level === 0 ? `${formatMya(floor)}+` : formatMya(floor),
+    className: CLOSENESS_BACKGROUNDS[level as Closeness],
+  })),
+  {
+    label: `<${formatMya(CLOSENESS_FLOORS.at(-1)!)} Mya`,
+    className: CLOSENESS_BACKGROUNDS[CLOSENESS_FLOORS.length as Closeness],
+  },
 ]
 
 /** Each Closeness's color, from distant to close */
@@ -41,14 +49,7 @@ export const HowToPlay = () => (
     </div>
     <div className='flex flex-col gap-1.5'>
       <h3 className='font-bold'>Colors</h3>
-      <div className='flex gap-1'>
-        {CLOSENESS_LEGEND.map(({ label, className }) => (
-          <span
-            key={label}
-            className={`h-5.5 flex-1 rounded-md ${className}`}
-          />
-        ))}
-      </div>
+      <ClosenessScale />
       <div className='flex justify-between font-mono text-2xs text-muted'>
         {CLOSENESS_LEGEND.map(({ label }) => (
           <span key={label}>{label}</span>

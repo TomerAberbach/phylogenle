@@ -2,6 +2,9 @@ import type { Chronogram } from './chronogram.ts'
 
 export type TimeScale = `zoomed` | `true`
 
+export const isTimeScale = (value: unknown): value is TimeScale =>
+  value === `zoomed` || value === `true`
+
 type Interval = {
   name: string
   abbreviation: string

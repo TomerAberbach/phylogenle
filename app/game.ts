@@ -1,6 +1,7 @@
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
 import { writeThumbnailUrl } from './commons.ts'
+import type { Mode } from './mode.ts'
 import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
@@ -26,7 +27,7 @@ export type GameData = {
 export type Photo = { file: string; member: string | null }
 
 /** What the solved Puzzle shows about its Answer besides its name */
-export type AnswerDetails = {
+type AnswerDetails = {
   photo: Photo | null
   /** The English Wikipedia article's title, with underscores, or an empty string */
   article: string
@@ -59,12 +60,6 @@ export type PuzzleView = {
 /** A name a player can type, and the Clade it means */
 export type GuessName = [name: string, ott: number]
 
-/**
- * Whether Hard mode is on for a Puzzle. Without it, a Guess counts only when
- * it's closer than every earlier Miss
- */
-export type Mode = `default` | `hard`
-
 export type Game = {
   viewPuzzle: (puzzle: number, guessOtts: number[], mode: Mode) => PuzzleView
   /** Every name players can type, sorted alphabetically */
@@ -90,7 +85,7 @@ export const createGame = (data: GameData): Game => {
     const answer = schedule[(puzzle - 1) % schedule.length]!
     const splitAgeOf = (node: number): number =>
       tree.ages[findCommonAncestor(tree, depths, node, answer.node)]!
-    const { missNodes, isSolved } = placeGuesses({
+    const { misses, isSolved } = placeGuesses({
       guessOtts,
       nodesByOtt,
       answerNode: answer.node,
@@ -99,12 +94,16 @@ export const createGame = (data: GameData): Game => {
     })
     const view = {
       puzzle,
-      misses: missNodes.map(node => ({
+      misses: misses.map(({ node, splitAge }) => ({
         ott: tree.otts[node]!,
         name: tree.names[node]!,
-        splitAge: splitAgeOf(node),
+        splitAge,
       })),
-      chronogram: buildChronogram({ tree, missNodes, answerNode: answer.node }),
+      chronogram: buildChronogram({
+        tree,
+        missNodes: misses.map(({ node }) => node),
+        answerNode: answer.node,
+      }),
     }
     return isSolved
       ? {
@@ -188,22 +187,22 @@ const placeGuesses = ({
   answerNode: number
   splitAgeOf: (node: number) => number
   mode: Mode
-}): { missNodes: number[]; isSolved: boolean } => {
-  const missNodes: number[] = []
+}): { misses: { node: number; splitAge: number }[]; isSolved: boolean } => {
+  const misses: { node: number; splitAge: number }[] = []
   let closestAge = Infinity
   for (const ott of new Set(guessOtts)) {
     const node = nodesByOtt.get(ott)
     if (node === answerNode) {
-      return { missNodes, isSolved: true }
+      return { misses, isSolved: true }
     }
     if (node === undefined) {
       continue
     }
     const splitAge = splitAgeOf(node)
     if (mode === `hard` || splitAge < closestAge) {
-      missNodes.push(node)
+      misses.push({ node, splitAge })
       closestAge = Math.min(closestAge, splitAge)
     }
   }
-  return { missNodes, isSolved: false }
+  return { misses, isSolved: false }
 }

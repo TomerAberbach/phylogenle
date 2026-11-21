@@ -1,3 +1,4 @@
+import { isTimeScale } from './geological-zoom.ts'
 import type { TimeScale } from './geological-zoom.ts'
 import { isSavedPuzzle } from './saved-puzzles.ts'
 import type { SavedPuzzle } from './saved-puzzles.ts'
@@ -45,7 +46,7 @@ const isPuzzleCookie = (value: unknown): value is PuzzleCookie =>
   `timeZone` in value &&
   typeof value.timeZone === `string` &&
   `timeScale` in value &&
-  (value.timeScale === `zoomed` || value.timeScale === `true`) &&
+  isTimeScale(value.timeScale) &&
   `puzzle` in value &&
   Number.isSafeInteger(value.puzzle) &&
   `saved` in value &&

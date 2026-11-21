@@ -32,15 +32,22 @@ const WEEKDAY_AND_DAY: Intl.DateTimeFormatOptions = {
   day: `numeric`,
 }
 
+/** Date formatters in UTC, by their options as JSON */
+const dateFormats = new Map<string, Intl.DateTimeFormat>()
+
 /** A Puzzle's date, by default such as "Friday, Nov 20" */
 export const formatPuzzleDate = (
   puzzle: number,
   options = WEEKDAY_AND_DAY,
-): string =>
-  puzzleDate(puzzle).toLocaleDateString(`en-US`, {
-    ...options,
-    timeZone: `UTC`,
-  })
+): string => {
+  const key = JSON.stringify(options)
+  let format = dateFormats.get(key)
+  if (!format) {
+    format = new Intl.DateTimeFormat(`en-US`, { ...options, timeZone: `UTC` })
+    dateFormats.set(key, format)
+  }
+  return format.format(puzzleDate(puzzle))
+}
 
 /**
  * The player's today, which is Puzzle 1 in time zones still on the day before
@@ -56,6 +63,9 @@ export const localPuzzleNumber = (now: Date): number =>
     }),
   )
 
+/** Numeric date formatters, by canonical time zone name */
+const zoneDateFormats = new Map<string, Intl.DateTimeFormat>()
+
 /**
  * Today's Puzzle in a time zone, such as `Europe/Paris`, like
  * `localPuzzleNumber`, or null for a time zone the runtime doesn't know
@@ -64,17 +74,24 @@ export const puzzleNumberInTimeZone = (
   now: Date,
   timeZone: string,
 ): number | null => {
-  let parts: Intl.DateTimeFormatPart[]
-  try {
-    parts = new Intl.DateTimeFormat(`en-US`, {
-      timeZone,
-      year: `numeric`,
-      month: `numeric`,
-      day: `numeric`,
-    }).formatToParts(now)
-  } catch {
-    return null
+  let format = zoneDateFormats.get(timeZone)
+  if (!format) {
+    try {
+      format = new Intl.DateTimeFormat(`en-US`, {
+        timeZone,
+        year: `numeric`,
+        month: `numeric`,
+        day: `numeric`,
+      })
+    } catch {
+      return null
+    }
+    // Only canonical names, so the cookie's spellings can't grow the cache
+    if (format.resolvedOptions().timeZone === timeZone) {
+      zoneDateFormats.set(timeZone, format)
+    }
   }
+  const parts = format.formatToParts(now)
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find(candidate => candidate.type === type)!.value)
   return Math.max(

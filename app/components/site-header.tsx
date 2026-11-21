@@ -24,7 +24,7 @@ export const SiteHeader = () => {
   const home = useRouteLoaderData<typeof loader | typeof clientLoader>(
     `routes/home`,
   )
-  const openPuzzle = home?.savedPuzzles[home.puzzle]
+  const openPuzzle = home?.saved
   return (
     <header className='flex items-center justify-between'>
       <Link
