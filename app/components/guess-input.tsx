@@ -91,7 +91,7 @@ export const GuessInput = ({
     >
       <Input
         placeholder='Name a clade, like “sharks”'
-        className='h-12 w-full rounded-full border border-muted bg-white px-5 text-base text-ink outline-none placeholder:text-muted focus:border-2 focus:border-accent'
+        className='h-12 w-full rounded-full border border-muted bg-white px-5 text-base text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent'
       />
       <Popover
         placement='top'
