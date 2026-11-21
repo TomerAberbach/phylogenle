@@ -1,7 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { readJsonFile, writeJsonFile } from '../app/game-data-file.server.ts'
 import type { Candidate } from './candidates.ts'
 import type { SuggestedName } from './gaps.ts'
 import {
+  ANSWER_JUDGMENTS_PATH,
   CANDIDATES_PATH,
   IGNORED_COMMON_NAMES_PATH,
   SUGGESTED_NAMES_PATH,
@@ -9,7 +11,7 @@ import {
   VERDICTS_PATH,
 } from './paths.ts'
 import type { TreePatch } from './tree-patches.ts'
-import type { Verdict } from './verdicts.ts'
+import type { AcceptedVerdict, Verdict } from './verdicts.ts'
 
 /**
  * Reads the file's JSON, or returns `fallback` when it's given and the file is
@@ -28,23 +30,53 @@ export const writeJson = (path: string, value: unknown): void => {
 export const readCandidates = (): Candidate[] =>
   readJson<Candidate[]>(CANDIDATES_PATH)
 
+/** What an accepted Verdict keeps encrypted */
+type AnswerJudgment = Pick<AcceptedVerdict, `ott` | `answer` | `reason`>
+
 /** By OTT */
-export const readVerdicts = (): Map<number, Verdict> =>
-  new Map(
+export const readVerdicts = (): Map<number, Verdict> => {
+  const judgments = new Map(
+    (existsSync(ANSWER_JUDGMENTS_PATH)
+      ? (readJsonFile(ANSWER_JUDGMENTS_PATH) as AnswerJudgment[])
+      : []
+    ).map(judgment => [judgment.ott, judgment]),
+  )
+  return new Map(
     readJson<Verdict[]>(VERDICTS_PATH, []).map(verdict => [
       verdict.ott,
-      verdict,
+      verdict.accept ? { ...verdict, ...judgments.get(verdict.ott) } : verdict,
     ]),
   )
+}
 
-/** In OTT order, so a change shows up as a small diff */
+/**
+ * In OTT order, so a change shows up as a small diff. Each accepted Verdict's
+ * `answer` and `reason` go to the encrypted file
+ */
 export const writeVerdicts = (verdicts: Map<number, Verdict>): void => {
+  const sorted = verdicts
+    .values()
+    .toArray()
+    .sort((first, second) => first.ott - second.ott)
   writeJson(
     VERDICTS_PATH,
-    verdicts
-      .values()
-      .toArray()
-      .sort((first, second) => first.ott - second.ott),
+    sorted.map(verdict => {
+      if (!verdict.accept) {
+        return verdict
+      }
+      const { answer: _answer, reason: _reason, ...shown } = verdict
+      return shown
+    }),
+  )
+  writeJsonFile(
+    ANSWER_JUDGMENTS_PATH,
+    sorted
+      .filter((verdict): verdict is AcceptedVerdict => verdict.accept)
+      .map(({ ott, answer, reason }): AnswerJudgment => ({
+        ott,
+        answer,
+        reason,
+      })),
   )
 }
 

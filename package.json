@@ -26,10 +26,10 @@
     "data:wikidata": "node scripts/fetch-wikidata.ts",
     "data:sitelinks": "node scripts/fetch-sitelinks.ts",
     "data:candidates": "node scripts/build-candidates.ts",
-    "data:review": "node scripts/review-candidates.ts",
+    "data:review": "node --env-file-if-exists=.env scripts/review-candidates.ts",
     "data:game": "node --env-file-if-exists=.env scripts/build-game.ts",
     "data:gaps": "node --env-file-if-exists=.env scripts/find-gaps.ts",
-    "data:audit": "node scripts/audit-names.ts",
+    "data:audit": "node --env-file-if-exists=.env scripts/audit-names.ts",
     "data:answers": "node --env-file-if-exists=.env scripts/list-answers.ts"
   },
   "dependencies": {

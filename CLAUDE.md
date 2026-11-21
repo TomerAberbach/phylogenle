@@ -18,7 +18,7 @@ phylogenle
 ├── server/     # Express middleware: security headers, cross-origin checks, rate limits, request logs. Has its own CLAUDE.md
 ├── app/        # The React Router app. Has its own CLAUDE.md
 ├── scripts/    # The data pipeline, which turns the dated tree and Wikidata names into the game's data. Has its own CLAUDE.md
-├── data/       # Pipeline output. Only its JSON files at the top level and game/game.json.enc are committed
+├── data/       # Pipeline output. Only its files at the top level and game/game.json.enc are committed
 ├── test/       # Shared test helpers
 └── e2e/        # Playwright tests against the production build, which serves e2e/fixtures/game.json. Its only Answer is owls
 ```
@@ -51,8 +51,8 @@ same copy of `react-router`.
 The server reads `PORT`, `APP_URL`, which defaults to `http://localhost:3000`,
 `GAME_DATA_PATH`, which defaults to `data/game/game.json.enc`, and
 `GAME_DATA_KEY`. `fly.toml` sets the deployed `APP_URL`, and a Fly secret sets
-`GAME_DATA_KEY`. `pnpm dev`, `pnpm start`, `data:game`, `data:gaps`, and
-`data:answers` read `.env`, which is gitignored and holds `GAME_DATA_KEY`
+`GAME_DATA_KEY`. `pnpm dev`, `pnpm start`, and the `data:` steps that read or
+write encrypted files read `.env`, which is gitignored and holds `GAME_DATA_KEY`
 locally.
 
 The game's data is encrypted with AES-256-GCM, since it holds the Answer
@@ -87,6 +87,10 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`, and
   diffs of `data/verdicts.json` and `data/suggested-names.json` before building
   the game, and read the Answers with `pnpm -s data:answers | less` before a
   deploy
+- `data/verdicts.json` leaves out each accepted Verdict's `answer` and `reason`,
+  which would tell the Answer pool apart. They're in
+  `data/answer-judgments.json.enc`, encrypted like the game's data, and
+  `data:answers` prints each Answer's reason
 - A Verdict records the names it judged, and `data:review` reviews a Candidate
   again when its names change
 - `pnpm data:game` keeps the Answers of every Puzzle through 30 days from now,

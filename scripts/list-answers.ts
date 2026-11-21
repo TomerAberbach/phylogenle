@@ -22,6 +22,7 @@ for (const [node, ott] of tree.otts.entries()) {
   console.log(
     `${tree.names[node]} (${verdicts.get(ott)?.taxonName}, ${candidate?.species} species)`,
   )
+  console.log(`  why: ${verdicts.get(ott)?.reason}`)
   if (candidate?.examples.length) {
     console.log(`  holds: ${candidate.examples.join(`, `)}`)
   }

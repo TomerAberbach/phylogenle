@@ -44,8 +44,21 @@ export const BROKEN_TAXA_PLACEMENTS_PATH = join(
   `broken-taxon-placements.json`,
 )
 
-/** Committed, so changes to the reviewed names show up in review */
+/**
+ * Committed, so changes to the reviewed names show up in review. Leaves out
+ * what would tell the Answer pool apart: each accepted Verdict's `answer` and
+ * `reason`
+ */
 export const VERDICTS_PATH = join(DATA_DIRECTORY, `verdicts.json`)
+
+/**
+ * Each accepted Verdict's `answer` and `reason`, committed but encrypted with
+ * GAME_DATA_KEY
+ */
+export const ANSWER_JUDGMENTS_PATH = join(
+  DATA_DIRECTORY,
+  `answer-judgments.json.enc`,
+)
 
 /** Committed, so the names Claude suggested show up in review */
 export const SUGGESTED_NAMES_PATH = join(DATA_DIRECTORY, `suggested-names.json`)

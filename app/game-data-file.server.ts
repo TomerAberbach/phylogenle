@@ -51,20 +51,29 @@ const requireKey = (): string => {
   const key = process.env.GAME_DATA_KEY
   if (!key) {
     throw new Error(
-      `Set GAME_DATA_KEY to read or write the encrypted game data. Locally, put it in .env`,
+      `Set GAME_DATA_KEY to read or write the encrypted data. Locally, put it in .env`,
     )
   }
   return key
 }
 
-export const readGameData = (path: string): GameData => {
+/** Reads JSON from the file, decrypting it when its name ends in `.enc` */
+export const readJsonFile = (path: string): unknown => {
   const file = readFileSync(path)
   return JSON.parse(
     isEncrypted(path) ? decrypt(file, requireKey()) : file.toString(`utf8`),
-  ) as GameData
+  )
 }
 
-export const writeGameData = (path: string, data: GameData): void => {
-  const json = `${JSON.stringify(data)}\n`
+/** Writes JSON to the file, encrypting it when its name ends in `.enc` */
+export const writeJsonFile = (path: string, value: unknown): void => {
+  const json = `${JSON.stringify(value)}\n`
   writeFileSync(path, isEncrypted(path) ? encrypt(json, requireKey()) : json)
+}
+
+export const readGameData = (path: string): GameData =>
+  readJsonFile(path) as GameData
+
+export const writeGameData = (path: string, data: GameData): void => {
+  writeJsonFile(path, data)
 }
