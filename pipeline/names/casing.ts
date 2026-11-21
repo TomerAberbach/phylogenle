@@ -1,4 +1,24 @@
-import type { Reviewer } from './verdicts.ts'
+import { isScientificDisplayName } from './verdicts.ts'
+import type { AcceptedVerdict, Reviewer, Verdict } from './verdicts.ts'
+
+/**
+ * The English Display names of the accepted Verdicts that casing lacks, each
+ * once. Scientific names always keep their capital, so they're left out
+ */
+export const listUnjudgedNames = (
+  verdicts: Iterable<Verdict>,
+  casing: ReadonlyMap<string, boolean>,
+): string[] => [
+  ...new Set(
+    Iterator.from(verdicts)
+      .filter(
+        (verdict): verdict is AcceptedVerdict =>
+          verdict.accept && !isScientificDisplayName(verdict),
+      )
+      .map(({ displayName }) => displayName)
+      .filter(name => !casing.has(name)),
+  ),
+]
 
 /**
  * Asks the reviewer which of the English names keep their first capital in the

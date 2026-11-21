@@ -1,4 +1,4 @@
-import { countTips, markParents } from '../../app/game/tree.ts'
+import { countTips, indexNodesByOtt, markParents } from '../../app/game/tree.ts'
 import { findTipAncestors } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 
@@ -148,10 +148,7 @@ const findTaxonTipAncestors = (
   taxonomy: TaxonomyOrder,
 ): { tipCounts: Uint32Array; ancestors: Int32Array } => {
   const size = taxonomy.otts.length
-  const rows = new Map<number, number>()
-  for (let row = 0; row < size; row++) {
-    rows.set(taxonomy.otts[row]!, row)
-  }
+  const rows = indexNodesByOtt(taxonomy.otts)
   const parentRows = taxonomy.parents.map(parent => rows.get(parent) ?? -1)
   const hasChildren = markParents(tree)
   const tipOfRow = new Int32Array(size).fill(-1)

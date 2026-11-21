@@ -123,7 +123,7 @@ export const fetchCommonNameTaxa = async (): Promise<
 export const fetchSitelinks = (items: readonly string[]): Promise<string[][]> =>
   querySparql(`
     SELECT ?item ?sitelinks WHERE {
-      VALUES ?item { ${items.map(item => `wd:${item}`).join(` `)} }
+      VALUES ?item { ${formatItemValues(items)} }
       ?item wikibase:sitelinks ?sitelinks .
     }`)
 
@@ -135,8 +135,8 @@ export const findOrganismItems = async (
   for (const batch of chunk(items, MAX_VALUES_PER_QUERY)) {
     const rows = await querySparql(`
       SELECT DISTINCT ?item WHERE {
-        VALUES ?item { ${batch.map(item => `wd:${item}`).join(` `)} }
-        VALUES ?class { ${ORGANISM_CLASSES.map(item => `wd:${item}`).join(` `)} }
+        VALUES ?item { ${formatItemValues(batch)} }
+        VALUES ?class { ${formatItemValues(ORGANISM_CLASSES)} }
         ?item wdt:P31 ?class .
       }`)
     for (const [item] of rows) {
@@ -148,7 +148,7 @@ export const findOrganismItems = async (
 
 /** A VALUES clause that binds the item with each OTT to it */
 const bindOtts = (otts: readonly string[]): string => `
-    VALUES ?ott { ${otts.map(ott => `"${ott}"`).join(` `)} }
+    VALUES ?ott { ${formatStringValues(otts)} }
     ?item wdt:P9157 ?ott .`
 
 /** A VALUES clause that binds each item, such as `Q140`, to an OTT */
@@ -171,7 +171,7 @@ const labelRanks = async (ranks: string[]): Promise<void> => {
   }
   const rows = await querySparql(`
     SELECT ?rank ?label WHERE {
-      VALUES ?rank { ${items.map(rank => `wd:${rank}`).join(` `)} }
+      VALUES ?rank { ${formatItemValues(items)} }
       ?rank rdfs:label ?label .
       FILTER(LANG(?label) = "en")
     }`)
@@ -192,19 +192,19 @@ const queryStatements = async (
   bound: { items: string[] } | { values: string[] },
   filter = ``,
 ): Promise<Statement[]> => {
-  const [variable, terms] =
+  const [variable, values, formatValues] =
     `items` in bound
-      ? [`item`, bound.items.map(item => `wd:${item}`)]
-      : [`value`, bound.values.map(value => `"${value}"`)]
+      ? [`item`, bound.items, formatItemValues]
+      : [`value`, bound.values, formatStringValues]
   const statements: Statement[] = []
-  for (const [index, batch] of chunk(terms, MAX_VALUES_PER_QUERY).entries()) {
+  for (const [index, batch] of chunk(values, MAX_VALUES_PER_QUERY).entries()) {
     const start = index * MAX_VALUES_PER_QUERY
     console.log(
       `${property} ${variable}s ${start + 1} to ${start + batch.length}`,
     )
     const rows = await querySparql(`
       SELECT ?item ?value WHERE {
-        VALUES ?${variable} { ${batch.join(` `)} }
+        VALUES ?${variable} { ${formatValues(batch)} }
         ?item wdt:${property} ?value .
         ${filter}
       }`)
@@ -212,6 +212,14 @@ const queryStatements = async (
   }
   return statements
 }
+
+/** The items, such as `Q140`, as the values of a VALUES clause */
+const formatItemValues = (items: readonly string[]): string =>
+  items.map(item => `wd:${item}`).join(` `)
+
+/** The strings as the values of a VALUES clause */
+const formatStringValues = (values: readonly string[]): string =>
+  values.map(value => `"${value}"`).join(` `)
 
 /** A Wikidata item, such as `Q140`, and a value of one of its statements */
 type Statement = [item: string, value: string]

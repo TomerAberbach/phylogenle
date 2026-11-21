@@ -25,6 +25,11 @@ import { readTsv } from './tsv.ts'
 export const readCandidates = (): Candidate[] =>
   readJson<Candidate[]>(CANDIDATES_PATH)
 
+/** As compact JSON, since the file is too large to review */
+export const writeCandidates = (candidates: Candidate[]): void => {
+  writeJsonFile(CANDIDATES_PATH, candidates)
+}
+
 /**
  * By OTT. Throws when the encrypted file lacks an accepted Verdict's `answer`
  * and `reason`

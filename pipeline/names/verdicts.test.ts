@@ -1,26 +1,7 @@
 import { expect, test } from 'vitest'
-import type { Candidate } from './candidates.ts'
+import { candidate } from '../../test/candidate.ts'
 import { reviewCandidates } from './verdicts.ts'
 import type { Reviewer } from './verdicts.ts'
-
-const candidate = (
-  ott: number,
-  taxonName: string,
-  names: string[] = [],
-): Candidate => ({
-  ott,
-  names,
-  taxonName,
-  rank: ``,
-  article: ``,
-  photo: ``,
-  sitelinks: 0,
-  age: 0,
-  species: 1,
-  lineage: [],
-  sharedNames: [],
-  examples: [],
-})
 
 const replyWith =
   (verdicts: object[]): Reviewer =>
@@ -40,7 +21,7 @@ test(`each candidate gets the reviewer's verdict, with the names it judged`, asy
   ])
 
   const verdicts = await reviewCandidates(
-    [candidate(1, `Strigiformes`, [`owl`])],
+    [candidate(1, { taxonName: `Strigiformes`, names: [`owl`] })],
     review,
   )
 
@@ -71,7 +52,10 @@ test(`a rejected candidate has no name and can't be an answer`, async () => {
     },
   ])
 
-  const [verdict] = await reviewCandidates([candidate(2, `Lacertilia`)], review)
+  const [verdict] = await reviewCandidates(
+    [candidate(2, { taxonName: `Lacertilia` })],
+    review,
+  )
 
   expect(verdict).toStrictEqual({
     ott: 2,
@@ -86,7 +70,7 @@ test(`a reply that misses a candidate fails`, async () => {
   const review = replyWith([])
 
   await expect(
-    reviewCandidates([candidate(3, `Felidae`)], review),
+    reviewCandidates([candidate(3, { taxonName: `Felidae` })], review),
   ).rejects.toThrow(`The reply has no verdict for OTT 3`)
 })
 
@@ -105,7 +89,7 @@ test.each([``, `  `])(
     ])
 
     await expect(
-      reviewCandidates([candidate(4, `Felidae`)], review),
+      reviewCandidates([candidate(4, { taxonName: `Felidae` })], review),
     ).rejects.toThrow(`The reply accepts OTT 4 with no displayName`)
   },
 )
@@ -122,7 +106,10 @@ test(`an accepted display name is trimmed`, async () => {
     },
   ])
 
-  const [verdict] = await reviewCandidates([candidate(5, `Felidae`)], review)
+  const [verdict] = await reviewCandidates(
+    [candidate(5, { taxonName: `Felidae` })],
+    review,
+  )
 
   expect(verdict).toMatchObject({ displayName: `Cats` })
 })

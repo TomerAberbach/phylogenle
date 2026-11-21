@@ -8,8 +8,7 @@ import {
   readVerdicts,
   writeCasing,
 } from '../pipeline/files/data-files.ts'
-import { judgeCasing } from '../pipeline/names/casing.ts'
-import { isScientificDisplayName } from '../pipeline/names/verdicts.ts'
+import { judgeCasing, listUnjudgedNames } from '../pipeline/names/casing.ts'
 import { chunk } from '../pipeline/sources/chunk.ts'
 import {
   askClaude,
@@ -20,16 +19,7 @@ import {
 const BATCH_SIZE = 300
 
 const casing = readCasing()
-const pending = [
-  ...new Set(
-    readVerdicts()
-      .values()
-      .filter(verdict => verdict.accept)
-      .filter(verdict => !isScientificDisplayName(verdict))
-      .map(({ displayName }) => displayName)
-      .filter(name => !casing.has(name)),
-  ),
-]
+const pending = listUnjudgedNames(readVerdicts().values(), casing)
 const batches = chunk(pending, BATCH_SIZE)
 console.log(`Judging ${pending.length} names in ${batches.length} batches`)
 

@@ -4,6 +4,7 @@
 // Verdict for their current names. Pass a number to review that many of the
 // best-known Candidates, and `--rejected` to review rejected Candidates again,
 // as after the rules for accepting change
+import { isDeepStrictEqual } from 'node:util'
 import {
   readCandidates,
   readSuggestedNames,
@@ -34,7 +35,7 @@ const verdicts = readVerdicts()
 const pending = candidates.filter(({ ott, names }) => {
   const verdict = verdicts.get(ott)
   return (
-    JSON.stringify(verdict?.names) !== JSON.stringify(names) ||
+    !isDeepStrictEqual(verdict?.names, names) ||
     (isReviewingRejected && !verdict!.accept)
   )
 })

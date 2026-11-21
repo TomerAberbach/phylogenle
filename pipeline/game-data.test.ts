@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
+import { candidate } from '../test/candidate.ts'
 import { buildGameData } from './game-data.ts'
-import type { Candidate } from './names/candidates.ts'
 import type { AcceptedVerdict } from './names/verdicts.ts'
 import { parseDatedTree } from './tree/newick.ts'
 
@@ -26,25 +26,6 @@ const accept = (
   audited: true,
   reason: ``,
   ...fields,
-})
-
-const candidate = (
-  ott: number,
-  overrides: Partial<Candidate> = {},
-): Candidate => ({
-  ott,
-  names: [],
-  taxonName: `Taxon ${ott}`,
-  rank: ``,
-  article: ``,
-  photo: ``,
-  sitelinks: 0,
-  age: 0,
-  species: 1,
-  lineage: [],
-  sharedNames: [],
-  examples: [],
-  ...overrides,
 })
 
 test(`the game tree keeps accepted clades and the splits between them`, () => {
