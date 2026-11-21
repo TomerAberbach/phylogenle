@@ -56,7 +56,11 @@
  ],
  "capitalizedNames": [],
  "scientificNames": [],
- "schedule": [1],
+ "singularNames": [],
+ "examples": [],
+ "schedule": [
+  1
+ ],
  "answers": [
   {
    "ott": 1,

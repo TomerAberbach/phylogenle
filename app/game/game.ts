@@ -4,7 +4,12 @@ import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
 import { writeThumbnailUrl } from './commons.ts'
-import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
+import {
+  computeDepths,
+  findCommonAncestor,
+  indexNodesByOtt,
+  isAncestor,
+} from './tree.ts'
 import type { GameTree } from './tree.ts'
 
 export const createGame = (data: GameData): Game => {
@@ -13,6 +18,7 @@ export const createGame = (data: GameData): Game => {
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const schedule = resolveSchedule(data, nodesByOtt)
   const writeInSentence = createSentenceNamer(data)
+  const examplesByOtt = new Map(data.examples)
 
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
@@ -26,6 +32,21 @@ export const createGame = (data: GameData): Game => {
     mode: Mode,
   ): PuzzleView => {
     const answer = schedule[(puzzle - 1) % schedule.length]!
+    /**
+     * The group's examples, except any related to the Answer, which would give
+     * it away, or to the Guess, which the player knows
+     */
+    const listExamples = (group: number, guess: number): NameInSentence[] =>
+      (examplesByOtt.get(tree.otts[group]!) ?? [])
+        .map(ott => nodesByOtt.get(ott)!)
+        .filter(example =>
+          [answer.node, guess].every(
+            node =>
+              !isAncestor(tree, depths, example, node) &&
+              !isAncestor(tree, depths, node, example),
+          ),
+        )
+        .map(example => writeInSentence(example, { withArticle: true }))
     const relate = (node: number): MissRecord => {
       const ancestor = findCommonAncestor(tree, depths, node, answer.node)
       return {
@@ -86,6 +107,7 @@ export const createGame = (data: GameData): Game => {
         guess: findClosestMiss(misses),
         mode,
         writeInSentence,
+        listExamples,
       }),
       refusal: isLastRefused
         ? {
@@ -95,6 +117,7 @@ export const createGame = (data: GameData): Game => {
               guess: relate(lastNode),
               mode,
               writeInSentence,
+              listExamples,
             }),
           }
         : null,
@@ -115,11 +138,13 @@ const findClue = ({
   guess: { node, ancestor, isInsideAnswer },
   mode,
   writeInSentence,
+  listExamples,
 }: {
   tree: GameTree
   guess: MissRecord
   mode: Mode
   writeInSentence: (node: number) => NameInSentence
+  listExamples: (group: number, guess: number) => NameInSentence[]
 }): Clue => {
   if (isInsideAnswer) {
     return { kind: `includes`, clade: writeInSentence(node) }
@@ -135,30 +160,41 @@ const findClue = ({
     clade = tree.parents[clade]!
   }
   return tree.otts[clade] && tree.parents[clade] !== -1
-    ? { kind: `shared`, clade: writeInSentence(clade) }
+    ? {
+        kind: `shared`,
+        clade: writeInSentence(clade),
+        examples: listExamples(clade, node),
+      }
     : { kind: `none` }
 }
 
 /**
  * Writes a Clade's Display name as it reads in the middle of a sentence:
- * lowercased, unless it starts with a proper noun or is a scientific name
+ * lowercased, unless it starts with a proper noun or is a scientific name. With
+ * an article, a species' singular name starts with "the"
  */
 const createSentenceNamer = ({
   tree,
   capitalizedNames,
   scientificNames,
-}: GameData): ((node: number) => NameInSentence) => {
+  singularNames,
+}: GameData): ((
+  node: number,
+  options?: { withArticle?: boolean },
+) => NameInSentence) => {
   const capitalized = new Set(capitalizedNames)
   const scientific = new Set(scientificNames)
-  return node => {
+  const singular = new Set(singularNames)
+  return (node, { withArticle = false } = {}) => {
     const ott = tree.otts[node]!
     const name = tree.names[node]!
     const isScientific = scientific.has(ott)
+    const text =
+      isScientific || capitalized.has(ott)
+        ? name
+        : `${name.charAt(0).toLowerCase()}${name.slice(1)}`
     return {
-      text:
-        isScientific || capitalized.has(ott)
-          ? name
-          : `${name.charAt(0).toLowerCase()}${name.slice(1)}`,
+      text: withArticle && singular.has(ott) ? `the ${text}` : text,
       isScientific,
     }
   }
@@ -323,7 +359,12 @@ type PlacedMiss = { ott: number; name: string } & Relation
 export type Clue =
   | { kind: `includes`; clade: NameInSentence }
   | { kind: `one-of`; clade: NameInSentence }
-  | { kind: `shared`; clade: NameInSentence }
+  | {
+      kind: `shared`
+      clade: NameInSentence
+      /** Members of the shared Clade that show its breadth */
+      examples: NameInSentence[]
+    }
   | { kind: `none` }
 
 /** A Refused guess, and how it relates to the Answer */
@@ -357,6 +398,13 @@ export type GameData = {
   capitalizedNames: number[]
   /** The Clades whose Display names are scientific names */
   scientificNames: number[]
+  /**
+   * The Clades whose Display names are a species' singular English name, such
+   * as Common raven, which a sentence gives an article
+   */
+  singularNames: number[]
+  /** Each named group's members that show its breadth, best known first */
+  examples: [ott: number, examples: number[]][]
   /** Each Answer in the schedule, sorted by OTT */
   answers: ({ ott: number } & AnswerDetails)[]
   /**

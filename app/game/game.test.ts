@@ -14,6 +14,8 @@ const DATA: GameData = {
   aliases: [[1, [`owl`, `Strigiformes`]]],
   capitalizedNames: [],
   scientificNames: [],
+  singularNames: [],
+  examples: [],
   answers: [
     {
       ott: 1,
@@ -242,6 +244,33 @@ test(`a name that starts with a proper noun keeps its capital`, () => {
       kind: `shared`,
       clade: { text: `Land birds`, isScientific: false },
     },
+  })
+})
+
+test(`a shared group's examples leave out the answer and the guess`, () => {
+  const { viewPuzzle } = createGame({ ...DATA, examples: [[5, [1, 4, 2]]] })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({
+    clue: {
+      kind: `shared`,
+      examples: [{ text: `eagles`, isScientific: false }],
+    },
+  })
+})
+
+test(`a species' singular name among the examples gets an article`, () => {
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    singularNames: [2],
+    examples: [[5, [2]]],
+  })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({
+    clue: { examples: [{ text: `the eagles`, isScientific: false }] },
   })
 })
 

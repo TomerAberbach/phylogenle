@@ -105,7 +105,8 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
       return (
         <>
           <span className='text-sm'>
-            Both are <SentenceName name={clue.clade} />.
+            Both are <SentenceName name={clue.clade} />
+            <Examples examples={clue.examples} />.
           </span>
           <AncestorAge splitAge={splitAge} />
         </>
@@ -123,6 +124,30 @@ const CLUE_SENTENCES: Record<
   includes: [`The mystery clade includes`, `. Try a bigger group.`],
   'one-of': [`The mystery clade is one of the`, `. Try a smaller group.`],
 }
+
+/**
+ * Members of the shared Clade, after its name, such as ", like bats, bears,
+ * and camels"
+ */
+const Examples = ({ examples }: { examples: NameInSentence[] }) =>
+  examples.length > 0 && (
+    <>
+      , like{` `}
+      {new Intl.ListFormat(`en`, { type: `conjunction` })
+        .formatToParts(examples.map((_, index) => String(index)))
+        .map((part, index) =>
+          part.type === `element` ? (
+            <ExampleName key={index} name={examples[Number(part.value)]!} />
+          ) : (
+            part.value
+          ),
+        )}
+    </>
+  )
+
+/** A member's name in a sentence, in italics when it's a scientific name */
+const ExampleName = ({ name }: { name: NameInSentence }) =>
+  name.isScientific ? <em>{name.text}</em> : name.text
 
 /** When the closest Miss and the Answer last shared an ancestor */
 const AncestorAge = ({ splitAge }: { splitAge: number }) => (

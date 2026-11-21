@@ -1,0 +1,39 @@
+import { expect, test } from 'vitest'
+import { parseGameTree } from '../test/game-tree.ts'
+import { listGroupExamples } from './group-examples.ts'
+
+const examplesOf = (
+  newick: string,
+  group: number,
+  {
+    sitelinks = {},
+    species = [],
+  }: { sitelinks?: Record<number, number>; species?: number[] } = {},
+): number[] =>
+  new Map(
+    listGroupExamples(parseGameTree(newick), {
+      sitelinksOf: ott => sitelinks[ott] ?? 0,
+      isSpecies: ott => species.includes(ott),
+    }),
+  ).get(group) ?? []
+
+test(`a group's examples come from its oldest branches`, () => {
+  const examples = examplesOf(
+    `((((Owls_ott1:10,Eagles_ott2:10)Birds_ott3:200,Turtles_ott4:210)mrcaott3ott4:50,Snakes_ott5:260)Reptiles_ott6:50,Humans_ott7:310)Amniotes_ott8;`,
+    8,
+    { sitelinks: { 3: 100 } },
+  )
+
+  expect(new Set(examples)).toStrictEqual(new Set([3, 4, 5, 7]))
+})
+
+test(`each branch gives its best-known group before a better-known species`, () => {
+  const examples = examplesOf(
+    `((Lion_ott1:5,Tiger_ott2:5)Big_cats_ott3:10,Lynxes_ott4:15,Ocelot_ott5:15,Caracal_ott6:15)Cat_family_ott7;`,
+    7,
+    { sitelinks: { 1: 300, 3: 100 }, species: [1, 2, 5, 6] },
+  )
+
+  expect(examples).toContain(3)
+  expect(examples).not.toContain(1)
+})

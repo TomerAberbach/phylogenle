@@ -2,6 +2,7 @@ import type { GameData, Photo } from '../app/game/game.ts'
 import { computeDepths, indexNodesByOtt, isAncestor } from '../app/game/tree.ts'
 import type { GameTree } from '../app/game/tree.ts'
 import { scheduleAnswers } from './answer-schedule.ts'
+import { listGroupExamples } from './group-examples.ts'
 import { SPECIES_RANKS } from './names/candidates.ts'
 import type { Candidate } from './names/candidates.ts'
 import { isMadeUpName, spellings } from './names/gaps.ts'
@@ -87,6 +88,18 @@ export const buildGameData = ({
     scientificNames: guessPool
       .filter(isScientificDisplayName)
       .map(({ ott }) => ott),
+    singularNames: guessPool
+      .filter(
+        verdict =>
+          !isScientificDisplayName(verdict) &&
+          isSpecies(candidatesByOtt.get(verdict.ott)) &&
+          !verdict.displayName.endsWith(`s`),
+      )
+      .map(({ ott }) => ott),
+    examples: listGroupExamples(gameTree, {
+      sitelinksOf: ott => candidatesByOtt.get(ott)?.sitelinks ?? 0,
+      isSpecies: ott => isSpecies(candidatesByOtt.get(ott)),
+    }),
     answers: describeAnswers(
       tree,
       [...new Set(schedule)].toSorted((first, second) => first - second),
@@ -156,9 +169,10 @@ export const listDroppedAliases = (
  * tiger or the red panda. A group is guessable by closing in on it
  */
 const isWellKnownEnough = (candidate: Candidate | undefined): boolean =>
-  !candidate ||
-  !SPECIES_RANKS.has(candidate.rank) ||
-  candidate.sitelinks >= MIN_SPECIES_SITELINKS
+  !isSpecies(candidate) || candidate.sitelinks >= MIN_SPECIES_SITELINKS
+
+const isSpecies = (candidate: Candidate | undefined): candidate is Candidate =>
+  candidate !== undefined && SPECIES_RANKS.has(candidate.rank)
 
 /** Keeps only the Clades of the Guess pool, with ages rounded to 0.01 Mya */
 const toGameTree = (
