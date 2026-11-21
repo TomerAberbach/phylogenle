@@ -220,10 +220,14 @@ const createSentenceNamer = ({
     return {
       text: withThe && singular.has(ott) ? `the ${text}` : text,
       isScientific,
+      isCollective: !isScientific && COLLECTIVE_NAME.test(name),
       article: articlesByOtt.get(ott) ?? ``,
     }
   }
 }
+
+/** A Display name that names a group with a singular noun, such as "Beech family" */
+const COLLECTIVE_NAME = / (?:family|subfamily|order|tribe)$/iu
 
 /**
  * Each scheduled Answer's node and details, checked once so a bad data file
@@ -404,6 +408,11 @@ export type Refusal = {
 export type NameInSentence = {
   text: string
   isScientific: boolean
+  /**
+   * Whether it's a singular noun for the group, such as "beech family", which
+   * reads as "in the beech family" where a plural reads as "owls"
+   */
+  isCollective: boolean
   /** The English Wikipedia article's title, or an empty string */
   article: string
 }

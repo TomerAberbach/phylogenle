@@ -1,3 +1,4 @@
+import { createContext, use } from 'react'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { writeWikipediaUrl } from '../ui/wikipedia.ts'
 import type { Clue, NameInSentence, PuzzleView, Refusal } from '~/game/game.ts'
@@ -7,7 +8,8 @@ import { formatMya } from '~/puzzle/format.ts'
 /**
  * Names the closest Miss, which a Refused guess wasn't closer than, and what
  * the Refused guess says about the Answer. The lines wrap, so nothing is cut
- * off
+ * off. Its names don't link, since it's right above the guess box, where a
+ * tap meant for the box would follow the link
  */
 export const RefusedGuess = ({
   refusal: { name, clue, rulesOut },
@@ -17,33 +19,37 @@ export const RefusedGuess = ({
   view: PlayingView
 }) => (
   <output className='flex min-w-0 flex-col px-1 text-sm text-pretty'>
-    <span>
-      <strong>{name}</strong> isn’t closer than{` `}
-      <strong>{findClosestMiss(view.misses).name}</strong>, so it doesn’t count.
-    </span>
-    <span>
-      {clue.kind === `shared` && rulesOut ? (
-        <>
-          Both are <SentenceName name={clue.clade} />, but the mystery clade
-          isn’t one of the <SentenceName name={rulesOut} />.
-        </>
-      ) : clue.kind === `shared` ? (
-        <>
-          <strong>{name}</strong> and the mystery clade are both{` `}
-          <SentenceName name={clue.clade} />.
-        </>
-      ) : clue.kind === `one-of` ? (
-        <>
-          The mystery clade is one of the <SentenceName name={clue.clade} />.
-        </>
-      ) : rulesOut ? (
-        <>
-          The mystery clade isn’t one of the <SentenceName name={rulesOut} />.
-        </>
-      ) : (
-        `Try a closer relative.`
-      )}
-    </span>
+    <LinksNames value={false}>
+      <span>
+        <strong>{name}</strong> isn’t closer than{` `}
+        <strong>{findClosestMiss(view.misses).name}</strong>, so it doesn’t
+        count.
+      </span>
+      <span>
+        {clue.kind === `shared` && rulesOut ? (
+          <>
+            Both are <InGroup name={clue.clade} />, but the mystery clade isn’t
+            {` `}
+            <MemberOf name={rulesOut} />.
+          </>
+        ) : clue.kind === `shared` ? (
+          <>
+            <strong>{name}</strong> and the mystery clade are both{` `}
+            <InGroup name={clue.clade} />.
+          </>
+        ) : clue.kind === `one-of` ? (
+          <>
+            The mystery clade is <MemberOf name={clue.clade} />.
+          </>
+        ) : rulesOut ? (
+          <>
+            The mystery clade isn’t <MemberOf name={rulesOut} />.
+          </>
+        ) : (
+          `Try a closer relative.`
+        )}
+      </span>
+    </LinksNames>
   </output>
 )
 
@@ -102,21 +108,30 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
 const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
   switch (clue.kind) {
     case `includes`:
-    case `one-of`: {
-      const [before, after] = CLUE_SENTENCES[clue.kind]
       return (
         <span className='text-sm'>
-          {before} <SentenceName name={clue.clade} />
-          {after}
+          The mystery clade includes{` `}
+          {clue.clade.isCollective && `the `}
+          <SentenceName name={clue.clade} />. Try a bigger group.
         </span>
       )
-    }
+    case `one-of`:
+      return (
+        <span className='text-sm'>
+          The mystery clade is <MemberOf name={clue.clade} />. Try a smaller
+          group.
+        </span>
+      )
     case `shared`:
       return (
         <>
           <span className='text-sm'>
-            Both are <SentenceName name={clue.clade} />
-            <Examples examples={clue.examples} />.
+            Both are <InGroup name={clue.clade} />
+            <Examples
+              examples={clue.examples}
+              isCollective={clue.clade.isCollective}
+            />
+            .
           </span>
           <AncestorAge splitAge={splitAge} />
         </>
@@ -126,23 +141,21 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
   }
 }
 
-/** The words before and after the Clade's name in each Clue that names a Miss */
-const CLUE_SENTENCES: Record<
-  `includes` | `one-of`,
-  [before: string, after: string]
-> = {
-  includes: [`The mystery clade includes`, `. Try a bigger group.`],
-  'one-of': [`The mystery clade is one of the`, `. Try a smaller group.`],
-}
-
 /**
  * Members of the shared Clade, after its name, such as ", which also include
- * bats, bears, and camels"
+ * bats, bears, and camels", with "includes" after a collective name
  */
-const Examples = ({ examples }: { examples: NameInSentence[] }) =>
+const Examples = ({
+  examples,
+  isCollective,
+}: {
+  examples: NameInSentence[]
+  isCollective: boolean
+}) =>
   examples.length > 0 && (
     <>
-      , which also include{` `}
+      , which also {isCollective ? `includes` : `include`}
+      {` `}
       {new Intl.ListFormat(`en`, { type: `conjunction` })
         .formatToParts(examples.map((_, index) => String(index)))
         .map((part, index) =>
@@ -158,6 +171,27 @@ const Examples = ({ examples }: { examples: NameInSentence[] }) =>
 /** A member's name in a sentence, in italics when it's a scientific name */
 const ExampleName = ({ name }: { name: NameInSentence }) =>
   name.isScientific ? <em>{name.text}</em> : name.text
+
+/**
+ * A Clade's name after "are", such as "owls" or "in the beech family"
+ */
+const InGroup = ({ name }: { name: NameInSentence }) => (
+  <>
+    {name.isCollective && `in the `}
+    <SentenceName name={name} />
+  </>
+)
+
+/**
+ * A Clade's name after "is", such as "one of the owls" or "in the beech
+ * family"
+ */
+const MemberOf = ({ name }: { name: NameInSentence }) => (
+  <>
+    {name.isCollective ? `in the ` : `one of the `}
+    <SentenceName name={name} />
+  </>
+)
 
 /** When the closest Miss and the Answer last shared an ancestor */
 const AncestorAge = ({ splitAge }: { splitAge: number }) => (
@@ -175,9 +209,10 @@ const AncestorAge = ({ splitAge }: { splitAge: number }) => (
  */
 const SentenceName = ({ name }: { name: NameInSentence }) => {
   const text = name.isScientific ? <em>{name.text}</em> : name.text
+  const linksNames = use(LinksNames)
   return (
     <strong>
-      {name.article ? (
+      {name.article && linksNames ? (
         <a
           href={writeWikipediaUrl(name.article)}
           className='rounded-sm text-inherit focus-ring'
@@ -190,6 +225,9 @@ const SentenceName = ({ name }: { name: NameInSentence }) => {
     </strong>
   )
 }
+
+/** Whether `SentenceName` links names to their Wikipedia articles */
+const LinksNames = createContext(true)
 
 /** A Puzzle with a Miss placed and the Answer still hidden */
 type PlayingView = Extract<PuzzleView, { status: `playing` }>
