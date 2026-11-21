@@ -36,7 +36,7 @@ export const summarizeProgress = (
       Number(puzzle),
       {
         isSolved: saved.status !== `playing`,
-        guessCount: saved.guesses.length,
+        guessCount: countCountedGuesses(saved),
       },
     ]),
   )
@@ -55,7 +55,9 @@ export const computeStats = (puzzles: SavedPuzzles, today: number): Stats => {
       .filter(([, saved]) => saved.status === `solved`)
       .map(([puzzle]) => Number(puzzle)),
   )
-  const guessCounts = [...solved].map(puzzle => puzzles[puzzle]!.guesses.length)
+  const guessCounts = [...solved].map(puzzle =>
+    countCountedGuesses(puzzles[puzzle]!),
+  )
   return {
     solved: solved.size,
     currentStreak: countCurrentStreak(solved, today),
@@ -91,10 +93,23 @@ export const parseSavedPuzzle = (value: unknown): SavedPuzzle | null => {
   if (!hasGuesses(guesses)) {
     return status === `playing` ? { guesses: [], status } : null
   }
-  return `mode` in value && isMode(value.mode)
-    ? { guesses, status, mode: value.mode }
+  if (
+    !(`mode` in value) ||
+    !isMode(value.mode) ||
+    !(`uncountedCount` in value) ||
+    !Number.isSafeInteger(value.uncountedCount)
+  ) {
+    return null
+  }
+  const uncountedCount = value.uncountedCount as number
+  return uncountedCount >= 0 && uncountedCount < guesses.length
+    ? { guesses, status, mode: value.mode, uncountedCount }
     : null
 }
+
+/** How many of a Saved puzzle's Guesses count */
+const countCountedGuesses = (saved: SavedPuzzle): number =>
+  saved.guesses.length - (`uncountedCount` in saved ? saved.uncountedCount : 0)
 
 /** Whether there's at least one Guess */
 export const hasGuesses = (
@@ -179,9 +194,11 @@ export type SavedPuzzle =
       status: `playing`
     }
   | {
-      /** By OTT, ending with the Answer once solved */
+      /** By OTT, in the order made, ending with the Answer once solved */
       guesses: [...number[], number]
       status: `playing` | `solved` | `solved-late`
       /** The player's setting at the Puzzle's first Guess */
       mode: Mode
+      /** How many of the Guesses are Uncounted guesses */
+      uncountedCount: number
     }

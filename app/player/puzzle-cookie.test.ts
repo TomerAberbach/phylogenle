@@ -15,6 +15,7 @@ const SAVED: SavedPuzzle = {
   guesses: [1, 2],
   status: `playing`,
   mode: `default`,
+  uncountedCount: 0,
 }
 
 const COOKIE: PuzzleCookie = {

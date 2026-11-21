@@ -146,9 +146,10 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   group holding both. That group comes with a well-known member from each of up
   to four of its oldest branches, swapping any related to the **Answer** or the
   **Miss** for the branch's next best known, or another branch's when none is
-  left, so the count never points to the Answer's branch. A **Refused guess**
-  gets the same **Clue** about itself, and says the **Answer** is outside it,
-  unless it's a species
+  left, so the count never points to the Answer's branch. An **Uncounted guess**
+  joins the **Chronogram** dashed, and gets the same **Clue** about itself,
+  saying the **Answer** is outside it unless it's a species. The guess count,
+  the **Share text**, and **Stats** leave it out
 
 ## Conventions
 

@@ -1,63 +1,68 @@
 import { createContext, use } from 'react'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { writeWikipediaUrl } from '../ui/wikipedia.ts'
-import type { Clue, NameInSentence, PuzzleView, Refusal } from '~/game/game.ts'
+import type {
+  Clue,
+  NameInSentence,
+  PuzzleView,
+  UncountedGuess,
+} from '~/game/game.ts'
 import { closenessOf, findClosestMiss } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
 
 /**
- * Names the closest Miss, which a Refused guess wasn't closer than, and what
- * the Refused guess says about the Answer. The lines wrap, so nothing is cut
- * off. Its names don't link, since it's right above the guess box, where a
+ * Names the closest Miss, which an Uncounted guess wasn't closer than, and
+ * what the Uncounted guess says about the Answer. The lines wrap, so nothing
+ * is cut off. Its names don't link, since it's right above the guess box, where a
  * tap meant for the box would follow the link
  */
-export const RefusedGuess = ({
-  refusal,
+export const UncountedGuessNote = ({
+  guess,
   view,
 }: {
-  refusal: Refusal
+  guess: UncountedGuess
   view: PlayingView
 }) => (
   <output className='flex min-w-0 flex-col px-1 text-sm text-pretty'>
     <LinksNames value={false}>
       <span>
-        <strong>{refusal.name}</strong> isn’t closer than{` `}
-        <strong>{findClosestMiss(view.misses).name}</strong>, so it doesn’t
-        count.
+        <strong>{guess.name}</strong> isn’t closer than{` `}
+        <strong>{findClosestCountedMiss(view.misses).name}</strong>, so it’s
+        free.
       </span>
       <span>
-        <RefusalClue refusal={refusal} />
+        <UncountedGuessClue guess={guess} />
       </span>
     </LinksNames>
   </output>
 )
 
-/** What a Refused guess says about the Answer */
-const RefusalClue = ({ refusal }: { refusal: Refusal }) => {
-  switch (refusal.kind) {
+/** What an Uncounted guess says about the Answer */
+const UncountedGuessClue = ({ guess }: { guess: UncountedGuess }) => {
+  switch (guess.kind) {
     case `one-of`:
       return (
         <>
-          The mystery clade is <MemberOf name={refusal.clade} />.
+          The mystery clade is <MemberOf name={guess.clade} />.
         </>
       )
     case `shared`:
-      return refusal.rulesOut ? (
+      return guess.rulesOut ? (
         <>
-          Both are <InGroup name={refusal.clade} />, but the mystery clade isn’t
+          Both are <InGroup name={guess.clade} />, but the mystery clade isn’t
           {` `}
-          <MemberOf name={refusal.rulesOut} />.
+          <MemberOf name={guess.rulesOut} />.
         </>
       ) : (
         <>
-          <strong>{refusal.name}</strong> and the mystery clade are both{` `}
-          <InGroup name={refusal.clade} />.
+          <strong>{guess.name}</strong> and the mystery clade are both{` `}
+          <InGroup name={guess.clade} />.
         </>
       )
     case `none`:
-      return refusal.rulesOut ? (
+      return guess.rulesOut ? (
         <>
-          The mystery clade isn’t <MemberOf name={refusal.rulesOut} />.
+          The mystery clade isn’t <MemberOf name={guess.rulesOut} />.
         </>
       ) : (
         `Try a closer relative.`
@@ -68,7 +73,7 @@ const RefusalClue = ({ refusal }: { refusal: Refusal }) => {
 /** The latest Miss, and how it compares with the closest */
 export const LastGuess = ({ view }: { view: PlayingView }) => {
   const latest = view.misses.at(-1)!
-  const closest = findClosestMiss(view.misses)
+  const closest = findClosestCountedMiss(view.misses)
   const note = latest.isInsideAnswer
     ? `inside the mystery clade`
     : latest === closest
@@ -93,10 +98,14 @@ export const LastGuess = ({ view }: { view: PlayingView }) => {
   )
 }
 
-/** The closest Miss so far, in its Closeness's colors, and the guess count */
+/**
+ * The closest Miss so far, in its Closeness's colors, and the guess count,
+ * with the Uncounted guesses it leaves out
+ */
 export const ClosestCard = ({ view }: { view: PlayingView }) => {
-  const closest = findClosestMiss(view.misses)
-  const guessCount = view.misses.length
+  const closest = findClosestCountedMiss(view.misses)
+  const guessCount = view.misses.filter(({ counts }) => counts).length
+  const uncountedCount = view.misses.length - guessCount
   return (
     <section
       aria-label='Closest relative so far'
@@ -108,6 +117,15 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
           <span className='font-mono text-sm font-medium'>{guessCount}</span>
           {` `}
           {guessCount === 1 ? `guess` : `guesses`}
+          {uncountedCount > 0 && (
+            <>
+              {` · `}
+              <span className='font-mono text-sm font-medium'>
+                {uncountedCount}
+              </span>
+              {` free`}
+            </>
+          )}
         </span>
       </div>
       <span className='truncate text-xl font-bold'>{closest.name}</span>
@@ -115,6 +133,10 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
     </section>
   )
 }
+
+/** The closest of the Misses that count, which every Clue is about */
+const findClosestCountedMiss = (misses: PlayingView[`misses`]) =>
+  findClosestMiss(misses.filter(({ counts }) => counts))
 
 /** What the closest Miss says about the Answer */
 const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {

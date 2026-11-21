@@ -25,9 +25,10 @@ export const SolvedCard = ({
   clock: Clock
 }) => {
   const { answer } = view
+  const counted = view.misses.filter(({ counts }) => counts)
   const shareText = writeShareText({
     puzzle,
-    missAges: view.misses.map(({ splitAge }) => splitAge),
+    missAges: counted.map(({ splitAge }) => splitAge),
     mode: view.mode,
   })
   return (
@@ -41,7 +42,7 @@ export const SolvedCard = ({
         ) : null}
         <div className='flex min-w-0 flex-col gap-0.5'>
           <span className='text-sm text-line'>
-            Solved in {formatGuessCount(view.misses.length + 1)}
+            Solved in {formatGuessCount(counted.length + 1)}
           </span>
           <h2 className='text-2xl font-bold'>
             <AnswerName answer={answer} />

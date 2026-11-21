@@ -9,7 +9,7 @@ import { GuessInput } from '~/components/play/guess-input.tsx'
 import {
   ClosestCard,
   LastGuess,
-  RefusedGuess,
+  UncountedGuessNote,
 } from '~/components/play/progress.tsx'
 import { SolvedCard } from '~/components/play/solved-card.tsx'
 import { PRIMARY_BUTTON_CLASSES } from '~/components/ui/button-classes.ts'
@@ -282,8 +282,8 @@ const PendingGuess = ({ name }: { name: string }) => (
 )
 
 /**
- * The line under the guess box: a hint before the first Guess, the Refused
- * guess, or the last Guess
+ * The line under the guess box: a hint before the first Guess, the last
+ * Guess, or how an Uncounted last Guess relates to the Answer
  */
 const GuessStatus = ({
   view,
@@ -294,10 +294,10 @@ const GuessStatus = ({
     <p className='px-1 text-sm text-muted'>
       Matching names show up here as you type.
     </p>
-  ) : view.refusal === null ? (
+  ) : view.uncountedGuess === null ? (
     <LastGuess view={view} />
   ) : (
-    <RefusedGuess refusal={view.refusal} view={view} />
+    <UncountedGuessNote guess={view.uncountedGuess} view={view} />
   )
 
 /** What the game is, in place of the empty tree before the first Guess */

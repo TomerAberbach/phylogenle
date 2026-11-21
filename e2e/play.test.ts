@@ -97,7 +97,7 @@ test(`a guessed clade drops out of the matching names`, async ({ page }) => {
   )
 })
 
-test(`a guess no closer than an earlier miss doesn't count`, async ({
+test(`a guess no closer than an earlier miss joins the tree but doesn't count`, async ({
   page,
 }) => {
   await page.goto(`/`)
@@ -108,10 +108,13 @@ test(`a guess no closer than an earlier miss doesn't count`, async ({
   await guess(page, `Croc`, `Crocodiles`)
 
   await expect(page.getByRole(`status`)).toHaveText(
-    `Crocodiles isn’t closer than Parrots, so it doesn’t count.` +
+    `Crocodiles isn’t closer than Parrots, so it’s free.` +
       `Both are archosaurs, but the mystery clade isn’t one of the crocodiles.`,
   )
-  await expect(page.getByText(`250 Mya`)).toHaveCount(0)
+  await expect(page.getByText(`250 Mya`).first()).toBeVisible()
+  await expect(
+    page.getByRole(`region`, { name: `Closest relative so far` }),
+  ).toContainText(`1 guess · 1 free`)
   await expect(guessBox).toHaveValue(``)
 })
 

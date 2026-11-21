@@ -43,9 +43,27 @@ test(`each miss shows when it split from the answer`, () => {
   const view = viewPuzzle(FIRST_PUZZLE, [6, 4, 2], `default`)
 
   expect(view.misses).toStrictEqual([
-    { ott: 6, name: `Crocodiles`, splitAge: 250, isInsideAnswer: false },
-    { ott: 4, name: `Parrots`, splitAge: 64, isInsideAnswer: false },
-    { ott: 2, name: `Eagles`, splitAge: 62, isInsideAnswer: false },
+    {
+      ott: 6,
+      name: `Crocodiles`,
+      splitAge: 250,
+      isInsideAnswer: false,
+      counts: true,
+    },
+    {
+      ott: 4,
+      name: `Parrots`,
+      splitAge: 64,
+      isInsideAnswer: false,
+      counts: true,
+    },
+    {
+      ott: 2,
+      name: `Eagles`,
+      splitAge: 62,
+      isInsideAnswer: false,
+      counts: true,
+    },
   ])
   expect(view.status).toBe(`playing`)
 })
@@ -56,7 +74,13 @@ test(`a guess that contains the answer splits at its own age`, () => {
   const view = viewPuzzle(FIRST_PUZZLE, [5], `default`)
 
   expect(view.misses).toStrictEqual([
-    { ott: 5, name: `Land birds`, splitAge: 64, isInsideAnswer: false },
+    {
+      ott: 5,
+      name: `Land birds`,
+      splitAge: 64,
+      isInsideAnswer: false,
+      counts: true,
+    },
   ])
 })
 
@@ -97,22 +121,41 @@ test(`repeated and unknown guesses are skipped`, () => {
 })
 
 test.each([
-  { mode: `default`, misses: [`Crocodiles`, `Eagles`] },
-  { mode: `hard`, misses: [`Crocodiles`, `Eagles`, `Parrots`] },
-] as const)(`in $mode mode, the misses are $misses`, ({ mode, misses }) => {
-  const { viewPuzzle } = createGame(DATA)
+  { mode: `default`, counts: [true, true, false] },
+  { mode: `hard`, counts: [true, true, true] },
+] as const)(
+  `in $mode mode, every guess is placed, and whether each counts is $counts`,
+  ({ mode, counts }) => {
+    const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(FIRST_PUZZLE, [6, 2, 4], mode)
+    const view = viewPuzzle(FIRST_PUZZLE, [6, 2, 4], mode)
 
-  expect(view.misses.map(({ name }) => name)).toStrictEqual(misses)
-})
+    expect(view.misses.map(miss => [miss.name, miss.counts])).toStrictEqual(
+      [`Crocodiles`, `Eagles`, `Parrots`].map((name, index) => [
+        name,
+        counts[index],
+      ]),
+    )
+  },
+)
 
 test(`in default mode, a guess at the closest miss's split age doesn't count`, () => {
   const { viewPuzzle } = createGame(DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, [4, 5], `default`)
 
-  expect(view.misses.map(({ name }) => name)).toStrictEqual([`Parrots`])
+  expect(view.misses.map(miss => [miss.name, miss.counts])).toStrictEqual([
+    [`Parrots`, true],
+    [`Land birds`, false],
+  ])
+})
+
+test(`an uncounted guess joins the chronogram`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, [2, 6], `default`)
+
+  expect(view.chronogram.filter(node => node.kind === `miss`)).toHaveLength(2)
 })
 
 test(`a guess inside the answer is marked inside and splits at the answer's own age`, () => {
@@ -180,7 +223,7 @@ test.each([
   {
     case: `a sister group of the answer`,
     guesses: [2, 4],
-    refusal: {
+    uncountedGuess: {
       kind: `shared`,
       name: `Parrots`,
       clade: { text: `land birds`, isScientific: false },
@@ -189,7 +232,7 @@ test.each([
   {
     case: `a group holding the answer`,
     guesses: [2, 5],
-    refusal: {
+    uncountedGuess: {
       kind: `one-of`,
       name: `Land birds`,
       clade: { text: `land birds`, isScientific: false },
@@ -198,15 +241,18 @@ test.each([
   {
     case: `a guess sharing only the root`,
     guesses: [4, 6],
-    refusal: { kind: `none`, name: `Crocodiles` },
+    uncountedGuess: { kind: `none`, name: `Crocodiles` },
   },
-])(`a refused guess of $case gets its clue`, ({ guesses, refusal }) => {
-  const { viewPuzzle } = createGame(DATA)
+])(
+  `an uncounted guess of $case gets its clue`,
+  ({ guesses, uncountedGuess }) => {
+    const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
+    const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
 
-  expect(view).toMatchObject({ refusal })
-})
+    expect(view).toMatchObject({ uncountedGuess })
+  },
+)
 
 test.each([
   {
@@ -224,15 +270,15 @@ test.each([
 
   const view = viewPuzzle(FIRST_PUZZLE, [2, 4], `default`)
 
-  expect(view).toMatchObject({ refusal: { name: `Parrots`, rulesOut } })
+  expect(view).toMatchObject({ uncountedGuess: { name: `Parrots`, rulesOut } })
 })
 
-test(`only the last guess's refusal is reported`, () => {
+test(`only the last guess is reported when it's uncounted`, () => {
   const { viewPuzzle } = createGame(DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, [4, 6, 2], `default`)
 
-  expect(view).toMatchObject({ status: `playing`, refusal: null })
+  expect(view).toMatchObject({ status: `playing`, uncountedGuess: null })
 })
 
 test(`in hard mode, only a guess inside the answer gets a clue`, () => {

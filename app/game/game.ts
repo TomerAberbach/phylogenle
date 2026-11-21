@@ -18,9 +18,9 @@ export const createGame = (data: GameData): Game => {
 
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
-   * repeats, Refused guesses, and anything after the Guess that solves the
-   * Puzzle. When the last Guess is a Refused guess, the view reports how it
-   * relates to the Answer
+   * repeats and anything after the Guess that solves the Puzzle. When the
+   * last Guess is an Uncounted guess, the view reports how it relates to the
+   * Answer
    */
   const viewPuzzle = (
     puzzle: PuzzleNumber,
@@ -60,11 +60,11 @@ export const createGame = (data: GameData): Game => {
         .map(example => writeInSentence(example, { withThe: true }))
     }
     /**
-     * A Refused guess, its Clue, and the group it rules out: one that shares
-     * no more than a named group with the Answer can't hold it. A species
-     * rules out too little to say
+     * An Uncounted guess, its Clue, and the group it rules out: one that
+     * shares no more than a named group with the Answer can't hold it. A
+     * species rules out too little to say
      */
-    const describeRefusal = (guess: MissRecord): Refusal => {
+    const describeUncountedGuess = (guess: MissRecord): UncountedGuess => {
       const { node } = guess
       const name = tree.names[node]!
       const rulesOut = species.has(tree.otts[node]!)
@@ -79,8 +79,8 @@ export const createGame = (data: GameData): Game => {
         case `none`:
           return { kind: `none`, name, rulesOut }
         case `includes`:
-          // A Guess inside the Answer counts, so it's never refused
-          throw new Error(`The Refused guess ${name} is inside the Answer`)
+          // A Guess inside the Answer always counts
+          throw new Error(`The Uncounted guess ${name} is inside the Answer`)
       }
     }
     /**
@@ -128,11 +128,12 @@ export const createGame = (data: GameData): Game => {
       mode,
     })
     const placedMisses = misses.map(
-      ({ node, splitAge, isInsideAnswer }): PlacedMiss => ({
+      ({ node, splitAge, isInsideAnswer, counts }): PlacedMiss => ({
         ott: tree.otts[node]!,
         name: tree.names[node]!,
         splitAge,
         isInsideAnswer,
+        counts,
       }),
     )
     const view = {
@@ -159,14 +160,14 @@ export const createGame = (data: GameData): Game => {
       return { ...view, status: `new`, misses: [] }
     }
     const lastNode = nodesByOtt.get(guessOtts.at(-1)!)
-    const isLastRefused =
-      lastNode !== undefined && !misses.some(({ node }) => node === lastNode)
+    const last = misses.find(({ node }) => node === lastNode)
     return {
       ...view,
       status: `playing`,
       misses: placedMisses,
-      clue: findClue(findClosestMiss(misses)),
-      refusal: isLastRefused ? describeRefusal(relate(lastNode)) : null,
+      clue: findClue(findClosestMiss(misses.filter(({ counts }) => counts))),
+      uncountedGuess:
+        last && !last.counts ? describeUncountedGuess(last) : null,
     }
   }
 
@@ -250,6 +251,11 @@ const resolveSchedule = (
   })
 }
 
+/**
+ * Places the Guesses that name a Clade in the pool, in order, until one
+ * solves the Puzzle, skipping repeats. Outside Hard mode, a Miss counts only
+ * when it's closer than every earlier counted Miss or inside the Answer
+ */
 const placeGuesses = ({
   guessOtts,
   nodesByOtt,
@@ -262,8 +268,8 @@ const placeGuesses = ({
   answerNode: number
   relate: (node: number) => MissRecord
   mode: Mode
-}): { misses: MissRecord[]; isSolved: boolean } => {
-  const misses: MissRecord[] = []
+}): { misses: (MissRecord & { counts: boolean })[]; isSolved: boolean } => {
+  const misses: (MissRecord & { counts: boolean })[] = []
   let closestAge = Infinity
   for (const ott of new Set(guessOtts)) {
     const node = nodesByOtt.get(ott)
@@ -276,8 +282,10 @@ const placeGuesses = ({
     const miss = relate(node)
     // Every Miss inside the Answer shares the Answer's own age, so the
     // default mode counts each one, not only the first
-    if (mode === `hard` || miss.isInsideAnswer || miss.splitAge < closestAge) {
-      misses.push(miss)
+    const counts =
+      mode === `hard` || miss.isInsideAnswer || miss.splitAge < closestAge
+    misses.push({ ...miss, counts })
+    if (counts) {
       closestAge = Math.min(closestAge, miss.splitAge)
     }
   }
@@ -345,8 +353,8 @@ export type PuzzleView = {
       misses: [...PlacedMiss[], PlacedMiss]
       /** How the closest Miss relates to the Answer */
       clue: Clue
-      /** The last Guess, when it was a Refused guess */
-      refusal: Refusal | null
+      /** The last Guess, when it was an Uncounted guess */
+      uncountedGuess: UncountedGuess | null
     }
   | {
       status: `solved`
@@ -358,10 +366,15 @@ export type PuzzleView = {
     }
 )
 
-type PlacedMiss = { ott: number; name: string } & Relation
+type PlacedMiss = {
+  ott: number
+  name: string
+  /** Whether it counts, or is an Uncounted guess */
+  counts: boolean
+} & Relation
 
 /**
- * What the game says about the closest Miss or a Refused guess: the Answer
+ * What the game says about the closest Miss or an Uncounted guess: the Answer
  * includes it, is one of it, or shares a named Clade with it
  */
 export type Clue =
@@ -376,12 +389,12 @@ export type Clue =
   | { kind: `none` }
 
 /**
- * A Refused guess, and how it relates to the Answer: the Answer is one of it,
+ * An Uncounted guess, and how it relates to the Answer: the Answer is one of it,
  * the two share a named group, or nothing names what they share. Unless the
  * guess holds the Answer, `rulesOut` is the guess itself, which the Answer is
  * outside, or null for a species, which rules out too little to say
  */
-export type Refusal = { name: string } & (
+export type UncountedGuess = { name: string } & (
   | { kind: `one-of`; clade: NameInSentence }
   | { kind: `shared`; clade: NameInSentence; rulesOut: NameInSentence | null }
   | { kind: `none`; rulesOut: NameInSentence | null }

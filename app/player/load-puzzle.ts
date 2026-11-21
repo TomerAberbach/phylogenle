@@ -37,6 +37,11 @@ export const saveGuess = (guess: Guess): void => {
       guesses: [...guesses, ott],
       status: `playing`,
       mode: modeOf(saved, loadSettings()),
+      // The server's next placement says whether the new Guess counts
+      uncountedCount:
+        saved !== undefined && `uncountedCount` in saved
+          ? saved.uncountedCount
+          : 0,
     }
     storeSavedPuzzles(savedPuzzles)
   }
@@ -126,9 +131,10 @@ const writePuzzleViewUrl = (
 }
 
 /**
- * The Saved puzzle as the server placed it, without any Guess it skipped,
- * such as a Refused guess or one no longer in the Guess pool. A Puzzle solved
- * on its own day counts toward Stats, and one solved from the Archive doesn't
+ * The Saved puzzle as the server placed it, with its Uncounted guesses and
+ * without any Guess it skipped, such as one no longer in the Guess pool. A
+ * Puzzle solved on its own day counts toward Stats, and one solved from the
+ * Archive doesn't
  */
 const placeSavedPuzzle = (
   view: PuzzleView,
@@ -137,9 +143,15 @@ const placeSavedPuzzle = (
   isToday: boolean,
 ): SavedPuzzle => {
   const misses = view.misses.map(({ ott }) => ott)
+  const uncountedCount = view.misses.filter(({ counts }) => !counts).length
   if (view.status !== `solved`) {
     return hasGuesses(misses)
-      ? { guesses: misses, status: `playing`, mode: modeOf(saved, settings) }
+      ? {
+          guesses: misses,
+          status: `playing`,
+          mode: modeOf(saved, settings),
+          uncountedCount,
+        }
       : { guesses: [], status: `playing` }
   }
   const wasSolved = saved !== undefined && saved.status !== `playing`
@@ -147,6 +159,7 @@ const placeSavedPuzzle = (
     guesses: [...misses, view.answer.ott],
     status: wasSolved ? saved.status : isToday ? `solved` : `solved-late`,
     mode: view.mode,
+    uncountedCount,
   }
 }
 

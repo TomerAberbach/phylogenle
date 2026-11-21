@@ -5,18 +5,24 @@ import type { SavedPuzzle, SavedPuzzles } from './saved-puzzles.ts'
 const solved = (
   guessCount: number,
   status: SavedPuzzle[`status`] = `solved`,
+  uncountedCount = 0,
 ): SavedPuzzle => ({
   guesses: [
-    ...Array.from({ length: guessCount - 1 }, (_, index) => index),
-    guessCount - 1,
+    ...Array.from(
+      { length: guessCount + uncountedCount - 1 },
+      (_, index) => index,
+    ),
+    guessCount + uncountedCount - 1,
   ],
   status,
   mode: `default`,
+  uncountedCount,
 })
 const playing: SavedPuzzle = {
   guesses: [1],
   status: `playing`,
   mode: `default`,
+  uncountedCount: 0,
 }
 
 test(`the current streak counts back from today's solved puzzle`, () => {
@@ -106,4 +112,27 @@ test(`a puzzle solved without a guess is dropped`, () => {
   expect(loadSavedPuzzles()).toStrictEqual({})
 
   vi.unstubAllGlobals()
+})
+
+test(`the average guess count leaves out Uncounted guesses`, () => {
+  const puzzles: SavedPuzzles = { 1: solved(3, `solved`, 2) }
+
+  expect(computeStats(puzzles, 1)).toMatchObject({ averageGuesses: 3 })
+})
+
+test.each([
+  { case: `without an uncounted count`, saved: {} },
+  {
+    case: `with more uncounted guesses than guesses`,
+    saved: { uncountedCount: 2 },
+  },
+])(`a save $case is dropped`, ({ saved }) => {
+  vi.stubGlobal(`localStorage`, {
+    getItem: () =>
+      JSON.stringify({
+        1: { guesses: [1, 2], status: `playing`, mode: `default`, ...saved },
+      }),
+  })
+
+  expect(loadSavedPuzzles()).toStrictEqual({})
 })

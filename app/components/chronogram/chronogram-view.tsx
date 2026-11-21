@@ -313,11 +313,11 @@ const Tip = ({
     left: `${TIP_SHARE * 100}%`,
     height: `min(${MAX_TIP_HEIGHT_REM}rem, var(--row) - ${TIP_GAP}px)`,
   }
-  const box = `chronogram-tip absolute right-0 -translate-y-1/2 rounded-lg px-2`
+  const box = `chronogram-tip absolute right-0 -translate-y-1/2 rounded-lg`
   const layout = `flex size-full flex-col justify-center gap-0.5 short-tip:flex-row short-tip:items-center short-tip:justify-between short-tip:gap-1`
   if (node.kind === `answer`) {
     return view.status === `solved` ? (
-      <div className={`${box} bg-ink text-white`} style={style}>
+      <div className={`${box} bg-ink px-2 text-white`} style={style}>
         <div className={layout}>
           <span
             className='truncate leading-none font-semibold'
@@ -332,7 +332,7 @@ const Tip = ({
       </div>
     ) : (
       <div
-        className={`${box} border-2 border-dashed border-accent bg-accent-soft text-accent`}
+        className={`${box} border-2 border-dashed border-accent bg-accent-soft px-2 text-accent`}
         style={style}
       >
         <div className='flex size-full items-center gap-1.5'>
@@ -343,13 +343,22 @@ const Tip = ({
     )
   }
   const miss = view.misses[node.miss]!
+  const closeness = CLOSENESS_CLASSES[closenessOf(miss.splitAge)]
+  // An Uncounted guess is outlined, with its Closeness as a bar on the left
+  const fill = miss.counts
+    ? `px-2 ${closeness}`
+    : `border-2 border-dashed border-muted bg-white pr-2 pl-3 text-ink`
   return (
     <div
-      className={`${box} ${CLOSENESS_CLASSES[closenessOf(miss.splitAge)]} ${
-        isLatest ? `ring-2 ring-ink ring-inset` : ``
-      }`}
+      className={`${box} ${fill} ${isLatest ? `ring-2 ring-ink ring-inset` : ``}`}
       style={style}
     >
+      {miss.counts ? null : (
+        <span
+          aria-hidden
+          className={`absolute inset-y-1 left-1 w-1 rounded-full ${closeness}`}
+        />
+      )}
       <div className={layout}>
         <span
           className='truncate leading-none font-semibold'
@@ -359,6 +368,9 @@ const Tip = ({
         </span>
         <span className='shrink-0 font-mono text-2xs leading-none'>
           {formatMya(miss.splitAge)} Mya
+          {miss.counts ? null : (
+            <span className='font-sans short-tip:hidden'> · not closer</span>
+          )}
         </span>
       </div>
     </div>
