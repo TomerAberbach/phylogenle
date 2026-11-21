@@ -5,6 +5,7 @@ import {
 } from '../../app/game/game-data-file.server.ts'
 import type { Candidate, WikidataTaxon } from '../names/candidates.ts'
 import type { SuggestedName } from '../names/gaps.ts'
+import type { ReviewedTaxonName } from '../names/reviewed-taxon-names.ts'
 import type { AcceptedVerdict, Verdict } from '../names/verdicts.ts'
 import type { TreePatch } from '../tree/tree-patches.ts'
 import {
@@ -12,6 +13,7 @@ import {
   CANDIDATES_PATH,
   CASING_PATH,
   IGNORED_COMMON_NAMES_PATH,
+  REVIEWED_TAXON_NAMES_PATH,
   SITELINKS_PATH,
   SUGGESTED_NAMES_PATH,
   TREE_PATCHES_PATH,
@@ -117,6 +119,9 @@ export const readIgnoredCommonNames = (): IgnoredCommonName[] =>
  * gives it as naming
  */
 export type IgnoredCommonName = { item: string; taxon: string; reason: string }
+
+export const readReviewedTaxonNames = (): ReviewedTaxonName[] =>
+  readJson<ReviewedTaxonName[]>(REVIEWED_TAXON_NAMES_PATH, [])
 
 export const readTreePatches = (): TreePatch[] =>
   readJson<TreePatch[]>(TREE_PATCHES_PATH)

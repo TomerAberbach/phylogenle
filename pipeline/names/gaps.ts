@@ -140,7 +140,7 @@ export const nameSuggestedClades = (
 const MADE_UP_NAME_PREFIX = `Clade of `
 
 /** The spellings of a name in the singular and the plural, lowercased */
-const spellings = (name: string): string[] => {
+export const spellings = (name: string): string[] => {
   const lower = name.trim().toLowerCase()
   return [
     lower,

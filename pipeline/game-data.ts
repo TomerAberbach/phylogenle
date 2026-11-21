@@ -4,7 +4,7 @@ import type { GameTree } from '../app/game/tree.ts'
 import { scheduleAnswers } from './answer-schedule.ts'
 import { SPECIES_RANKS } from './names/candidates.ts'
 import type { Candidate } from './names/candidates.ts'
-import { isMadeUpName } from './names/gaps.ts'
+import { isMadeUpName, spellings } from './names/gaps.ts'
 import { isScientificDisplayName } from './names/verdicts.ts'
 import type { AcceptedVerdict, Verdict } from './names/verdicts.ts'
 import { induceSubtree } from './tree/dated-tree.ts'
@@ -100,6 +100,57 @@ export const buildGameData = ({
 }
 
 /**
+ * The aliases of the Guess pool that the game's data leaves out because they
+ * repeat another Clade's Display name or alias, each with the names of the
+ * Clades that have it as either
+ */
+export const listDroppedAliases = (
+  verdicts: Verdict[],
+  data: Pick<GameData, `tree` | `aliases`>,
+): { alias: string; clades: string[] }[] => {
+  const namesByOtt = new Map(
+    data.tree.otts.map((ott, node) => [ott, data.tree.names[node]!]),
+  )
+  const pool = verdicts.filter(
+    (verdict): verdict is AcceptedVerdict =>
+      verdict.accept && namesByOtt.has(verdict.ott),
+  )
+  const kept = new Map(
+    data.aliases.map(([ott, aliases]) => [
+      ott,
+      new Set(aliases.map(alias => alias.toLowerCase())),
+    ]),
+  )
+  const cladesByName = new Map<string, Set<string>>()
+  const addClade = (key: string, ott: number): void => {
+    cladesByName.set(
+      key,
+      (cladesByName.get(key) ?? new Set()).add(namesByOtt.get(ott)!),
+    )
+  }
+  for (const { ott, displayName } of pool) {
+    addClade(displayName.toLowerCase(), ott)
+  }
+  const dropped = new Set<string>()
+  for (const { ott, displayName, aliases } of pool) {
+    for (const alias of aliases) {
+      const key = alias.trim().toLowerCase()
+      if (
+        key &&
+        key !== displayName.toLowerCase() &&
+        !kept.get(ott)?.has(key)
+      ) {
+        dropped.add(key)
+        addClade(key, ott)
+      }
+    }
+  }
+  return [...dropped]
+    .toSorted((first, second) => first.localeCompare(second))
+    .map(alias => ({ alias, clades: [...cladesByName.get(alias)!] }))
+}
+
+/**
  * Whether a Clade marked as an Answer is known well enough to schedule. Naming
  * a species takes knowing it exists, so a species must be famous, like the
  * tiger or the red panda. A group is guessable by closing in on it
@@ -124,11 +175,13 @@ const toGameTree = (
 }
 
 /**
- * Keeps the best known of each set of Clades that share a Display name where
- * one contains another, such as Celery for both the species and its genus, or
- * where they share a scientific name, such as a species the Dated tree holds
- * under two spellings. Namesakes that are different taxa apart in the tree,
- * such as two unrelated robins, stay
+ * Keeps the best known of each set of Clades whose Display names match, or
+ * differ only as singular and plural, where one contains another, such as
+ * Celery for both the species and its genus, or Pig and Pigs. It also keeps
+ * the best known where they share a scientific name, such as a species the
+ * Dated tree holds under two spellings. The Clade kept in a dropped one's
+ * place takes its Display name as an alias, and its mark as an Answer. Namesakes that are different taxa
+ * apart in the tree, such as two unrelated robins, stay
  */
 const dropRedundantNamesakes = (
   tree: DatedTree,
@@ -149,32 +202,83 @@ const dropRedundantNamesakes = (
     )
   }
   const dropped = new Set<number>()
-  for (const namesakes of Map.groupBy(verdicts, ({ displayName }) =>
-    displayName.toLowerCase(),
-  ).values()) {
+  const inheritedNames = new Map<number, string[]>()
+  const inheritedAnswers = new Set<number>()
+  for (const namesakes of groupNamesakes(verdicts)) {
     const ranked = namesakes.toSorted(
       (first, second) => sitelinksOf(second.ott) - sitelinksOf(first.ott),
     )
     for (const [index, verdict] of ranked.entries()) {
-      const repeatsKept = ranked
+      const repeated = ranked
         .slice(0, index)
-        .some(
+        .find(
           kept =>
             !dropped.has(kept.ott) &&
             (kept.taxonName === verdict.taxonName ||
               contains(kept.ott, verdict.ott) ||
               contains(verdict.ott, kept.ott)),
         )
-      if (repeatsKept) {
+      if (repeated) {
         dropped.add(verdict.ott)
+        inheritedNames.set(repeated.ott, [
+          ...(inheritedNames.get(repeated.ott) ?? []),
+          verdict.displayName,
+        ])
+        if (verdict.answer) {
+          inheritedAnswers.add(repeated.ott)
+        }
       }
     }
   }
   return new Map(
     verdicts
       .filter(({ ott }) => !dropped.has(ott))
-      .map(verdict => [verdict.ott, verdict]),
+      .map(verdict => [
+        verdict.ott,
+        inheritedNames.has(verdict.ott)
+          ? {
+              ...verdict,
+              aliases: [
+                ...verdict.aliases,
+                ...inheritedNames.get(verdict.ott)!,
+              ],
+              answer: verdict.answer || inheritedAnswers.has(verdict.ott),
+            }
+          : verdict,
+      ]),
   )
+}
+
+/**
+ * Groups the Verdicts whose Display names match, ignoring case, or differ only
+ * as singular and plural
+ */
+const groupNamesakes = (verdicts: AcceptedVerdict[]): AcceptedVerdict[][] => {
+  const verdictsByName = Map.groupBy(verdicts, ({ displayName }) =>
+    displayName.toLowerCase(),
+  )
+  const grouped = new Set<string>()
+  const groups: AcceptedVerdict[][] = []
+  for (const name of verdictsByName.keys()) {
+    if (grouped.has(name)) {
+      continue
+    }
+    const group: AcceptedVerdict[] = []
+    const pending = [name]
+    grouped.add(name)
+    while (pending.length > 0) {
+      const current = pending.pop()!
+      group.push(...verdictsByName.get(current)!)
+      for (const spelling of spellings(current)) {
+        if (verdictsByName.has(spelling) && !grouped.has(spelling)) {
+          grouped.add(spelling)
+          pending.push(spelling)
+        }
+      }
+    }
+    groups.push(group)
+  }
+  return groups
 }
 
 /**

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { candidate } from '../test/candidate.ts'
-import { buildGameData } from './game-data.ts'
+import { buildGameData, listDroppedAliases } from './game-data.ts'
 import type { AcceptedVerdict } from './names/verdicts.ts'
 import { parseDatedTree } from './tree/newick.ts'
 
@@ -238,6 +238,42 @@ test(`of namesakes where one contains the other, only the best known stays`, () 
   ])
 })
 
+test(`of clades whose names differ only as singular and plural, where one contains the other, the best known stays under both names`, () => {
+  const data = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [
+      candidate(3, { sitelinks: 10 }),
+      candidate(1, { sitelinks: 20 }),
+    ],
+    verdicts: [
+      accept(3, `Eagle-owls`),
+      accept(1, `Eagle-owl`),
+      accept(4, `Eagles`),
+    ],
+  })
+
+  expect(data.tree.names.filter(Boolean)).toStrictEqual([`Eagle-owl`, `Eagles`])
+  expect(data.aliases).toStrictEqual([[1, [`Eagle-owls`]]])
+})
+
+test(`the clade kept in place of a dropped answer is an answer`, () => {
+  const { schedule } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [
+      candidate(3, { sitelinks: 10 }),
+      candidate(1, { sitelinks: 20 }),
+    ],
+    verdicts: [
+      accept(3, `Eagle-owls`, { answer: true }),
+      accept(1, `Eagle-owl`),
+    ],
+  })
+
+  expect(new Set(schedule)).toStrictEqual(new Set([1]))
+})
+
 test(`of namesakes apart in the tree with one scientific name, only the best known stays`, () => {
   const { tree } = buildGameData({
     ...SCHEDULING,
@@ -298,4 +334,24 @@ test(`a species is an answer only when it's famous, while a group needn't be`, (
   })
 
   expect(new Set(schedule)).toStrictEqual(new Set([1, 3]))
+})
+
+test(`the dropped aliases are those two clades share or that repeat another clade's display name`, () => {
+  const verdicts = [
+    accept(3, `Owls`, { aliases: [`Owl`, `Raptor`, `owls`] }),
+    accept(4, `Eagles`, { aliases: [`raptor`, `owls`] }),
+  ]
+  const data = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [],
+    verdicts,
+  })
+
+  const dropped = listDroppedAliases(verdicts, data)
+
+  expect(dropped).toStrictEqual([
+    { alias: `owls`, clades: [`Owls`, `Eagles`] },
+    { alias: `raptor`, clades: [`Owls`, `Eagles`] },
+  ])
 })

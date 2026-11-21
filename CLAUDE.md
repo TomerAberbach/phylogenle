@@ -101,6 +101,14 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   diffs of `data/verdicts.json`, `data/suggested-names.json`, and
   `data/casing.json` before building the game, and read the Answers with
   `pnpm -s data:answers | less` before a deploy
+- `pnpm data:game` lists the aliases it drops because another Clade has the same
+  Display name or alias, and the Answers whose scientific name differs from the
+  Dated tree's. Give each such Answer an entry in
+  `data/reviewed-taxon-names.json`, with the name and rank to show, even when
+  they're Wikidata's, so a later Wikidata edit can't change them
+- Of Clades whose Display names match or differ only as singular and plural,
+  where one contains the other, the game keeps only the best known. To keep
+  both, give one another Display name, as Felidae has "Cat family"
 - `data/verdicts.json` leaves out each accepted Verdict's `answer` and `reason`,
   which would tell the Answer pool apart. They're in
   `data/answer-judgments.json.enc`, encrypted like the game's data, and

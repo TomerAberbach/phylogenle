@@ -94,6 +94,15 @@ export const IGNORED_COMMON_NAMES_PATH = join(
 )
 
 /**
+ * The scientific name and rank of each Clade whose Wikidata name differed from
+ * the Dated tree's. Committed, so each name and its reason show up in review
+ */
+export const REVIEWED_TAXON_NAMES_PATH = join(
+  DATA_DIRECTORY,
+  `reviewed-taxon-names.json`,
+)
+
+/**
  * The game's data, which the app reads. Committed, encrypted with
  * GAME_DATA_KEY, since it holds the Answer schedule
  */

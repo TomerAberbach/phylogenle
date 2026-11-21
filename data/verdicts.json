@@ -79047,8 +79047,9 @@
   "taxonName": "Felidae",
   "names": [],
   "accept": true,
-  "displayName": "Cats",
+  "displayName": "Cat family",
   "aliases": [
+   "Cats",
    "Felidae",
    "cat",
    "felids",
@@ -79112,7 +79113,6 @@
    "house cat",
    "pet cat",
    "Felis catus",
-   "Cats",
    "Domestic cats",
    "House cats"
   ],

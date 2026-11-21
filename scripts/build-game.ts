@@ -11,13 +11,18 @@ import { newestPuzzleNumber } from '../app/puzzle/puzzles.ts'
 import {
   readCandidates,
   readCasing,
+  readReviewedTaxonNames,
   readVerdicts,
   readWikipediaArticles,
 } from '../pipeline/files/data-files.ts'
 import { GAME_DATA_PATH } from '../pipeline/files/paths.ts'
-import { buildGameData } from '../pipeline/game-data.ts'
+import { buildGameData, listDroppedAliases } from '../pipeline/game-data.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
 import { listUnjudgedNames } from '../pipeline/names/casing.ts'
+import {
+  applyReviewedTaxonNames,
+  listUnreviewedTaxonNames,
+} from '../pipeline/names/reviewed-taxon-names.ts'
 
 /**
  * Days within which to deploy the data. Until then the deployed data serves
@@ -37,10 +42,12 @@ if (unjudged.length > 0) {
   )
 }
 
+const reviewedTaxonNames = readReviewedTaxonNames()
+const tree = await loadDatedTree()
 const data = buildGameData({
-  tree: await loadDatedTree(),
-  candidates: readCandidates(),
-  verdicts,
+  tree,
+  candidates: applyReviewedTaxonNames(readCandidates(), reviewedTaxonNames),
+  verdicts: applyReviewedTaxonNames(verdicts, reviewedTaxonNames),
   casing,
   articles: new Map(
     readWikipediaArticles()
@@ -59,3 +66,27 @@ writeGameData(GAME_DATA_PATH, data)
 console.log(
   `Saved ${data.tree.otts.filter(Boolean).length} clades in a tree of ${data.tree.parents.length} nodes, with ${data.answers.length} Answers scheduled through Puzzle ${data.schedule.length}`,
 )
+
+const droppedAliases = listDroppedAliases(verdicts, data)
+if (droppedAliases.length > 0) {
+  console.log(
+    `\nDropped ${droppedAliases.length} aliases that repeat another Clade's Display name or alias:`,
+  )
+  for (const { alias, clades } of droppedAliases) {
+    console.log(`  ${alias}: ${clades.join(`, `)}`)
+  }
+}
+
+const unreviewed = listUnreviewedTaxonNames(
+  tree,
+  data.answers,
+  reviewedTaxonNames,
+)
+if (unreviewed.length > 0) {
+  console.log(
+    `\n${unreviewed.length} Answers have a scientific name that differs from the Dated tree's. Review each in data/reviewed-taxon-names.json:`,
+  )
+  for (const { ott, taxonName, treeName } of unreviewed) {
+    console.log(`  ${ott}: ${taxonName}, which the tree calls ${treeName}`)
+  }
+}
