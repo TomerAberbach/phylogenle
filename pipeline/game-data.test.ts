@@ -332,3 +332,37 @@ test(`an answer whose scientific name the pipeline made up has none`, () => {
 
   expect(answers).toMatchObject([{ ott: 3, taxonName: `` }])
 })
+
+test(`a species is an answer only when it's famous, while a group needn't be`, () => {
+  const candidate = (ott: number, rank: string, sitelinks: number) => ({
+    ott,
+    names: [],
+    taxonName: `Taxon ${ott}`,
+    rank,
+    article: ``,
+    photo: ``,
+    sitelinks,
+    age: 0,
+    species: 1,
+    lineage: [],
+    sharedNames: [],
+    examples: [],
+  })
+
+  const { schedule } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [
+      candidate(1, `species`, 300),
+      candidate(2, `species`, 20),
+      candidate(3, `order`, 20),
+    ],
+    verdicts: [
+      accept(1, `Eagle-owl`, { answer: true }),
+      accept(2, `Tawny owl`, { answer: true }),
+      accept(3, `Owls`, { answer: true }),
+    ],
+  })
+
+  expect(new Set(schedule)).toStrictEqual(new Set([1, 3]))
+})

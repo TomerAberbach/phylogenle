@@ -51,8 +51,16 @@ export const buildGameData = ({
     .filter(verdict => verdict !== undefined)
   const displayNames = disambiguate(guessPool)
   const gameTree = toGameTree(subtree, displayNames)
+  const candidatesByOtt = new Map(
+    candidates.map(candidate => [candidate.ott, candidate]),
+  )
   const schedule = scheduleAnswers({
-    pool: guessPool.filter(({ answer }) => answer).map(({ ott }) => ott),
+    pool: guessPool
+      .filter(
+        ({ ott, answer }) =>
+          answer && isWellKnownEnough(candidatesByOtt.get(ott)),
+      )
+      .map(({ ott }) => ott),
     previous: previous?.schedule ?? [],
     keepThrough,
     isGuessable: ott => displayNames.has(ott),
@@ -72,6 +80,16 @@ export const buildGameData = ({
     schedule,
   }
 }
+
+/**
+ * Whether a Clade marked as an Answer is known well enough to schedule. Naming
+ * a species takes knowing it exists, so a species must be famous, like the
+ * tiger or the red panda. A group is guessable by closing in on it
+ */
+const isWellKnownEnough = (candidate: Candidate | undefined): boolean =>
+  !candidate ||
+  !SPECIES_RANKS.has(candidate.rank) ||
+  candidate.sitelinks >= MIN_SPECIES_SITELINKS
 
 /** Keeps only the Clades of the Guess pool, with ages rounded to 0.01 Mya */
 const toGameTree = (
@@ -291,3 +309,12 @@ const listUniqueAliases = (
  */
 const capitalize = (name: string): string =>
   name.charAt(0).toLocaleUpperCase(`en`) + name.slice(1)
+
+/** Ranks of Answers that must be famous to schedule */
+const SPECIES_RANKS = new Set([`species`, `subspecies`])
+
+/**
+ * The fewest Wikimedia sites covering a species Answer. Species with fewer,
+ * such as the okapi and the shoebill, stay guessable but aren't Answers
+ */
+const MIN_SPECIES_SITELINKS = 100
