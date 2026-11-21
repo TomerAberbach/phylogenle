@@ -1,4 +1,3 @@
-import { createContext, use } from 'react'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { writeWikipediaUrl } from '../ui/wikipedia.ts'
 import type {
@@ -13,8 +12,7 @@ import { formatMya } from '~/puzzle/format.ts'
 /**
  * Names the closest Miss, which an Uncounted guess wasn't closer than, and
  * what the Uncounted guess says about the Answer. The lines wrap, so nothing
- * is cut off. Its names don't link, since it's right above the guess box, where a
- * tap meant for the box would follow the link
+ * is cut off
  */
 export const UncountedGuessNote = ({
   guess,
@@ -24,16 +22,13 @@ export const UncountedGuessNote = ({
   view: PlayingView
 }) => (
   <output className='flex min-w-0 flex-col px-1 text-sm text-pretty'>
-    <LinksNames value={false}>
-      <span>
-        <strong>{guess.name}</strong> isn’t closer than{` `}
-        <strong>{findClosestCountedMiss(view.misses).name}</strong>, so it’s
-        free.
-      </span>
-      <span>
-        <UncountedGuessClue guess={guess} />
-      </span>
-    </LinksNames>
+    <span>
+      <strong>{guess.name}</strong> isn’t closer than{` `}
+      <strong>{findClosestCountedMiss(view.misses).name}</strong>, so it’s free.
+    </span>
+    <span>
+      <UncountedGuessClue guess={guess} />
+    </span>
   </output>
 )
 
@@ -250,8 +245,8 @@ const SentenceName = ({ name }: { name: NameInSentence }) => (
 )
 
 /**
- * A name in a sentence, linking to its Wikipedia article when it has one and
- * `LinksNames` allows, with `linkClassName` added to the link's classes
+ * A name in a sentence, linking to its Wikipedia article when it has one,
+ * with `linkClassName` added to the link's classes
  */
 const LinkedName = ({
   name,
@@ -261,8 +256,7 @@ const LinkedName = ({
   linkClassName?: string
 }) => {
   const text = <NameText name={name} />
-  const linksNames = use(LinksNames)
-  return name.article && linksNames ? (
+  return name.article ? (
     <a
       href={writeWikipediaUrl(name.article)}
       className={`rounded-sm text-inherit focus-ring ${linkClassName}`}
@@ -277,9 +271,6 @@ const LinkedName = ({
 /** A name in a sentence, in italics when it's a scientific name */
 const NameText = ({ name }: { name: NameInSentence }) =>
   name.isScientific ? <em>{name.text}</em> : name.text
-
-/** Whether `SentenceName` links names to their Wikipedia articles */
-const LinksNames = createContext(true)
 
 /** A Puzzle with a Miss placed and the Answer still hidden */
 type PlayingView = Extract<PuzzleView, { status: `playing` }>
