@@ -24,15 +24,22 @@
 
 ## Features
 
-- **Daily:** each day has a mystery clade, like owls, roses, or mushrooms. A new
-  puzzle starts at midnight in your time zone
-- **Dated:** each guess joins a phylogenetic tree at the most recent common
-  ancestor it shares with the mystery clade, dated in millions of years
-- **Zoomed:** the tree widens the stretches of time where your guesses’
-  ancestors lived, so ancestors that lived close together stay apart. Switch to
-  To scale to draw every million years the same width
-- **Two modes:** by default, only a closer relative than your best so far
-  counts. In Hard mode, every guess counts
+- **Daily:** each day there’s a mystery
+  [clade](https://en.wikipedia.org/wiki/Clade), like owls, roses, or mushrooms.
+  A clade is an ancestor and all its descendants. A new puzzle starts at
+  midnight in your time zone
+- **Dated:** each guess joins a
+  [phylogenetic tree](https://en.wikipedia.org/wiki/Phylogenetic_tree) at the
+  [most recent common ancestor](https://en.wikipedia.org/wiki/Most_recent_common_ancestor)
+  it shares with the mystery clade. The tree is dated in millions of years
+- **Zoomed:** the columns are eras and periods of the
+  [geologic time scale](https://en.wikipedia.org/wiki/Geologic_time_scale).
+  Zoomed widens the stretches of time where your guesses’ ancestors lived, so
+  ancestors that lived close together stay apart. To scale draws every million
+  years the same width
+- **Two modes:** only a closer relative than your best so far counts, unless you
+  turn on Hard mode in Settings. In Hard mode, every guess counts, even one that
+  isn’t a closer relative
 - **Past puzzles:** play any puzzle you missed. Past puzzles don’t count toward
   your streak
 
