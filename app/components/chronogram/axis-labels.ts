@@ -1,82 +1,76 @@
 import type { Era } from './geological-zoom.ts'
 
 /**
- * Places the era brackets and the vertical column names. Every era whose name
- * fits gets a bracket with its name. An era split into periods always gets
- * one, so its periods read as one group, and its periods get vertical names,
- * as does an era too narrow for its name. Without room for the names, only the
- * brackets stay, leaving the room to the branches
+ * Places the era brackets and the vertical column names, each with the plot
+ * widths, in pixels, it shows at, so CSS can show the ones with room at any
+ * width. An era's bracket carries its name once the name fits. An era split
+ * into periods always has its bracket, so its periods read as one group, and
+ * its periods have vertical names, as does an era until its name fits. A
+ * column name needs `MIN_NAMED_COLUMN_WIDTH`
  */
-export const layOutHeader = (
-  eras: Era[],
-  plotWidth: number,
-  showsColumnNames: boolean,
-): Header => {
+export const layOutHeader = (eras: Era[]): Header => {
   const brackets: Header[`brackets`] = []
   const columnNames: Header[`columnNames`] = []
   for (const era of eras) {
-    const width = era.width * plotWidth
-    const fits = era.name.length * CHARACTER_WIDTH <= width - 4
+    const labelFrom = (era.name.length * CHARACTER_WIDTH + 4) / era.width
     const isSplit = era.columns.length > 1
-    if (fits || isSplit) {
-      brackets.push({
-        x: era.x,
-        width: era.width,
-        label: fits ? era.name : ``,
+    brackets.push({
+      x: era.x,
+      width: era.width,
+      label: era.name,
+      labelFrom,
+      bracketFrom: isSplit ? 0 : labelFrom,
+    })
+    for (const column of era.columns) {
+      columnNames.push({
+        x: column.x + column.width / 2,
+        y: COLUMN_TOP + 6,
+        name: column.name,
+        from: MIN_NAMED_COLUMN_WIDTH / column.width,
+        until: isSplit ? Infinity : labelFrom,
       })
     }
-    if ((isSplit || !fits) && showsColumnNames) {
-      for (const column of era.columns) {
-        const columnWidth = column.width * plotWidth
-        if (columnWidth >= MIN_NAMED_COLUMN_WIDTH) {
-          columnNames.push({
-            x: column.x + column.width / 2,
-            y: COLUMN_TOP + 6,
-            name: column.name,
-          })
-        }
-      }
-    }
   }
-  const longestName = Math.max(0, ...columnNames.map(({ name }) => name.length))
   return {
     brackets,
     columnNames,
     columnTop: COLUMN_TOP,
-    height:
-      longestName === 0
-        ? COLUMN_TOP + 4
-        : COLUMN_TOP + 12 + Math.ceil(longestName * CHARACTER_WIDTH),
+    heightWithoutNames: COLUMN_TOP + 4,
   }
 }
 
+/** How much taller the header grows to fit a vertical column name */
+export const measureNameHeight = (name: string): number =>
+  8 + Math.ceil(name.length * CHARACTER_WIDTH)
+
 /**
- * Places a tick at each column boundary that has room, from left to right.
- * The era boundaries go first, then the present, then the period boundaries,
- * newest first within each, so a crowded axis keeps the boundaries that say
- * the most
+ * Places a tick at each column boundary, from left to right, with the plot
+ * width, in pixels, from which it has room. The era boundaries go first, then
+ * the present, then the period boundaries, newest first within each, so a
+ * crowded axis keeps the boundaries that say the most. A tick has room once
+ * it's `MIN_TICK_GAP` from every tick ahead of it in line
  */
 export const layOutTicks = (
   eras: Era[],
-  plotWidth: number,
-): { age: number; x: number }[] => {
+): { age: number; x: number; from: number }[] => {
   const boundaries = eras
     .flatMap(era => era.columns)
     .map(column => ({ age: column.to, x: column.x + column.width }))
-  const ticks: { age: number; x: number }[] = []
-  for (const boundary of boundaries.toSorted(
-    (first, second) =>
-      rankTick(first.age) - rankTick(second.age) || first.age - second.age,
-  )) {
-    if (
-      ticks.every(
-        tick => Math.abs(tick.x - boundary.x) * plotWidth >= MIN_TICK_GAP,
-      )
-    ) {
-      ticks.push(boundary)
-    }
-  }
-  return ticks.toSorted((first, second) => first.x - second.x)
+    .toSorted(
+      (first, second) =>
+        rankTick(first.age) - rankTick(second.age) || first.age - second.age,
+    )
+  return boundaries
+    .map((boundary, index) => ({
+      ...boundary,
+      from: Math.max(
+        0,
+        ...boundaries
+          .slice(0, index)
+          .map(ahead => MIN_TICK_GAP / Math.abs(ahead.x - boundary.x)),
+      ),
+    }))
+    .toSorted((first, second) => first.x - second.x)
 }
 
 /**
@@ -88,16 +82,30 @@ const rankTick = (age: number): number =>
 
 /**
  * The labels above the branches. Across, in shares of the plot's width, so
- * they stay in place at any width. Down, in pixels from the plot's top
+ * they stay in place at any width. Down, in pixels from the plot's top. Each
+ * shows at plot widths from `from`, and below `until`, in pixels
  */
 type Header = {
-  /** An era's bracket, labeled with its name when the name fits */
-  brackets: { x: number; width: number; label: string }[]
+  /** An era's bracket, and its name once the name fits */
+  brackets: {
+    x: number
+    width: number
+    label: string
+    labelFrom: number
+    bracketFrom: number
+  }[]
   /** A column's name, written vertically, centered on `x` */
-  columnNames: { x: number; y: number; name: string }[]
+  columnNames: {
+    x: number
+    y: number
+    name: string
+    from: number
+    until: number
+  }[]
   /** Where the columns' shading starts */
   columnTop: number
-  height: number
+  /** The header's height when it shows no column names */
+  heightWithoutNames: number
 }
 
 /** Where the columns' shading starts, below the era brackets */

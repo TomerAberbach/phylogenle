@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { layOutTicks } from './axis-labels.ts'
+import { layOutHeader, layOutTicks } from './axis-labels.ts'
 import type { Era } from './geological-zoom.ts'
 
 /** The Jurassic and Cretaceous, then a narrow Cenozoic without splits */
@@ -25,14 +25,36 @@ const ERAS: Era[] = [
   },
 ]
 
-test(`every column boundary with room gets a tick`, () => {
-  const ticks = layOutTicks(ERAS, 1000)
+/** The ages of the ticks that show on a plot this many pixels wide */
+const ticksAt = (plotWidth: number): number[] =>
+  layOutTicks(ERAS)
+    .filter(({ from }) => from <= plotWidth)
+    .map(({ age }) => age)
 
-  expect(ticks.map(({ age }) => age)).toStrictEqual([145, 66, 0])
+test(`every column boundary with room gets a tick`, () => {
+  expect(ticksAt(1000)).toStrictEqual([145, 66, 0])
 })
 
 test(`an era boundary keeps its tick over the present beside it`, () => {
-  const ticks = layOutTicks(ERAS, 200)
+  expect(ticksAt(200)).toStrictEqual([145, 66])
+})
 
-  expect(ticks.map(({ age }) => age)).toStrictEqual([145, 66])
+test.each([
+  { plotWidth: 300, shows: true },
+  { plotWidth: 40, shows: false },
+])(
+  `an era's name shows on its bracket when it fits: $plotWidth px`,
+  ({ plotWidth, shows }) => {
+    const mesozoic = layOutHeader(ERAS).brackets[0]!
+
+    expect(mesozoic.labelFrom <= plotWidth).toBe(shows)
+  },
+)
+
+test(`an unsplit era's column name shows only until the era's name fits`, () => {
+  const { brackets, columnNames } = layOutHeader(ERAS)
+  const cenozoicName = columnNames.find(({ name }) => name === `Cenozoic`)!
+
+  expect(cenozoicName.until).toBe(brackets[1]!.labelFrom)
+  expect(brackets[1]!.bracketFrom).toBe(brackets[1]!.labelFrom)
 })

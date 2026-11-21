@@ -1,14 +1,13 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
-import { layOutHeader, layOutTicks } from './axis-labels.ts'
+import { layOutHeader, layOutTicks, measureNameHeight } from './axis-labels.ts'
 import { layOutChronogram } from '~/components/chronogram/geological-zoom.ts'
 import type {
   Era,
   PlacedNode,
 } from '~/components/chronogram/geological-zoom.ts'
 import { useKeyboardInset } from '~/components/chronogram/use-keyboard-inset.ts'
-import { useSize } from '~/components/chronogram/use-size.ts'
 import type { ChronogramNode } from '~/game/chronogram.ts'
 import type { PuzzleView } from '~/game/game.ts'
 import { closenessOf } from '~/puzzle/closeness.ts'
@@ -35,12 +34,8 @@ export const ChronogramView = ({
     () => layOutChronogram(chronogram, scale),
     [chronogram, scale],
   )
-  const rootRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const keyboardInset = useKeyboardInset()
-  // Only decides which era labels have room, since everything else is placed
-  // in shares of the width
-  const plotWidth = useSize(rootRef, ESTIMATED_SIZE).width * PLOT_SHARE
   const hasCladesAbove = useHasCladesAbove(
     scrollerRef,
     `${rows} ${keyboardInset}`,
@@ -49,11 +44,10 @@ export const ChronogramView = ({
 
   return (
     <div
-      ref={rootRef}
       data-keyboard={keyboardInset > 0 || undefined}
       className='group flex min-h-0 flex-1 flex-col chronogram-view'
     >
-      <EraHeader eras={eras} plotWidth={plotWidth} />
+      <EraHeader eras={eras} />
       <div
         className='relative min-h-0 flex-1 chronogram-frame chronogram-timeline-scope'
         style={{ '--clades-above': hasCladesAbove ? 1 : 0 } as CSSProperties}
@@ -97,7 +91,7 @@ export const ChronogramView = ({
         </div>
         <MoreCladesHint />
       </div>
-      <TickLabels eras={eras} plotWidth={plotWidth} />
+      <TickLabels eras={eras} />
       <p className='text-2xs text-muted'>Million years ago (Mya)</p>
     </div>
   )
@@ -140,20 +134,26 @@ const useHasCladesAbove = (
 const toRowTop = (y: number): string => `calc(var(--row) * ${y})`
 
 /**
- * The era brackets and the vertical column names above the branches. The
- * names give way when the view is short or a keyboard covers it
+ * The era brackets and the vertical column names above the branches. CSS
+ * shows each label while it has room. The names give way when the view is
+ * short or a keyboard covers it
  */
-const EraHeader = ({ eras, plotWidth }: { eras: Era[]; plotWidth: number }) => {
-  const header = layOutHeader(eras, plotWidth, true)
-  const heightWithoutNames = layOutHeader(eras, plotWidth, false).height
+const EraHeader = ({ eras }: { eras: Era[] }) => {
+  const header = layOutHeader(eras)
+  // As tall as the tallest column name showing
+  const namesHeight = `max(0px, ${header.columnNames
+    .map(({ name, from, until }) =>
+      whilePlotFits(`${measureNameHeight(name)}px`, from, until),
+    )
+    .join(`, `)})`
   return (
     <div
       aria-hidden
       className='relative h-(--with-names) shrink-0 group-data-keyboard:h-(--without-names) short-view:h-(--without-names)'
       style={
         {
-          '--with-names': `${header.height}px`,
-          '--without-names': `${heightWithoutNames}px`,
+          '--without-names': `${header.heightWithoutNames}px`,
+          '--with-names': `calc(${header.heightWithoutNames}px + ${namesHeight})`,
         } as CSSProperties
       }
     >
@@ -162,30 +162,41 @@ const EraHeader = ({ eras, plotWidth }: { eras: Era[]; plotWidth: number }) => {
         className='bottom-0'
         style={{ top: header.columnTop }}
       />
-      {header.brackets.map(({ x, width: bracketWidth, label }) => (
-        <div
-          key={x}
-          className='absolute top-1 flex h-3 justify-center rounded-t-sm border border-b-0 border-muted'
-          style={{
-            left: `calc(${toPlotPercent(x)} + 1px)`,
-            width: `calc(${toPlotPercent(bracketWidth)} - 2px)`,
-          }}
-        >
-          {label ? (
-            <span className='-mt-2 bg-white px-1 text-3xs font-bold whitespace-nowrap text-ink'>
+      {header.brackets.map(({ x, width, label, labelFrom, bracketFrom }) => {
+        const border = whilePlotFits(`1px`, bracketFrom)
+        return (
+          <div
+            key={x}
+            className='absolute top-1 flex h-3 justify-center rounded-t-sm border border-b-0 border-muted'
+            style={{
+              left: `calc(${toPlotPercent(x)} + 1px)`,
+              width: `calc(${toPlotPercent(width)} - 2px)`,
+              borderTopWidth: border,
+              borderLeftWidth: border,
+              borderRightWidth: border,
+            }}
+          >
+            <span
+              className='-mt-2 bg-white font-bold whitespace-nowrap text-ink'
+              style={{
+                fontSize: whilePlotFits(`var(--text-3xs)`, labelFrom),
+                paddingInline: whilePlotFits(`0.25rem`, labelFrom),
+              }}
+            >
               {label}
             </span>
-          ) : null}
-        </div>
-      ))}
-      {header.columnNames.map(({ x, y, name }) => (
+          </div>
+        )
+      })}
+      {header.columnNames.map(({ x, y, name, from, until }) => (
         <span
           key={name}
-          className='absolute text-3xs font-medium tracking-wide whitespace-nowrap text-ink group-data-keyboard:hidden short-view:hidden'
+          className='absolute font-medium tracking-wide whitespace-nowrap text-ink group-data-keyboard:hidden short-view:hidden'
           style={{
             left: `calc(${toPlotPercent(x)} - 6px)`,
             top: y,
             writingMode: `vertical-rl`,
+            fontSize: whilePlotFits(`var(--text-3xs)`, from, until),
           }}
         >
           {name}
@@ -386,26 +397,40 @@ const MoreCladesHint = () => (
   />
 )
 
-/** Labels era boundaries with their age */
-const TickLabels = ({
-  eras,
-  plotWidth,
-}: {
-  eras: Era[]
-  plotWidth: number
-}) => (
+/** Labels column boundaries with their age, each while it has room */
+const TickLabels = ({ eras }: { eras: Era[] }) => (
   <div aria-hidden className='relative h-4 shrink-0'>
-    {layOutTicks(eras, plotWidth).map(({ age, x }) => (
+    {layOutTicks(eras).map(({ age, x, from }) => (
       <span
         key={age}
-        className='absolute top-0.5 -translate-x-1/2 font-mono text-3xs text-muted'
-        style={{ left: toPlotPercent(x) }}
+        className='absolute top-0.5 -translate-x-1/2 font-mono text-muted'
+        style={{
+          left: toPlotPercent(x),
+          fontSize: whilePlotFits(`var(--text-3xs)`, from),
+        }}
       >
         {age === 0 ? `now` : formatMya(age)}
       </span>
     ))}
   </div>
 )
+
+/**
+ * A CSS length that is `full` while the plot is at least `from` pixels wide
+ * and narrower than `until`, and 0 otherwise. The plot is a share of the
+ * view's width, which is a size container, so it needs no measuring
+ */
+const whilePlotFits = (full: string, from: number, until = Infinity) => {
+  if (!Number.isFinite(from)) {
+    return `0px`
+  }
+  const plot = `${PLOT_SHARE * 100}cqi`
+  const widerThanFrom = `(${plot} - ${from}px) * 1000`
+  const limit = Number.isFinite(until)
+    ? `min(${widerThanFrom}, (${until}px - ${plot}) * 1000)`
+    : widerThanFrom
+  return `clamp(0px, ${limit}, ${full})`
+}
 
 /**
  * Spelled out so Tailwind finds the class names. Eras and the columns within
@@ -432,8 +457,3 @@ const MIN_ROW_HEIGHT = 30
 const MAX_TIP_HEIGHT_REM = 2.5
 /** The least room between two tip cards */
 const TIP_GAP = 4
-/**
- * The tree's width on a phone, before the browser measures it, which decides
- * which era labels have room
- */
-const ESTIMATED_SIZE = { width: 340, height: 0 }
