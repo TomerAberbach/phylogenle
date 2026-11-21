@@ -1,12 +1,10 @@
 import type { Route } from './+types/api.puzzle.ts'
 import { loadGame } from '~/game.server.ts'
-import { newestPuzzleNumber, parsePuzzleNumber } from '~/puzzles.ts'
-
-/**
- * More than a player makes, and few enough that a script must spend many
- * requests to try the whole Guess pool
- */
-const MAX_GUESSES = 100
+import {
+  MAX_GUESSES,
+  newestPuzzleNumber,
+  parsePuzzleNumber,
+} from '~/puzzles.ts'
 
 /**
  * Places a Puzzle's Guesses, listed by OTT in `?guesses=1,2,3`, in Hard mode

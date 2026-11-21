@@ -4,6 +4,7 @@ import {
   localPuzzleNumber,
   newestPuzzleNumber,
   puzzleNumberForDate,
+  puzzleNumberInTimeZone,
 } from './puzzles.ts'
 
 test.each([
@@ -31,4 +32,20 @@ test.each([
   { puzzle: 45, date: `Friday, Jan 1` },
 ])(`Puzzle $puzzle's date is $date`, ({ puzzle, date }) => {
   expect(formatPuzzleDate(puzzle)).toBe(date)
+})
+
+test.each([
+  { timeZone: `Pacific/Kiritimati`, puzzle: 2 },
+  { timeZone: `America/Los_Angeles`, puzzle: 1 },
+])(
+  `at one instant, today's Puzzle in $timeZone is $puzzle`,
+  ({ timeZone, puzzle }) => {
+    const now = new Date(`2026-11-18T12:00:00Z`)
+
+    expect(puzzleNumberInTimeZone(now, timeZone)).toBe(puzzle)
+  },
+)
+
+test(`an unknown time zone has no today`, () => {
+  expect(puzzleNumberInTimeZone(new Date(), `Mars/Olympus_Mons`)).toBeNull()
 })

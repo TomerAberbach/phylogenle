@@ -6,7 +6,7 @@ import { CalendarIcon, HelpIcon, SettingsIcon, StatsIcon } from './icons.tsx'
 import { SettingsPanel } from './settings-panel.tsx'
 import { Sheet } from './sheet.tsx'
 import { localPuzzleNumber } from '~/puzzles.ts'
-import type { clientLoader } from '~/routes/home.tsx'
+import type { clientLoader, loader } from '~/routes/home.tsx'
 import { computeStats, loadSavedPuzzles } from '~/saved-puzzles.ts'
 
 const NAV_ITEM_CLASSES = `flex h-12 w-12.5 flex-col items-center justify-center gap-0.5 rounded-xl text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-hovered:bg-era aria-expanded:bg-era aria-[current=page]:bg-era`
@@ -21,7 +21,9 @@ const NavLabel = ({ children }: { children: string }) => (
  */
 export const SiteHeader = () => {
   const { pathname } = useLocation()
-  const home = useRouteLoaderData<typeof clientLoader>(`routes/home`)
+  const home = useRouteLoaderData<typeof loader | typeof clientLoader>(
+    `routes/home`,
+  )
   const openPuzzle = home?.savedPuzzles[home.puzzle]
   return (
     <header className='flex items-center justify-between'>

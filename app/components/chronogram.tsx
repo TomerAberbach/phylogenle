@@ -27,6 +27,11 @@ const CHARACTER_WIDTH = 5.8
 const MIN_NAMED_COLUMN_WIDTH = 12
 /** The narrowest gap between two tick labels */
 const MIN_TICK_GAP = 28
+/**
+ * The tree's size on a phone, before the browser measures it. The rows share
+ * its height, as they do until they no longer fit
+ */
+const ESTIMATED_SIZE = { width: 340, height: Infinity }
 /** Era boundaries that get a tick, from the present back */
 const TICK_AGES = new Set([0, 66, 251.9, 539])
 
@@ -50,7 +55,7 @@ export const ChronogramView = ({
   const { eras, positions, rows } = layOutChronogram(chronogram, scale)
   const frameRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
-  const { width, height } = useSize(frameRef)
+  const { width, height } = useSize(frameRef, ESTIMATED_SIZE)
   const scrolls = isTyping || rows * FILL_ROW_HEIGHT > height
   // Bottom-anchored, so any scroll offset leaves clades above the view
   const [hasCladesAbove, setHasCladesAbove] = useState(false)

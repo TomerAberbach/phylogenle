@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Button,
   DialogTrigger,
@@ -18,26 +18,69 @@ import { PageTitle } from '~/components/page-title.tsx'
 import { Sheet } from '~/components/sheet.tsx'
 import { SolvedCard } from '~/components/solved-card.tsx'
 import { formatMya } from '~/format.ts'
+import { loadGame } from '~/game.server.ts'
 import type { GuessName, Mode, PuzzleView } from '~/game.ts'
 import type { TimeScale } from '~/geological-zoom.ts'
+import { parsePuzzleCookie, updatePuzzleCookie } from '~/puzzle-cookie.ts'
 import {
   formatPuzzleDate,
   localPuzzleNumber,
+  MAX_GUESSES,
+  newestPuzzleNumber,
   parsePuzzleNumber,
+  puzzleNumberInTimeZone,
 } from '~/puzzles.ts'
 import { loadSavedPuzzles, storeSavedPuzzles } from '~/saved-puzzles.ts'
 import type { SavedPuzzle } from '~/saved-puzzles.ts'
 import { loadSettings } from '~/settings.ts'
 
 /**
- * The player's Guesses are kept in the browser, and today's Puzzle depends on
- * the browser's time zone, so the page loads in the browser. `?puzzle=` picks
- * a past Puzzle from the Archive
+ * Renders the Puzzle the cookie holds, when it's the one requested: `?puzzle=`
+ * or the player's today. Otherwise it returns null, and the browser loads the
+ * Puzzle from its storage
+ */
+export const loader = ({ request }: Route.LoaderArgs) => {
+  const cookie = parsePuzzleCookie(request.headers.get(`cookie`))
+  if (!cookie) {
+    return null
+  }
+  const now = new Date()
+  const localToday = puzzleNumberInTimeZone(now, cookie.timeZone)
+  if (localToday === null) {
+    return null
+  }
+  // No time zone is ahead of the newest Puzzle
+  const today = Math.min(localToday, newestPuzzleNumber(now))
+  const requested = parsePuzzleNumber(
+    new URL(request.url).searchParams.get(`puzzle`),
+  )
+  const puzzle = requested !== null && requested <= today ? requested : today
+  if (cookie.puzzle !== puzzle) {
+    return null
+  }
+  const { saved } = cookie
+  return {
+    puzzle,
+    isToday: puzzle === today,
+    view: loadGame().viewPuzzle(
+      puzzle,
+      saved.guesses.slice(0, MAX_GUESSES),
+      saved.mode,
+    ),
+    savedPuzzles: { [puzzle]: saved },
+    refusedName: null,
+    timeScale: cookie.timeScale,
+  }
+}
+
+/**
+ * Places the player's Guesses from the browser's storage, and copies them
+ * into the cookie for the server's next render. `?puzzle=` picks a past
+ * Puzzle from the Archive
  */
 export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
   const guessed = guessedPuzzle
   guessedPuzzle = undefined
-  const names = loadGuessNames()
   const { today, puzzle, view } = await fetchPuzzleView(
     guessed?.puzzle ??
       parsePuzzleNumber(new URL(request.url).searchParams.get(`puzzle`)),
@@ -53,6 +96,13 @@ export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
     savedPuzzles[puzzle] = placed
     storeSavedPuzzles(savedPuzzles)
   }
+  const { timeScale } = loadSettings()
+  updatePuzzleCookie({
+    timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timeScale,
+    puzzle,
+    saved: placed,
+  })
   return {
     puzzle,
     isToday,
@@ -61,7 +111,7 @@ export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
     // The server places every Guess but a Refused guess
     refusedName:
       guessed && !placed.guesses.includes(guessed.ott) ? guessed.name : null,
-    names: await names,
+    timeScale,
   }
 }
 
@@ -147,6 +197,28 @@ const loadGuessNames = (): Promise<GuessName[]> => {
   return guessNames
 }
 
+/** Every name players can type, once loaded, and an empty list until then */
+const useGuessNames = (): GuessName[] => {
+  const [names, setNames] = useState<GuessName[]>([])
+  useEffect(() => {
+    let isCurrent = true
+    loadGuessNames().then(
+      loaded => {
+        if (isCurrent) {
+          setNames(loaded)
+        }
+      },
+      () => {
+        // Typing shows no matches, and the next load tries again
+      },
+    )
+    return () => {
+      isCurrent = false
+    }
+  }, [])
+  return names
+}
+
 /**
  * Saves a Guess in the browser, after which the loader places it. The
  * Puzzle's first Guess sets its mode from the player's settings
@@ -220,10 +292,37 @@ export const ErrorBoundary = () => {
 /** The page fills the screen, so the tree takes the room the rest leaves */
 export const handle = { fillsScreen: true }
 
-const Home = ({ loaderData }: Route.ComponentProps) => {
-  const { puzzle, isToday, view, savedPuzzles, refusedName, names } = loaderData
+const Home = ({ loaderData }: Route.ComponentProps) =>
+  // Without the cookie, the server rendered nothing to show yet
+  loaderData === null ? (
+    <LoadInBrowser />
+  ) : (
+    <Puzzle key={loaderData.puzzle} data={loaderData} />
+  )
+
+/** Runs the browser's loader, which reads the player's Guesses */
+const LoadInBrowser = () => {
+  const revalidator = useRevalidator()
+  // The revalidator changes as its state does, so this runs it only once
+  const hasStarted = useRef(false)
+  useEffect(() => {
+    if (!hasStarted.current) {
+      hasStarted.current = true
+      void revalidator.revalidate()
+    }
+  }, [revalidator])
+  return <HydrateFallback />
+}
+export default Home
+
+const Puzzle = ({
+  data: { puzzle, isToday, view, savedPuzzles, refusedName, timeScale },
+}: {
+  data: NonNullable<Route.ComponentProps[`loaderData`]>
+}) => {
   const fetcher = useFetcher()
-  const [scale, setScale] = useState<TimeScale>(() => loadSettings().timeScale)
+  const names = useGuessNames()
+  const [scale, setScale] = useState<TimeScale>(timeScale)
   const [isTyping, setIsTyping] = useState(false)
   // Counts the Guesses made on this page, which a Refused guess also changes
   const [guessKey, setGuessKey] = useState(0)
@@ -309,7 +408,6 @@ const Home = ({ loaderData }: Route.ComponentProps) => {
     </div>
   )
 }
-export default Home
 
 type Miss = PuzzleView[`misses`][number]
 

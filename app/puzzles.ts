@@ -1,3 +1,10 @@
+/**
+ * The most Guesses the server places on a Puzzle: more than a player makes,
+ * and few enough that a script must spend many requests to try the whole
+ * Guess pool
+ */
+export const MAX_GUESSES = 100
+
 /** Puzzle 1 is this date's. Each later day has the next number */
 const FIRST_PUZZLE_DATE = Date.UTC(2026, 10, 18)
 const DAY = 24 * 60 * 60 * 1000
@@ -40,6 +47,37 @@ export const localPuzzleNumber = (now: Date): number =>
       day: now.getDate(),
     }),
   )
+
+/**
+ * Today's Puzzle in a time zone, such as `Europe/Paris`, like
+ * `localPuzzleNumber`, or null for a time zone the runtime doesn't know
+ */
+export const puzzleNumberInTimeZone = (
+  now: Date,
+  timeZone: string,
+): number | null => {
+  let parts: Intl.DateTimeFormatPart[]
+  try {
+    parts = new Intl.DateTimeFormat(`en-US`, {
+      timeZone,
+      year: `numeric`,
+      month: `numeric`,
+      day: `numeric`,
+    }).formatToParts(now)
+  } catch {
+    return null
+  }
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find(candidate => candidate.type === type)!.value)
+  return Math.max(
+    1,
+    puzzleNumberForDate({
+      year: part(`year`),
+      month: part(`month`),
+      day: part(`day`),
+    }),
+  )
+}
 
 /**
  * The newest Puzzle anyone can play at this instant: the one for the date in

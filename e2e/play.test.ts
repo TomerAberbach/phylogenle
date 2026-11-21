@@ -125,3 +125,18 @@ test(`a puzzle that fails to load can be tried again`, async ({ page }) => {
     page.getByRole(`heading`, { name: /^Clade #\d+/u }),
   ).toBeVisible()
 })
+
+test(`after a guess, the server renders the puzzle with it`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+  await page.getByRole(`textbox`, { name: `Guess a clade` }).fill(`Parr`)
+  await page.getByRole(`option`, { name: `Parrots` }).click()
+  await expect(page.getByText(`64 Mya`).first()).toBeVisible()
+
+  // Shares the page's cookies
+  const html = await (await page.request.get(`/`)).text()
+
+  expect(html).toContain(`Closest relative so far`)
+  expect(html).not.toContain(`Growing today’s tree`)
+})

@@ -1,5 +1,6 @@
 import type { Mode } from './game.ts'
 import type { TimeScale } from './geological-zoom.ts'
+import { updatePuzzleCookie } from './puzzle-cookie.ts'
 
 /** The player's choices, which the browser keeps */
 export type Settings = {
@@ -39,6 +40,7 @@ export const loadSettings = (): Settings => {
 }
 
 export const storeSettings = (settings: Settings): void => {
+  updatePuzzleCookie({ timeScale: settings.timeScale })
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
   } catch {

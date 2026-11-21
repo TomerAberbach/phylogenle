@@ -23,3 +23,13 @@ app
   page, and its site name isn't a heading
 - Design for a phone first. The layout must work at 360px wide with the keyboard
   open
+
+## Rendering
+
+- Saved puzzles and settings are stored in the browser. The browser copies the
+  open Puzzle's Saved puzzle, the time zone, and the Time scale into the
+  `phylogenle` cookie, and the home page's server `loader` renders from it.
+  Without the cookie, or for another Puzzle, the `loader` returns null and the
+  page loads in the browser
+- Keep `app/game.ts` out of the browser bundle, since it imports `node:crypto`.
+  Import only its types from shared modules

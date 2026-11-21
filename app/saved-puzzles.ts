@@ -42,7 +42,7 @@ export const loadSavedPuzzles = (): SavedPuzzles => {
   return puzzles
 }
 
-const isSavedPuzzle = (value: unknown): value is SavedPuzzle =>
+export const isSavedPuzzle = (value: unknown): value is SavedPuzzle =>
   typeof value === `object` &&
   value !== null &&
   `guesses` in value &&
