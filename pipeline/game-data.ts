@@ -6,7 +6,7 @@ import { listGroupExamples } from './group-examples.ts'
 import { isSpecies } from './names/candidates.ts'
 import type { Candidate } from './names/candidates.ts'
 import { isMadeUpName, spellings } from './names/gaps.ts'
-import type { NameForm } from './names/name-forms.ts'
+import type { NameGrammar } from './names/name-grammar.ts'
 import { isScientificDisplayName } from './names/verdicts.ts'
 import type { AcceptedVerdict, Verdict } from './names/verdicts.ts'
 import { induceSubtree } from './tree/dated-tree.ts'
@@ -22,8 +22,7 @@ export const buildGameData = ({
   candidates,
   verdicts,
   articles = new Map(),
-  casing = new Map(),
-  nameForms = new Map(),
+  grammar = new Map(),
   previous,
   keepThrough,
   randomInt,
@@ -36,13 +35,8 @@ export const buildGameData = ({
    * name, by OTT
    */
   articles?: ReadonlyMap<number, string>
-  /**
-   * Whether each English Display name keeps its first capital in the middle of
-   * a sentence, by name
-   */
-  casing?: ReadonlyMap<string, boolean>
-  /** How each English Display name reads as a noun, by name */
-  nameForms?: ReadonlyMap<string, NameForm>
+  /** How each English Display name reads mid-sentence, by name */
+  grammar?: ReadonlyMap<string, NameGrammar>
   previous?: Pick<GameData, `schedule`>
   /** The last Puzzle whose Answer the previous schedule keeps */
   keepThrough: number
@@ -88,7 +82,7 @@ export const buildGameData = ({
       .filter(
         verdict =>
           !isScientificDisplayName(verdict) &&
-          casing.get(verdict.displayName) === true,
+          grammar.get(verdict.displayName)?.isCapitalized === true,
       )
       .map(({ ott }) => ott),
     scientificNames: guessPool
@@ -98,7 +92,7 @@ export const buildGameData = ({
       .filter(
         verdict =>
           !isScientificDisplayName(verdict) &&
-          nameForms.get(verdict.displayName) === `collective`,
+          grammar.get(verdict.displayName)?.form === `collective`,
       )
       .map(({ ott }) => ott),
     species: guessPool

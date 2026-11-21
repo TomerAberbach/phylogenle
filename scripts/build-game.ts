@@ -10,8 +10,7 @@ import {
 import { newestPuzzleNumber } from '../app/puzzle/puzzles.ts'
 import {
   readCandidates,
-  readCasing,
-  readNameForms,
+  readNameGrammar,
   readReviewedTaxonNames,
   readVerdicts,
   readWikipediaArticles,
@@ -19,7 +18,7 @@ import {
 import { GAME_DATA_PATH } from '../pipeline/files/paths.ts'
 import { buildGameData, listDroppedAliases } from '../pipeline/game-data.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
-import { listUnjudgedNames } from '../pipeline/names/casing.ts'
+import { listUnjudgedNames } from '../pipeline/names/name-grammar.ts'
 import { listUnreviewedTaxonNames } from '../pipeline/names/reviewed-taxon-names.ts'
 
 /**
@@ -28,22 +27,16 @@ import { listUnreviewedTaxonNames } from '../pipeline/names/reviewed-taxon-names
  */
 const DEPLOY_MARGIN = 30
 
-/** How many names without casing the error lists */
+/** How many names without grammar the error lists */
 const LISTED_UNJUDGED_NAMES = 5
 
 const verdicts = readVerdicts().values().toArray()
-const casing = readCasing()
-const nameForms = readNameForms()
-for (const [path, judgments] of [
-  [`data/casing.json`, casing],
-  [`data/name-forms.json`, nameForms],
-] as const) {
-  const unjudged = listUnjudgedNames(verdicts, judgments)
-  if (unjudged.length > 0) {
-    throw new Error(
-      `${unjudged.length} English Display names have no entry in ${path}, such as ${unjudged.slice(0, LISTED_UNJUDGED_NAMES).join(`, `)}. Run \`pnpm data:casing\``,
-    )
-  }
+const grammar = readNameGrammar()
+const unjudged = listUnjudgedNames(verdicts, grammar)
+if (unjudged.length > 0) {
+  throw new Error(
+    `${unjudged.length} English Display names have no entry in data/name-grammar.json, such as ${unjudged.slice(0, LISTED_UNJUDGED_NAMES).join(`, `)}. Run \`pnpm data:grammar\``,
+  )
 }
 
 const tree = await loadDatedTree()
@@ -51,8 +44,7 @@ const data = buildGameData({
   tree,
   candidates: readCandidates(),
   verdicts,
-  casing,
-  nameForms,
+  grammar,
   articles: new Map(
     readWikipediaArticles()
       .entries()

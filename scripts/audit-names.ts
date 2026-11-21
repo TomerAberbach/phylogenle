@@ -1,7 +1,7 @@
 // Asks Claude to check the names of every accepted Verdict that no audit has
 // checked since its review, and saves the corrections to data/verdicts.json.
 // With `--plurals`, it instead checks every accepted Verdict whose Display name
-// data/name-forms.json judged wrong in number: a group's singular, or a
+// data/name-grammar.json judged wrong in number: a group's singular, or a
 // species' plural. With `--aliases`, it instead checks
 // every Answer for everyday names its aliases lack. With `--members`, it instead
 // checks that every Clade placed by its members holds only members of the group
@@ -11,7 +11,7 @@
 import { parseArgs } from 'node:util'
 import {
   readCandidates,
-  readNameForms,
+  readNameGrammar,
   readStoredVerdicts,
   writeVerdicts,
 } from '../pipeline/files/data-files.ts'
@@ -43,11 +43,11 @@ const ALIASES_FOCUS = `aliases include every everyday English name for this clad
 const MEMBERS_FOCUS = `the clade was placed at the most recent common ancestor of a few members, and this tree's topology can make that ancestor hold groups outside the one the name means. Check every example against displayName. If any example falls outside the group the name means, such as a rose under "Superasterids" or a lemon under "Fabids", set accept to false. Reply only with those entries`
 
 /**
- * Whether data/name-forms.json judged a Display name singular for a group, or
+ * Whether data/name-grammar.json judged a Display name singular for a group, or
  * plural for a species. A scientific name has no form
  */
 const looksWrongInNumber = ({ ott, displayName }: AcceptedVerdict) =>
-  nameForms.get(displayName) ===
+  grammar.get(displayName)?.form ===
   (isSpecies(candidates.get(ott)) ? `plural` : `singular`)
 
 /**
@@ -70,7 +70,7 @@ const PASSES = {
 const candidates = new Map(
   readCandidates().map(candidate => [candidate.ott, candidate]),
 )
-const nameForms = readNameForms()
+const grammar = readNameGrammar()
 const verdicts = readStoredVerdicts()
 /** Ordered by lineage from the root, so relatives share a batch */
 const lineageOf = ({ ott }: AcceptedVerdict) =>

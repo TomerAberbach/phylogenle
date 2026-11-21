@@ -29,7 +29,7 @@
     "data:candidates": "node --env-file-if-exists=.env scripts/build-candidates.ts",
     "data:review": "node --env-file-if-exists=.env scripts/review-candidates.ts",
     "data:articles": "node --env-file-if-exists=.env scripts/fetch-articles.ts",
-    "data:casing": "node --env-file-if-exists=.env scripts/judge-casing.ts",
+    "data:grammar": "node --env-file-if-exists=.env scripts/judge-grammar.ts",
     "data:game": "node --env-file-if-exists=.env scripts/build-game.ts",
     "data:gaps": "node --env-file-if-exists=.env scripts/find-gaps.ts",
     "data:audit": "node --env-file-if-exists=.env scripts/audit-names.ts",

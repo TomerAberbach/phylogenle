@@ -74,17 +74,12 @@ export const ANSWER_JUDGMENTS_PATH = join(
 )
 
 /**
- * Whether each Display name keeps its first capital in the middle of a
- * sentence, as one starting with a proper noun does. Committed, so Claude's
+ * How each English Display name reads in the middle of a sentence: whether it
+ * keeps its first capital, as one starting with a proper noun does, and
+ * whether it's plural, collective, or singular. Committed, so Claude's
  * judgments show up in review
  */
-export const CASING_PATH = join(DATA_DIRECTORY, `casing.json`)
-
-/**
- * How each English Display name reads as a noun: plural, collective, or
- * singular. Committed, so Claude's judgments show up in review
- */
-export const NAME_FORMS_PATH = join(DATA_DIRECTORY, `name-forms.json`)
+export const NAME_GRAMMAR_PATH = join(DATA_DIRECTORY, `name-grammar.json`)
 
 /** Committed, so the names Claude suggested show up in review */
 export const SUGGESTED_NAMES_PATH = join(DATA_DIRECTORY, `suggested-names.json`)

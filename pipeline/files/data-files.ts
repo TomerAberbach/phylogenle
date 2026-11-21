@@ -5,7 +5,7 @@ import {
 } from '../../app/game/game-data-file.server.ts'
 import type { Candidate, WikidataTaxon } from '../names/candidates.ts'
 import type { SuggestedName } from '../names/gaps.ts'
-import type { NameForm } from '../names/name-forms.ts'
+import type { NameGrammar } from '../names/name-grammar.ts'
 import type { ReviewedTaxonName } from '../names/reviewed-taxon-names.ts'
 import { applyReviewedTaxonNames } from '../names/reviewed-taxon-names.ts'
 import { applyVerdictOverrides } from '../names/verdict-overrides.ts'
@@ -15,9 +15,8 @@ import type { TreePatch } from '../tree/tree-patches.ts'
 import {
   ANSWER_JUDGMENTS_PATH,
   CANDIDATES_PATH,
-  CASING_PATH,
   IGNORED_COMMON_NAMES_PATH,
-  NAME_FORMS_PATH,
+  NAME_GRAMMAR_PATH,
   REVIEWED_TAXON_NAMES_PATH,
   SITELINKS_PATH,
   SUGGESTED_NAMES_PATH,
@@ -106,35 +105,22 @@ export const writeVerdicts = (verdicts: Map<number, Verdict>): void => {
   )
 }
 
-/**
- * Whether each judged Display name keeps its first capital in the middle of a
- * sentence, by name
- */
-export const readCasing = (): Map<string, boolean> =>
-  new Map(Object.entries(readJson<Record<string, boolean>>(CASING_PATH, {})))
-
-/** Sorted by name, so a change shows up as a small diff */
-export const writeCasing = (casing: ReadonlyMap<string, boolean>): void => {
-  writeJson(
-    CASING_PATH,
-    Object.fromEntries(
-      [...casing].sort(([first], [second]) => first.localeCompare(second)),
+/** How each judged English Display name reads mid-sentence, by name */
+export const readNameGrammar = (): Map<string, NameGrammar> =>
+  new Map(
+    Object.entries(
+      readJson<Record<string, NameGrammar>>(NAME_GRAMMAR_PATH, {}),
     ),
   )
-}
-
-/** How each judged Display name reads as a noun, by name */
-export const readNameForms = (): Map<string, NameForm> =>
-  new Map(
-    Object.entries(readJson<Record<string, NameForm>>(NAME_FORMS_PATH, {})),
-  )
 
 /** Sorted by name, so a change shows up as a small diff */
-export const writeNameForms = (forms: ReadonlyMap<string, NameForm>): void => {
+export const writeNameGrammar = (
+  grammar: ReadonlyMap<string, NameGrammar>,
+): void => {
   writeJson(
-    NAME_FORMS_PATH,
+    NAME_GRAMMAR_PATH,
     Object.fromEntries(
-      [...forms].sort(([first], [second]) => first.localeCompare(second)),
+      [...grammar].sort(([first], [second]) => first.localeCompare(second)),
     ),
   )
 }
