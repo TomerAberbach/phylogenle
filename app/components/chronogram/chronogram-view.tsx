@@ -357,23 +357,12 @@ const Tip = ({
   )
 }
 
-/** Shades the top edge and points up, while clades are scrolled above the view */
+/** Shades the top edge while clades are scrolled above the view */
 const MoreCladesHint = () => (
-  <>
-    <div
-      aria-hidden
-      className='pointer-events-none absolute inset-x-0 top-0 h-2.5 bg-linear-to-b from-ink/15'
-    />
-    <span
-      aria-hidden
-      className='pointer-events-none absolute top-1.5 flex justify-center'
-      style={{ left: `${TIP_SHARE * 100}%`, right: 0 }}
-    >
-      <span className='rounded-full border border-line bg-white px-2.5 text-2xs leading-5 font-semibold text-ink shadow-sm'>
-        ↑ More clades
-      </span>
-    </span>
-  </>
+  <div
+    aria-hidden
+    className='pointer-events-none absolute inset-x-0 top-0 h-2.5 bg-linear-to-b from-ink/15'
+  />
 )
 
 /** Labels era boundaries with their age */
