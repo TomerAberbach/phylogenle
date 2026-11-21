@@ -57,6 +57,55 @@ export const puzzleNumberInTimeZone = (
 }
 
 /**
+ * The minutes from `now` until the next midnight in the time zone, when the
+ * next Puzzle starts there, rounded up. A time zone the runtime doesn't know
+ * counts as UTC
+ */
+export const minutesUntilNextPuzzle = (now: Date, timeZone: string): number => {
+  const minuteOfDay = (instant: Date): number => {
+    const parts = clockFormat(timeZone).formatToParts(instant)
+    const part = (type: Intl.DateTimeFormatPartTypes) =>
+      Number(parts.find(candidate => candidate.type === type)!.value)
+    return part(`hour`) * 60 + part(`minute`) + part(`second`) / 60
+  }
+  const minutes = DAY_MINUTES - minuteOfDay(now)
+  // A day when the clocks change has 23 or 25 hours, so the guess lands an
+  // hour off midnight, and the hour it lands at says which way
+  const landing = minuteOfDay(new Date(now.getTime() + minutes * 60_000))
+  const correction =
+    landing > DAY_MINUTES / 2 ? DAY_MINUTES - landing : -landing
+  return Math.ceil(minutes + correction)
+}
+
+/** The start of the instant's minute, in milliseconds since the epoch */
+export const toMinute = (time: number): number =>
+  Math.floor(time / 60_000) * 60_000
+
+/** Formats the time of day in the time zone, or in UTC for an unknown one */
+const clockFormat = (timeZone: string): Intl.DateTimeFormat => {
+  let format = clockFormats.get(timeZone)
+  if (!format) {
+    const options: Intl.DateTimeFormatOptions = {
+      hour: `numeric`,
+      minute: `numeric`,
+      second: `numeric`,
+      hourCycle: `h23`,
+    }
+    try {
+      format = new Intl.DateTimeFormat(`en-US`, { ...options, timeZone })
+    } catch {
+      format = new Intl.DateTimeFormat(`en-US`, { ...options, timeZone: `UTC` })
+    }
+    clockFormats.set(timeZone, format)
+  }
+  return format
+}
+
+const clockFormats = new Map<string, Intl.DateTimeFormat>()
+
+const DAY_MINUTES = 24 * 60
+
+/**
  * The newest Puzzle anyone can play at this instant: the one for the date in
  * the time zone furthest ahead of UTC, 14 hours. A later Puzzle stays hidden
  */

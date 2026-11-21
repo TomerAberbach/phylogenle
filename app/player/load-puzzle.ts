@@ -3,6 +3,7 @@ import type { PuzzleView } from '../game/game.ts'
 import {
   choosePuzzle,
   localPuzzleNumber,
+  toMinute,
   toPuzzleNumber,
 } from '../puzzle/puzzles.ts'
 import type { PuzzleNumber } from '../puzzle/puzzles.ts'
@@ -64,8 +65,9 @@ export const loadPuzzle = async (
   savedPuzzles[puzzle] = placed
   storeSavedPuzzles(savedPuzzles)
   const { timeScale } = settings
+  const { timeZone } = new Intl.DateTimeFormat().resolvedOptions()
   await updatePuzzleCookie({
-    timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timeZone,
     timeScale,
     opened: { puzzle, saved: placed },
   })
@@ -75,6 +77,7 @@ export const loadPuzzle = async (
     view,
     saved: placed,
     timeScale,
+    clock: { timeZone, renderedAt: toMinute(Date.now()) },
   }
 }
 
@@ -160,7 +163,14 @@ export type LoadedPuzzle = {
   view: PuzzleView
   saved: SavedPuzzle
   timeScale: TimeScale
+  /**
+   * The player's time zone and the minute the page was rendered at, so the
+   * server and the browser count down to the next Puzzle alike
+   */
+  clock: Clock
 }
+
+export type Clock = { timeZone: string; renderedAt: number }
 
 /** A Guess the player just made, by OTT */
 type Guess = { puzzle: PuzzleNumber; isToday: boolean; ott: number }

@@ -4,6 +4,8 @@ import { PRIMARY_BUTTON_CLASSES } from '../ui/button-classes.ts'
 import { CheckIcon, ExternalLinkIcon, ShareIcon } from '../ui/icons.tsx'
 import { writeWikipediaUrl } from '../ui/wikipedia.ts'
 import type { AnswerView, PuzzleView } from '~/game/game.ts'
+import type { Clock } from '~/player/load-puzzle.ts'
+import { minutesUntilNextPuzzle, toMinute } from '~/puzzle/puzzles.ts'
 import { formatGuessCount, writeShareText } from '~/puzzle/share.ts'
 
 /**
@@ -13,9 +15,11 @@ import { formatGuessCount, writeShareText } from '~/puzzle/share.ts'
 export const SolvedCard = ({
   view,
   isToday,
+  clock,
 }: {
   view: Extract<PuzzleView, { status: `solved` }>
   isToday: boolean
+  clock: Clock
 }) => {
   const { answer } = view
   const shareText = writeShareText({
@@ -48,7 +52,7 @@ export const SolvedCard = ({
         {shareText}
       </pre>
       <div className='flex items-center justify-between gap-3 p-3.5'>
-        {isToday ? <NextPuzzleCountdown /> : <span />}
+        {isToday ? <NextPuzzleCountdown clock={clock} /> : <span />}
         <ShareButton text={shareText} />
       </div>
     </section>
@@ -116,20 +120,21 @@ const AnswerPhoto = ({
 )
 
 /**
- * Counts down to midnight in the player's time zone, once a minute. The
- * server renders nothing, since its time zone and clock differ from the
- * browser's
+ * Counts down to midnight in the player's time zone, once a minute. It starts
+ * from the minute the page was rendered at, so the server's render and the
+ * browser's first match
  */
-const NextPuzzleCountdown = () => {
+const NextPuzzleCountdown = ({
+  clock: { timeZone, renderedAt },
+}: {
+  clock: Clock
+}) => {
   const minute = useSyncExternalStore(
     subscribeToMinutes,
     readMinute,
-    () => null,
+    () => renderedAt,
   )
-  if (minute === null) {
-    return <span />
-  }
-  const minutes = minutesUntilMidnight(new Date(minute))
+  const minutes = minutesUntilNextPuzzle(new Date(minute), timeZone)
   const hours = Math.floor(minutes / 60)
   return (
     <span className='text-sm text-line'>
@@ -152,14 +157,7 @@ const subscribeToMinutes = (onChange: () => void) => {
 }
 
 /** The current minute, so the snapshot holds between ticks */
-const readMinute = (): number => Math.floor(Date.now() / 60_000) * 60_000
-
-/** The minutes from `now` until the next local midnight, rounded up */
-const minutesUntilMidnight = (now: Date): number => {
-  const midnight = new Date(now)
-  midnight.setHours(24, 0, 0, 0)
-  return Math.ceil((midnight.getTime() - now.getTime()) / 60_000)
-}
+const readMinute = (): number => toMinute(Date.now())
 
 /**
  * Opens the system's share sheet where there is one, and otherwise copies the

@@ -29,6 +29,7 @@ import {
   newestPuzzleNumber,
   parsePuzzleNumber,
   puzzleNumberInTimeZone,
+  toMinute,
 } from '~/puzzle/puzzles.ts'
 import type { PuzzleNumber } from '~/puzzle/puzzles.ts'
 import type { TimeScale } from '~/puzzle/time-scale.ts'
@@ -43,7 +44,8 @@ export const loader = async ({
   request,
 }: Route.LoaderArgs): Promise<LoadedPuzzle | null> => {
   const cookie = await parsePuzzleCookie(request.headers.get(`cookie`))
-  const requested = requestedPuzzle(request, cookie?.timeZone ?? `UTC`)
+  const timeZone = cookie?.timeZone ?? `UTC`
+  const requested = requestedPuzzle(request, timeZone)
   if (!requested) {
     return null
   }
@@ -58,6 +60,7 @@ export const loader = async ({
     view: loadGame().viewPuzzle(requested.puzzle, saved.guesses, mode),
     saved,
     timeScale: cookie?.timeScale ?? DEFAULT_SETTINGS.timeScale,
+    clock: { timeZone, renderedAt: toMinute(Date.now()) },
   }
 }
 
@@ -164,7 +167,7 @@ const useLoadInBrowser = () => {
 }
 
 const Puzzle = ({
-  data: { puzzle, isToday, view, timeScale },
+  data: { puzzle, isToday, view, timeScale, clock },
 }: {
   data: LoadedPuzzle
 }) => {
@@ -187,7 +190,7 @@ const Puzzle = ({
     <div className='flex min-h-0 flex-1 flex-col gap-2.5'>
       <PuzzleHeading puzzle={puzzle} isToday={isToday} />
       {view.status === `solved` ? (
-        <SolvedCard view={view} isToday={isToday} />
+        <SolvedCard view={view} isToday={isToday} clock={clock} />
       ) : view.status === `new` ? null : (
         <ClosestCard view={view} />
       )}

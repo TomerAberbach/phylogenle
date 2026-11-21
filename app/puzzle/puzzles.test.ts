@@ -3,6 +3,7 @@ import {
   choosePuzzle,
   formatPuzzleDate,
   localPuzzleNumber,
+  minutesUntilNextPuzzle,
   newestPuzzleNumber,
   puzzleNumberForDate,
   puzzleNumberInTimeZone,
@@ -63,5 +64,43 @@ test.each([
     expect(
       choosePuzzle(requested as PuzzleNumber | null, 5 as PuzzleNumber),
     ).toBe(chosen)
+  },
+)
+
+test.each([
+  {
+    case: `a plain day`,
+    now: `2026-11-21T12:00:00Z`,
+    timeZone: `America/New_York`,
+    minutes: 17 * 60,
+  },
+  {
+    case: `a time zone off by half an hour`,
+    now: `2026-11-21T12:00:00Z`,
+    timeZone: `Asia/Kolkata`,
+    minutes: 6 * 60 + 30,
+  },
+  {
+    case: `a day an hour longer as clocks fall back`,
+    now: `2026-11-01T04:30:00Z`,
+    timeZone: `America/New_York`,
+    minutes: 24 * 60 + 30,
+  },
+  {
+    case: `a day an hour shorter as clocks spring forward`,
+    now: `2026-03-29T00:30:00Z`,
+    timeZone: `Europe/London`,
+    minutes: 22 * 60 + 30,
+  },
+  {
+    case: `an unknown time zone, as UTC`,
+    now: `2026-11-21T22:00:00Z`,
+    timeZone: `Not/AZone`,
+    minutes: 2 * 60,
+  },
+])(
+  `the next puzzle starts at midnight on $case`,
+  ({ now, timeZone, minutes }) => {
+    expect(minutesUntilNextPuzzle(new Date(now), timeZone)).toBe(minutes)
   },
 )
