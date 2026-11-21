@@ -55,7 +55,6 @@ export const loader = async ({
     ...requested,
     view: loadGame().viewPuzzle(requested.puzzle, saved.guesses, mode),
     saved,
-    refusedName: null,
     timeScale: cookie.timeScale,
   }
 }
@@ -80,14 +79,8 @@ export const clientAction = async ({ request }: Route.ClientActionArgs) => {
   const form = await request.formData()
   const puzzle = parsePuzzleNumber(form.get(`puzzle`))
   const ott = Number(form.get(`ott`))
-  const name = form.get(`name`)
-  if (
-    puzzle !== null &&
-    Number.isSafeInteger(ott) &&
-    ott > 0 &&
-    typeof name === `string`
-  ) {
-    saveGuess({ puzzle, isToday: form.get(`isToday`) === `true`, ott, name })
+  if (puzzle !== null && Number.isSafeInteger(ott) && ott > 0) {
+    saveGuess({ puzzle, isToday: form.get(`isToday`) === `true`, ott })
   }
   return null
 }
@@ -155,7 +148,7 @@ const LoadInBrowser = () => {
 }
 
 const Puzzle = ({
-  data: { puzzle, isToday, view, refusedName, timeScale },
+  data: { puzzle, isToday, view, timeScale },
 }: {
   data: LoadedPuzzle
 }) => {
@@ -194,7 +187,7 @@ const Puzzle = ({
             guessedOtts={guessedOtts}
             status={
               pendingName === null ? (
-                <GuessStatus view={view} refusedName={refusedName} />
+                <GuessStatus view={view} />
               ) : (
                 <PendingGuess name={pendingName} />
               )
@@ -270,10 +263,6 @@ const ChronogramCard = ({
   </section>
 )
 
-/**
- * The line under the guess box: a hint before the first Guess, the Refused
- * guess, or the last Guess
- */
 /** The Guess being placed, until the server answers */
 const PendingGuess = ({ name }: { name: string }) => (
   <output className='px-1 text-sm text-muted'>
@@ -281,21 +270,23 @@ const PendingGuess = ({ name }: { name: string }) => (
   </output>
 )
 
+/**
+ * The line under the guess box: a hint before the first Guess, the Refused
+ * guess, or the last Guess
+ */
 const GuessStatus = ({
   view,
-  refusedName,
 }: {
   view: Exclude<PuzzleView, { status: `solved` }>
-  refusedName: string | null
 }) =>
   view.status === `new` ? (
     <p className='px-1 text-sm text-muted'>
       Matching names show up here as you type.
     </p>
-  ) : refusedName === null ? (
+  ) : view.refusal === null ? (
     <LastGuess view={view} />
   ) : (
-    <RefusedGuess name={refusedName} view={view} />
+    <RefusedGuess refusal={view.refusal} view={view} />
   )
 
 /** What the game is, in place of the empty tree before the first Guess */

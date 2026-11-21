@@ -17,7 +17,8 @@ export const createGame = (data: GameData): Game => {
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
    * repeats, Refused guesses, and anything after the Guess that solves the
-   * Puzzle
+   * Puzzle. When the last Guess is a Refused guess, the view reports how it
+   * relates to the Answer
    */
   const viewPuzzle = (
     puzzle: PuzzleNumber,
@@ -73,16 +74,30 @@ export const createGame = (data: GameData): Game => {
     if (!hasMisses(placedMisses)) {
       return { ...view, status: `new`, misses: [] }
     }
+    const lastNode = nodesByOtt.get(guessOtts.at(-1)!)
+    const isLastRefused =
+      lastNode !== undefined && !misses.some(({ node }) => node === lastNode)
     return {
       ...view,
       status: `playing`,
       misses: placedMisses,
       clue: findClue({
         tree,
-        miss: findClosestMiss(misses),
+        guess: findClosestMiss(misses),
         mode,
         writeInSentence,
       }),
+      refusal: isLastRefused
+        ? {
+            name: tree.names[lastNode]!,
+            clue: findClue({
+              tree,
+              guess: relate(lastNode),
+              mode,
+              writeInSentence,
+            }),
+          }
+        : null,
     }
   }
 
@@ -90,19 +105,19 @@ export const createGame = (data: GameData): Game => {
 }
 
 /**
- * How the closest Miss relates to the Answer. In every mode, the player learns
+ * How a Guess's Clade relates to the Answer. In every mode, the player learns
  * when the Answer includes it. Outside Hard mode, the player also learns when
  * the Answer is one of it, or else the narrowest named Clade holding both,
  * except the whole tree, which says nothing
  */
 const findClue = ({
   tree,
-  miss: { node, ancestor, isInsideAnswer },
+  guess: { node, ancestor, isInsideAnswer },
   mode,
   writeInSentence,
 }: {
   tree: GameTree
-  miss: MissRecord
+  guess: MissRecord
   mode: Mode
   writeInSentence: (node: number) => NameInSentence
 }): Clue => {
@@ -286,6 +301,8 @@ export type PuzzleView = {
       misses: [...PlacedMiss[], PlacedMiss]
       /** How the closest Miss relates to the Answer */
       clue: Clue
+      /** The last Guess, when it was a Refused guess */
+      refusal: Refusal | null
     }
   | {
       status: `solved`
@@ -300,7 +317,7 @@ export type PuzzleView = {
 type PlacedMiss = { ott: number; name: string } & Relation
 
 /**
- * What the closest relative card says about the closest Miss: the Answer
+ * What the game says about the closest Miss or a Refused guess: the Answer
  * includes it, is one of it, or shares a named Clade with it
  */
 export type Clue =
@@ -308,6 +325,9 @@ export type Clue =
   | { kind: `one-of`; clade: NameInSentence }
   | { kind: `shared`; clade: NameInSentence }
   | { kind: `none` }
+
+/** A Refused guess, and how it relates to the Answer */
+export type Refusal = { name: string; clue: Clue }
 
 /** A Clade's name as it reads in the middle of a sentence */
 export type NameInSentence = { text: string; isScientific: boolean }

@@ -1,21 +1,39 @@
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
-import type { Clue, NameInSentence, PuzzleView } from '~/game/game.ts'
+import type { Clue, NameInSentence, PuzzleView, Refusal } from '~/game/game.ts'
 import { closenessOf, findClosestMiss } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
 
-/** Names the closest Miss, which a Refused guess wasn't closer than */
+/**
+ * Names the closest Miss, which a Refused guess wasn't closer than, and what
+ * the Refused guess says about the Answer. Each line truncates, keeping the
+ * row two lines tall
+ */
 export const RefusedGuess = ({
-  name,
+  refusal: { name, clue },
   view,
 }: {
-  name: string
+  refusal: Refusal
   view: PlayingView
 }) => (
-  <output className='px-1 text-sm'>
-    <strong>{name}</strong> isn’t closer than{` `}
-    <strong>{findClosestMiss(view.misses).name}</strong>, so it doesn’t count.
-    <br />
-    Try a closer relative.
+  <output className='flex min-w-0 flex-col px-1 text-sm'>
+    <span className='truncate'>
+      <strong>{name}</strong> isn’t closer than{` `}
+      <strong>{findClosestMiss(view.misses).name}</strong>, so it doesn’t count.
+    </span>
+    <span className='truncate'>
+      {clue.kind === `shared` ? (
+        <>
+          <strong>{name}</strong> and the mystery clade are both{` `}
+          <SentenceName name={clue.clade} />.
+        </>
+      ) : clue.kind === `one-of` ? (
+        <>
+          The mystery clade is one of the <SentenceName name={clue.clade} />.
+        </>
+      ) : (
+        `Try a closer relative.`
+      )}
+    </span>
   </output>
 )
 

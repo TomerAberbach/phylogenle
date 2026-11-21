@@ -172,6 +172,50 @@ test.each([
   expect(view).toMatchObject({ clue })
 })
 
+test.each([
+  {
+    case: `a sister group of the answer`,
+    guesses: [2, 4],
+    refusal: {
+      name: `Parrots`,
+      clue: {
+        kind: `shared`,
+        clade: { text: `land birds`, isScientific: false },
+      },
+    },
+  },
+  {
+    case: `a group holding the answer`,
+    guesses: [2, 5],
+    refusal: {
+      name: `Land birds`,
+      clue: {
+        kind: `one-of`,
+        clade: { text: `land birds`, isScientific: false },
+      },
+    },
+  },
+  {
+    case: `a guess sharing only the root`,
+    guesses: [4, 6],
+    refusal: { name: `Crocodiles`, clue: { kind: `none` } },
+  },
+])(`a refused guess of $case gets its clue`, ({ guesses, refusal }) => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
+
+  expect(view).toMatchObject({ refusal })
+})
+
+test(`only the last guess's refusal is reported`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4, 6, 2], `default`)
+
+  expect(view).toMatchObject({ status: `playing`, refusal: null })
+})
+
 test(`in hard mode, only a guess inside the answer gets a clue`, () => {
   const { viewPuzzle } = createGame(LAND_BIRDS_DATA)
   const { viewPuzzle: viewOwls } = createGame(DATA)

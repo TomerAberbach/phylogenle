@@ -23,7 +23,8 @@ export const HowToPlay = () => (
           </a>
         </strong>
         : where a guess’s branch meets the mystery clade’s. Further right means
-        more recent.
+        more recent. A guess that holds the mystery clade joins at its own
+        ancestor, so its number is that group’s age.
       </p>
     </div>
     <div className='flex flex-col gap-1.5'>

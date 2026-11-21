@@ -64,7 +64,6 @@ export const loadPuzzle = async (
   savedPuzzles[puzzle] = placed
   storeSavedPuzzles(savedPuzzles)
   const { timeScale } = settings
-  const placedGuesses: readonly number[] = placed.guesses
   await updatePuzzleCookie({
     timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
     timeScale,
@@ -76,11 +75,6 @@ export const loadPuzzle = async (
     isToday,
     view,
     saved: placed,
-    // The server places every Guess but a Refused guess
-    refusedName:
-      view.status === `playing` && guess && !placedGuesses.includes(guess.ott)
-        ? guess.name
-        : null,
     timeScale,
   }
 }
@@ -166,18 +160,8 @@ export type LoadedPuzzle = {
   isToday: boolean
   view: PuzzleView
   saved: SavedPuzzle
-  /**
-   * The name of the Guess just made, when it was a Refused guess on a Puzzle
-   * with a Miss placed
-   */
-  refusedName: string | null
   timeScale: TimeScale
 }
 
-/** A Guess the player just made, by OTT and the name they picked */
-type Guess = {
-  puzzle: PuzzleNumber
-  isToday: boolean
-  ott: number
-  name: string
-}
+/** A Guess the player just made, by OTT */
+type Guess = { puzzle: PuzzleNumber; isToday: boolean; ott: number }

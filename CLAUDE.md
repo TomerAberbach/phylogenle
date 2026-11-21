@@ -126,7 +126,7 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   a clade the player didn't guess. Only the **Clue** names more: the closest
   relative card says when the **Answer** includes the closest **Miss**, and
   outside **Hard mode**, when the **Answer** is one of it or the narrowest named
-  group holding both
+  group holding both. A **Refused guess** gets the same **Clue** about itself
 
 ## Conventions
 
