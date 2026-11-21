@@ -3,17 +3,17 @@ import { parseGameTree } from '../test/game-tree.ts'
 import { createGame } from './game.ts'
 import type { GameData } from './game.ts'
 
-// One Answer, so every Puzzle's Answer is owls
+/** One Answer, so every Puzzle's Answer is owls */
 const DATA: GameData = {
   tree: parseGameTree(
     `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,Parrots_ott4:64)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
   ),
   aliases: [[1, [`owl`, `Strigiformes`]]],
   answers: [{ ott: 1, photo: { file: `Owl.jpg`, member: null } }],
-  passSeed: 1,
+  schedule: [1],
 }
 
-test(`each missed guess shows when it split from the answer`, () => {
+test(`each miss shows when it split from the answer`, () => {
   const { viewPuzzle } = createGame(DATA)
 
   const view = viewPuzzle(1, [6, 4, 2])
@@ -60,44 +60,44 @@ test(`repeated and unknown guesses are skipped`, () => {
   expect(view.misses.map(({ ott }) => ott)).toStrictEqual([6])
 })
 
-test(`each Puzzle's answer comes from the pool in order`, () => {
+test(`each Puzzle's answer is its entry in the schedule, wrapping around`, () => {
   const { viewPuzzle } = createGame({
     ...DATA,
-    answers: [
-      { ott: 2, photo: null },
-      { ott: 4, photo: null },
-      { ott: 1, photo: null },
-    ],
+    answers: [1, 2, 4].map(ott => ({ ott, photo: null })),
+    schedule: [2, 4, 1],
   })
   const answerOf = (puzzle: number) => {
     const view = viewPuzzle(puzzle, [1, 2, 4])
     return view.status === `solved` ? view.answer.name : null
   }
 
-  expect([1, 2, 3].map(answerOf)).toStrictEqual([`Eagles`, `Parrots`, `Owls`])
+  const answers = [1, 2, 3, 4].map(answerOf)
+
+  expect(answers).toStrictEqual([`Eagles`, `Parrots`, `Owls`, `Eagles`])
 })
 
-test(`each later pass through the pool comes in its own order`, () => {
-  const answers = Array.from({ length: 6 }, (_, index) => ({
-    ott: [1, 2, 4, 5, 6, 7][index]!,
-    photo: null,
-  }))
-  const { viewPuzzle } = createGame({ ...DATA, answers })
-  const allOtts = answers.map(({ ott }) => ott)
-  const answerOf = (puzzle: number) => {
-    const view = viewPuzzle(puzzle, allOtts)
-    return view.status === `solved` ? view.answer.ott : null
+test.each([
+  {
+    case: `an Answer the tree lacks`,
+    answers: [99],
+    schedule: [99],
+    error: `lacks the Answer`,
+  },
+  {
+    case: `a scheduled Answer with no entry`,
+    answers: [1],
+    schedule: [2],
+    error: `has no entry`,
+  },
+  { case: `an empty schedule`, answers: [1], schedule: [], error: `is empty` },
+])(`game data with $case fails to load`, ({ answers, schedule, error }) => {
+  const data = {
+    ...DATA,
+    answers: answers.map(ott => ({ ott, photo: null })),
+    schedule,
   }
 
-  const passes = [1, 2, 3].map(pass =>
-    Array.from({ length: 6 }, (_, index) =>
-      answerOf((pass - 1) * 6 + index + 1),
-    ),
-  )
-
-  expect(passes.map(pass => new Set(pass).size)).toStrictEqual([6, 6, 6])
-  expect(passes[1]).not.toStrictEqual(passes[0])
-  expect(passes[2]).not.toStrictEqual(passes[1])
+  expect(() => createGame(data)).toThrow(error)
 })
 
 test(`players can type a clade's name or any of its aliases`, () => {

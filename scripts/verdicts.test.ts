@@ -91,3 +91,40 @@ test(`a reply that misses a candidate fails`, async () => {
     reviewCandidates([candidate(3, `Felidae`)], review),
   ).rejects.toThrow(`The reply has no verdict for OTT 3`)
 })
+
+test.each([``, `  `])(
+  `a reply that accepts a candidate with the display name "%s" fails`,
+  async displayName => {
+    const review = replyWith([
+      {
+        ott: 4,
+        accept: true,
+        displayName,
+        aliases: [],
+        answer: false,
+        reason: `Felidae are cats`,
+      },
+    ])
+
+    await expect(
+      reviewCandidates([candidate(4, `Felidae`)], review),
+    ).rejects.toThrow(`The reply accepts OTT 4 with no displayName`)
+  },
+)
+
+test(`an accepted display name is trimmed`, async () => {
+  const review = replyWith([
+    {
+      ott: 5,
+      accept: true,
+      displayName: ` Cats `,
+      aliases: [],
+      answer: true,
+      reason: `Felidae are cats`,
+    },
+  ])
+
+  const [verdict] = await reviewCandidates([candidate(5, `Felidae`)], review)
+
+  expect(verdict).toMatchObject({ displayName: `Cats` })
+})

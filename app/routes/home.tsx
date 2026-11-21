@@ -10,30 +10,28 @@ import { SiteHeader } from '~/components/site-header.tsx'
 import { formatMya } from '~/format.ts'
 import type { GuessName, Photo, PuzzleView } from '~/game.ts'
 import type { TimeScale } from '~/geological-zoom.ts'
-import { localPuzzleNumber } from '~/puzzles.ts'
+import { localPuzzleNumber, parsePuzzleNumber } from '~/puzzles.ts'
 import { loadSavedPuzzles, storeSavedPuzzles } from '~/saved-puzzles.ts'
 import type { SavedPuzzle } from '~/saved-puzzles.ts'
 import { formatGuessCount, writeShareText } from '~/share.ts'
 
-// The player's Guesses are kept in the browser, and today's Puzzle depends on
-// the browser's time zone, so the page loads in the browser. `?puzzle=` picks
-// a past Puzzle from the Archive
+/**
+ * The player's Guesses are kept in the browser, and today's Puzzle depends on
+ * the browser's time zone, so the page loads in the browser. `?puzzle=` picks
+ * a past Puzzle from the Archive
+ */
 export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
-  const today = localPuzzleNumber(new Date())
-  const requested = Number(new URL(request.url).searchParams.get(`puzzle`))
-  const puzzle =
-    Number.isSafeInteger(requested) && requested >= 1 && requested <= today
-      ? requested
-      : today
+  const guessed = guessedPuzzle
+  guessedPuzzle = undefined
+  const names = loadGuessNames()
+  const { today, puzzle, view } = await fetchPuzzleView(
+    guessed?.puzzle ??
+      parsePuzzleNumber(new URL(request.url).searchParams.get(`puzzle`)),
+  )
+  const isToday = guessed?.isToday ?? puzzle === today
   const savedPuzzles = loadSavedPuzzles()
   const saved = savedPuzzles[puzzle]
-  const [view, names] = await Promise.all([
-    fetchJson<PuzzleView>(
-      `${href(`/api/puzzles/:puzzle`, { puzzle: String(puzzle) })}?guesses=${(saved?.guesses ?? []).join(`,`)}`,
-    ),
-    loadGuessNames(),
-  ])
-  const placed = savePlacedGuesses(view, saved, puzzle === today)
+  const placed = placeSavedPuzzle(view, saved, isToday)
   if (
     placed.guesses.join(`,`) !== saved?.guesses.join(`,`) ||
     placed.status !== saved.status
@@ -41,13 +39,54 @@ export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
     savedPuzzles[puzzle] = placed
     storeSavedPuzzles(savedPuzzles)
   }
-  return { today, puzzle, view, savedPuzzles, names }
+  return {
+    today,
+    puzzle,
+    isToday,
+    view,
+    savedPuzzles,
+    names: await names,
+  }
 }
 
-// The saved puzzle as the server placed it, without any Guess it skipped,
-// such as one no longer in the Guess pool. A Puzzle solved on its own day
-// counts toward stats, and one solved from the Archive doesn't
-const savePlacedGuesses = (
+/**
+ * The Puzzle a Guess was just made on. The reload after the Guess shows it,
+ * and counts it as the player's today if it was when they guessed, even after
+ * midnight has passed since
+ */
+let guessedPuzzle: { puzzle: number; isToday: boolean } | undefined
+
+/**
+ * Places the saved Guesses on the requested Puzzle, or else on today's. A
+ * device whose clock runs ahead of every time zone gets the day before, which
+ * the server serves
+ */
+const fetchPuzzleView = async (
+  requested: number | null,
+): Promise<{ today: number; puzzle: number; view: PuzzleView }> => {
+  const localToday = localPuzzleNumber(new Date())
+  for (const today of [localToday, localToday - 1]) {
+    const puzzle = requested !== null && requested <= today ? requested : today
+    const guesses = loadSavedPuzzles()[puzzle]?.guesses ?? []
+    const response = await fetch(
+      `${href(`/api/puzzles/:puzzle`, { puzzle: String(puzzle) })}?guesses=${guesses.join(`,`)}`,
+    )
+    if (response.ok) {
+      return { today, puzzle, view: (await response.json()) as PuzzleView }
+    }
+    if (response.status !== 404 || puzzle !== today || today === 1) {
+      throw new Response(null, { status: response.status })
+    }
+  }
+  throw new Response(null, { status: 404 })
+}
+
+/**
+ * The saved puzzle as the server placed it, without any Guess it skipped,
+ * such as one no longer in the Guess pool. A Puzzle solved on its own day
+ * counts toward stats, and one solved from the Archive doesn't
+ */
+const placeSavedPuzzle = (
   view: PuzzleView,
   saved: SavedPuzzle | undefined,
   isToday: boolean,
@@ -63,34 +102,37 @@ const savePlacedGuesses = (
   }
 }
 
-const fetchJson = async <T,>(url: string): Promise<T> => {
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw new Response(null, { status: response.status })
-  }
-  return response.json() as Promise<T>
-}
-
-// The names change only with the game's data, so one fetch serves every
-// Puzzle the player opens
+/**
+ * The names change only with the game's data, so one fetch serves every
+ * Puzzle the player opens. A failed fetch is tried again on the next load
+ */
 let guessNames: Promise<GuessName[]> | undefined
 const loadGuessNames = (): Promise<GuessName[]> => {
-  guessNames ??= fetchJson<GuessName[]>(href(`/api/names`))
+  guessNames ??= fetch(href(`/api/names`)).then(
+    response => {
+      if (!response.ok) {
+        guessNames = undefined
+        throw new Response(null, { status: response.status })
+      }
+      return response.json() as Promise<GuessName[]>
+    },
+    (error: unknown) => {
+      guessNames = undefined
+      throw error
+    },
+  )
   return guessNames
 }
 
-// Saves a Guess in the browser, after which the loader places it
+/** Saves a Guess in the browser, after which the loader places it */
 export const clientAction = async ({ request }: Route.ClientActionArgs) => {
   const form = await request.formData()
-  const puzzle = Number(form.get(`puzzle`))
+  const puzzle = parsePuzzleNumber(form.get(`puzzle`))
   const ott = Number(form.get(`ott`))
-  if (
-    !Number.isSafeInteger(puzzle) ||
-    puzzle < 1 ||
-    !Number.isSafeInteger(ott)
-  ) {
+  if (puzzle === null || !Number.isSafeInteger(ott)) {
     return null
   }
+  guessedPuzzle = { puzzle, isToday: form.get(`isToday`) === `true` }
   const savedPuzzles = loadSavedPuzzles()
   const saved = savedPuzzles[puzzle] ?? { guesses: [], status: `playing` }
   if (saved.status === `playing` && !saved.guesses.includes(ott)) {
@@ -105,10 +147,9 @@ export const HydrateFallback = () => (
 )
 
 const Home = ({ loaderData }: Route.ComponentProps) => {
-  const { today, puzzle, view, savedPuzzles, names } = loaderData
+  const { today, puzzle, isToday, view, savedPuzzles, names } = loaderData
   const fetcher = useFetcher()
   const [scale, setScale] = useState<TimeScale>(`zoomed`)
-  const isToday = puzzle === today
 
   return (
     // The site header is the page's heading, so the page sets only its title
@@ -138,7 +179,7 @@ const Home = ({ loaderData }: Route.ComponentProps) => {
             guessedOtts={new Set(view.misses.map(({ ott }) => ott))}
             onGuess={ott => {
               void fetcher.submit(
-                { puzzle, ott },
+                { puzzle, ott, isToday },
                 { method: `post`, action: `${href(`/`)}?index` },
               )
             }}
@@ -245,7 +286,6 @@ const SolvedCard = ({
   const shareText = writeShareText({
     puzzle: view.puzzle,
     missAges: view.misses.map(({ splitAge }) => splitAge),
-    isSolved: true,
   })
   return (
     <section
@@ -276,8 +316,10 @@ const SolvedCard = ({
   )
 }
 
-// A Wikimedia Commons photo, linking to its page there, which credits its
-// author and license
+/**
+ * A Wikimedia Commons photo, linking to its page there, which credits its
+ * author and license
+ */
 const AnswerPhoto = ({ name, photo }: { name: string; photo: Photo }) => (
   <figure className='flex flex-col gap-1'>
     <img

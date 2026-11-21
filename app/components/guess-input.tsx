@@ -10,19 +10,21 @@ import type { GuessName } from '~/game.ts'
 
 const MAX_SUGGESTIONS = 8
 
-type Suggestion = { id: string; name: string; ott: number }
+type GuessNameOption = { id: string; name: string; ott: number }
 
-// Lowercased, without accents, so "é" matches "e"
+/** Lowercased, without accents, so "é" matches "e" */
 const normalize = (text: string): string =>
   text
     .normalize(`NFD`)
     .replaceAll(/\p{Mn}/gu, ``)
     .toLowerCase()
 
-// A text box that suggests the names of Clades above the box as the player
-// types, so the Chronogram stays in view with a phone's keyboard open. Give it
-// a new key after each Guess. The new key empties the box and closes the
-// suggestions and a phone's keyboard, so the new Guess shows on the Chronogram
+/**
+ * A text box that suggests the names of Clades above the box as the player
+ * types, so the Chronogram stays in view with a phone's keyboard open. Give it
+ * a new key after each Guess. The new key empties the box and closes the
+ * list and a phone's keyboard, so the new Guess shows on the Chronogram
+ */
 export const GuessInput = ({
   names,
   guessedOtts,
@@ -39,7 +41,7 @@ export const GuessInput = ({
   )
 
   // Names that start with the text come first, then names that contain it
-  const suggestions = useMemo((): Suggestion[] => {
+  const matchingNames = useMemo((): GuessNameOption[] => {
     const query = normalize(inputValue.trim())
     if (query === ``) {
       return []
@@ -67,22 +69,22 @@ export const GuessInput = ({
   return (
     <ComboBox
       aria-label='Guess a clade'
-      items={suggestions}
+      items={matchingNames}
       inputValue={inputValue}
       onInputChange={setInputValue}
       menuTrigger='input'
-      // Opens as the player types, before the suggestions for the new text
+      // Opens as the player types, before the matching names for the new text
       // render
       allowsEmptyCollection
-      disabledKeys={suggestions
+      disabledKeys={matchingNames
         .filter(({ ott }) => guessedOtts.has(ott))
         .map(({ id }) => id)}
       // Kept empty, since a chosen name becomes a Guess
       value={null}
       onChange={key => {
-        const suggestion = suggestions.find(({ id }) => id === key)
-        if (suggestion) {
-          onGuess(suggestion.ott)
+        const option = matchingNames.find(({ id }) => id === key)
+        if (option) {
+          onGuess(option.ott)
         }
       }}
       className='w-full'
@@ -96,7 +98,7 @@ export const GuessInput = ({
         offset={6}
         className='w-(--trigger-width) rounded-xl border border-line bg-white shadow-lg'
       >
-        <ListBox<Suggestion>
+        <ListBox<GuessNameOption>
           className='max-h-80 overflow-auto p-1 outline-none'
           renderEmptyState={() => (
             <p className='px-3 py-2 text-sm text-muted'>No matches</p>

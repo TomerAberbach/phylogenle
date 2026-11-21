@@ -1,6 +1,10 @@
-// A player's Guesses on one Puzzle, which the browser keeps. A Puzzle solved
-// on its own day counts toward stats. One solved later, from the Archive,
-// doesn't
+import { parsePuzzleNumber } from './puzzles.ts'
+
+/**
+ * A player's Guesses on one Puzzle, which the browser keeps. A Puzzle solved
+ * on its own day counts toward stats. One solved later, from the Archive,
+ * doesn't
+ */
 export type SavedPuzzle = {
   guesses: number[]
   status: `playing` | `solved` | `solved-late`
@@ -11,8 +15,10 @@ export type SavedPuzzles = Record<number, SavedPuzzle>
 const STORAGE_KEY = `phylogenle:puzzles`
 const STATUSES = new Set([`playing`, `solved`, `solved-late`])
 
-// Reads the browser's saved puzzles, dropping any entry it can't read. A
-// browser that blocks storage starts with none
+/**
+ * Reads the browser's saved puzzles, dropping any entry it can't read. A
+ * browser that blocks storage starts with none
+ */
 export const loadSavedPuzzles = (): SavedPuzzles => {
   let stored: unknown
   try {
@@ -25,8 +31,8 @@ export const loadSavedPuzzles = (): SavedPuzzles => {
   }
   const puzzles: SavedPuzzles = {}
   for (const [key, value] of Object.entries(stored)) {
-    const puzzle = Number(key)
-    if (Number.isSafeInteger(puzzle) && puzzle >= 1 && isSavedPuzzle(value)) {
+    const puzzle = parsePuzzleNumber(key)
+    if (puzzle !== null && isSavedPuzzle(value)) {
       puzzles[puzzle] = value
     }
   }
@@ -57,9 +63,11 @@ export type Stats = {
   averageGuesses: number | null
 }
 
-// Counts the daily Puzzles solved on their own day. A streak is a run of
-// consecutive such Puzzles, and the current one ends at today's Puzzle or,
-// when today's isn't solved yet, yesterday's
+/**
+ * Counts the daily Puzzles solved on their own day. A streak is a run of
+ * consecutive such Puzzles, and the current one ends at today's Puzzle or,
+ * when today's isn't solved yet, yesterday's
+ */
 export const computeStats = (puzzles: SavedPuzzles, today: number): Stats => {
   const solved = new Set(
     Object.entries(puzzles)

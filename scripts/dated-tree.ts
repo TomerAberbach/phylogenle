@@ -1,13 +1,21 @@
-// A tree whose nodes are stored in arrays indexed by node, with every parent
-// before its children. The root's parent is -1
+import { computeDepths, findCommonAncestor } from '../app/tree.ts'
+
+/**
+ * A tree whose nodes are stored in arrays indexed by node, with every parent
+ * before its children. The root's parent is -1
+ */
 export type DatedTree = {
   parents: Int32Array
-  // Millions of years before the present. Every tip is a living taxon, so tips
-  // are 0
+  /**
+   * Millions of years before the present. Every tip is a living taxon, so tips
+   * are 0
+   */
   ages: Float64Array
-  // The Open Tree Taxonomy ID, or 0 for a node the taxonomy doesn't name
+  /** The Open Tree Taxonomy ID, or 0 for a node the taxonomy doesn't name */
   otts: Int32Array
-  // The taxon's name, or an empty string for a node the taxonomy doesn't name
+  /**
+   * The taxon's name, or an empty string for a node the taxonomy doesn't name
+   */
   names: string[]
 }
 
@@ -122,8 +130,10 @@ const findLabelEnd = (newick: string, start: number): number => {
   return end
 }
 
-// Reads a label and returns it, where it ends, and whether it was quoted. In a
-// quoted label, a doubled quote stands for a quote
+/**
+ * Reads a label and returns it, where it ends, and whether it was quoted. In a
+ * quoted label, a doubled quote stands for a quote
+ */
 const readLabel = (
   newick: string,
   start: number,
@@ -181,10 +191,12 @@ const toDatedTree = ({
   return { parents: Int32Array.from(parents), ages, otts, names }
 }
 
-// Reads the name and Open Tree Taxonomy ID from a label such as
-// `Homo_sapiens_ott770315`. Unnamed nodes have labels such as `mrcaott1ott2`,
-// `mrcapoly`, and `mrcaimp`, and read as an empty name and ID 0. Newick writes
-// spaces as underscores in plain labels
+/**
+ * Reads the name and Open Tree Taxonomy ID from a label such as
+ * `Homo_sapiens_ott770315`. Unnamed nodes have labels such as `mrcaott1ott2`,
+ * `mrcapoly`, and `mrcaimp`, and read as an empty name and ID 0. Newick writes
+ * spaces as underscores in plain labels
+ */
 const readNamedLabel = (label: string, isQuoted: boolean): [string, number] => {
   const separator = Math.max(
     label.lastIndexOf(`_ott`),
@@ -202,9 +214,11 @@ const readNamedLabel = (label: string, isQuoted: boolean): [string, number] => {
   return [isQuoted ? name : name.replaceAll(`_`, ` `), ott]
 }
 
-// Keeps the nodes `keep` selects and every node where the lineages of two kept
-// nodes meet, so the most recent common ancestor of any two kept nodes, and its
-// age, stays in the tree. Every other node is collapsed into its parent
+/**
+ * Keeps the nodes `keep` selects and every node where the lineages of two kept
+ * nodes meet, so the most recent common ancestor of any two kept nodes, and its
+ * age, stays in the tree. Every other node is collapsed into its parent
+ */
 export const induceSubtree = (
   tree: DatedTree,
   keep: (node: number) => boolean,
@@ -222,8 +236,8 @@ export const induceSubtree = (
     }
   }
 
-  // The subtree index of each node's nearest kept ancestor, or of the node itself
-  // when it's kept
+  // The subtree index of each node's nearest kept ancestor, or of the node
+  // itself when it's kept
   const nearest = new Int32Array(size).fill(-1)
   const kept: number[] = []
   const parents: number[] = []
@@ -245,4 +259,40 @@ export const induceSubtree = (
     otts: Int32Array.from(kept, node => tree.otts[node]!),
     names: kept.map(node => tree.names[node]!),
   }
+}
+
+/**
+ * For each node of another hierarchy, such as the taxonomy, how many of the
+ * Dated tree's tips it holds and their most recent common ancestor in the
+ * Dated tree, or -1 when it holds none. `parents` holds each node's parent in
+ * the hierarchy, or -1, with every parent before its children. `tips` holds
+ * the Dated tree's tip that each node is, or -1
+ */
+export const findTipAncestors = (
+  tree: DatedTree,
+  parents: Int32Array,
+  tips: Int32Array,
+): { tipCounts: Uint32Array; ancestors: Int32Array } => {
+  const size = parents.length
+  const tipCounts = new Uint32Array(size)
+  const ancestors = new Int32Array(size).fill(-1)
+  for (let node = 0; node < size; node++) {
+    if (tips[node] !== -1) {
+      tipCounts[node] = 1
+      ancestors[node] = tips[node]!
+    }
+  }
+  const depths = computeDepths(tree)
+  for (let node = size - 1; node >= 0; node--) {
+    const parent = parents[node]!
+    if (parent === -1 || !tipCounts[node]) {
+      continue
+    }
+    tipCounts[parent]! += tipCounts[node]!
+    ancestors[parent] =
+      ancestors[parent] === -1
+        ? ancestors[node]!
+        : findCommonAncestor(tree, depths, ancestors[parent]!, ancestors[node]!)
+  }
+  return { tipCounts, ancestors }
 }

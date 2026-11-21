@@ -2,15 +2,17 @@ import { expect, test } from 'vitest'
 import type { Chronogram } from './chronogram.ts'
 import { layOutChronogram } from './geological-zoom.ts'
 
-// Guesses that split from the Answer 1500, 64, and 62 Mya, listed depth first
-// with the Answer's lineage last, as the server sends them
+/**
+ * Guesses that split from the Answer 1500, 64, and 62 Mya, listed depth first
+ * with the Answer's lineage last, as the server sends them
+ */
 const CHRONOGRAM: Chronogram = [
   { kind: `split`, parent: -1, age: 1500 },
-  { kind: `guess`, parent: 0, guess: 0 },
+  { kind: `miss`, parent: 0, miss: 0 },
   { kind: `split`, parent: 0, age: 64 },
-  { kind: `guess`, parent: 2, guess: 1 },
+  { kind: `miss`, parent: 2, miss: 1 },
   { kind: `split`, parent: 2, age: 62 },
-  { kind: `guess`, parent: 4, guess: 2 },
+  { kind: `miss`, parent: 4, miss: 2 },
   { kind: `answer`, parent: 4 },
 ]
 
@@ -62,7 +64,7 @@ test(`a split sits midway between its first and last child`, () => {
 test(`eras older than the oldest split are left off the axis`, () => {
   const chronogram: Chronogram = [
     { kind: `split`, parent: -1, age: 62 },
-    { kind: `guess`, parent: 0, guess: 0 },
+    { kind: `miss`, parent: 0, miss: 0 },
     { kind: `answer`, parent: 0 },
   ]
 

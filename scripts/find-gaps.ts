@@ -4,10 +4,16 @@
 // and review take up. Lists the groups it couldn't place in data/work/gaps.txt.
 // Keeps Claude's groups in data/work/well-known-groups.json, so a rerun matches
 // the same groups. Delete it to ask again
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { readGameData } from '../app/game-data-file.server.ts'
 import { askClaude, runConcurrently, withRetries } from './claude.ts'
-import { readSuggestedNames, writeSuggestedNames } from './data-files.ts'
+import {
+  readJson,
+  readSuggestedNames,
+  writeJson,
+  writeSuggestedNames,
+} from './data-files.ts'
+import type { DatedTree } from './dated-tree.ts'
 import { findMissingGroups, suggestNames } from './gaps.ts'
 import type { SuggestedName, WellKnownGroup } from './gaps.ts'
 import { loadDatedTree } from './load-tree.ts'
@@ -52,6 +58,94 @@ const GROUPS_SCHEMA = {
   additionalProperties: false,
 }
 
+const main = async (): Promise<void> => {
+  const groups = await loadWellKnownGroups()
+  const game = readGameData(GAME_DATA_PATH)
+  const missing = findMissingGroups(groups, [
+    ...game.tree.names,
+    ...game.aliases.flatMap(([, aliases]) => aliases),
+  ])
+  const { tree } = await loadDatedTree()
+  const previous = readSuggestedNames()
+  const { suggestedNames, unmatched } = suggestNames(
+    tree,
+    dropRepeatedNames(missing, previous),
+    Math.max(0, ...previous.map(({ ott }) => ott)),
+    await readTreeSynonyms(tree),
+  )
+  writeSuggestions(previous, suggestedNames)
+  writeGaps(unmatched)
+  console.log(
+    `${missing.length} of ${groups.length} groups are missing. Suggested ${suggestedNames.length} names, and couldn't place ${unmatched.length}, listed in ${GAPS_PATH}`,
+  )
+}
+
+/** Asks Claude for the groups the first time, and reads the saved ones after */
+const loadWellKnownGroups = async (): Promise<WellKnownGroup[]> => {
+  if (!existsSync(WELL_KNOWN_GROUPS_PATH)) {
+    writeJson(WELL_KNOWN_GROUPS_PATH, await askForAllGroups())
+  }
+  return readJson<WellKnownGroup[]>(WELL_KNOWN_GROUPS_PATH)
+}
+
+/**
+ * Drops the groups whose name an earlier group or a previous Suggested name
+ * has, since categories can list a group twice
+ */
+const dropRepeatedNames = (
+  groups: WellKnownGroup[],
+  previous: SuggestedName[],
+): WellKnownGroup[] => {
+  const seen = new Set(previous.map(({ name }) => name.toLowerCase()))
+  return groups.filter(({ name }) => {
+    const key = name.toLowerCase()
+    if (seen.has(key)) {
+      return false
+    }
+    seen.add(key)
+    return true
+  })
+}
+
+/** The taxonomy's synonyms of the tree's taxa, by OTT */
+const readTreeSynonyms = async (
+  tree: DatedTree,
+): Promise<Map<number, string[]>> => {
+  const treeOtts = new Set(tree.otts)
+  const synonyms = new Map<number, string[]>()
+  await forEachSynonym(SYNONYMS_PATH, ({ name, ott }) => {
+    if (treeOtts.has(ott)) {
+      const names = synonyms.get(ott) ?? []
+      names.push(name)
+      synonyms.set(ott, names)
+    }
+  })
+  return synonyms
+}
+
+const writeSuggestions = (
+  previous: SuggestedName[],
+  suggestedNames: SuggestedName[],
+): void => {
+  writeSuggestedNames(
+    [...previous, ...suggestedNames].sort(
+      (first, second) => first.ott - second.ott,
+    ),
+  )
+}
+
+const writeGaps = (unmatched: WellKnownGroup[]): void => {
+  writeFileSync(
+    GAPS_PATH,
+    unmatched
+      .map(
+        ({ name, scientificNames }) =>
+          `${name}\t${scientificNames.join(`, `)}\n`,
+      )
+      .join(``),
+  )
+}
+
 const askForGroups = async (category: string): Promise<WellKnownGroup[]> => {
   const reply = (await askClaude(
     `Players of a daily guessing game about the tree of life type the English names of groups of living things and of familiar organisms. List about 120 of ${category} that a typical adult would think to type, at every level from large groups to familiar species and domesticated forms. Only list groups that are clades: every descendant of one ancestor, such as "owls" or "flowering plants", not "fish", "lizards", or "monkeys".
@@ -74,64 +168,4 @@ const askForAllGroups = async (): Promise<WellKnownGroup[]> => {
   return groups
 }
 
-if (!existsSync(WELL_KNOWN_GROUPS_PATH)) {
-  writeFileSync(
-    WELL_KNOWN_GROUPS_PATH,
-    JSON.stringify(await askForAllGroups(), null, 1),
-  )
-}
-const groups = JSON.parse(
-  readFileSync(WELL_KNOWN_GROUPS_PATH, `utf8`),
-) as WellKnownGroup[]
-
-const game = readGameData(GAME_DATA_PATH)
-const missing = findMissingGroups(groups, [
-  ...game.tree.names,
-  ...game.aliases.flatMap(([, aliases]) => aliases),
-])
-// Categories can list a group twice
-const distinctByName = (names: SuggestedName[]): SuggestedName[] => {
-  const seen = new Set<string>()
-  return names.filter(({ name }) => {
-    const key = name.toLowerCase()
-    if (seen.has(key)) {
-      return false
-    }
-    seen.add(key)
-    return true
-  })
-}
-
-const { tree } = await loadDatedTree()
-const treeOtts = new Set(tree.otts)
-const synonyms = new Map<number, string[]>()
-await forEachSynonym(SYNONYMS_PATH, ({ name, ott }) => {
-  if (treeOtts.has(ott)) {
-    synonyms.set(ott, [...(synonyms.get(ott) ?? []), name])
-  }
-})
-
-const previous = readSuggestedNames()
-const suggestedNames = new Set(previous.map(({ name }) => name.toLowerCase()))
-const { suggestions, unmatched } = suggestNames(
-  tree,
-  missing.filter(({ name }) => !suggestedNames.has(name.toLowerCase())),
-  Math.max(0, ...previous.map(({ ott }) => ott)),
-  synonyms,
-)
-writeSuggestedNames(
-  [...previous, ...distinctByName(suggestions)].sort(
-    (first, second) => first.ott - second.ott,
-  ),
-)
-writeFileSync(
-  GAPS_PATH,
-  unmatched
-    .map(
-      ({ name, scientificNames }) => `${name}\t${scientificNames.join(`, `)}\n`,
-    )
-    .join(``),
-)
-console.log(
-  `${missing.length} of ${groups.length} groups are missing. Suggested ${suggestions.length} names, and couldn't place ${unmatched.length}, listed in ${GAPS_PATH}`,
-)
+await main()

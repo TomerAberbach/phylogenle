@@ -1,35 +1,80 @@
 import { expect, test } from 'vitest'
-import { parseSparqlTsv } from './sparql.ts'
+import { parseSparqlJson } from './sparql.ts'
+
+const results = (
+  vars: string[],
+  bindings: Record<string, { type: string; value: string }>[],
+): string => JSON.stringify({ head: { vars }, results: { bindings } }, null, 2)
 
 test(`entity, article, and image IRIs read as their decoded names`, () => {
-  const tsv = [
-    `?item\t?article\t?image`,
-    `<http://www.wikidata.org/entity/Q140>\t<https://en.wikipedia.org/wiki/Lion>\t<http://commons.wikimedia.org/wiki/Special:FilePath/Lion%20waiting.jpg>`,
-  ].join(`\n`)
+  const json = results(
+    [`item`, `article`, `image`],
+    [
+      {
+        item: { type: `uri`, value: `http://www.wikidata.org/entity/Q140` },
+        article: { type: `uri`, value: `https://en.wikipedia.org/wiki/Lion` },
+        image: {
+          type: `uri`,
+          value: `http://commons.wikimedia.org/wiki/Special:FilePath/Lion%20waiting.jpg`,
+        },
+      },
+    ],
+  )
 
-  expect(parseSparqlTsv(tsv)).toStrictEqual([
+  expect(parseSparqlJson(json)).toStrictEqual([
     [`Q140`, `Lion`, `Lion waiting.jpg`],
   ])
 })
 
+test(`literals read as their text, in the order of the query's variables`, () => {
+  const json = results(
+    [`ott`, `name`],
+    [
+      {
+        name: { type: `literal`, value: `Say "meow"` },
+        ott: { type: `literal`, value: `563151` },
+      },
+    ],
+  )
+
+  expect(parseSparqlJson(json)).toStrictEqual([[`563151`, `Say "meow"`]])
+})
+
+test(`an unbound variable reads as empty`, () => {
+  const json = results(
+    [`name`, `image`],
+    [{ name: { type: `literal`, value: `Lion` } }],
+  )
+
+  expect(parseSparqlJson(json)).toStrictEqual([[`Lion`, ``]])
+})
+
 test.each([
-  { term: `"Lion"@en`, value: `Lion` },
-  { term: `"563151"`, value: `563151` },
-  { term: String.raw`"Say \"meow\""@en`, value: `Say "meow"` },
-])(`the literal $term reads as "$value"`, ({ term, value }) => {
-  const tsv = `?name\n${term}\n`
+  { cut: `within a row`, at: (json: string) => json.indexOf(`Q14`) },
+  {
+    cut: `at the end of a line`,
+    at: (json: string) => json.indexOf(`\n`, json.indexOf(`Lion`)) + 1,
+  },
+])(`a response cut short $cut reads as undefined`, ({ at }) => {
+  const json = results(
+    [`item`, `name`],
+    [
+      {
+        item: { type: `uri`, value: `http://www.wikidata.org/entity/Q140` },
+        name: { type: `literal`, value: `Lion` },
+      },
+      {
+        item: { type: `uri`, value: `http://www.wikidata.org/entity/Q146` },
+        name: { type: `literal`, value: `Cat` },
+      },
+    ],
+  )
 
-  expect(parseSparqlTsv(tsv)).toStrictEqual([[value]])
+  expect(parseSparqlJson(json.slice(0, at(json)))).toBeUndefined()
 })
 
-test(`an unbound column reads as empty`, () => {
-  const tsv = `?name\t?image\n"Lion"@en\t\n`
+test(`a response that ends in the service's timeout error reads as undefined`, () => {
+  const json = `{\n  "head" : {\n    "vars" : [ "item" ]\n  },\n  "results" : {\n    "bindings" : [ {\nSPARQL-QUERY: queryStr=SELECT ?item\njava.util.concurrent.TimeoutException\n\tat java.util.concurrent.FutureTask.get(FutureTask.java:205)\n`
 
-  expect(parseSparqlTsv(tsv)).toStrictEqual([[`Lion`, ``]])
-})
-
-test(`a response cut short within a row reads as undefined`, () => {
-  const tsv = `?item\t?name\n<http://www.wikidata.org/entity/Q140>\t"Lion"@en\n<http://www.wikidata.org/entity/Q14`
-
-  expect(parseSparqlTsv(tsv)).toBeUndefined()
+  expect(parseSparqlJson(json)).toBeUndefined()
 })

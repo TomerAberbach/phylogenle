@@ -3,6 +3,7 @@
 // Batches hold related Clades together, so the audit can compare their names.
 // Saves after every batch, so a rerun audits only what's left
 import { auditVerdicts } from './audit.ts'
+import { chunk } from './chunk.ts'
 import { askClaude, runConcurrently, withRetries } from './claude.ts'
 import { readCandidates, readVerdicts, writeVerdicts } from './data-files.ts'
 import type { AcceptedVerdict } from './verdicts.ts'
@@ -14,7 +15,7 @@ const candidates = new Map(
   readCandidates().map(candidate => [candidate.ott, candidate]),
 )
 const verdicts = readVerdicts()
-// Ordered by lineage from the root, so relatives share a batch
+/** Ordered by lineage from the root, so relatives share a batch */
 const lineageOf = ({ ott }: AcceptedVerdict) =>
   (candidates.get(ott)?.lineage ?? []).toReversed().join(` `)
 const pending = verdicts
@@ -24,10 +25,7 @@ const pending = verdicts
   )
   .toArray()
   .sort((first, second) => lineageOf(first).localeCompare(lineageOf(second)))
-const batches: AcceptedVerdict[][] = []
-for (let start = 0; start < pending.length; start += BATCH_SIZE) {
-  batches.push(pending.slice(start, start + BATCH_SIZE))
-}
+const batches = chunk(pending, BATCH_SIZE)
 console.log(`Auditing ${pending.length} verdicts in ${batches.length} batches`)
 
 let finished = 0

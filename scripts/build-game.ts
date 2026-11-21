@@ -4,23 +4,30 @@ import { randomInt } from 'node:crypto'
 import { existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { readGameData, writeGameData } from '../app/game-data-file.server.ts'
+import { newestPuzzleNumber } from '../app/puzzles.ts'
 import { readCandidates, readVerdicts } from './data-files.ts'
 import { buildGameData } from './game-data.ts'
 import { loadDatedTree } from './load-tree.ts'
 import { GAME_DATA_PATH } from './paths.ts'
 
+/**
+ * Days within which to deploy the data. Until then the deployed data serves
+ * Puzzles, so their Answers stay as they were
+ */
+const DEPLOY_MARGIN = 30
+
 const data = buildGameData({
   tree: (await loadDatedTree()).tree,
   candidates: readCandidates(),
   verdicts: readVerdicts().values().toArray(),
-  // Puzzles already played keep their Answers
   previous: existsSync(GAME_DATA_PATH)
     ? readGameData(GAME_DATA_PATH)
     : undefined,
-  seed: randomInt(2 ** 32),
+  keepThrough: newestPuzzleNumber(new Date()) + DEPLOY_MARGIN,
+  randomInt,
 })
 mkdirSync(dirname(GAME_DATA_PATH), { recursive: true })
 writeGameData(GAME_DATA_PATH, data)
 console.log(
-  `Saved ${data.tree.otts.filter(Boolean).length} clades in a tree of ${data.tree.parents.length} nodes, with ${data.answers.length} answers`,
+  `Saved ${data.tree.otts.filter(Boolean).length} clades in a tree of ${data.tree.parents.length} nodes, with ${data.answers.length} Answers scheduled through Puzzle ${data.schedule.length}`,
 )

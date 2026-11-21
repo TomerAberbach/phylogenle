@@ -1,31 +1,35 @@
 import type { GameData, Photo } from '../app/game.ts'
-import { shuffle } from '../app/shuffle.ts'
-import { indexNodesByOtt } from '../app/tree.ts'
+import { computeDepths, indexNodesByOtt, isAncestor } from '../app/tree.ts'
+import type { GameTree } from '../app/tree.ts'
 import type { Candidate } from './candidates.ts'
 import { induceSubtree } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 import type { AcceptedVerdict, Verdict } from './verdicts.ts'
 
-// Builds the game's data from the accepted Verdicts: the Dated tree pruned to
-// the Guess pool and the splits between its Clades, every name players may
-// type, and the Answer schedule. The schedule keeps the previous one's order,
-// so Puzzles already played keep their Answers, and appends new Answers in
-// the order `seed` shuffles them to. An Answer that left the pool leaves the
-// schedule, which moves every later Puzzle's Answer. Later passes through the
-// pool keep the previous data's seed, or else take `seed`
+/**
+ * Builds the game's data from the accepted Verdicts: the Dated tree pruned to
+ * the Guess pool and the splits between its Clades, every name players may
+ * type, and the Answer schedule
+ */
 export const buildGameData = ({
   tree,
   candidates,
   verdicts,
   previous,
-  seed,
+  keepThrough,
+  randomInt,
 }: {
   tree: DatedTree
   candidates: Candidate[]
   verdicts: Verdict[]
-  previous?: Pick<GameData, `answers` | `passSeed`>
-  // Random, so no one can work out the schedule from the pool
-  seed: number
+  previous?: Pick<GameData, `schedule`>
+  /** The last Puzzle whose Answer the previous schedule keeps */
+  keepThrough: number
+  /**
+   * Cryptographically random, so no one can work out the schedule from the
+   * pool
+   */
+  randomInt: (max: number) => number
 }): GameData => {
   const accepted = dropNestedNamesakes(
     tree,
@@ -37,53 +41,127 @@ export const buildGameData = ({
     [...subtree.otts].filter(ott => accepted.has(ott)),
     accepted,
   )
-
-  const isPooled = (ott: number) => displayNames.has(ott)
-  const otts = [...subtree.otts].map(ott => (isPooled(ott) ? ott : 0))
-
+  const gameTree = toGameTree(subtree, displayNames)
+  const schedule = scheduleAnswers({
+    pool: gameTree.otts.filter(ott => ott && accepted.get(ott)!.answer),
+    kept: keepPlayedAnswers(previous?.schedule ?? [], keepThrough),
+    isGuessable: ott => displayNames.has(ott),
+    randomInt,
+  })
   return {
-    tree: {
-      parents: [...subtree.parents],
-      ages: [...subtree.ages].map(age => Math.round(age * 100) / 100),
-      otts,
-      names: otts.map(ott => (ott ? displayNames.get(ott)! : ``)),
-    },
-    aliases: listUniqueAliases(otts.filter(Boolean), accepted),
+    tree: gameTree,
+    aliases: listUniqueAliases(gameTree.otts.filter(Boolean), accepted),
     answers: choosePhotos(
       tree,
-      scheduleAnswers(
-        otts.filter(ott => ott && accepted.get(ott)!.answer),
-        previous?.answers.map(({ ott }) => ott) ?? [],
-        seed,
-      ),
+      [...new Set(schedule)].toSorted((first, second) => first - second),
       displayNames,
       candidates,
     ),
-    passSeed: previous?.passSeed ?? seed,
+    schedule,
   }
 }
 
-// Keeps one of each set of Clades that share a display name where one contains
-// another, such as Celery for both the species and its genus: the best known.
-// Namesakes apart in the tree, such as two unrelated robins, stay
+/** Keeps only the Clades of the Guess pool, with ages rounded to 0.01 Mya */
+const toGameTree = (
+  subtree: DatedTree,
+  displayNames: ReadonlyMap<number, string>,
+): GameTree => {
+  const otts = [...subtree.otts].map(ott => (displayNames.has(ott) ? ott : 0))
+  return {
+    parents: [...subtree.parents],
+    ages: [...subtree.ages].map(age => Math.round(age * 100) / 100),
+    otts,
+    names: otts.map(ott => (ott ? displayNames.get(ott)! : ``)),
+  }
+}
+
+/**
+ * The Answers of Puzzles 1 to `keepThrough`, wrapping around the previous
+ * schedule as the game does
+ */
+const keepPlayedAnswers = (previous: number[], keepThrough: number) =>
+  previous.length === 0
+    ? []
+    : Array.from(
+        { length: keepThrough },
+        (_, index) => previous[index % previous.length]!,
+      )
+
+/** Puzzles to schedule after the kept ones, about ten years */
+const PUZZLES_AHEAD = 3650
+
+/**
+ * Keeps the Answers of Puzzles that may have been played, then schedules the
+ * pool for years ahead. The first pass puts Answers never scheduled first,
+ * then those scheduled longest ago. Each later pass is in its own random order
+ */
+const scheduleAnswers = ({
+  pool,
+  kept,
+  isGuessable,
+  randomInt,
+}: {
+  pool: number[]
+  kept: number[]
+  isGuessable: (ott: number) => boolean
+  randomInt: (max: number) => number
+}): number[] => {
+  const lost = new Set(kept.filter(ott => !isGuessable(ott)))
+  if (lost.size > 0) {
+    throw new Error(
+      `Puzzles that may have been played have Answers that left the Guess pool, with OTTs ${[...lost].join(`, `)}. Accept them again`,
+    )
+  }
+  const sorted = pool.toSorted((first, second) => first - second)
+  const lastScheduled = new Map(kept.map((ott, index) => [ott, index]))
+  const schedule = [
+    ...kept,
+    ...shuffle(sorted, randomInt).toSorted(
+      (first, second) =>
+        (lastScheduled.get(first) ?? -1) - (lastScheduled.get(second) ?? -1),
+    ),
+  ]
+  while (pool.length > 0 && schedule.length < kept.length + PUZZLES_AHEAD) {
+    schedule.push(...shuffle(sorted, randomInt))
+  }
+  return schedule
+}
+
+/** A Fisher–Yates shuffle */
+const shuffle = <T>(
+  values: readonly T[],
+  randomInt: (max: number) => number,
+): T[] => {
+  const shuffled = [...values]
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const other = randomInt(index + 1)
+    const value = shuffled[index]!
+    shuffled[index] = shuffled[other]!
+    shuffled[other] = value
+  }
+  return shuffled
+}
+
+/**
+ * Keeps one of each set of Clades that share a display name where one contains
+ * another, such as Celery for both the species and its genus: the best known.
+ * Namesakes apart in the tree, such as two unrelated robins, stay
+ */
 const dropNestedNamesakes = (
   tree: DatedTree,
   verdicts: AcceptedVerdict[],
   sitelinks: ReadonlyMap<number, number>,
 ): Map<number, AcceptedVerdict> => {
   const nodesByOtt = indexNodesByOtt(tree.otts)
+  const depths = computeDepths(tree)
   const contains = (ancestorOtt: number, ott: number): boolean => {
     const ancestor = nodesByOtt.get(ancestorOtt)
-    for (
-      let node = nodesByOtt.get(ott) ?? -1;
-      node !== -1;
-      node = tree.parents[node]!
-    ) {
-      if (node === ancestor) {
-        return true
-      }
-    }
-    return false
+    const node = nodesByOtt.get(ott)
+    return (
+      ancestor !== undefined &&
+      node !== undefined &&
+      isAncestor(tree, depths, ancestor, node)
+    )
   }
   const dropped = new Set<number>()
   for (const namesakes of Map.groupBy(verdicts, ({ displayName }) =>
@@ -114,8 +192,10 @@ const dropNestedNamesakes = (
   )
 }
 
-// Gives each Answer its own photo, or else the photo of its best-known member
-// by sitelinks, from the Guess pool when one there has a photo
+/**
+ * Gives each Answer its own photo, or else the photo of its best-known member
+ * by sitelinks, from the Guess pool when one there has a photo
+ */
 const choosePhotos = (
   tree: DatedTree,
   answerOtts: number[],
@@ -145,8 +225,12 @@ const choosePhotos = (
         second.sitelinks - first.sitelinks,
     )
   for (const { ott, image, names, taxonName } of members) {
+    const memberNode = nodesByOtt.get(ott)
+    if (memberNode === undefined) {
+      continue
+    }
     for (
-      let node = tree.parents[nodesByOtt.get(ott)!]!;
+      let node = tree.parents[memberNode]!;
       node !== -1 && lacking.size > 0;
       node = tree.parents[node]!
     ) {
@@ -163,25 +247,10 @@ const choosePhotos = (
   return answerOtts.map(ott => ({ ott, photo: photos.get(ott) ?? null }))
 }
 
-const scheduleAnswers = (
-  answerOtts: number[],
-  previousSchedule: number[],
-  seed: number,
-): number[] => {
-  const pool = new Set(answerOtts)
-  const kept = previousSchedule.filter(ott => pool.has(ott))
-  const added = pool.difference(new Set(kept))
-  return [
-    ...kept,
-    ...shuffle(
-      [...added].toSorted((first, second) => first - second),
-      seed,
-    ),
-  ]
-}
-
-// Gives each Clade its display name, adding the scientific name to names that
-// more than one Clade has, such as `Robin (Erithacus rubecula)`
+/**
+ * Gives each Clade its display name, adding the scientific name to names that
+ * more than one Clade has, such as `Robin (Erithacus rubecula)`
+ */
 const disambiguate = (
   otts: number[],
   verdicts: ReadonlyMap<number, AcceptedVerdict>,
@@ -204,8 +273,10 @@ const disambiguate = (
   )
 }
 
-// Keeps the aliases that mean one Clade, and drops any that repeats a display
-// name before disambiguation, so typing a name never means two things
+/**
+ * Keeps the aliases that mean one Clade, and drops any that repeats a display
+ * name before disambiguation, so typing a name never means two things
+ */
 const listUniqueAliases = (
   otts: number[],
   verdicts: ReadonlyMap<number, AcceptedVerdict>,

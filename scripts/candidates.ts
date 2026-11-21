@@ -1,36 +1,48 @@
 import { countTips, indexNodesByOtt } from '../app/tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 
-// A node of the dated tree, with its English names from Wikidata and
-// Wikipedia, waiting for a Verdict
+/**
+ * A node of the Dated tree, with its English names from Wikidata and
+ * Wikipedia, waiting for a Verdict
+ */
 export type Candidate = {
   ott: number
-  // The Wikidata item, such as `Q140`, or an empty string for a node with only
-  // a suggested name
+  /**
+   * The Wikidata item, such as `Q140`, or an empty string for a node with only
+   * a Suggested name
+   */
   item: string
-  // English common names, from Wikidata's common names, its label, and the
-  // English Wikipedia article's title, without the scientific name
+  /**
+   * English common names, from Wikidata's common names, its label, and the
+   * English Wikipedia article's title, without the scientific name
+   */
   names: string[]
   taxonName: string
   rank: string
-  // The English Wikipedia article's title, with underscores
+  /** The English Wikipedia article's title, with underscores */
   article: string
-  // The Wikimedia Commons file name of an image
+  /** The Wikimedia Commons file name of an image */
   image: string
-  // How many Wikimedia sites have a page on it, a measure of how well known
-  // it is
+  /**
+   * How many Wikimedia sites have a page on it, a measure of how well known
+   * it is
+   */
   sitelinks: number
   age: number
   species: number
-  // The scientific names of the nearest named ancestors, nearest first
+  /** The scientific names of the nearest named ancestors, nearest first */
   lineage: string[]
-  // The scientific names of other Candidates that share one of its names
+  /** The scientific names of other Candidates that share one of its names */
   sharedNames: string[]
-  // The best-known Candidates inside it, by a common name or else the
-  // scientific name, which show what it holds
+  /**
+   * The best-known Candidates inside it, by a common name or else the
+   * scientific name, which show what it holds
+   */
   examples: string[]
-  // How many Intruders its node holds, for a Broken taxon or one whose label
-  // the dated tree lost
+  /**
+   * How many Intruders its node holds, for a Broken taxon or one whose label
+   * the Dated tree lost
+   */
   intruders: number
 }
 
@@ -56,13 +68,15 @@ export const buildCandidates = ({
 }: {
   tree: DatedTree
   intruders: ReadonlyMap<number, number>
-  // Each row is an item and one of its English common names
+  /** Each row is an item and one of its English common names */
   commonNames: { item: string; name: string }[]
   taxa: WikidataTaxon[]
-  // By Wikidata item
+  /** By Wikidata item */
   sitelinks: ReadonlyMap<string, number>
-  // Names Claude suggested for nodes, which come after Wikidata's. A node with
-  // one and no Wikidata item is a Candidate without an item
+  /**
+   * Names Claude suggested for nodes, which come after Wikidata's. A node with
+   * one and no Wikidata item is a Candidate without an item
+   */
   suggestedNames?: { ott: number; name: string }[]
 }): Candidate[] => {
   const nodesByOtt = indexNodesByOtt(tree.otts)
@@ -130,8 +144,10 @@ export const buildCandidates = ({
 
 const EXAMPLE_COUNT = 5
 
-// Lists, on each Candidate, the best-known Candidates inside it. Expects the
-// Candidates best known first
+/**
+ * Lists, on each Candidate, the best-known Candidates inside it. Expects the
+ * Candidates best known first
+ */
 const listExamples = (
   tree: DatedTree,
   nodesByOtt: ReadonlyMap<number, number>,
@@ -145,9 +161,13 @@ const listExamples = (
     }
   }
   for (const candidate of candidates) {
+    const candidateNode = nodesByOtt.get(candidate.ott)
+    if (candidateNode === undefined) {
+      continue
+    }
     const example = candidate.names[0] ?? candidate.taxonName
     for (
-      let node = tree.parents[nodesByOtt.get(candidate.ott)!]!;
+      let node = tree.parents[candidateNode]!;
       node !== -1;
       node = tree.parents[node]!
     ) {
@@ -159,10 +179,12 @@ const listExamples = (
   }
 }
 
-// Wikidata can list a property more than once, so a taxon can span rows, and
-// several items can share an OTT, such as a taxon and the item for its common
-// name. Each OTT takes its best-known item's properties, filling in the rest
-// from its other items, and lists its items best known first
+/**
+ * Wikidata can list a property more than once, so a taxon can span rows, and
+ * several items can share an OTT, such as a taxon and the item for its common
+ * name. Each OTT takes its best-known item's properties, filling in the rest
+ * from its other items, and lists its items best known first
+ */
 const mergeTaxaByOtt = (
   taxa: WikidataTaxon[],
   sitelinks: ReadonlyMap<string, number>,
@@ -213,7 +235,9 @@ const fillTaxon = (taxon: WikidataTaxon, other: WikidataTaxon): void => {
   taxon.image ||= other.image
 }
 
-// Lists, on each Candidate, the other Candidates that share one of its names
+/**
+ * Lists, on each Candidate, the other Candidates that share one of its names
+ */
 const findSharedNames = (candidates: Candidate[]): void => {
   const ottsByName = new Map<string, Set<number>>()
   for (const { ott, names } of candidates) {
@@ -238,16 +262,20 @@ const findSharedNames = (candidates: Candidate[]): void => {
   }
 }
 
-// Reads the taxon's name from an article title, such as `Robin` from
-// `Robin_(bird)`
+/**
+ * Reads the taxon's name from an article title, such as `Robin` from
+ * `Robin_(bird)`
+ */
 const readArticleName = (article: string): string =>
   article
     .replaceAll(`_`, ` `)
     .replace(/ \([^)]*\)$/u, ``)
     .trim()
 
-// Drops blanks, the scientific name, and repeats that differ only in case,
-// keeping the first spelling
+/**
+ * Drops blanks, the scientific name, and repeats that differ only in case,
+ * keeping the first spelling
+ */
 const distinctNames = (names: string[], taxonName: string): string[] => {
   const seen = new Set([taxonName.toLowerCase(), ``])
   const distinct: string[] = []

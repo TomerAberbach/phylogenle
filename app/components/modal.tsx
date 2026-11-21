@@ -7,8 +7,10 @@ import {
   ModalOverlay,
 } from 'react-aria-components'
 
-// A dialog over a dimmed page, closed by its button, Escape, or a click
-// outside
+/**
+ * A dialog over a dimmed page, closed by its button, Escape, or a click
+ * outside
+ */
 export const ModalDialog = ({
   title,
   children,

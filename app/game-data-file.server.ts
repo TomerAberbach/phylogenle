@@ -5,9 +5,11 @@ import type { GameData } from './game.ts'
 const IV_LENGTH = 12
 const TAG_LENGTH = 16
 
-// Encrypts with AES-256-GCM, so a changed file fails to decrypt. The result is
-// the IV, the authentication tag, and the ciphertext, in that order. The key
-// is 32 bytes in base64
+/**
+ * Encrypts with AES-256-GCM, so a changed file fails to decrypt. The result is
+ * the IV, the authentication tag, and the ciphertext, in that order. The key
+ * is 32 bytes in base64
+ */
 export const encrypt = (plaintext: string, key: string): Buffer => {
   const iv = randomBytes(IV_LENGTH)
   const cipher = createCipheriv(`aes-256-gcm`, readKey(key), iv)
@@ -39,8 +41,10 @@ const readKey = (key: string): Buffer => {
   return bytes
 }
 
-// A file whose name ends in `.enc` is encrypted with the GAME_DATA_KEY
-// environment variable. Any other is plain JSON, such as a test fixture
+/**
+ * A file whose name ends in `.enc` is encrypted with the GAME_DATA_KEY
+ * environment variable. Any other is plain JSON, such as a test fixture
+ */
 const isEncrypted = (path: string) => path.endsWith(`.enc`)
 
 const requireKey = (): string => {

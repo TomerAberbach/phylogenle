@@ -44,13 +44,13 @@ const SOURCES = [
   },
 ]
 
-await mkdir(RAW_DIRECTORY, { recursive: true })
-for (const { path, url } of SOURCES) {
-  if (existsSync(path)) {
-    console.log(`${path} exists`)
-    continue
-  }
-  console.log(`Downloading ${url}`)
+const runFile = promisify(execFile)
+
+/**
+ * Writes to a partial file first, so an interrupted download isn't skipped
+ * next time
+ */
+const downloadFile = async (url: string, path: string): Promise<void> => {
   // Zenodo refuses fetch's default user agent
   const response = await fetch(url, {
     headers: { 'user-agent': `phylogenle-data-pipeline` },
@@ -59,8 +59,6 @@ for (const { path, url } of SOURCES) {
     await response.body?.cancel()
     throw new Error(`${url} responded with ${response.status}`)
   }
-  // Written to a partial file first, so an interrupted download isn't skipped
-  // next time
   const partialPath = `${path}.partial`
   try {
     await pipeline(
@@ -73,19 +71,34 @@ for (const { path, url } of SOURCES) {
     throw error
   }
   await rename(partialPath, path)
+}
+
+/** Extracts the file of the same name from the taxonomy archive */
+const extractFromTaxonomy = async (path: string): Promise<void> => {
+  await runFile(`tar`, [
+    `-xzf`,
+    TAXONOMY_ARCHIVE_PATH,
+    `-C`,
+    RAW_DIRECTORY,
+    `--strip-components=1`,
+    `ott3.7.3/${basename(path)}`,
+  ])
+}
+
+await mkdir(RAW_DIRECTORY, { recursive: true })
+for (const { path, url } of SOURCES) {
+  if (existsSync(path)) {
+    console.log(`${path} exists`)
+    continue
+  }
+  console.log(`Downloading ${url}`)
+  await downloadFile(url, path)
   console.log(`Saved ${path}`)
 }
 
 for (const path of [TAXONOMY_PATH, SYNONYMS_PATH]) {
   if (!existsSync(path)) {
     console.log(`Extracting ${path}`)
-    await promisify(execFile)(`tar`, [
-      `-xzf`,
-      TAXONOMY_ARCHIVE_PATH,
-      `-C`,
-      RAW_DIRECTORY,
-      `--strip-components=1`,
-      `ott3.7.3/${basename(path)}`,
-    ])
+    await extractFromTaxonomy(path)
   }
 }

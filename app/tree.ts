@@ -1,16 +1,20 @@
-// A tree whose nodes are indexed with every parent before its children. The
-// root's parent is -1
+/**
+ * A tree whose nodes are indexed with every parent before its children. The
+ * root's parent is -1
+ */
 type Tree = { parents: ArrayLike<number> }
 
-// The Dated tree pruned to the Guess pool and every split between two of its
-// Clades
+/**
+ * The Dated tree pruned to the Guess pool and every split between two of its
+ * Clades
+ */
 export type GameTree = {
   parents: number[]
-  // Mya, rounded to 0.01
+  /** Mya, rounded to 0.01 */
   ages: number[]
-  // The Open Tree Taxonomy ID, or 0 for a split no Clade in the pool names
+  /** The Open Tree Taxonomy ID, or 0 for a split no Clade in the pool names */
   otts: number[]
-  // The Clade's display name, or an empty string for an unnamed split
+  /** The Clade's Display name, or an empty string for an unnamed split */
   names: string[]
 }
 
@@ -22,8 +26,10 @@ export const computeDepths = (tree: Tree): Int32Array => {
   return depths
 }
 
-// The most recent common ancestor of two nodes, which is one of them when it
-// contains the other
+/**
+ * The most recent common ancestor of two nodes, which is one of them when it
+ * contains the other
+ */
 export const findCommonAncestor = (
   tree: Tree,
   depths: Int32Array,
@@ -42,8 +48,15 @@ export const findCommonAncestor = (
   return deep
 }
 
-// Marks each node that has children
-export const findParents = (tree: Tree): Uint8Array => {
+/** Whether `ancestor` is `node` or contains it */
+export const isAncestor = (
+  tree: Tree,
+  depths: Int32Array,
+  ancestor: number,
+  node: number,
+): boolean => findCommonAncestor(tree, depths, ancestor, node) === ancestor
+
+export const markParents = (tree: Tree): Uint8Array => {
   const hasChildren = new Uint8Array(tree.parents.length)
   for (let node = 1; node < tree.parents.length; node++) {
     hasChildren[tree.parents[node]!] = 1
@@ -51,7 +64,7 @@ export const findParents = (tree: Tree): Uint8Array => {
   return hasChildren
 }
 
-// How many tips each node has at or below it
+/** How many tips each node has at or below it */
 export const countTips = (tree: Tree): Uint32Array => {
   const counts = new Uint32Array(tree.parents.length)
   for (let node = tree.parents.length - 1; node >= 0; node--) {
@@ -65,7 +78,7 @@ export const countTips = (tree: Tree): Uint32Array => {
   return counts
 }
 
-// Each OTT's node, for the nodes that have one
+/** Each OTT's node, for the nodes that have one */
 export const indexNodesByOtt = (
   otts: ArrayLike<number>,
 ): Map<number, number> => {

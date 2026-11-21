@@ -11,47 +11,58 @@ import {
 import type { TreePatch } from './tree-patches.ts'
 import type { Verdict } from './verdicts.ts'
 
-export const readCandidates = (): Candidate[] =>
-  JSON.parse(readFileSync(CANDIDATES_PATH, `utf8`)) as Candidate[]
+/**
+ * Reads the file's JSON, or returns `fallback` when it's given and the file is
+ * missing
+ */
+export const readJson = <T>(path: string, fallback?: T): T =>
+  fallback !== undefined && !existsSync(path)
+    ? fallback
+    : (JSON.parse(readFileSync(path, `utf8`)) as T)
 
-// By OTT
+/** One value per line, so a change shows up as a small diff */
+export const writeJson = (path: string, value: unknown): void => {
+  writeFileSync(path, `${JSON.stringify(value, null, 1)}\n`)
+}
+
+export const readCandidates = (): Candidate[] =>
+  readJson<Candidate[]>(CANDIDATES_PATH)
+
+/** By OTT */
 export const readVerdicts = (): Map<number, Verdict> =>
   new Map(
-    existsSync(VERDICTS_PATH)
-      ? (JSON.parse(readFileSync(VERDICTS_PATH, `utf8`)) as Verdict[]).map(
-          verdict => [verdict.ott, verdict],
-        )
-      : [],
+    readJson<Verdict[]>(VERDICTS_PATH, []).map(verdict => [
+      verdict.ott,
+      verdict,
+    ]),
   )
 
-// In OTT order, one field per line, so a change shows up as a small diff
+/** In OTT order, so a change shows up as a small diff */
 export const writeVerdicts = (verdicts: Map<number, Verdict>): void => {
-  const sorted = verdicts
-    .values()
-    .toArray()
-    .sort((first, second) => first.ott - second.ott)
-  writeFileSync(VERDICTS_PATH, `${JSON.stringify(sorted, null, 1)}\n`)
+  writeJson(
+    VERDICTS_PATH,
+    verdicts
+      .values()
+      .toArray()
+      .sort((first, second) => first.ott - second.ott),
+  )
 }
 
 export const readSuggestedNames = (): SuggestedName[] =>
-  existsSync(SUGGESTED_NAMES_PATH)
-    ? (JSON.parse(
-        readFileSync(SUGGESTED_NAMES_PATH, `utf8`),
-      ) as SuggestedName[])
-    : []
+  readJson<SuggestedName[]>(SUGGESTED_NAMES_PATH, [])
 
 export const writeSuggestedNames = (names: SuggestedName[]): void => {
-  writeFileSync(SUGGESTED_NAMES_PATH, `${JSON.stringify(names, null, 1)}\n`)
+  writeJson(SUGGESTED_NAMES_PATH, names)
 }
 
-// An item for a common name, such as "snake", and a taxon Wikidata wrongly
-// gives it as naming
+/**
+ * An item for a common name, such as "snake", and a taxon Wikidata wrongly
+ * gives it as naming
+ */
 export type IgnoredCommonName = { item: string; taxon: string; reason: string }
 
 export const readIgnoredCommonNames = (): IgnoredCommonName[] =>
-  JSON.parse(
-    readFileSync(IGNORED_COMMON_NAMES_PATH, `utf8`),
-  ) as IgnoredCommonName[]
+  readJson<IgnoredCommonName[]>(IGNORED_COMMON_NAMES_PATH)
 
 export const readTreePatches = (): TreePatch[] =>
-  JSON.parse(readFileSync(TREE_PATCHES_PATH, `utf8`)) as TreePatch[]
+  readJson<TreePatch[]>(TREE_PATCHES_PATH)

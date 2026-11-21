@@ -1,6 +1,6 @@
 // Prints the game data's Answers, with what each holds, for a person to read
-// through. Relatives are printed together, in the game tree's depth-first
-// order
+// through. Relatives are printed together, since the Game tree's nodes are in
+// depth-first order
 import { readGameData } from '../app/game-data-file.server.ts'
 import { readCandidates, readVerdicts } from './data-files.ts'
 import { GAME_DATA_PATH } from './paths.ts'
@@ -13,15 +13,7 @@ const candidates = new Map(
 )
 const verdicts = readVerdicts()
 
-const children: number[][] = tree.parents.map(() => [])
-for (let node = 1; node < tree.parents.length; node++) {
-  children[tree.parents[node]!]!.push(node)
-}
-const stack = [0]
-while (stack.length > 0) {
-  const node = stack.pop()!
-  stack.push(...children[node]!.toReversed())
-  const ott = tree.otts[node]!
+for (const [node, ott] of tree.otts.entries()) {
   if (!photos.has(ott)) {
     continue
   }

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { buildCandidates } from './candidates.ts'
 import { parseDatedTree } from './dated-tree.ts'
 
-// Owls and eagles, with a robin elsewhere in the tree
+/** Owls and eagles, with a robin elsewhere in the tree */
 const TREE = parseDatedTree(
   `(((Bubo_ott1:20,Strix_ott2:20)Strigiformes_ott3:40,Aquila_ott4:60)Telluraves_ott5:40,Erithacus_rubecula_ott6:100)Aves_ott7;`,
 )

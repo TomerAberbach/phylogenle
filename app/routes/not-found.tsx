@@ -4,7 +4,9 @@ export const loader = () => {
   throw data(null, { status: 404 })
 }
 
-// Without a component, React Router would serve the thrown response as is,
-// instead of rendering the error page
+/**
+ * Without a component, React Router would serve the thrown response as is,
+ * instead of rendering the error page
+ */
 const NotFound = () => null
 export default NotFound

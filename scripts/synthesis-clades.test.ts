@@ -2,8 +2,10 @@ import { expect, test } from 'vitest'
 import { parseDatedTree } from './dated-tree.ts'
 import { nameSynthesisClades } from './synthesis-clades.ts'
 
-// The synthesis has Carnivora as a polytomy, which the dated tree resolved
-// and left unlabeled
+/**
+ * The synthesis has Carnivora as a polytomy, which the Dated tree resolved
+ * and left unlabeled
+ */
 const SYNTHESIS = parseDatedTree(
   `((Cat_ott1,Dog_ott2,Bear_ott3,Seal_ott5)Carnivora_ott10,Horse_ott4)Laurasiatheria_ott20;`,
 )

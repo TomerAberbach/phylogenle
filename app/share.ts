@@ -1,16 +1,16 @@
 import { formatMya } from './format.ts'
 
-// The Share text: the Puzzle number, the guess count, and the closest Split
-// age so far after each missed Guess that got closer, ending with a check
-// once solved
+/**
+ * The Share text of a solved Puzzle: the Puzzle number, the guess count, and
+ * the closest Split age so far after each Miss that got closer, ending with a
+ * check
+ */
 export const writeShareText = ({
   puzzle,
   missAges,
-  isSolved,
 }: {
   puzzle: number
   missAges: number[]
-  isSolved: boolean
 }): string => {
   const closest: number[] = []
   for (const age of missAges) {
@@ -18,8 +18,8 @@ export const writeShareText = ({
       closest.push(age)
     }
   }
-  const steps = [...closest.map(formatMya), ...(isSolved ? [`✅`] : [])]
-  return `Phylogenle #${puzzle} · ${formatGuessCount(missAges.length + (isSolved ? 1 : 0))}\n${steps.join(` → `)}`
+  const steps = [...closest.map(formatMya), `✅`]
+  return `Phylogenle #${puzzle} · ${formatGuessCount(missAges.length + 1)}\n${steps.join(` → `)}`
 }
 
 export const formatGuessCount = (count: number): string =>

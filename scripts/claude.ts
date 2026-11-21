@@ -6,8 +6,10 @@ const ATTEMPTS = 3
 
 const runFile = promisify(execFile)
 
-// Sends a prompt to Claude through `claude -p` on the user's subscription,
-// with no tools, and returns its reply in the shape of the JSON schema
+/**
+ * Sends a prompt to Claude through `claude -p` on the user's subscription,
+ * with no tools, and returns its reply in the shape of the JSON schema
+ */
 export const askClaude = async (
   prompt: string,
   schema: object,
@@ -48,7 +50,7 @@ export const askClaude = async (
   return result.structured_output
 }
 
-// Runs the task again when it throws, up to 3 attempts in all
+/** Runs the task again when it throws, up to `ATTEMPTS` attempts in all */
 export const withRetries = async <T>(task: () => Promise<T>): Promise<T> => {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -62,7 +64,7 @@ export const withRetries = async <T>(task: () => Promise<T>): Promise<T> => {
   }
 }
 
-// Runs each task, this many at a time
+/** Runs `run` on every item, at most `concurrency` at a time */
 export const runConcurrently = async <T>(
   items: T[],
   concurrency: number,

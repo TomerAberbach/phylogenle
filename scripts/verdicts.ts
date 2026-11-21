@@ -1,25 +1,31 @@
 import type { Candidate } from './candidates.ts'
 
-// The judgment on a Candidate, which data/verdicts.json records for review.
-// It accepts the Candidate when an English common name covers exactly its
-// clade, so players can guess it
+/**
+ * The judgment on a Candidate, which data/verdicts.json records for review.
+ * It accepts the Candidate when an English common name covers exactly its
+ * clade, so players can guess it
+ */
 export type Verdict = {
   ott: number
   taxonName: string
-  // The Candidate's names when it was reviewed, so a change to them calls for
-  // another review
+  /**
+   * The Candidate's names when it was reviewed, so a change to them calls for
+   * another review
+   */
   names: string[]
   reason: string
 } & (
   | {
       accept: true
-      // The name players see, such as `Owls`
+      /** The name players see, such as `Owls` */
       displayName: string
-      // Other names players may type for it
+      /** Other names players may type for it */
       aliases: string[]
-      // Whether it's well known enough to be a Puzzle's Answer
+      /** Whether it's well known enough to be a Puzzle's Answer */
       answer: boolean
-      // Whether an audit of the accepted names has checked it since its review
+      /**
+       * Whether an audit of the accepted names has checked it since its review
+       */
       audited: boolean
     }
   | { accept: false }
@@ -27,7 +33,7 @@ export type Verdict = {
 
 export type AcceptedVerdict = Extract<Verdict, { accept: true }>
 
-// Sends a prompt with a JSON schema for the reply, and returns the reply
+/** Sends a prompt with a JSON schema for the reply, and returns the reply */
 export type Reviewer = (prompt: string, schema: object) => Promise<unknown>
 
 const VERDICT_INSTRUCTIONS = `You review entries for a daily guessing game about the tree of life. Players type the English name of a clade, and the game places it on a time-scaled tree. Each entry is a node of the Open Tree of Life with the English names Wikidata and Wikipedia give it, and examples of the best-known organisms or groups inside it. Check that a name fits all of them.
@@ -45,10 +51,24 @@ For each entry, decide:
 
 Reply with one verdict per entry, in any order, identified by ott.`
 
-const VERDICT_SCHEMA = {
+/**
+ * A Verdict as the reviewer replies with it, with every field whether or not
+ * it accepts
+ */
+export type ReplyVerdict = {
+  ott: number
+  accept: boolean
+  displayName: string
+  aliases: string[]
+  answer: boolean
+  reason: string
+}
+
+/** The JSON schema of a reply that lists ReplyVerdicts under `key` */
+export const replySchema = (key: string): object => ({
   type: `object`,
   properties: {
-    verdicts: {
+    [key]: {
       type: `array`,
       items: {
         type: `object`,
@@ -72,8 +92,38 @@ const VERDICT_SCHEMA = {
       },
     },
   },
-  required: [`verdicts`],
+  required: [key],
   additionalProperties: false,
+})
+
+/**
+ * The Verdict a reply gives on the Candidate with `judged`'s names. Throws when
+ * the reply accepts with an empty displayName, so a retry asks again
+ */
+export const toVerdict = (
+  { ott, taxonName, names }: Pick<Verdict, `ott` | `taxonName` | `names`>,
+  reply: ReplyVerdict,
+  { audited }: { audited: boolean },
+): Verdict => {
+  const { reason } = reply
+  if (!reply.accept) {
+    return { ott, taxonName, names, reason, accept: false }
+  }
+  const displayName = reply.displayName.trim()
+  if (!displayName) {
+    throw new Error(`The reply accepts OTT ${ott} with no displayName`)
+  }
+  return {
+    ott,
+    taxonName,
+    names,
+    reason,
+    accept: true,
+    displayName,
+    aliases: reply.aliases,
+    answer: reply.answer,
+    audited,
+  }
 }
 
 const describeCandidate = (candidate: Candidate) => ({
@@ -90,47 +140,27 @@ const describeCandidate = (candidate: Candidate) => ({
   wikimediaSites: candidate.sitelinks,
 })
 
-// The reply has every field, whether or not it accepts
-type ReplyVerdict = {
-  ott: number
-  accept: boolean
-  displayName: string
-  aliases: string[]
-  answer: boolean
-  reason: string
-}
-
-// Asks the reviewer for Verdicts on a batch of Candidates, and returns one per
-// Candidate. Throws when the reply misses a Candidate
+/**
+ * Asks the reviewer for Verdicts on a batch of Candidates, and returns one per
+ * Candidate. Throws when the reply misses a Candidate or accepts one with an
+ * empty displayName
+ */
 export const reviewCandidates = async (
   candidates: Candidate[],
   review: Reviewer,
 ): Promise<Verdict[]> => {
   const prompt = `${VERDICT_INSTRUCTIONS}\n\nEntries:\n${JSON.stringify(candidates.map(describeCandidate), null, 1)}`
-  const reply = (await review(prompt, VERDICT_SCHEMA)) as {
+  const reply = (await review(prompt, replySchema(`verdicts`))) as {
     verdicts: ReplyVerdict[]
   }
   const verdictsByOtt = new Map(
     reply.verdicts.map(verdict => [verdict.ott, verdict]),
   )
-  return candidates.map(({ ott, taxonName, names }) => {
-    const verdict = verdictsByOtt.get(ott)
+  return candidates.map(candidate => {
+    const verdict = verdictsByOtt.get(candidate.ott)
     if (!verdict) {
-      throw new Error(`The reply has no verdict for OTT ${ott}`)
+      throw new Error(`The reply has no verdict for OTT ${candidate.ott}`)
     }
-    const { reason } = verdict
-    return verdict.accept
-      ? {
-          ott,
-          taxonName,
-          names,
-          reason,
-          accept: true,
-          displayName: verdict.displayName.trim(),
-          aliases: verdict.aliases,
-          answer: verdict.answer,
-          audited: false,
-        }
-      : { ott, taxonName, names, reason, accept: false }
+    return toVerdict(candidate, verdict, { audited: false })
   })
 }

@@ -1,5 +1,6 @@
 .env*
-!.env.example
+data/game/*
+!data/game/game.json.enc
 .git
 .jj
 node_modules

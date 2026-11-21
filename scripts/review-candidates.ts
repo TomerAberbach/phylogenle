@@ -4,7 +4,7 @@
 // Verdict for their current names. Pass a number to review that many of the
 // best-known Candidates, and `--rejected` to review rejected Candidates again,
 // as after the rules for accepting change
-import type { Candidate } from './candidates.ts'
+import { chunk } from './chunk.ts'
 import { askClaude, runConcurrently, withRetries } from './claude.ts'
 import {
   readCandidates,
@@ -35,10 +35,7 @@ const pending = candidates.filter(({ ott, names }) => {
     (isReviewingRejected && !verdict!.accept)
   )
 })
-const batches: Candidate[][] = []
-for (let start = 0; start < pending.length; start += BATCH_SIZE) {
-  batches.push(pending.slice(start, start + BATCH_SIZE))
-}
+const batches = chunk(pending, BATCH_SIZE)
 console.log(
   `Reviewing ${pending.length} of ${candidates.length} candidates in ${batches.length} batches`,
 )

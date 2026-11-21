@@ -18,7 +18,8 @@ export default [
     },
   },
   {
-    // The app's modules run in the browser, where localStorage and navigator are standard
+    // The app's modules run in the browser, where localStorage and navigator
+    // are standard
     files: [`app/**`],
     rules: {
       'node/no-unsupported-features/node-builtins': [

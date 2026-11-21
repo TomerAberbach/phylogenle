@@ -13,7 +13,7 @@ import {
 const PORT = Number.parseInt(process.env.PORT ?? `3000`, 10)
 const BUILD_PATH = `./build/server/index.js`
 
-// Each serves its assets and returns the app's request handler
+/** Each serves its assets and returns the app's request handler */
 const serveDevelopmentApp = async (
   server: Express,
 ): Promise<RequestHandler> => {
@@ -67,15 +67,11 @@ server.use(
 )
 // Fly.io's health checks skip logging and rate limits
 server.get(`/healthz`, app)
+server.use(logRequests)
 // The game's API gets a lower limit, so a script can't try the whole Guess
 // pool quickly
 server.use(`/api`, limitRequestsPerIp(120))
-server.use(
-  logRequests,
-  rejectCrossOriginRequests,
-  limitRequestsPerIp(1000),
-  app,
-)
+server.use(rejectCrossOriginRequests, limitRequestsPerIp(1000), app)
 server.listen(PORT, () => {
   console.log(`Listening on http://localhost:${PORT}`)
 })

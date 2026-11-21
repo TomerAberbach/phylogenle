@@ -1,5 +1,7 @@
-// Stroke icons drawn in the text color. Decorative, so labels go on their
-// buttons and links
+/**
+ * Stroke icons drawn in the text color. Decorative, so labels go on their
+ * buttons and links
+ */
 const Icon = ({ children }: { children: React.ReactNode }) => (
   <svg
     aria-hidden

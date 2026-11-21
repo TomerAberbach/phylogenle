@@ -1,1 +1,10 @@
-export const loader = (): Response => Response.json({ status: `up` })
+import { loadGame } from '~/game.server.ts'
+
+/**
+ * Loads the game's data, so a deploy with a missing key or a broken data file
+ * fails its health checks
+ */
+export const loader = (): Response => {
+  loadGame()
+  return Response.json({ status: `up` })
+}

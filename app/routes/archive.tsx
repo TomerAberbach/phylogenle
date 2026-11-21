@@ -15,7 +15,7 @@ export const HydrateFallback = () => (
   <p className='py-10 text-center text-muted'>Loading past puzzles…</p>
 )
 
-// Every Puzzle up to today's, newest first, with how far the player got
+/** Every Puzzle up to today's, newest first, with how far the player got */
 const Archive = ({ loaderData }: Route.ComponentProps) => {
   const { today, savedPuzzles } = loaderData
   const puzzles = Array.from({ length: today }, (_, index) => today - index)

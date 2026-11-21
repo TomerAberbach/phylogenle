@@ -5,8 +5,10 @@ import {
   writeFileSync,
 } from 'node:fs'
 
-// Tabs and line breaks inside a value become spaces, so every value stays in
-// its column
+/**
+ * Tabs and line breaks inside a value become spaces, so every value stays in
+ * its column
+ */
 const formatRow = (row: readonly string[]): string =>
   `${row.map(value => value.replaceAll(/[\t\r\n]/gu, ` `)).join(`\t`)}\n`
 
@@ -18,7 +20,7 @@ export const writeTsv = (
   writeFileSync(path, [header, ...rows].map(formatRow).join(``))
 }
 
-// Adds rows to the file, first writing it with the header when it's missing
+/** Adds rows to the file, first writing it with the header when it's missing */
 export const appendTsv = (
   path: string,
   header: string[],
@@ -30,8 +32,8 @@ export const appendTsv = (
   appendFileSync(path, rows.map(formatRow).join(``))
 }
 
-// The rows below the header row
-export const parseTsv = (tsv: string): string[][] =>
+/** The rows below the header row */
+const parseTsv = (tsv: string): string[][] =>
   tsv
     .split(`\n`)
     .slice(1)

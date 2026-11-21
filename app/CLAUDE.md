@@ -6,15 +6,15 @@ app
 ├── app.css           # Fonts and theme colors
 ├── components/       # Shared UI built on React Aria Components
 ├── entry.server.tsx  # Renders with the CSP nonce
-└── *.server.ts       # Server-only modules
+└── *.server.ts       # Kept out of the client bundle, such as the game data and its key
 ```
 
 ## UI
 
 - `app.css` removes Tailwind's default colors and fonts. Use the theme's:
-  `paper`, `ink`, `muted`, `line`, `accent`, `accent-soft`, `closeness-0` to
-  `closeness-4`, and `era` and `era-alt` (only for decoration), with `font-sans`
-  and `font-mono`
+  `white`, `paper`, `ink`, `muted`, `line`, `accent`, `accent-soft`,
+  `closeness-0` to `closeness-4`, and `era` and `era-alt` (only for decoration),
+  with `font-sans` and `font-mono`
 - Use Tailwind's scales, not arbitrary values such as `text-[13px]`. When a
   scale lacks a value, add it to the theme in `app.css`
 - Build interactive controls on React Aria Components

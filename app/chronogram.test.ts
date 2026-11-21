@@ -19,9 +19,9 @@ test(`guesses join the answer's lineage at the splits between them`, () => {
 
   expect(chronogram).toStrictEqual([
     { kind: `split`, parent: -1, age: 64 },
-    { kind: `guess`, parent: 0, guess: 0 },
+    { kind: `miss`, parent: 0, miss: 0 },
     { kind: `split`, parent: 0, age: 62 },
-    { kind: `guess`, parent: 2, guess: 1 },
+    { kind: `miss`, parent: 2, miss: 1 },
     { kind: `answer`, parent: 2 },
   ])
 })
@@ -31,7 +31,7 @@ test(`splits that no two leaves meet at are left out`, () => {
 
   expect(chronogram).toStrictEqual([
     { kind: `split`, parent: -1, age: 250 },
-    { kind: `guess`, parent: 0, guess: 0 },
+    { kind: `miss`, parent: 0, miss: 0 },
     { kind: `answer`, parent: 0 },
   ])
 })
@@ -41,7 +41,7 @@ test(`a guess that contains the answer becomes a leaf at its own split`, () => {
 
   expect(chronogram).toStrictEqual([
     { kind: `split`, parent: -1, age: 250 },
-    { kind: `guess`, parent: 0, guess: 0 },
+    { kind: `miss`, parent: 0, miss: 0 },
     { kind: `answer`, parent: 0 },
   ])
 })

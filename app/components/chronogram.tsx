@@ -9,19 +9,23 @@ import type { Era, TimeScale } from '~/geological-zoom.ts'
 const ROW_HEIGHT = 44
 const HEADER_HEIGHT = 34
 const TICK_HEIGHT = 20
-// The tree takes this share of the width, and the Guesses' labels the rest
+/** The tree takes this share of the width, and the Guesses' labels the rest */
 const PLOT_SHARE = 0.6
-// An estimate of the tree's width on a phone, for choosing between a column's
-// name and its abbreviation
+/**
+ * An estimate of the tree's width on a phone, for choosing between a column's
+ * name and its abbreviation
+ */
 const PLOT_WIDTH_ESTIMATE = 200
 const CHARACTER_WIDTH_ESTIMATE = 6
-// The narrowest gap between tick labels, as a share of the tree's width
+/** The narrowest gap between tick labels, as a share of the tree's width */
 const MIN_TICK_GAP = 0.14
 
 const percent = (fraction: number) => `${fraction * PLOT_SHARE * 100}%`
 
-// The Chronogram drawn over geological time, with a label for each missed
-// Guess and one for the Answer
+/**
+ * The Chronogram drawn over geological time, with a label for each Miss and
+ * one for the Answer
+ */
 export const ChronogramView = ({
   view,
   scale,
@@ -40,7 +44,7 @@ export const ChronogramView = ({
       className='relative w-full'
       style={{ height: HEADER_HEIGHT + plotHeight + TICK_HEIGHT }}
     >
-      <EraBands eras={eras} height={HEADER_HEIGHT + plotHeight} />
+      <EraColumns eras={eras} height={HEADER_HEIGHT + plotHeight} />
       <Branches
         chronogram={chronogram}
         positions={positions}
@@ -62,8 +66,10 @@ export const ChronogramView = ({
   )
 }
 
-// Draws each branch as an elbow from its parent. The Answer's lineage, from
-// the root to the Answer's leaf, is drawn thicker in the accent color
+/**
+ * Draws each branch as an elbow from its parent. The Answer's lineage, from
+ * the root to the Answer's leaf, is drawn thicker in the accent color
+ */
 const Branches = ({
   chronogram,
   positions,
@@ -120,14 +126,16 @@ const Branches = ({
   )
 }
 
-// Spelled out so Tailwind finds the class names. Eras alternate between the
-// two pairs, and an era's columns alternate within its pair
+/**
+ * Spelled out so Tailwind finds the class names. Eras alternate between the
+ * two pairs, and an era's columns alternate within its pair
+ */
 const BAND_CLASSES = [
   [`bg-era`, `bg-era-alt`],
   [`bg-white`, `bg-paper`],
 ] as const
 
-const EraBands = ({ eras, height }: { eras: Era[]; height: number }) => (
+const EraColumns = ({ eras, height }: { eras: Era[]; height: number }) => (
   <>
     {eras.map((era, eraIndex) =>
       era.columns.map((column, columnIndex) => (
@@ -167,7 +175,7 @@ const EraBands = ({ eras, height }: { eras: Era[]; height: number }) => (
   </>
 )
 
-// The name when it fits the column, else the abbreviation, else nothing
+/** The name when it fits the column, else the abbreviation, else nothing */
 const fitLabel = ({
   name,
   abbreviation,
@@ -186,8 +194,10 @@ const fitLabel = ({
   return fits(abbreviation) ? abbreviation : ``
 }
 
-// Labels the end of each era with its age, from the present back, skipping
-// any label without room. Recent boundaries are nearest the closest Guesses
+/**
+ * Labels the end of each era with its age, from the present back, skipping
+ * any label without room. Recent boundaries are nearest the closest Guesses
+ */
 const TickLabels = ({ eras, top }: { eras: Era[]; top: number }) => {
   const ticks: { age: number; x: number }[] = []
   for (const era of eras.toReversed()) {
@@ -250,7 +260,7 @@ const LeafLabel = ({
       </div>
     )
   }
-  const guess = view.misses[node.guess]!
+  const guess = view.misses[node.miss]!
   return (
     <div
       className={`absolute flex flex-col justify-center overflow-hidden rounded-lg px-2 ${CLOSENESS_CLASSES[closenessOf(guess.splitAge)]}`}

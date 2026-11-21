@@ -7,6 +7,9 @@ const TREE = parseDatedTree(
   `(((Bubo_ott1:20,Strix_ott2:20)Strigiformes_ott3:40,Aquila_ott4:60)Telluraves_ott5:40,Erithacus_ott6:100)Aves_ott7;`,
 )
 
+/** Shuffles nothing, so tests can state the order */
+const SCHEDULING = { keepThrough: 0, randomInt: (max: number) => max - 1 }
+
 const accept = (
   ott: number,
   displayName: string,
@@ -26,7 +29,7 @@ const accept = (
 
 test(`the game tree keeps accepted clades and the splits between them`, () => {
   const { tree } = buildGameData({
-    seed: 1,
+    ...SCHEDULING,
     tree: TREE,
     candidates: [],
     verdicts: [
@@ -46,7 +49,7 @@ test(`the game tree keeps accepted clades and the splits between them`, () => {
 
 test(`a display name two clades share gets each one's scientific name`, () => {
   const { tree } = buildGameData({
-    seed: 1,
+    ...SCHEDULING,
     tree: TREE,
     candidates: [],
     verdicts: [
@@ -63,7 +66,7 @@ test(`a display name two clades share gets each one's scientific name`, () => {
 
 test(`an alias two clades share, or that is a display name, is dropped`, () => {
   const { aliases } = buildGameData({
-    seed: 1,
+    ...SCHEDULING,
     tree: TREE,
     candidates: [],
     verdicts: [
@@ -77,7 +80,7 @@ test(`an alias two clades share, or that is a display name, is dropped`, () => {
 
 test(`the answer pool is the accepted clades marked as answers`, () => {
   const { answers } = buildGameData({
-    seed: 1,
+    ...SCHEDULING,
     tree: TREE,
     candidates: [
       {
@@ -124,7 +127,7 @@ test(`an answer without a photo shows its best-known member's`, () => {
   })
 
   const { answers } = buildGameData({
-    seed: 1,
+    ...SCHEDULING,
     tree: TREE,
     candidates: [
       photographed(1, `Eagle-owl.jpg`, 10),
@@ -144,7 +147,7 @@ test(`an answer without a photo shows its best-known member's`, () => {
 
 test(`an answer whose pooled members lack photos shows another member's`, () => {
   const { answers } = buildGameData({
-    seed: 1,
+    ...SCHEDULING,
     tree: TREE,
     candidates: [
       {
@@ -174,7 +177,7 @@ test(`an answer whose pooled members lack photos shows another member's`, () => 
 
 test(`an alias that a shared display name also uses is dropped`, () => {
   const { aliases } = buildGameData({
-    seed: 1,
+    ...SCHEDULING,
     tree: TREE,
     candidates: [],
     verdicts: [
@@ -186,26 +189,53 @@ test(`an alias that a shared display name also uses is dropped`, () => {
   expect(aliases).toStrictEqual([[2, [`Strix`]]])
 })
 
-test(`the schedule keeps the previous answers in order, adds new ones after, and keeps the pass seed`, () => {
+test(`the schedule keeps played answers, then puts never scheduled ones first`, () => {
   const verdicts = [1, 2, 3, 4, 6].map(ott =>
     accept(ott, `Clade ${ott}`, { answer: true }),
   )
 
-  const { answers, passSeed } = buildGameData({
-    seed: 1,
+  const { schedule } = buildGameData({
+    ...SCHEDULING,
+    keepThrough: 3,
     tree: TREE,
     candidates: [],
     verdicts,
-    previous: {
-      answers: [4, 99, 1].map(ott => ({ ott, photo: null })),
-      passSeed: 7,
-    },
+    previous: { schedule: [4, 1, 4, 2] },
   })
 
-  const schedule = answers.map(({ ott }) => ott)
-  expect(schedule.slice(0, 2)).toStrictEqual([4, 1])
-  expect(new Set(schedule.slice(2))).toStrictEqual(new Set([2, 3, 6]))
-  expect(passSeed).toBe(7)
+  expect(schedule.slice(0, 3)).toStrictEqual([4, 1, 4])
+  expect(new Set(schedule.slice(3, 6))).toStrictEqual(new Set([2, 3, 6]))
+  expect(schedule.slice(6, 8)).toStrictEqual([1, 4])
+})
+
+test(`every pass after the first schedules each answer once`, () => {
+  const verdicts = [1, 2, 3].map(ott =>
+    accept(ott, `Clade ${ott}`, { answer: true }),
+  )
+
+  const { schedule } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [],
+    verdicts,
+  })
+
+  expect(new Set(schedule.slice(3, 6))).toStrictEqual(new Set([1, 2, 3]))
+  expect(schedule.length).toBeGreaterThan(3000)
+})
+
+test(`a played answer that left the guess pool stops the build`, () => {
+  const build = () =>
+    buildGameData({
+      ...SCHEDULING,
+      keepThrough: 1,
+      tree: TREE,
+      candidates: [],
+      verdicts: [accept(1, `Bubo`, { answer: true })],
+      previous: { schedule: [2] },
+    })
+
+  expect(build).toThrow(`left the Guess pool`)
 })
 
 test(`of namesakes where one contains the other, only the best known stays`, () => {
@@ -227,7 +257,7 @@ test(`of namesakes where one contains the other, only the best known stays`, () 
   })
 
   const { tree } = buildGameData({
-    seed: 1,
+    ...SCHEDULING,
     tree: TREE,
     candidates: [candidate(3, 10), candidate(1, 20), candidate(4, 5)],
     verdicts: [accept(3, `Owls`), accept(1, `Owls`), accept(4, `Owls`)],

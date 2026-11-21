@@ -5,13 +5,15 @@ export type TimeScale = `zoomed` | `true`
 type Interval = {
   name: string
   abbreviation: string
-  // Mya at the interval's older and younger ends
+  /** Mya at the interval's older and younger ends */
   from: number
   to: number
   subintervals?: Interval[]
 }
 
-// Geological intervals from the International Chronostratigraphic Chart, in Mya
+/**
+ * Geological intervals from the International Chronostratigraphic Chart, in Mya
+ */
 const ERAS: Interval[] = [
   { name: `Precambrian`, abbreviation: `Pc`, from: 4000, to: 539 },
   {
@@ -71,34 +73,44 @@ const ERAS: Interval[] = [
   },
 ]
 
-// An Interval drawn on the time axis. `x` and `width` are fractions of the
-// plot's width
+/**
+ * An Interval drawn on the time axis, spanning `from` to `to` Mya. `x` and
+ * `width` are fractions of the plot's width
+ */
 type Column = {
   name: string
   abbreviation: string
+  from: number
+  to: number
   x: number
   width: number
 }
 
-// An era on the time axis, drawn as one Column or split into several
-export type Era = Column & { columns: Column[]; to: number }
+/** An era on the time axis, drawn as one Column or split into several */
+export type Era = Column & { columns: Column[] }
 
 export type ChronogramLayout = {
   eras: Era[]
-  // Each Chronogram node's position: `x` as a fraction of the plot's width,
-  // with the present at 1, and `y` in rows, with each leaf on its own row
+  /**
+   * Each Chronogram node's position: `x` as a fraction of the plot's width,
+   * with the present at 1, and `y` in rows, with each leaf on its own row
+   */
   positions: { x: number; y: number }[]
   rows: number
 }
 
-// In the zoomed scale, a column's width grows with the splits inside it, and
-// the column with the youngest split gets more still
+/**
+ * In the zoomed scale, a column's width grows with the splits inside it, and
+ * the column with the youngest split gets more still
+ */
 const EMPTY_WEIGHT = 4
 const SPLIT_WEIGHT = 30
 const FOCUS_WEIGHT = 30
 
-// The oldest column starts this much older than the oldest split, so the root
-// has a short stem
+/**
+ * The oldest column starts this much older than the oldest split, so the root
+ * has a short stem
+ */
 const ROOT_MARGIN = 1.3
 
 const contains = (interval: Interval, age: number): boolean =>
@@ -111,19 +123,17 @@ export const layOutChronogram = (
   const splitAges = chronogram
     .filter(node => node.kind === `split`)
     .map(({ age }) => age)
-  const intervals = chooseIntervals(splitAges, scale)
-  const weights = intervals.map(({ interval }) =>
+  const eras = placeColumns(chooseIntervals(splitAges, scale), interval =>
     weighInterval(interval, splitAges, scale),
   )
-  const eras = placeColumns(intervals, weights)
-  return { eras, ...placeNodes(chronogram, createScale(eras, intervals)) }
+  return { eras, ...placeNodes(chronogram, createScale(eras)) }
 }
 
-// Each era older than the youngest split, or the present's, with the
-// Intervals it's drawn as. In the zoomed scale, an Interval that two splits
-// share is split into its subintervals, so they land in different columns or
-// in one wide one. The oldest column starts a little older than the oldest
-// split
+/**
+ * Each Interval that ends after the oldest split, or at the present, with its
+ * era. In the zoomed scale, an Interval that two splits share is split into
+ * its subintervals, so they land in different columns or in one wide one
+ */
 const chooseIntervals = (splitAges: number[], scale: TimeScale) => {
   const oldest = Math.max(0, ...splitAges)
   const count = (interval: Interval) =>
@@ -165,11 +175,12 @@ const weighInterval = (
   )
 }
 
-// Gives each Interval its share of the width, and groups them by era
+/** Gives each Interval its share of the width, and groups them by era */
 const placeColumns = (
   intervals: { interval: Interval; era: Interval }[],
-  weights: number[],
+  weigh: (interval: Interval) => number,
 ): Era[] => {
+  const weights = intervals.map(({ interval }) => weigh(interval))
   const totalWeight = weights.reduce((total, weight) => total + weight, 0)
   const eras: Era[] = []
   let x = 0
@@ -178,6 +189,8 @@ const placeColumns = (
     const column = {
       name: interval.name,
       abbreviation: interval.abbreviation,
+      from: interval.from,
+      to: interval.to,
       x,
       width,
     }
@@ -189,6 +202,7 @@ const placeColumns = (
       eras.push({
         name: era.name,
         abbreviation: era.abbreviation,
+        from: era.from,
         to: era.to,
         x,
         width,
@@ -200,27 +214,21 @@ const placeColumns = (
   return eras
 }
 
-// The x of an age: its column's x plus its share of the column's span
-const createScale = (
-  eras: Era[],
-  intervals: { interval: Interval }[],
-): ((age: number) => number) => {
+/** The x of an age: its column's x plus its share of the column's span */
+const createScale = (eras: Era[]): ((age: number) => number) => {
   const columns = eras.flatMap(era => era.columns)
   return age => {
-    const index = Math.max(
-      0,
-      intervals.findIndex(
-        ({ interval }) => age <= interval.from && age >= interval.to,
-      ),
-    )
-    const { from, to } = intervals[index]!.interval
-    const { x, width } = columns[index]!
+    const { from, to, x, width } =
+      columns.find(column => age <= column.from && age >= column.to) ??
+      columns[0]!
     return x + (width * (from - age)) / (from - to)
   }
 }
 
-// Puts each leaf on its own row in the order the Chronogram lists them, which
-// is depth first, and each split midway between its first and last child
+/**
+ * Puts each leaf on its own row in the order the Chronogram lists them, which
+ * is depth first, and each split midway between its first and last child
+ */
 const placeNodes = (
   chronogram: Chronogram,
   xOf: (age: number) => number,

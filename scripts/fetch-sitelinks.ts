@@ -4,13 +4,10 @@
 // account to a pace that would take hours. Fetches only taxa it hasn't
 // fetched before
 import { existsSync } from 'node:fs'
+import { chunk } from './chunk.ts'
 import { SITELINKS_PATH, WIKIDATA_TAXA_PATH } from './paths.ts'
-import { querySparql } from './sparql.ts'
+import { MAX_VALUES_PER_QUERY, querySparql } from './sparql.ts'
 import { appendTsv, readTsv } from './tsv.ts'
-
-// The service stops a query after 60 s, so taxa are fetched this many at a
-// time
-const BATCH_SIZE = 5000
 
 const fetched = new Set(
   existsSync(SITELINKS_PATH)
@@ -24,8 +21,8 @@ const pending = [
 ]
 console.log(`Fetching sitelinks for ${pending.length} taxa`)
 
-for (let start = 0; start < pending.length; start += BATCH_SIZE) {
-  const batch = pending.slice(start, start + BATCH_SIZE)
+for (const [index, batch] of chunk(pending, MAX_VALUES_PER_QUERY).entries()) {
+  const start = index * MAX_VALUES_PER_QUERY
   console.log(`Taxa ${start + 1} to ${start + batch.length}`)
   const rows = await querySparql(`
     SELECT ?item ?sitelinks WHERE {

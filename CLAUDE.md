@@ -1,7 +1,7 @@
 # phylogenle
 
 A daily guessing game on the tree of life. Each **Puzzle** has one hidden
-**Clade**. Every wrong **Guess** joins a chronogram at the age it split from the
+**Clade**. Every **Miss** joins a chronogram at the age it split from the
 answer, so the player closes in by guessing closer relatives.
 
 ## Planning docs
@@ -51,8 +51,9 @@ same copy of `react-router`.
 The server reads `PORT`, `APP_URL`, which defaults to `http://localhost:3000`,
 `GAME_DATA_PATH`, which defaults to `data/game/game.json.enc`, and
 `GAME_DATA_KEY`. `fly.toml` sets the deployed `APP_URL`, and a Fly secret sets
-`GAME_DATA_KEY`. `pnpm dev`, `pnpm start`, `data:game`, and `data:gaps` read
-`.env`, which is gitignored and holds `GAME_DATA_KEY` locally.
+`GAME_DATA_KEY`. `pnpm dev`, `pnpm start`, `data:game`, `data:gaps`, and
+`data:answers` read `.env`, which is gitignored and holds `GAME_DATA_KEY`
+locally.
 
 The game's data is encrypted with AES-256-GCM, since it holds the Answer
 schedule. Only a file whose name ends in `.enc` is encrypted, so the e2e fixture
@@ -60,15 +61,16 @@ stays plain JSON. Losing the key loses the schedule.
 
 ## Data pipeline
 
-Run the steps in order. Each caches its output in `data/raw/` or `data/work/`,
-both gitignored, and skips work it has done.
+Run the steps in order. Each skips work it has done. The steps cache
+intermediate output in `data/raw/` and `data/work/`, both gitignored. Review,
+gaps, audit, and game write the committed files in `data/`.
 
 ```sh
 pnpm data:download    # The dated tree, the synthesis tree, its broken taxa, and the taxonomy
 pnpm data:wikidata    # Names and details of taxa, and links to items that lack an OTT, fetching only new ones
 pnpm data:sitelinks   # How many Wikimedia sites cover each taxon
 pnpm data:candidates  # Candidates, best known first
-pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes a count
+pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes a count, and `--rejected` to review rejected Candidates again
 pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for well-known groups the game lacks
 pnpm data:audit       # Corrections to accepted names
@@ -81,15 +83,16 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`, and
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
   Credit it on the about page
-- Names come from Wikidata, which anyone can edit, and from Claude. Review the
+- Names come from Wikidata, which anyone can edit, and from Claude. Read the
   diffs of `data/verdicts.json` and `data/suggested-names.json` before building
   the game, and read the Answers with `pnpm -s data:answers | less` before a
   deploy
 - A Verdict records the names it judged, and `data:review` reviews a Candidate
   again when its names change
-- `pnpm data:game` keeps the previous Answer schedule's order and appends new
-  Answers, so Puzzles already played keep their Answers. Dropping an Answer from
-  the pool moves every later Puzzle's Answer
+- `pnpm data:game` keeps the Answers of every Puzzle through 30 days from now,
+  and schedules the rest again in a random order, new Answers first. Deploy
+  within those 30 days, so no Puzzle the deployed data served changes its
+  Answer. The build stops if one of the kept Answers left the Guess pool
 
 ## Game rules
 
@@ -98,7 +101,7 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`, and
 - Keep the **Answer** on the server. The client receives the **Chronogram** with
   the **Answer** hidden, in an order that depends only on the **Guesses**
 - Keep each **Puzzle** before the newest date anywhere on Earth hidden. Keep the
-  Answer schedule and its seeds in the encrypted game data, never in the source
+  Answer schedule in the encrypted game data, never in the source
 - Show only what the player guessed. The chronogram never names a split or shows
   a clade the player didn't guess
 
@@ -106,6 +109,8 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`, and
 
 - Use the terms in `glossary.md` exactly in identifiers, tests, docs, and commit
   descriptions. UI copy may use everyday phrasing, as the glossary describes
+- Document functions, constants, types, and type members with `/** */` JSDoc
+  comments. Use `//` inside function bodies
 - Enforce every rule on the server. Hiding a control never replaces a check
 - Use `jj`, not `git`
 
