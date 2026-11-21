@@ -2,7 +2,7 @@ import type { GameTree } from './tree.ts'
 
 /**
  * A node of the Chronogram. Nodes are listed with every parent before its
- * children, and the root's parent is -1. Every leaf stands for a lineage that
+ * children, and the root's parent is -1. Every tip stands for a lineage that
  * reaches the present: a Miss, or the Answer, which shows once solved
  */
 export type ChronogramNode =
@@ -17,7 +17,7 @@ export type Chronogram = ChronogramNode[]
  * Builds the Chronogram of the Misses and the Answer from the Game
  * tree, keeping only the splits between them. A Guess that contains other
  * Guesses or the Answer, such as Mammals beside Lions, becomes a split at its
- * own age with a leaf for the Guess, so every Guess is a leaf
+ * own age with a tip for the Guess, so every Guess is a tip
  */
 export const buildChronogram = ({
   tree,
@@ -32,33 +32,33 @@ export const buildChronogram = ({
   missNodes: number[]
   answerNode: number
 }): Chronogram => {
-  const leavesByNode = new Map<number, ChronogramNode>([
+  const tipsByNode = new Map<number, ChronogramNode>([
     [answerNode, { kind: `answer`, parent: -1 }],
   ])
   for (const [miss, node] of missNodes.entries()) {
-    leavesByNode.set(node, { kind: `miss`, parent: -1, miss })
+    tipsByNode.set(node, { kind: `miss`, parent: -1, miss })
   }
 
-  // The children through which each ancestor of a leaf leads to leaves
-  const leafChildren = new Map<number, Set<number>>()
-  for (const leafNode of leavesByNode.keys()) {
+  // The children through which each ancestor of a tip leads to tips
+  const tipChildren = new Map<number, Set<number>>()
+  for (const tipNode of tipsByNode.keys()) {
     for (
-      let child = leafNode, parent = tree.parents[leafNode]!;
+      let child = tipNode, parent = tree.parents[tipNode]!;
       parent !== -1;
       child = parent, parent = tree.parents[parent]!
     ) {
-      const children = leafChildren.get(parent)
+      const children = tipChildren.get(parent)
       if (children) {
         children.add(child)
       } else {
-        leafChildren.set(parent, new Set([child]))
+        tipChildren.set(parent, new Set([child]))
       }
     }
   }
   // Every parent's index is below its children's, so ascending order lists
   // parents first
-  const kept = [...new Set([...leavesByNode.keys(), ...leafChildren.keys()])]
-    .filter(node => leavesByNode.has(node) || leafChildren.get(node)!.size >= 2)
+  const kept = [...new Set([...tipsByNode.keys(), ...tipChildren.keys()])]
+    .filter(node => tipsByNode.has(node) || tipChildren.get(node)!.size >= 2)
     .sort((first, second) => first - second)
 
   const chronogram: ChronogramNode[] = []
@@ -70,13 +70,13 @@ export const buildChronogram = ({
       ancestor = tree.parents[ancestor]!
     }
     const parent = ancestor === -1 ? -1 : attachments.get(ancestor)!
-    const leaf = leavesByNode.get(node)
-    if (!leaf || leafChildren.has(node)) {
+    const tip = tipsByNode.get(node)
+    if (!tip || tipChildren.has(node)) {
       attachments.set(node, chronogram.length)
       chronogram.push({ kind: `split`, parent, age: tree.ages[node]! })
     }
-    if (leaf) {
-      chronogram.push({ ...leaf, parent: attachments.get(node) ?? parent })
+    if (tip) {
+      chronogram.push({ ...tip, parent: attachments.get(node) ?? parent })
     }
   }
   return orderCanonically(chronogram)
@@ -86,7 +86,7 @@ export const buildChronogram = ({
  * Renumbers the nodes so their order depends only on the Guesses: each
  * split's children come in the order of the earliest Guess below them, with
  * the Answer's lineage last. Otherwise the order would follow the Game tree,
- * which would hint where the Answer sits in it
+ * which would hint where the Answer is in it
  */
 const orderCanonically = (chronogram: ChronogramNode[]): Chronogram => {
   const children = chronogram.map((): number[] => [])

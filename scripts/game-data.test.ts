@@ -90,7 +90,7 @@ test(`the answer pool is the accepted clades marked as answers`, () => {
         taxonName: `Strigiformes`,
         rank: `order`,
         article: `Owl`,
-        image: `Owl.jpg`,
+        photo: `Owl.jpg`,
         sitelinks: 0,
         age: 20,
         species: 2,
@@ -109,14 +109,14 @@ test(`the answer pool is the accepted clades marked as answers`, () => {
 })
 
 test(`an answer without a photo shows its best-known member's`, () => {
-  const photographed = (ott: number, image: string, sitelinks: number) => ({
+  const photographed = (ott: number, photo: string, sitelinks: number) => ({
     ott,
     item: `Q${ott}`,
     names: [],
     taxonName: `Taxon ${ott}`,
     rank: ``,
     article: ``,
-    image,
+    photo,
     sitelinks,
     age: 0,
     species: 1,
@@ -157,7 +157,7 @@ test(`an answer whose pooled members lack photos shows another member's`, () => 
         taxonName: `Bubo`,
         rank: ``,
         article: ``,
-        image: `Eagle-owl.jpg`,
+        photo: `Eagle-owl.jpg`,
         sitelinks: 0,
         age: 0,
         species: 1,
@@ -246,7 +246,7 @@ test(`of namesakes where one contains the other, only the best known stays`, () 
     taxonName: `Taxon ${ott}`,
     rank: ``,
     article: ``,
-    image: ``,
+    photo: ``,
     sitelinks,
     age: 0,
     species: 1,

@@ -8,7 +8,7 @@ const runFile = promisify(execFile)
 
 /**
  * Sends a prompt to Claude through `claude -p` on the user's subscription,
- * with no tools, and returns its reply in the shape of the JSON schema
+ * with no tools, and returns its reply, which matches the JSON schema
  */
 export const askClaude = async (
   prompt: string,

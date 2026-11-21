@@ -24,6 +24,7 @@ for the **Answer**. "Game" alone means the whole app and its data.
 | **Display name** | The name players see for a **Clade**                                                                             | Label, title                                  |
 | **Guess name**   | A name a player can type for a **Clade**: its **Display name** or an **Alias**                                   | Option, suggestion                            |
 | **Alias**        | A name players may type for a **Clade** other than its **Display name**                                          | Synonym (outside the taxonomy)                |
+| **Photo**        | A Wikimedia Commons file that shows a **Clade** or one of its members, from its Wikidata item                    | Image, picture                                |
 
 ## Chronogram
 
@@ -31,6 +32,7 @@ for the **Answer**. "Game" alone means the whole app and its data.
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
 | **Chronogram**      | The tree of a **Puzzle**'s **Misses** and its **Answer**, with branches drawn to time                                         | Tree view, phylogeny, diagram |
 | **Split**           | A node where lineages diverge, in the **Dated tree**, the **Game tree**, or a **Chronogram**                                  | Fork, branch point            |
+| **Tip**             | A node with no children: a living taxon in the **Dated tree**, or a **Miss** or the **Answer** in a **Chronogram**            | Leaf                          |
 | **Geological zoom** | The time axis whose **Columns** widen with the number of **Splits** they hold, so close splits stay apart. "Zoomed" for short | Adaptive axis, smart scale    |
 | **True scale**      | The time axis on which time runs evenly from the oldest **Split** to now                                                      | Linear view, real scale       |
 | **Time scale**      | The time axis of the **Chronogram**: **Geological zoom** or **True scale**                                                    | View, mode                    |

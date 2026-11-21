@@ -1,5 +1,5 @@
 // Asks Claude for a Verdict on each of the best-known Candidates and each
-// Candidate with a suggested name, and saves them to data/verdicts.json.
+// Candidate with a Suggested name, and saves them to data/verdicts.json.
 // Saves after every batch, so a rerun reviews only the Candidates that lack a
 // Verdict for their current names. Pass a number to review that many of the
 // best-known Candidates, and `--rejected` to review rejected Candidates again,

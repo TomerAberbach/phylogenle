@@ -93,7 +93,7 @@ export type ChronogramLayout = {
   eras: Era[]
   /**
    * Each Chronogram node's position: `x` as a fraction of the plot's width,
-   * with the present at 1, and `y` in rows, with each leaf on its own row
+   * with the present at 1, and `y` in rows, with each tip on its own row
    */
   positions: { x: number; y: number }[]
   rows: number
@@ -132,7 +132,7 @@ export const layOutChronogram = (
 /**
  * Each Interval that ends after the oldest split, or at the present, with its
  * era. In the zoomed scale, an Interval that two splits share is split into
- * its subintervals, so they land in different columns or in one wide one
+ * its subintervals, so they fall in different columns or in one wide one
  */
 const chooseIntervals = (splitAges: number[], scale: TimeScale) => {
   const oldest = Math.max(0, ...splitAges)
@@ -226,7 +226,7 @@ const createScale = (eras: Era[]): ((age: number) => number) => {
 }
 
 /**
- * Puts each leaf on its own row in the order the Chronogram lists them, which
+ * Puts each tip on its own row in the order the Chronogram lists them, which
  * is depth first, and each split midway between its first and last child
  */
 const placeNodes = (

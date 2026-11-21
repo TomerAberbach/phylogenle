@@ -43,7 +43,7 @@ test(`the true scale sizes each era by how long it lasted`, () => {
   expect(width(`Paleozoic`) / width(`Cenozoic`)).toBeCloseTo(287.1 / 66)
 })
 
-test(`every leaf is at the present, one row each, in the listed order`, () => {
+test(`every tip is at the present, one row each, in the listed order`, () => {
   const { positions, rows } = layOutChronogram(CHRONOGRAM, `zoomed`)
 
   expect(rows).toBe(4)
@@ -55,7 +55,7 @@ test(`every leaf is at the present, one row each, in the listed order`, () => {
   ])
 })
 
-test(`a split sits midway between its first and last child`, () => {
+test(`a split is midway between its first and last child`, () => {
   const { positions } = layOutChronogram(CHRONOGRAM, `zoomed`)
 
   expect(positions[4]!.y).toBe(3)

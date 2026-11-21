@@ -11,7 +11,7 @@ export type TreePatch = { reason: string } &
   (
     | { replace: number; with: Taxon }
     // Adds a tip as the sister of the node of the OTT `sister`, splitting from
-    // it `age` million years ago
+    // it `age` Mya
     | { add: Taxon; sister: number; age: number }
   )
 

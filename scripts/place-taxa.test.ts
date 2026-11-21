@@ -57,7 +57,7 @@ test(`a broken taxon leaves a node that already has a name`, () => {
 })
 
 test(`taxa that match the same node leave it to the closer match`, () => {
-  // Taxon 11 has members 1 to 4, and sits in taxon 10 beside member 5
+  // Taxon 11 has members 1 to 4, and is in taxon 10 beside member 5
   const taxonParents = taxonomy([
     [1, 11],
     [2, 11],

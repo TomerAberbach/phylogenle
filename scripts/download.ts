@@ -31,7 +31,7 @@ const SOURCES = [
     url: `https://files.opentreeoflife.org/synthesis/opentree16.1/output/labelled_supertree/broken_taxa.json`,
   },
   {
-    // The Open Tree synthesis itself, whose clade labels the dated tree
+    // The Open Tree synthesis itself, whose clade labels the Dated tree
     // partly lost. CC0
     path: SYNTHESIS_TREE_PATH,
     url: `https://files.opentreeoflife.org/synthesis/opentree16.1/output/labelled_supertree/labelled_supertree_ottnames.tre`,

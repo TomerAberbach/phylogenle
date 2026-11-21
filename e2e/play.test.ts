@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // The fixture data's only Answer is owls
-test(`a player closes in on the answer and shares the result`, async ({
+test(`a player closes in on the answer and copies the share text`, async ({
   page,
 }) => {
   await page.goto(`/`)

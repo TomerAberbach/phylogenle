@@ -26,7 +26,7 @@ test(`guesses join the answer's lineage at the splits between them`, () => {
   ])
 })
 
-test(`splits that no two leaves meet at are left out`, () => {
+test(`splits that no two tips meet at are left out`, () => {
   const chronogram = build([`Crocodiles`])
 
   expect(chronogram).toStrictEqual([
@@ -36,7 +36,7 @@ test(`splits that no two leaves meet at are left out`, () => {
   ])
 })
 
-test(`a guess that contains the answer becomes a leaf at its own split`, () => {
+test(`a guess that contains the answer becomes a tip at its own split`, () => {
   const chronogram = build([`Archosaurs`])
 
   expect(chronogram).toStrictEqual([

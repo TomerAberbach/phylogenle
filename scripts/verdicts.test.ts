@@ -14,7 +14,7 @@ const candidate = (
   taxonName,
   rank: ``,
   article: ``,
-  image: ``,
+  photo: ``,
   sitelinks: 0,
   age: 0,
   species: 1,

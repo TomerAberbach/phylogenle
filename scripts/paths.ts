@@ -31,7 +31,7 @@ export const SITELINKS_PATH = join(RAW_DIRECTORY, `sitelinks.tsv`)
  * taxonomy's ID or a taxon it's the common name of
  */
 export const WIKIDATA_LINKS_PATH = join(RAW_DIRECTORY, `wikidata-links.tsv`)
-/** The well-known groups the last search for gaps couldn't place on the tree */
+/** The Well-known groups the last search for Gaps couldn't place on the tree */
 export const GAPS_PATH = join(WORK_DIRECTORY, `gaps.txt`)
 /** The groups and organisms Claude expects players to guess */
 export const WELL_KNOWN_GROUPS_PATH = join(

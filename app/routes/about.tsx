@@ -31,7 +31,7 @@ const About = () => (
         , under CC0
       </li>
       <li>
-        Common names, scientific names, and images come from{` `}
+        Common names, scientific names, and the choice of photos come from{` `}
         <a href='https://www.wikidata.org/'>Wikidata</a>, under CC0, and how
         well known each is from how many Wikipedias cover it. Claude checked
         which names fit each group and suggested names Wikidata lacks

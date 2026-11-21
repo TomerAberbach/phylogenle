@@ -143,7 +143,7 @@ const shuffle = <T>(
 }
 
 /**
- * Keeps one of each set of Clades that share a display name where one contains
+ * Keeps one of each set of Clades that share a Display name where one contains
  * another, such as Celery for both the species and its genus: the best known.
  * Namesakes apart in the tree, such as two unrelated robins, stay
  */
@@ -202,14 +202,14 @@ const choosePhotos = (
   displayNames: ReadonlyMap<number, string>,
   candidates: Candidate[],
 ): GameData[`answers`] => {
-  const imagesByOtt = new Map(
+  const photoFilesByOtt = new Map(
     candidates
-      .filter(({ image }) => image)
-      .map(({ ott, image }) => [ott, image]),
+      .filter(({ photo }) => photo)
+      .map(({ ott, photo }) => [ott, photo]),
   )
   const photos = new Map<number, Photo>()
   for (const ott of answerOtts) {
-    const file = imagesByOtt.get(ott)
+    const file = photoFilesByOtt.get(ott)
     if (file) {
       photos.set(ott, { file, member: null })
     }
@@ -217,14 +217,14 @@ const choosePhotos = (
   const lacking = new Set(answerOtts.filter(ott => !photos.has(ott)))
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const members = candidates
-    .filter(({ image }) => image)
+    .filter(({ photo }) => photo)
     .toSorted(
       (first, second) =>
         Number(displayNames.has(second.ott)) -
           Number(displayNames.has(first.ott)) ||
         second.sitelinks - first.sitelinks,
     )
-  for (const { ott, image, names, taxonName } of members) {
+  for (const { ott, photo, names, taxonName } of members) {
     const memberNode = nodesByOtt.get(ott)
     if (memberNode === undefined) {
       continue
@@ -238,7 +238,7 @@ const choosePhotos = (
       if (lacking.has(ancestor)) {
         lacking.delete(ancestor)
         photos.set(ancestor, {
-          file: image,
+          file: photo,
           member: displayNames.get(ott) ?? names[0] ?? taxonName,
         })
       }
@@ -248,7 +248,7 @@ const choosePhotos = (
 }
 
 /**
- * Gives each Clade its display name, adding the scientific name to names that
+ * Gives each Clade its Display name, adding the scientific name to names that
  * more than one Clade has, such as `Robin (Erithacus rubecula)`
  */
 const disambiguate = (

@@ -1,7 +1,7 @@
 // Fetches, into data/raw/, the English common names of Wikidata taxa with an
 // Open Tree Taxonomy ID, and the label, scientific name, rank, English
-// Wikipedia article, and image of each taxon that has a common name or is a
-// named internal node of the dated tree. Internal nodes are fetched whether or
+// Wikipedia article, and photo of each taxon that has a common name or is a
+// named internal node of the Dated tree. Internal nodes are fetched whether or
 // not they have a common name, because Wikidata lacks one for many well-known
 // clades, such as owls. Then fetches the items writeLinks links to nodes that
 // no item has the OTT of. Fetches only the taxa it hasn't fetched before.

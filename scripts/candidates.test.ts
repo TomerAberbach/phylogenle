@@ -17,7 +17,7 @@ const taxon = (
   taxonName: ``,
   rank: ``,
   article: ``,
-  image: ``,
+  photo: ``,
   ...fields,
 })
 

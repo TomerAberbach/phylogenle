@@ -52,7 +52,7 @@ export const ChronogramView = ({
       />
       {chronogram.map((node, index) =>
         node.kind === `split` ? null : (
-          <LeafLabel
+          <TipLabel
             key={index}
             node={node}
             view={view}
@@ -68,7 +68,7 @@ export const ChronogramView = ({
 
 /**
  * Draws each branch as an elbow from its parent. The Answer's lineage, from
- * the root to the Answer's leaf, is drawn thicker in the accent color
+ * the root to the Answer's tip, is drawn thicker in the accent color
  */
 const Branches = ({
   chronogram,
@@ -221,7 +221,7 @@ const TickLabels = ({ eras, top }: { eras: Era[]; top: number }) => {
   )
 }
 
-const LeafLabel = ({
+const TipLabel = ({
   node,
   view,
   isToday,

@@ -1,4 +1,4 @@
-// Joins the dated tree, the Wikidata taxa, their sitelinks, and the suggested
+// Joins the Dated tree, the Wikidata taxa, their sitelinks, and the Suggested
 // names into data/work/candidates.json, best known first
 import { writeFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
@@ -23,14 +23,14 @@ const candidates = buildCandidates({
     name: name!,
   })),
   taxa: readTsv(WIKIDATA_TAXA_PATH).map(
-    ([item, ott, label, taxonName, rank, article, image]) => ({
+    ([item, ott, label, taxonName, rank, article, photo]) => ({
       item: item!,
       ott: Number(ott),
       label: label!,
       taxonName: taxonName!,
       rank: rank!,
       article: article!,
-      image: image!,
+      photo: photo!,
     }),
   ),
   sitelinks: new Map(

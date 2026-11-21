@@ -21,8 +21,8 @@ export type Candidate = {
   rank: string
   /** The English Wikipedia article's title, with underscores */
   article: string
-  /** The Wikimedia Commons file name of an image */
-  image: string
+  /** The Wikimedia Commons file name of a photo */
+  photo: string
   /**
    * How many Wikimedia sites have a page on it, a measure of how well known
    * it is
@@ -53,7 +53,7 @@ type WikidataTaxon = {
   taxonName: string
   rank: string
   article: string
-  image: string
+  photo: string
 }
 
 const LINEAGE_LENGTH = 5
@@ -122,7 +122,7 @@ export const buildCandidates = ({
       taxonName,
       rank: taxon.rank,
       article: taxon.article,
-      image: taxon.image,
+      photo: taxon.photo,
       sitelinks: sitelinks.get(taxon.item) ?? 0,
       age: tree.ages[node]!,
       species,
@@ -224,7 +224,7 @@ const itemlessTaxon = (ott: number): WikidataTaxon => ({
   taxonName: ``,
   rank: ``,
   article: ``,
-  image: ``,
+  photo: ``,
 })
 
 const fillTaxon = (taxon: WikidataTaxon, other: WikidataTaxon): void => {
@@ -232,7 +232,7 @@ const fillTaxon = (taxon: WikidataTaxon, other: WikidataTaxon): void => {
   taxon.taxonName ||= other.taxonName
   taxon.rank ||= other.rank
   taxon.article ||= other.article
-  taxon.image ||= other.image
+  taxon.photo ||= other.photo
 }
 
 /**

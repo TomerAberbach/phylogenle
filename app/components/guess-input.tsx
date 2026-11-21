@@ -104,15 +104,15 @@ export const GuessInput = ({
             <p className='px-3 py-2 text-sm text-muted'>No matches</p>
           )}
         >
-          {suggestion => (
+          {option => (
             <ListBoxItem
-              id={suggestion.id}
-              textValue={suggestion.name}
+              id={option.id}
+              textValue={option.name}
               className='flex min-h-11 cursor-default items-center justify-between rounded-lg px-3 text-ink outline-none data-disabled:text-muted data-focused:bg-accent-soft'
             >
               {({ isDisabled }) => (
                 <>
-                  <span>{suggestion.name}</span>
+                  <span>{option.name}</span>
                   {isDisabled ? <span className='text-xs'>guessed</span> : null}
                 </>
               )}

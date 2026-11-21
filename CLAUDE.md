@@ -17,7 +17,7 @@ phylogenle
 ├── server.ts   # Express entry point: middleware order, then Vite in development or the build in production
 ├── server/     # Express middleware: security headers, cross-origin checks, rate limits, request logs. Has its own CLAUDE.md
 ├── app/        # The React Router app. Has its own CLAUDE.md
-├── scripts/    # The data pipeline, which turns the dated tree and Wikidata names into the game's data. Has its own CLAUDE.md
+├── scripts/    # The data pipeline, which turns the Dated tree and Wikidata names into the game's data. Has its own CLAUDE.md
 ├── data/       # Pipeline output. Only its files at the top level and game/game.json.enc are committed
 ├── test/       # Shared test helpers
 └── e2e/        # Playwright tests against the production build, which serves e2e/fixtures/game.json. Its only Answer is owls
@@ -66,13 +66,13 @@ intermediate output in `data/raw/` and `data/work/`, both gitignored. Review,
 gaps, audit, and game write the committed files in `data/`.
 
 ```sh
-pnpm data:download    # The dated tree, the synthesis tree, its broken taxa, and the taxonomy
+pnpm data:download    # The Dated tree, the synthesis tree, its Broken taxa, and the taxonomy
 pnpm data:wikidata    # Names and details of taxa, and links to items that lack an OTT, fetching only new ones
 pnpm data:sitelinks   # How many Wikimedia sites cover each taxon
 pnpm data:candidates  # Candidates, best known first
 pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes a count, and `--rejected` to review rejected Candidates again
 pnpm data:game        # The game's data from the accepted Verdicts
-pnpm data:gaps        # Suggested names for well-known groups the game lacks
+pnpm data:gaps        # Suggested names for Well-known groups the game lacks
 pnpm data:audit       # Corrections to accepted names
 pnpm data:answers     # The game data's Answers, relatives together, to read with `less`
 ```
