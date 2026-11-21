@@ -474,4 +474,7 @@ type AnswerDetails = {
  * A Wikimedia Commons file showing an Answer, or one of its members, by name,
  * when the Answer has no photo of its own
  */
-export type Photo = { file: string; member: string | null }
+export type Photo = {
+  file: string
+  member: { name: string; isScientific: boolean } | null
+}

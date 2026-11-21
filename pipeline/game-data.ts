@@ -267,6 +267,7 @@ const describeAnswers = (
     tree,
     answerOtts,
     displayNames,
+    verdicts,
     candidatesByOtt.values().toArray(),
   )
   return answerOtts.map((ott): GameData[`answers`][number] => {
@@ -306,6 +307,7 @@ const choosePhotos = (
   tree: DatedTree,
   answerOtts: number[],
   displayNames: ReadonlyMap<number, string>,
+  verdicts: ReadonlyMap<number, AcceptedVerdict>,
   candidates: Candidate[],
 ): Map<number, Photo> => {
   const photoFilesByOtt = new Map(
@@ -346,7 +348,12 @@ const choosePhotos = (
         photos.set(ancestor, {
           file: photo,
           // A member outside the Guess pool has no reviewed common name
-          member: displayNames.get(ott) ?? taxonName,
+          member: displayNames.has(ott)
+            ? {
+                name: displayNames.get(ott)!,
+                isScientific: isScientificDisplayName(verdicts.get(ott)!),
+              }
+            : { name: taxonName, isScientific: true },
         })
       }
     }

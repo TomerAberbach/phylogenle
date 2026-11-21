@@ -36,7 +36,7 @@ for (const [node, ott] of tree.otts.entries()) {
   if (!photo) {
     console.log(`  no photo`)
   } else if (photo.member) {
-    console.log(`  pictured: ${photo.member}`)
+    console.log(`  pictured: ${photo.member.name}`)
   }
 }
 console.log(`\n${answers.length} Answers`)

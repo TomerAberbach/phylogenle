@@ -82,11 +82,7 @@ const TaxonName = ({ answer }: { answer: SolvedAnswer }) => (
     {answer.rank && answer.rank !== `clade`
       ? `${answer.rank.charAt(0).toUpperCase()}${answer.rank.slice(1)} `
       : null}
-    {ITALIC_RANKS.has(answer.rank) ? (
-      <em>{answer.taxonName}</em>
-    ) : (
-      answer.taxonName
-    )}
+    <em>{answer.taxonName}</em>
   </>
 )
 
@@ -104,7 +100,7 @@ const AnswerPhoto = ({
   <figure className='flex w-24 shrink-0 flex-col gap-1'>
     <img
       src={photo.thumbnailUrl}
-      alt={photo.member ? `${photo.member}, one of the ${name}` : name}
+      alt={photo.member ? `${photo.member.name}, one of the ${name}` : name}
       className='size-24 rounded-xl bg-white/10 object-cover'
     />
     <figcaption className='truncate text-center text-2xs'>
@@ -113,7 +109,13 @@ const AnswerPhoto = ({
         aria-label='Photo credit and license, on Wikimedia Commons'
         className='text-closeness-2'
       >
-        {photo.member ? <em>{photo.member}</em> : `Photo credit`}
+        {photo.member === null ? (
+          `Photo credit`
+        ) : photo.member.isScientific ? (
+          <em>{photo.member.name}</em>
+        ) : (
+          photo.member.name
+        )}
       </a>
     </figcaption>
   </figure>
@@ -219,6 +221,3 @@ const ShareButton = ({ text }: { text: string }) => {
 
 /** The solved Puzzle's Answer */
 type SolvedAnswer = Extract<PuzzleView, { status: `solved` }>[`answer`]
-
-/** Ranks whose scientific names are italicized */
-const ITALIC_RANKS = new Set([`genus`, `species`, `subspecies`])

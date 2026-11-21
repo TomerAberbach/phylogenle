@@ -146,7 +146,13 @@ test(`an answer without a photo shows its best-known member's`, () => {
   })
 
   expect(answers).toMatchObject([
-    { ott: 3, photo: { file: `Tawny owl.jpg`, member: `Wood owls` } },
+    {
+      ott: 3,
+      photo: {
+        file: `Tawny owl.jpg`,
+        member: { name: `Wood owls`, isScientific: false },
+      },
+    },
   ])
 })
 
@@ -167,7 +173,13 @@ test(`an answer whose pooled members lack photos shows another member's, by its 
   })
 
   expect(answers).toMatchObject([
-    { ott: 3, photo: { file: `Eagle-owl.jpg`, member: `Bubo` } },
+    {
+      ott: 3,
+      photo: {
+        file: `Eagle-owl.jpg`,
+        member: { name: `Bubo`, isScientific: true },
+      },
+    },
   ])
 })
 
