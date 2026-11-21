@@ -3,7 +3,6 @@ import { Button } from 'react-aria-components'
 import { PRIMARY_BUTTON_CLASSES } from '../ui/button-classes.ts'
 import { CheckIcon, ExternalLinkIcon, ShareIcon } from '../ui/icons.tsx'
 import type { AnswerView, PuzzleView } from '~/game/game.ts'
-import type { Mode } from '~/puzzle/mode.ts'
 import { formatGuessCount, writeShareText } from '~/puzzle/share.ts'
 
 /** The solved Puzzle's Answer */
@@ -18,18 +17,16 @@ const ITALIC_RANKS = new Set([`genus`, `species`, `subspecies`])
  */
 export const SolvedCard = ({
   view,
-  mode,
   isToday,
 }: {
   view: Extract<PuzzleView, { status: `solved` }>
-  mode: Mode
   isToday: boolean
 }) => {
   const { answer } = view
   const shareText = writeShareText({
     puzzle: view.puzzle,
     missAges: view.misses.map(({ splitAge }) => splitAge),
-    mode,
+    mode: view.mode,
   })
   return (
     <section

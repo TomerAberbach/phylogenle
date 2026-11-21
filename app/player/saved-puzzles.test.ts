@@ -6,7 +6,10 @@ const solved = (
   guessCount: number,
   status: SavedPuzzle[`status`] = `solved`,
 ): SavedPuzzle => ({
-  guesses: Array.from({ length: guessCount }, (_, index) => index),
+  guesses: [
+    ...Array.from({ length: guessCount - 1 }, (_, index) => index),
+    guessCount - 1,
+  ],
   status,
   mode: `default`,
 })
@@ -90,6 +93,30 @@ test(`a puzzle saved before modes existed loads in hard mode`, () => {
   expect(loadSavedPuzzles()).toStrictEqual({
     3: { guesses: [1, 2], status: `playing`, mode: `hard` },
   })
+
+  vi.unstubAllGlobals()
+})
+
+test(`a puzzle opened without a guess loads without a mode`, () => {
+  vi.stubGlobal(`localStorage`, {
+    getItem: () =>
+      JSON.stringify({ 3: { guesses: [], status: `playing`, mode: `hard` } }),
+  })
+
+  expect(loadSavedPuzzles()).toStrictEqual({
+    3: { guesses: [], status: `playing` },
+  })
+
+  vi.unstubAllGlobals()
+})
+
+test(`a puzzle solved without a guess is dropped`, () => {
+  vi.stubGlobal(`localStorage`, {
+    getItem: () =>
+      JSON.stringify({ 3: { guesses: [], status: `solved`, mode: `hard` } }),
+  })
+
+  expect(loadSavedPuzzles()).toStrictEqual({})
 
   vi.unstubAllGlobals()
 })

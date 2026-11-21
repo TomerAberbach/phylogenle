@@ -148,10 +148,10 @@ export const fetchTaxonNames = (items: string[]): Promise<Statement[]> =>
 
 /**
  * Every item for a common name, such as "snake", that has no OTT, with each
- * taxon it names and that taxon's OTT, or an empty string
+ * taxon it names and that taxon's OTT, if it has one
  */
 export const fetchCommonNameTaxa = async (): Promise<
-  { item: string; taxon: string; ott: string }[]
+  { item: string; taxon: string; ott: number | undefined }[]
 > =>
   (
     await querySparql(`
@@ -160,7 +160,11 @@ export const fetchCommonNameTaxa = async (): Promise<
       OPTIONAL { ?taxon wdt:P9157 ?ott }
       FILTER NOT EXISTS { ?item wdt:P9157 [] }
     }`)
-  ).map(([item, taxon, ott]) => ({ item: item!, taxon: taxon!, ott: ott! }))
+  ).map(([item, taxon, ott]) => ({
+    item: item!,
+    taxon: taxon!,
+    ott: ott ? Number(ott) : undefined,
+  }))
 
 /**
  * How many Wikimedia sites have a page on each item, at most

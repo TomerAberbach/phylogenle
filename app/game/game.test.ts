@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest'
 import { parseGameTree } from '../../test/game-tree.ts'
+import { toPuzzleNumber } from '../puzzle/puzzles.ts'
 import { createGame } from './game.ts'
 import type { GameData } from './game.ts'
+
+const FIRST_PUZZLE = toPuzzleNumber(1)!
 
 /** One Answer, so every Puzzle's Answer is owls */
 const DATA: GameData = {
@@ -24,7 +27,7 @@ const DATA: GameData = {
 test(`each miss shows when it split from the answer`, () => {
   const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(1, [6, 4, 2], `default`)
+  const view = viewPuzzle(FIRST_PUZZLE, [6, 4, 2], `default`)
 
   expect(view.misses).toStrictEqual([
     { ott: 6, name: `Crocodiles`, splitAge: 250 },
@@ -37,7 +40,7 @@ test(`each miss shows when it split from the answer`, () => {
 test(`a guess that contains the answer splits at its own age`, () => {
   const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(1, [5], `default`)
+  const view = viewPuzzle(FIRST_PUZZLE, [5], `default`)
 
   expect(view.misses).toStrictEqual([
     { ott: 5, name: `Land birds`, splitAge: 64 },
@@ -47,11 +50,12 @@ test(`a guess that contains the answer splits at its own age`, () => {
 test(`guessing the answer reveals it and ends the guesses`, () => {
   const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(1, [2, 1, 6], `default`)
+  const view = viewPuzzle(FIRST_PUZZLE, [2, 1, 6], `default`)
 
   expect(view).toMatchObject({
     status: `solved`,
     misses: [{ name: `Eagles` }],
+    mode: `default`,
     answer: {
       ott: 1,
       name: `Owls`,
@@ -63,10 +67,18 @@ test(`guessing the answer reveals it and ends the guesses`, () => {
   })
 })
 
+test(`a puzzle with no guess placed is new`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, [999], `default`)
+
+  expect(view).toMatchObject({ status: `new`, misses: [] })
+})
+
 test(`repeated and unknown guesses are skipped`, () => {
   const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(1, [6, 6, 999], `hard`)
+  const view = viewPuzzle(FIRST_PUZZLE, [6, 6, 999], `hard`)
 
   expect(view.misses.map(({ ott }) => ott)).toStrictEqual([6])
 })
@@ -77,7 +89,7 @@ test.each([
 ] as const)(`in $mode mode, the misses are $misses`, ({ mode, misses }) => {
   const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(1, [6, 2, 4], mode)
+  const view = viewPuzzle(FIRST_PUZZLE, [6, 2, 4], mode)
 
   expect(view.misses.map(({ name }) => name)).toStrictEqual(misses)
 })
@@ -85,7 +97,7 @@ test.each([
 test(`in default mode, a guess at the closest miss's split age doesn't count`, () => {
   const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(1, [4, 5], `default`)
+  const view = viewPuzzle(FIRST_PUZZLE, [4, 5], `default`)
 
   expect(view.misses.map(({ name }) => name)).toStrictEqual([`Parrots`])
 })
@@ -97,7 +109,7 @@ test(`each Puzzle's answer is its entry in the schedule, wrapping around`, () =>
     schedule: [2, 4, 1],
   })
   const answerOf = (puzzle: number) => {
-    const view = viewPuzzle(puzzle, [1, 2, 4], `hard`)
+    const view = viewPuzzle(toPuzzleNumber(puzzle)!, [1, 2, 4], `hard`)
     return view.status === `solved` ? view.answer.name : null
   }
 

@@ -1,4 +1,5 @@
 import type { Mode } from '../puzzle/mode.ts'
+import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
 import { writeThumbnailUrl } from './commons.ts'
@@ -44,16 +45,28 @@ export type AnswerView = Omit<AnswerDetails, `photo`> & {
 
 type PlacedMiss = { ott: number; name: string; splitAge: number }
 
+/** A Puzzle with the player's Guesses placed */
 export type PuzzleView = {
-  puzzle: number
-  /** The Guesses that aren't the Answer, in the order the player made them */
-  misses: PlacedMiss[]
+  puzzle: PuzzleNumber
   chronogram: Chronogram
 } & (
-  | { status: `playing` }
+  | {
+      /** No Guess placed yet */
+      status: `new`
+      misses: []
+    }
+  | {
+      status: `playing`
+      /** The Guesses that aren't the Answer, in the order the player made them */
+      misses: [...PlacedMiss[], PlacedMiss]
+    }
   | {
       status: `solved`
+      /** The Guesses before the Answer, in the order the player made them */
+      misses: PlacedMiss[]
       answer: { ott: number; name: string } & AnswerView
+      /** The mode the Guesses were placed in */
+      mode: Mode
     }
 )
 
@@ -61,7 +74,11 @@ export type PuzzleView = {
 export type GuessName = [name: string, ott: number]
 
 export type Game = {
-  viewPuzzle: (puzzle: number, guessOtts: number[], mode: Mode) => PuzzleView
+  viewPuzzle: (
+    puzzle: PuzzleNumber,
+    guessOtts: number[],
+    mode: Mode,
+  ) => PuzzleView
   /** Every name players can type, sorted alphabetically */
   guessNames: GuessName[]
 }
@@ -78,7 +95,7 @@ export const createGame = (data: GameData): Game => {
    * Puzzle
    */
   const viewPuzzle = (
-    puzzle: number,
+    puzzle: PuzzleNumber,
     guessOtts: number[],
     mode: Mode,
   ): PuzzleView => {
@@ -92,34 +109,43 @@ export const createGame = (data: GameData): Game => {
       splitAgeOf,
       mode,
     })
+    const placedMisses = misses.map(({ node, splitAge }): PlacedMiss => ({
+      ott: tree.otts[node]!,
+      name: tree.names[node]!,
+      splitAge,
+    }))
     const view = {
       puzzle,
-      misses: misses.map(({ node, splitAge }) => ({
-        ott: tree.otts[node]!,
-        name: tree.names[node]!,
-        splitAge,
-      })),
       chronogram: buildChronogram({
         tree,
         missNodes: misses.map(({ node }) => node),
         answerNode: answer.node,
       }),
     }
-    return isSolved
-      ? {
-          ...view,
-          status: `solved`,
-          answer: {
-            ott: tree.otts[answer.node]!,
-            name: tree.names[answer.node]!,
-            ...answer.details,
-          },
-        }
-      : { ...view, status: `playing` }
+    if (isSolved) {
+      return {
+        ...view,
+        status: `solved`,
+        misses: placedMisses,
+        answer: {
+          ott: tree.otts[answer.node]!,
+          name: tree.names[answer.node]!,
+          ...answer.details,
+        },
+        mode,
+      }
+    }
+    return hasMisses(placedMisses)
+      ? { ...view, status: `playing`, misses: placedMisses }
+      : { ...view, status: `new`, misses: [] }
   }
 
   return { viewPuzzle, guessNames: listGuessNames(data) }
 }
+
+const hasMisses = (
+  misses: PlacedMiss[],
+): misses is [...PlacedMiss[], PlacedMiss] => misses.length > 0
 
 type ScheduledAnswer = { node: number; details: AnswerView }
 

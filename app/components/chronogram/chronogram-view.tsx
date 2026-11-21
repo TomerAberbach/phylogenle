@@ -2,9 +2,12 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { layOutHeader, layOutTicks } from './axis-labels.ts'
 import { layOutChronogram } from '~/components/chronogram/geological-zoom.ts'
-import type { Era } from '~/components/chronogram/geological-zoom.ts'
+import type {
+  Era,
+  PlacedNode,
+} from '~/components/chronogram/geological-zoom.ts'
 import { useSize } from '~/components/chronogram/use-size.ts'
-import type { Chronogram, ChronogramNode } from '~/game/chronogram.ts'
+import type { ChronogramNode } from '~/game/chronogram.ts'
 import type { PuzzleView } from '~/game/game.ts'
 import { closenessOf } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
@@ -44,7 +47,7 @@ export const ChronogramView = ({
   isTyping: boolean
 }) => {
   const { chronogram } = view
-  const { eras, positions, rows } = useMemo(
+  const { eras, nodes, rows } = useMemo(
     () => layOutChronogram(chronogram, scale),
     [chronogram, scale],
   )
@@ -97,18 +100,17 @@ export const ChronogramView = ({
             }}
           >
             <Branches
-              chronogram={chronogram}
-              positions={positions}
+              nodes={nodes}
               rows={rows}
               plotWidth={plotWidth}
               padding={scrolls ? SCROLL_PADDING : 0}
             />
-            {chronogram.map((node, index) =>
+            {nodes.map((node, index) =>
               node.kind === `split` ? (
                 <SplitDot
                   key={index}
-                  left={positions[index]!.x * plotWidth}
-                  top={rowY(positions[index]!.y)}
+                  left={node.x * plotWidth}
+                  top={rowY(node.y)}
                 />
               ) : (
                 <Tip
@@ -117,7 +119,7 @@ export const ChronogramView = ({
                   view={view}
                   isLatest={node.kind === `miss` && node.miss === latestMiss}
                   isCompact={scrolls}
-                  top={rowY(positions[index]!.y)}
+                  top={rowY(node.y)}
                 />
               ),
             )}
@@ -218,20 +220,18 @@ const ColumnShading = ({
  * thicker and in the accent color
  */
 const Branches = ({
-  chronogram,
-  positions,
+  nodes,
   rows,
   plotWidth,
   padding,
 }: {
-  chronogram: Chronogram
-  positions: { x: number; y: number }[]
+  nodes: PlacedNode[]
   rows: number
   plotWidth: number
   padding: number
 }) => {
-  const lineage = answerLineage(chronogram)
-  const root = positions[0]!
+  const lineage = answerLineage(nodes)
+  const root = nodes[0]
   const strokeOf = (node: number) =>
     lineage.has(node)
       ? { className: `stroke-accent`, strokeWidth: 3 }
@@ -248,12 +248,11 @@ const Branches = ({
       viewBox={`0 0 1000 ${rows}`}
       preserveAspectRatio='none'
     >
-      {chronogram.map(({ parent }, node) => {
-        if (parent === -1) {
+      {nodes.map((to, node) => {
+        if (to.parent === -1) {
           return null
         }
-        const from = positions[parent]!
-        const to = positions[node]!
+        const from = nodes[to.parent]!
         return (
           <path
             key={node}
@@ -264,7 +263,7 @@ const Branches = ({
           />
         )
       })}
-      {chronogram[0]?.kind === `split` ? (
+      {root?.kind === `split` ? (
         <path
           d={`M 0 ${root.y} H ${root.x * 1000}`}
           vectorEffect='non-scaling-stroke'
@@ -276,12 +275,12 @@ const Branches = ({
 }
 
 /** The nodes from the Answer's tip up to the root */
-const answerLineage = (chronogram: Chronogram): Set<number> => {
+const answerLineage = (nodes: ChronogramNode[]): Set<number> => {
   const lineage = new Set<number>()
   for (
-    let node = chronogram.findIndex(({ kind }) => kind === `answer`);
+    let node = nodes.findIndex(({ kind }) => kind === `answer`);
     node !== -1;
-    node = chronogram[node]!.parent
+    node = nodes[node]!.parent
   ) {
     lineage.add(node)
   }

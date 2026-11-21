@@ -100,9 +100,16 @@ const placeBrokenTaxaByName = async (
   tree: DatedTree,
 ): Promise<NamedPlacement[]> => {
   const broken = new Set(await readBrokenTaxa(BROKEN_TAXA_PATH))
-  const taxonParents = new Int32Array(1 << 23)
+  // Indexed by OTT. Starts above the largest OTT in the taxonomy and doubles
+  // when a larger one appears
+  let taxonParents = new Int32Array(1 << 23)
   const names = new Map<number, string>()
   await forEachTaxon(TAXONOMY_PATH, ({ ott, parent, name }) => {
+    if (ott >= taxonParents.length) {
+      const grown = new Int32Array(Math.max(ott + 1, 2 * taxonParents.length))
+      grown.set(taxonParents)
+      taxonParents = grown
+    }
     taxonParents[ott] = parent
     if (broken.has(ott)) {
       names.set(ott, name)

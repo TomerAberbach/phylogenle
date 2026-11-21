@@ -6,18 +6,29 @@ import { readStoredJson, storeJson } from './storage.ts'
 /**
  * A player's Guesses on one Puzzle, which the browser keeps. A Puzzle solved
  * on its own day counts toward stats. One solved later, from the Archive,
- * doesn't. The mode is the player's setting at the Puzzle's first Guess
+ * doesn't
  */
-export type SavedPuzzle = {
-  guesses: number[]
-  status: `playing` | `solved` | `solved-late`
-  mode: Mode
-}
+export type SavedPuzzle =
+  | {
+      /** Opened with no Guess placed, so the player's setting sets its mode */
+      guesses: []
+      status: `playing`
+    }
+  | {
+      /** By OTT, ending with the Answer once solved */
+      guesses: [...number[], number]
+      status: `playing` | `solved` | `solved-late`
+      /** The player's setting at the Puzzle's first Guess */
+      mode: Mode
+    }
 
 export type SavedPuzzles = Record<number, SavedPuzzle>
 
 const STORAGE_KEY = `phylogenle:puzzles`
-const STATUSES = new Set([`playing`, `solved`, `solved-late`])
+type Status = Extract<SavedPuzzle, { mode: Mode }>[`status`]
+
+const isStatus = (value: unknown): value is Status =>
+  value === `playing` || value === `solved` || value === `solved-late`
 
 /**
  * Reads the browser's saved puzzles, dropping any entry it can't read. A
@@ -31,8 +42,8 @@ export const loadSavedPuzzles = (): SavedPuzzles => {
   const puzzles: SavedPuzzles = {}
   for (const [key, value] of Object.entries(stored)) {
     const puzzle = parsePuzzleNumber(key)
-    const saved = addMissingMode(value)
-    if (puzzle !== null && isSavedPuzzle(saved)) {
+    const saved = parseSavedPuzzle(addMissingMode(value))
+    if (puzzle !== null && saved !== null) {
       puzzles[puzzle] = saved
     }
   }
@@ -48,16 +59,37 @@ const addMissingMode = (value: unknown): unknown =>
     ? { ...value, mode: `hard` }
     : value
 
-export const isSavedPuzzle = (value: unknown): value is SavedPuzzle =>
-  typeof value === `object` &&
-  value !== null &&
-  `guesses` in value &&
-  Array.isArray(value.guesses) &&
-  value.guesses.every(ott => Number.isSafeInteger(ott)) &&
-  `status` in value &&
-  STATUSES.has(value.status as string) &&
-  `mode` in value &&
-  isMode(value.mode)
+/**
+ * A Saved puzzle from stored JSON, or null when it isn't one. The mode of one
+ * with no Guesses is dropped, since the player's setting sets it until the
+ * first Guess
+ */
+export const parseSavedPuzzle = (value: unknown): SavedPuzzle | null => {
+  if (
+    typeof value !== `object` ||
+    value === null ||
+    !(`guesses` in value) ||
+    !Array.isArray(value.guesses) ||
+    !value.guesses.every(ott => Number.isSafeInteger(ott)) ||
+    !(`status` in value) ||
+    !isStatus(value.status)
+  ) {
+    return null
+  }
+  const guesses = value.guesses as number[]
+  const { status } = value
+  if (!hasGuesses(guesses)) {
+    return status === `playing` ? { guesses: [], status } : null
+  }
+  return `mode` in value && isMode(value.mode)
+    ? { guesses, status, mode: value.mode }
+    : null
+}
+
+/** Whether there's at least one Guess */
+export const hasGuesses = (
+  guesses: number[],
+): guesses is [...number[], number] => guesses.length > 0
 
 export const storeSavedPuzzles = (puzzles: SavedPuzzles): void => {
   storeJson(STORAGE_KEY, puzzles)

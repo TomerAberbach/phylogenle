@@ -10,6 +10,12 @@ import { nonceContext } from './nonce.ts'
 
 export const streamTimeout = 5000
 
+/** The render callback after which the response starts streaming */
+type ReadyOption = keyof Pick<
+  RenderToPipeableStreamOptions,
+  `onAllReady` | `onShellReady`
+>
+
 const handleRequest = async (
   request: Request,
   responseStatusCode: number,
@@ -28,7 +34,7 @@ const handleRequest = async (
   const nonce = loadContext.get(nonceContext)
   const userAgent = request.headers.get(`user-agent`)
   // Bots wait for all content so the response is complete
-  const readyOption: keyof RenderToPipeableStreamOptions =
+  const readyOption: ReadyOption =
     userAgent && isbot(userAgent) ? `onAllReady` : `onShellReady`
 
   return streamHtml(
@@ -51,7 +57,7 @@ const streamHtml = (
     responseHeaders,
   }: {
     nonce: string
-    readyOption: keyof RenderToPipeableStreamOptions
+    readyOption: ReadyOption
     responseStatusCode: number
     responseHeaders: Headers
   },

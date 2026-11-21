@@ -16,6 +16,9 @@ const CHRONOGRAM: Chronogram = [
   { kind: `answer`, parent: 4 },
 ]
 
+/** A node's position */
+const pick = ({ x, y }: { x: number; y: number }) => ({ x, y })
+
 const zoomedColumnNames = () =>
   layOutChronogram(CHRONOGRAM, `zoomed`).eras.flatMap(({ columns }) =>
     columns.map(({ name }) => name),
@@ -25,8 +28,8 @@ test(`the zoomed scale spreads close splits further apart than the true scale`, 
   const zoomed = layOutChronogram(CHRONOGRAM, `zoomed`)
   const trueScale = layOutChronogram(CHRONOGRAM, `true`)
 
-  const gap = ({ positions }: { positions: { x: number }[] }) =>
-    positions[4]!.x - positions[2]!.x
+  const gap = ({ nodes }: { nodes: { x: number }[] }) =>
+    nodes[4]!.x - nodes[2]!.x
   expect(gap(zoomed)).toBeGreaterThan(0.05)
   expect(gap(zoomed)).toBeGreaterThan(gap(trueScale) * 5)
 })
@@ -44,10 +47,10 @@ test(`the true scale sizes each era by how long it lasted`, () => {
 })
 
 test(`every tip is at the present, one row each, in the listed order`, () => {
-  const { positions, rows } = layOutChronogram(CHRONOGRAM, `zoomed`)
+  const { nodes, rows } = layOutChronogram(CHRONOGRAM, `zoomed`)
 
   expect(rows).toBe(4)
-  expect([1, 3, 5, 6].map(node => positions[node])).toStrictEqual([
+  expect([1, 3, 5, 6].map(index => pick(nodes[index]!))).toStrictEqual([
     { x: 1, y: 0.5 },
     { x: 1, y: 1.5 },
     { x: 1, y: 2.5 },
@@ -56,9 +59,9 @@ test(`every tip is at the present, one row each, in the listed order`, () => {
 })
 
 test(`a split is midway between its first and last child`, () => {
-  const { positions } = layOutChronogram(CHRONOGRAM, `zoomed`)
+  const { nodes } = layOutChronogram(CHRONOGRAM, `zoomed`)
 
-  expect(positions[4]!.y).toBe(3)
+  expect(nodes[4]!.y).toBe(3)
 })
 
 test(`eras older than the oldest split are left off the axis`, () => {
@@ -80,7 +83,7 @@ test(`the oldest split in the tree of life has a stem before it`, () => {
     { kind: `answer`, parent: 0 },
   ]
 
-  const { positions } = layOutChronogram(chronogram, `zoomed`)
+  const { nodes } = layOutChronogram(chronogram, `zoomed`)
 
-  expect(positions[0]!.x).toBeGreaterThan(0)
+  expect(nodes[0]!.x).toBeGreaterThan(0)
 })

@@ -200,9 +200,8 @@ const matchCommonNames = async (
     if (ignored.has(`${item} ${taxon}`)) {
       continue
     }
-    const linked = ott
-      ? (sameNodeOtts.get(Number(ott)) ?? Number(ott))
-      : ottsByItem.get(taxon)
+    const linked =
+      ott === undefined ? ottsByItem.get(taxon) : (sameNodeOtts.get(ott) ?? ott)
     if (linked) {
       links.push({ item, ott: linked })
     }

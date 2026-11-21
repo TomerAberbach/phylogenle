@@ -3,15 +3,16 @@ import type { PuzzleView } from '~/game/game.ts'
 import { closenessOf } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
 
+/** A Puzzle with a Miss placed and the Answer still hidden */
+type PlayingView = Extract<PuzzleView, { status: `playing` }>
+
 /** A placed Miss */
-type Miss = PuzzleView[`misses`][number]
+type Miss = PlayingView[`misses`][number]
 
 /** The Miss with the youngest Split age, the earliest of any tie */
-const closestMiss = (view: PuzzleView): Miss | null =>
-  view.misses.reduce<Miss | null>(
-    (best, miss) =>
-      best === null || miss.splitAge < best.splitAge ? miss : best,
-    null,
+const closestMiss = (view: PlayingView): Miss =>
+  view.misses.reduce((best, miss) =>
+    miss.splitAge < best.splitAge ? miss : best,
   )
 
 /** Names the closest Miss, which a Refused guess wasn't closer than */
@@ -20,23 +21,20 @@ export const RefusedGuess = ({
   view,
 }: {
   name: string
-  view: PuzzleView
+  view: PlayingView
 }) => (
   <output className='px-1 text-sm'>
     <strong>{name}</strong> isn’t closer than{` `}
-    <strong>{closestMiss(view)?.name}</strong>, so it doesn’t count.
+    <strong>{closestMiss(view).name}</strong>, so it doesn’t count.
     <br />
     Try a closer relative.
   </output>
 )
 
 /** The latest Miss, and how it compares with the closest */
-export const LastGuess = ({ view }: { view: PuzzleView }) => {
-  const latest = view.misses.at(-1)
+export const LastGuess = ({ view }: { view: PlayingView }) => {
+  const latest = view.misses.at(-1)!
   const closest = closestMiss(view)
-  if (!latest || !closest) {
-    return null
-  }
   const note =
     latest === closest
       ? `your closest yet`
@@ -61,8 +59,8 @@ export const LastGuess = ({ view }: { view: PuzzleView }) => {
 }
 
 /** The closest Miss so far, in its Closeness's colors, and the guess count */
-export const ClosestCard = ({ view }: { view: PuzzleView }) => {
-  const closest = closestMiss(view)!
+export const ClosestCard = ({ view }: { view: PlayingView }) => {
+  const closest = closestMiss(view)
   const guessCount = view.misses.length
   return (
     <section

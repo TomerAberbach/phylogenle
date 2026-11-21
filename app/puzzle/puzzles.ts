@@ -2,6 +2,21 @@
 const FIRST_PUZZLE_DATE = Date.UTC(2026, 10, 18)
 const DAY = 24 * 60 * 60 * 1000
 
+declare const puzzleNumberBrand: unique symbol
+
+/** A Puzzle's number: a safe integer from 1, checked by `toPuzzleNumber` */
+export type PuzzleNumber = number & { readonly [puzzleNumberBrand]: true }
+
+/** The number as a Puzzle number, or null when it isn't one */
+export const toPuzzleNumber = (value: unknown): PuzzleNumber | null =>
+  Number.isSafeInteger(value) && (value as number) >= 1
+    ? (value as PuzzleNumber)
+    : null
+
+/** The day's Puzzle, or Puzzle 1 on a day before it */
+const clampToFirstPuzzle = (puzzle: number): PuzzleNumber =>
+  toPuzzleNumber(puzzle) ?? (1 as PuzzleNumber)
+
 export const puzzleNumberForDate = ({
   year,
   month,
@@ -46,9 +61,8 @@ export const formatPuzzleDate = (
  * The player's today, which is Puzzle 1 in time zones still on the day before
  * it
  */
-export const localPuzzleNumber = (now: Date): number =>
-  Math.max(
-    1,
+export const localPuzzleNumber = (now: Date): PuzzleNumber =>
+  clampToFirstPuzzle(
     puzzleNumberForDate({
       year: now.getFullYear(),
       month: now.getMonth() + 1,
@@ -66,7 +80,7 @@ const zoneDateFormats = new Map<string, Intl.DateTimeFormat>()
 export const puzzleNumberInTimeZone = (
   now: Date,
   timeZone: string,
-): number | null => {
+): PuzzleNumber | null => {
   const format = zoneDateFormat(timeZone)
   if (!format) {
     return null
@@ -74,8 +88,7 @@ export const puzzleNumberInTimeZone = (
   const parts = format.formatToParts(now)
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find(candidate => candidate.type === type)!.value)
-  return Math.max(
-    1,
+  return clampToFirstPuzzle(
     puzzleNumberForDate({
       year: part(`year`),
       month: part(`month`),
@@ -123,10 +136,5 @@ export const newestPuzzleNumber = (now: Date): number => {
 }
 
 /** A Puzzle number from a URL or a form, or null when it isn't one */
-export const parsePuzzleNumber = (raw: unknown): number | null => {
-  if (typeof raw !== `string` || raw === ``) {
-    return null
-  }
-  const puzzle = Number(raw)
-  return Number.isSafeInteger(puzzle) && puzzle >= 1 ? puzzle : null
-}
+export const parsePuzzleNumber = (raw: unknown): PuzzleNumber | null =>
+  typeof raw === `string` && raw !== `` ? toPuzzleNumber(Number(raw)) : null

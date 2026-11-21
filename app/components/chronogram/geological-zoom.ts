@@ -1,4 +1,4 @@
-import type { Chronogram } from '../../game/chronogram.ts'
+import type { Chronogram, ChronogramNode } from '../../game/chronogram.ts'
 import type { TimeScale } from '../../puzzle/time-scale.ts'
 
 type Interval = {
@@ -89,13 +89,16 @@ type Column = {
 /** An era on the time axis, drawn as one Column or split into several */
 export type Era = Column & { columns: Column[] }
 
+/**
+ * A Chronogram node with its position: `x` as a fraction of the plot's width,
+ * with the present at 1, and `y` in rows, with each tip on its own row
+ */
+export type PlacedNode = ChronogramNode & { x: number; y: number }
+
 export type ChronogramLayout = {
   eras: Era[]
-  /**
-   * Each Chronogram node's position: `x` as a fraction of the plot's width,
-   * with the present at 1, and `y` in rows, with each tip on its own row
-   */
-  positions: { x: number; y: number }[]
+  /** The Chronogram's nodes, in its order */
+  nodes: PlacedNode[]
   rows: number
 }
 
@@ -232,12 +235,12 @@ const createScale = (eras: Era[]): ((age: number) => number) => {
 const placeNodes = (
   chronogram: Chronogram,
   xOf: (age: number) => number,
-): Pick<ChronogramLayout, `positions` | `rows`> => {
-  const positions = chronogram.map(() => ({ x: 1, y: 0 }))
+): Pick<ChronogramLayout, `nodes` | `rows`> => {
+  const nodes: PlacedNode[] = chronogram.map(node => ({ ...node, x: 1, y: 0 }))
   let rows = 0
-  for (const [node, { kind }] of chronogram.entries()) {
-    if (kind !== `split`) {
-      positions[node]!.y = rows + 0.5
+  for (const node of nodes) {
+    if (node.kind !== `split`) {
+      node.y = rows + 0.5
       rows++
     }
   }
@@ -251,17 +254,13 @@ const placeNodes = (
       lastChildren[parent] = node
     }
   }
-  for (let node = chronogram.length - 1; node >= 0; node--) {
-    const nodeData = chronogram[node]!
-    if (nodeData.kind === `split`) {
-      positions[node] = {
-        x: xOf(nodeData.age),
-        y:
-          (positions[firstChildren[node]!]!.y +
-            positions[lastChildren[node]!]!.y) /
-          2,
-      }
+  for (let index = nodes.length - 1; index >= 0; index--) {
+    const node = nodes[index]!
+    if (node.kind === `split`) {
+      node.x = xOf(node.age)
+      node.y =
+        (nodes[firstChildren[index]!]!.y + nodes[lastChildren[index]!]!.y) / 2
     }
   }
-  return { positions, rows }
+  return { nodes, rows }
 }

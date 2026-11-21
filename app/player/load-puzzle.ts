@@ -1,27 +1,40 @@
 import { href } from 'react-router'
 import type { PuzzleView } from '../game/game.ts'
-import { localPuzzleNumber } from '../puzzle/puzzles.ts'
+import { localPuzzleNumber, toPuzzleNumber } from '../puzzle/puzzles.ts'
+import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import type { TimeScale } from '../puzzle/time-scale.ts'
 import { updatePuzzleCookie } from './puzzle-cookie.ts'
-import { loadSavedPuzzles, storeSavedPuzzles } from './saved-puzzles.ts'
+import {
+  hasGuesses,
+  loadSavedPuzzles,
+  storeSavedPuzzles,
+} from './saved-puzzles.ts'
 import type { SavedPuzzle, SavedPuzzles } from './saved-puzzles.ts'
 import { loadSettings, modeOf } from './settings.ts'
 import type { Settings } from './settings.ts'
 
 /** A Puzzle with the player's Guesses placed, as the home page renders it */
 export type LoadedPuzzle = {
-  puzzle: number
+  puzzle: PuzzleNumber
   /** Whether it's the player's today, so a Solve counts toward Stats */
   isToday: boolean
   view: PuzzleView
   saved: SavedPuzzle
-  /** The name of the Guess just made, when it was a Refused guess */
+  /**
+   * The name of the Guess just made, when it was a Refused guess on a Puzzle
+   * with a Miss placed
+   */
   refusedName: string | null
   timeScale: TimeScale
 }
 
 /** A Guess the player just made, by OTT and the name they picked */
-type Guess = { puzzle: number; isToday: boolean; ott: number; name: string }
+type Guess = {
+  puzzle: PuzzleNumber
+  isToday: boolean
+  ott: number
+  name: string
+}
 
 /**
  * The Guess just made. The load after the Guess shows its Puzzle, and counts
@@ -39,13 +52,16 @@ export const saveGuess = (guess: Guess): void => {
   const { puzzle, ott } = guess
   const savedPuzzles = loadSavedPuzzles()
   const saved = savedPuzzles[puzzle]
-  const { guesses, status }: Pick<SavedPuzzle, `guesses` | `status`> =
-    saved && saved.guesses.length > 0
-      ? saved
-      : { guesses: [], status: `playing` }
-  const mode = modeOf(saved, loadSettings())
-  if (status === `playing` && !guesses.includes(ott)) {
-    savedPuzzles[puzzle] = { guesses: [...guesses, ott], status, mode }
+  const guesses: readonly number[] = saved?.guesses ?? []
+  if (saved !== undefined && saved.status !== `playing`) {
+    return
+  }
+  if (!guesses.includes(ott)) {
+    savedPuzzles[puzzle] = {
+      guesses: [...guesses, ott],
+      status: `playing`,
+      mode: modeOf(saved, loadSettings()),
+    }
     storeSavedPuzzles(savedPuzzles)
   }
 }
@@ -57,7 +73,7 @@ export const saveGuess = (guess: Guess): void => {
  * the server's next render
  */
 export const loadPuzzle = async (
-  requested: number | null,
+  requested: PuzzleNumber | null,
 ): Promise<LoadedPuzzle> => {
   const guess = latestGuess
   latestGuess = undefined
@@ -79,6 +95,7 @@ export const loadPuzzle = async (
     storeSavedPuzzles(savedPuzzles)
   }
   const { timeScale } = settings
+  const placedGuesses: readonly number[] = placed.guesses
   updatePuzzleCookie({
     timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
     timeScale,
@@ -92,7 +109,9 @@ export const loadPuzzle = async (
     saved: placed,
     // The server places every Guess but a Refused guess
     refusedName:
-      guess && !placed.guesses.includes(guess.ott) ? guess.name : null,
+      view.status === `playing` && guess && !placedGuesses.includes(guess.ott)
+        ? guess.name
+        : null,
     timeScale,
   }
 }
@@ -103,12 +122,15 @@ export const loadPuzzle = async (
  * the server serves
  */
 const fetchPuzzleView = async (
-  requested: number | null,
+  requested: PuzzleNumber | null,
   savedPuzzles: SavedPuzzles,
   settings: Settings,
-): Promise<{ today: number; puzzle: number; view: PuzzleView }> => {
+): Promise<{ today: PuzzleNumber; puzzle: PuzzleNumber; view: PuzzleView }> => {
   const localToday = localPuzzleNumber(new Date())
-  for (const today of [localToday, localToday - 1]) {
+  const yesterday = toPuzzleNumber(localToday - 1)
+  for (const today of yesterday === null
+    ? [localToday]
+    : [localToday, yesterday]) {
     const puzzle = requested !== null && requested <= today ? requested : today
     const response = await fetch(
       writePuzzleViewUrl(puzzle, savedPuzzles[puzzle], settings),
@@ -116,7 +138,7 @@ const fetchPuzzleView = async (
     if (response.ok) {
       return { today, puzzle, view: (await response.json()) as PuzzleView }
     }
-    if (response.status !== 404 || puzzle !== today || today === 1) {
+    if (response.status !== 404 || puzzle !== today) {
       throw new Response(null, { status: response.status })
     }
   }
@@ -148,14 +170,15 @@ const placeSavedPuzzle = (
   isToday: boolean,
 ): SavedPuzzle => {
   const misses = view.misses.map(({ ott }) => ott)
-  const mode = modeOf(saved, settings)
-  if (view.status === `playing`) {
-    return { guesses: misses, status: `playing`, mode }
+  if (view.status !== `solved`) {
+    return hasGuesses(misses)
+      ? { guesses: misses, status: `playing`, mode: modeOf(saved, settings) }
+      : { guesses: [], status: `playing` }
   }
   const wasSolved = saved !== undefined && saved.status !== `playing`
   return {
     guesses: [...misses, view.answer.ott],
     status: wasSolved ? saved.status : isToday ? `solved` : `solved-late`,
-    mode,
+    mode: view.mode,
   }
 }

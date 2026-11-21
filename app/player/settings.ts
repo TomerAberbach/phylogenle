@@ -50,5 +50,4 @@ export const storeSettings = (settings: Settings): void => {
 export const modeOf = (
   saved: SavedPuzzle | undefined,
   settings: Settings,
-): Mode =>
-  saved !== undefined && saved.guesses.length > 0 ? saved.mode : settings.mode
+): Mode => (saved !== undefined && `mode` in saved ? saved.mode : settings.mode)

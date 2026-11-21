@@ -55,7 +55,7 @@ export const SiteHeader = () => {
         <SheetItem icon={<SettingsIcon />} label='Settings' title='Settings'>
           <SettingsPanel
             lockedHardMode={
-              openPuzzle && openPuzzle.guesses.length > 0
+              openPuzzle && `mode` in openPuzzle
                 ? openPuzzle.mode === `hard`
                 : null
             }

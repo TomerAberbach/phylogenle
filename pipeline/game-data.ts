@@ -45,13 +45,14 @@ export const buildGameData = ({
     new Map(candidates.map(({ ott, sitelinks }) => [ott, sitelinks])),
   )
   const subtree = induceSubtree(tree, node => accepted.has(tree.otts[node]!))
-  const displayNames = disambiguate(
-    [...subtree.otts].filter(ott => accepted.has(ott)),
-    accepted,
-  )
+  // In the Game tree's order
+  const guessPool = [...subtree.otts]
+    .map(ott => accepted.get(ott))
+    .filter(verdict => verdict !== undefined)
+  const displayNames = disambiguate(guessPool)
   const gameTree = toGameTree(subtree, displayNames)
   const schedule = scheduleAnswers({
-    pool: gameTree.otts.filter(ott => ott && accepted.get(ott)!.answer),
+    pool: guessPool.filter(({ answer }) => answer).map(({ ott }) => ott),
     previous: previous?.schedule ?? [],
     keepThrough,
     isGuessable: ott => displayNames.has(ott),
@@ -59,7 +60,7 @@ export const buildGameData = ({
   })
   return {
     tree: gameTree,
-    aliases: listUniqueAliases(gameTree.otts.filter(Boolean), accepted),
+    aliases: listUniqueAliases(guessPool),
     answers: describeAnswers(
       tree,
       [...new Set(schedule)].toSorted((first, second) => first - second),
@@ -230,25 +231,19 @@ const choosePhotos = (
  * Gives each Clade its Display name, adding the scientific name to names that
  * more than one Clade has, such as `Robin (Erithacus rubecula)`
  */
-const disambiguate = (
-  otts: number[],
-  verdicts: ReadonlyMap<number, AcceptedVerdict>,
-): Map<number, string> => {
+const disambiguate = (verdicts: AcceptedVerdict[]): Map<number, string> => {
   const counts = new Map<string, number>()
-  for (const ott of otts) {
-    const key = verdicts.get(ott)!.displayName.toLowerCase()
+  for (const { displayName } of verdicts) {
+    const key = displayName.toLowerCase()
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   return new Map(
-    otts.map(ott => {
-      const { displayName, taxonName } = verdicts.get(ott)!
-      return [
-        ott,
-        counts.get(displayName.toLowerCase())! > 1
-          ? `${displayName} (${taxonName})`
-          : displayName,
-      ]
-    }),
+    verdicts.map(({ ott, displayName, taxonName }) => [
+      ott,
+      counts.get(displayName.toLowerCase())! > 1
+        ? `${displayName} (${taxonName})`
+        : displayName,
+    ]),
   )
 }
 
@@ -257,23 +252,22 @@ const disambiguate = (
  * name before disambiguation, so typing a name never means two things
  */
 const listUniqueAliases = (
-  otts: number[],
-  verdicts: ReadonlyMap<number, AcceptedVerdict>,
+  verdicts: AcceptedVerdict[],
 ): [number, string[]][] => {
   const taken = new Set(
-    otts.map(ott => verdicts.get(ott)!.displayName.toLowerCase()),
+    verdicts.map(({ displayName }) => displayName.toLowerCase()),
   )
   const owners = new Map<string, Set<number>>()
-  for (const ott of otts) {
-    for (const alias of verdicts.get(ott)!.aliases) {
+  for (const { ott, aliases } of verdicts) {
+    for (const alias of aliases) {
       const key = alias.trim().toLowerCase()
       owners.set(key, (owners.get(key) ?? new Set()).add(ott))
     }
   }
-  return otts
-    .map((ott): [number, string[]] => {
+  return verdicts
+    .map(({ ott, aliases: allAliases }): [number, string[]] => {
       const seen = new Set<string>()
-      const aliases = verdicts.get(ott)!.aliases.filter(alias => {
+      const aliases = allAliases.filter(alias => {
         const key = alias.trim().toLowerCase()
         const isUnique =
           key !== `` &&

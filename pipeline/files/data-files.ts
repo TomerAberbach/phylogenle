@@ -41,14 +41,31 @@ export const readCandidates = (): Candidate[] =>
 /** What an accepted Verdict keeps encrypted */
 type AnswerJudgment = Pick<AcceptedVerdict, `ott` | `answer` | `reason`>
 
-/** By OTT */
+/** A Verdict as data/verdicts.json stores it */
+type ShownVerdict =
+  Exclude<Verdict, AcceptedVerdict> | Omit<AcceptedVerdict, `answer` | `reason`>
+
+/**
+ * By OTT. Throws when the encrypted file lacks an accepted Verdict's `answer`
+ * and `reason`
+ */
 export const readVerdicts = (): Map<number, Verdict> => {
   const judgments = readAnswerJudgments()
   return new Map(
-    readJson<Verdict[]>(VERDICTS_PATH, []).map(verdict => [
-      verdict.ott,
-      verdict.accept ? { ...verdict, ...judgments.get(verdict.ott) } : verdict,
-    ]),
+    readJson<ShownVerdict[]>(VERDICTS_PATH, []).map(
+      (verdict): [number, Verdict] => {
+        if (!verdict.accept) {
+          return [verdict.ott, verdict]
+        }
+        const judgment = judgments.get(verdict.ott)
+        if (!judgment) {
+          throw new Error(
+            `${ANSWER_JUDGMENTS_PATH} lacks the accepted Verdict of OTT ${verdict.ott}`,
+          )
+        }
+        return [verdict.ott, { ...verdict, ...judgment }]
+      },
+    ),
   )
 }
 
@@ -72,7 +89,7 @@ export const writeVerdicts = (verdicts: Map<number, Verdict>): void => {
     .sort((first, second) => first.ott - second.ott)
   writeJson(
     VERDICTS_PATH,
-    sorted.map(verdict => {
+    sorted.map((verdict): ShownVerdict => {
       if (!verdict.accept) {
         return verdict
       }

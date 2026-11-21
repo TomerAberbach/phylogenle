@@ -6,21 +6,22 @@ const TIME_SCALES = [
   { id: `true`, label: `To scale` },
 ] as const
 
+/** The toggle's accessible name: its own text, or the ID of a visible label */
+type ToggleLabel =
+  | { 'aria-label': string; 'aria-labelledby'?: never }
+  | { 'aria-labelledby': string; 'aria-label'?: never }
+
 /** Switches the Chronogram between the zoomed and the true Time scale */
 export const TimeScaleToggle = ({
   scale,
   onChange,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledBy,
+  ...label
 }: {
   scale: TimeScale
   onChange: (scale: TimeScale) => void
-  'aria-label'?: string
-  'aria-labelledby'?: string
-}) => (
+} & ToggleLabel) => (
   <ToggleButtonGroup
-    aria-label={ariaLabel}
-    aria-labelledby={ariaLabelledBy}
+    {...label}
     selectionMode='single'
     disallowEmptySelection
     selectedKeys={[scale]}

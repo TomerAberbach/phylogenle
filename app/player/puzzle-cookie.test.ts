@@ -26,6 +26,10 @@ test.each([
       saved: { ...COOKIE.saved, guesses: [`x`] },
     }),
   },
+  {
+    case: `a cookie for a puzzle before the first`,
+    cookieHeader: header({ ...COOKIE, puzzle: 0 }),
+  },
 ])(`a request with $case has no cookie`, ({ cookieHeader }) => {
   expect(parsePuzzleCookie(cookieHeader)).toBeNull()
 })

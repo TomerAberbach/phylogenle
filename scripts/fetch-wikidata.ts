@@ -91,7 +91,7 @@ const listOttsToFetch = async (
 
   const fetched = new Set(
     existsSync(WIKIDATA_FETCHED_OTTS_PATH)
-      ? readFileSync(WIKIDATA_FETCHED_OTTS_PATH, `utf8`).split(`\n`)
+      ? readOtts(WIKIDATA_FETCHED_OTTS_PATH)
       : [],
   )
   return [...otts.difference(fetched)]
@@ -124,8 +124,14 @@ const readTipsWithArticles = async (
       [...new Set(items.map(([, ott]) => ott))].join(`\n`),
     )
   }
-  return readFileSync(WIKIDATA_ARTICLE_OTTS_PATH, `utf8`).split(`\n`)
+  return readOtts(WIKIDATA_ARTICLE_OTTS_PATH)
 }
+
+/** Reads a file of one OTT per line, skipping blank lines */
+const readOtts = (path: string): string[] =>
+  readFileSync(path, `utf8`)
+    .split(`\n`)
+    .filter(line => line !== ``)
 
 const fetchNewDetails = async (pending: string[]): Promise<void> => {
   console.log(`Fetching details for ${pending.length} taxa`)

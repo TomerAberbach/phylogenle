@@ -1,6 +1,8 @@
+import { toPuzzleNumber } from '../puzzle/puzzles.ts'
+import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { isTimeScale } from '../puzzle/time-scale.ts'
 import type { TimeScale } from '../puzzle/time-scale.ts'
-import { isSavedPuzzle } from './saved-puzzles.ts'
+import { parseSavedPuzzle } from './saved-puzzles.ts'
 import type { SavedPuzzle } from './saved-puzzles.ts'
 
 /**
@@ -11,7 +13,7 @@ export type PuzzleCookie = {
   /** An IANA time zone, such as `Europe/Paris`, which sets the player's today */
   timeZone: string
   timeScale: TimeScale
-  puzzle: number
+  puzzle: PuzzleNumber
   saved: SavedPuzzle
 }
 
@@ -33,7 +35,7 @@ export const parsePuzzleCookie = (
   } catch {
     return null
   }
-  return isPuzzleCookie(value) ? value : null
+  return readPuzzleCookie(value)
 }
 
 /** The raw value of the `phylogenle` cookie in a `Cookie` header */
@@ -44,23 +46,32 @@ const findCookieValue = (header: string | null): string | undefined =>
     .find(pair => pair.startsWith(`${NAME}=`))
     ?.slice(NAME.length + 1)
 
-const isPuzzleCookie = (value: unknown): value is PuzzleCookie =>
-  typeof value === `object` &&
-  value !== null &&
-  `timeZone` in value &&
-  typeof value.timeZone === `string` &&
-  `timeScale` in value &&
-  isTimeScale(value.timeScale) &&
-  `puzzle` in value &&
-  Number.isSafeInteger(value.puzzle) &&
-  `saved` in value &&
-  isSavedPuzzle(value.saved)
+/** The cookie's fields from its JSON, or null when one is missing or bad */
+const readPuzzleCookie = (value: unknown): PuzzleCookie | null => {
+  if (
+    typeof value !== `object` ||
+    value === null ||
+    !(`timeZone` in value) ||
+    typeof value.timeZone !== `string` ||
+    !(`timeScale` in value) ||
+    !isTimeScale(value.timeScale) ||
+    !(`puzzle` in value) ||
+    !(`saved` in value)
+  ) {
+    return null
+  }
+  const puzzle = toPuzzleNumber(value.puzzle)
+  const saved = parseSavedPuzzle(value.saved)
+  return puzzle === null || saved === null
+    ? null
+    : { timeZone: value.timeZone, timeScale: value.timeScale, puzzle, saved }
+}
 
 /** Changes the browser's cookie, keeping the fields left out */
 export const updatePuzzleCookie = (changes: Partial<PuzzleCookie>): void => {
   const current = parsePuzzleCookie(document.cookie)
-  const next = { ...current, ...changes }
-  if (!isPuzzleCookie(next)) {
+  const next = readPuzzleCookie({ ...current, ...changes })
+  if (!next) {
     return
   }
 

@@ -15,6 +15,17 @@ const MAX_SUGGESTIONS = 8
 
 type GuessNameOption = { id: string; name: string; ott: number }
 
+/** What the typed text matches */
+type Matches =
+  | { kind: `blank` }
+  | { kind: `options`; options: [GuessNameOption, ...GuessNameOption[]] }
+  /** The text matches no Clade the player can still pick */
+  | {
+      kind: `none`
+      /** The guessed Clade the text matches, if any */
+      guessedName: string | null
+    }
+
 /** Lowercased, without accents, so "é" matches "e" */
 const normalize = (text: string): string =>
   text
@@ -55,7 +66,7 @@ export const GuessInput = ({
   )
   const query = normalize(inputValue.trim())
 
-  const { matchingNames, guessedName } = useMemo(
+  const matches = useMemo(
     () => findMatches(searchable, query, guessedOtts),
     [searchable, query, guessedOtts],
   )
@@ -63,7 +74,6 @@ export const GuessInput = ({
   const setTyping = (focused: boolean, value: string) => {
     onTypingChange(focused || value.trim() !== ``)
   }
-  const first = matchingNames[0]
   const guess = ({ ott, name }: GuessNameOption) => {
     setInputValue(``)
     // The blur closes a phone's keyboard. Its handler reads the text from
@@ -83,16 +93,16 @@ export const GuessInput = ({
       <div className='flex flex-col gap-2'>
         {/* A column, so the chips' negative margins reach the screen's edges */}
         <div className='flex h-11 flex-col justify-center'>
-          {query === `` ? (
+          {matches.kind === `blank` ? (
             status
-          ) : matchingNames.length === 0 ? (
+          ) : matches.kind === `none` ? (
             <NoMatchMessage
               text={inputValue.trim()}
-              guessedName={guessedName}
+              guessedName={matches.guessedName}
             />
           ) : (
             <MatchChips
-              matchingNames={matchingNames}
+              matchingNames={matches.options}
               query={query}
               onGuess={guess}
             />
@@ -116,10 +126,10 @@ export const GuessInput = ({
           </TextField>
           <Button
             aria-label='Guess the highlighted name'
-            isDisabled={first === undefined}
+            isDisabled={matches.kind !== `options`}
             onPress={() => {
-              if (first) {
-                guess(first)
+              if (matches.kind === `options`) {
+                guess(matches.options[0])
               }
             }}
             className='flex size-12.5 shrink-0 items-center justify-center rounded-full bg-accent text-white outline-none data-disabled:bg-line data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-offset-2'
@@ -136,16 +146,16 @@ type SearchableName = { name: string; ott: number; key: string }
 
 /**
  * The Guess names that match the query, those that start with it first and
- * then those that contain it, leaving out guessed Clades. Also returns the
- * first guessed Clade's name that matches
+ * then those that contain it, leaving out guessed Clades. Without any, it's
+ * the first guessed Clade's name that matches
  */
 const findMatches = (
   searchable: SearchableName[],
   query: string,
   guessedOtts: ReadonlySet<number>,
-): { matchingNames: GuessNameOption[]; guessedName: string | null } => {
+): Matches => {
   if (query === ``) {
-    return { matchingNames: [], guessedName: null }
+    return { kind: `blank` }
   }
   const prefixMatches: SearchableName[] = []
   const otherMatches: SearchableName[] = []
@@ -166,12 +176,12 @@ const findMatches = (
       otherMatches.push(entry)
     }
   }
-  return {
-    matchingNames: [...prefixMatches, ...otherMatches]
-      .slice(0, MAX_SUGGESTIONS)
-      .map(({ name, ott }) => ({ id: `${ott}:${name}`, name, ott })),
-    guessedName: guessed,
-  }
+  const [first, ...rest] = [...prefixMatches, ...otherMatches]
+    .slice(0, MAX_SUGGESTIONS)
+    .map(({ name, ott }) => ({ id: `${ott}:${name}`, name, ott }))
+  return first
+    ? { kind: `options`, options: [first, ...rest] }
+    : { kind: `none`, guessedName: guessed }
 }
 
 /** Why the typed text matches no Guess name the player can still pick */
@@ -180,7 +190,6 @@ const NoMatchMessage = ({
   guessedName,
 }: {
   text: string
-  /** The guessed Clade the text matches, if any */
   guessedName: string | null
 }) => (
   <output className='px-1 text-sm text-muted'>

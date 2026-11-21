@@ -28,6 +28,7 @@ import {
   parsePuzzleNumber,
   puzzleNumberInTimeZone,
 } from '~/puzzle/puzzles.ts'
+import type { PuzzleNumber } from '~/puzzle/puzzles.ts'
 import type { TimeScale } from '~/puzzle/time-scale.ts'
 
 /**
@@ -45,9 +46,11 @@ export const loader = ({ request }: Route.LoaderArgs): LoadedPuzzle | null => {
     return null
   }
   const { saved } = cookie
+  // A Puzzle with no Guess places none in either mode
+  const mode = `mode` in saved ? saved.mode : `default`
   return {
     ...requested,
-    view: loadGame().viewPuzzle(requested.puzzle, saved.guesses, saved.mode),
+    view: loadGame().viewPuzzle(requested.puzzle, saved.guesses, mode),
     saved,
     refusedName: null,
     timeScale: cookie.timeScale,
@@ -56,19 +59,17 @@ export const loader = ({ request }: Route.LoaderArgs): LoadedPuzzle | null => {
 
 /**
  * The Puzzle `?puzzle=` asks for, or the player's today when it's missing or
- * later. Null when the time zone is invalid
+ * later. Null when the time zone is invalid, or before Puzzle 1's day anywhere
  */
 const requestedPuzzle = (
   request: Request,
   timeZone: string,
-): { puzzle: number; isToday: boolean } | null => {
+): { puzzle: PuzzleNumber; isToday: boolean } | null => {
   const now = new Date()
-  const localToday = puzzleNumberInTimeZone(now, timeZone)
-  if (localToday === null) {
+  const today = puzzleNumberInTimeZone(now, timeZone)
+  if (today === null || today > newestPuzzleNumber(now)) {
     return null
   }
-  // No time zone is ahead of the newest Puzzle
-  const today = Math.min(localToday, newestPuzzleNumber(now))
   const requested = parsePuzzleNumber(
     new URL(request.url).searchParams.get(`puzzle`),
   )
@@ -100,6 +101,7 @@ export const clientAction = async ({ request }: Route.ClientActionArgs) => {
   if (
     puzzle !== null &&
     Number.isSafeInteger(ott) &&
+    ott > 0 &&
     typeof name === `string`
   ) {
     saveGuess({ puzzle, isToday: form.get(`isToday`) === `true`, ott, name })
@@ -170,7 +172,7 @@ const LoadInBrowser = () => {
 export default Home
 
 const Puzzle = ({
-  data: { puzzle, isToday, view, saved, refusedName, timeScale },
+  data: { puzzle, isToday, view, refusedName, timeScale },
 }: {
   data: LoadedPuzzle
 }) => {
@@ -178,7 +180,6 @@ const Puzzle = ({
   const names = useGuessNames()
   const [scale, setScale] = useState<TimeScale>(timeScale)
   const [isTyping, setIsTyping] = useState(false)
-  const isFirstVisit = view.status === `playing` && view.misses.length === 0
   const guessedOtts = useMemo(
     () => new Set(view.misses.map(({ ott }) => ott)),
     [view],
@@ -188,11 +189,11 @@ const Puzzle = ({
     <div className='flex min-h-0 flex-1 flex-col gap-2.5'>
       <PuzzleHeading puzzle={puzzle} isToday={isToday} />
       {view.status === `solved` ? (
-        <SolvedCard view={view} mode={saved.mode} isToday={isToday} />
-      ) : isFirstVisit ? null : (
+        <SolvedCard view={view} isToday={isToday} />
+      ) : view.status === `new` ? null : (
         <ClosestCard view={view} />
       )}
-      {isFirstVisit ? (
+      {view.status === `new` ? (
         <IntroCard />
       ) : (
         <ChronogramCard
@@ -207,13 +208,7 @@ const Puzzle = ({
           <GuessInput
             names={names}
             guessedOtts={guessedOtts}
-            status={
-              <GuessStatus
-                view={view}
-                refusedName={refusedName}
-                isFirstVisit={isFirstVisit}
-              />
-            }
+            status={<GuessStatus view={view} refusedName={refusedName} />}
             onGuess={(ott, name) => {
               void fetcher.submit(
                 { puzzle, ott, name, isToday },
@@ -289,26 +284,22 @@ const ChronogramCard = ({
 )
 
 /**
- * The line under the guess box: the Refused guess, a hint before the first
- * Guess, or the last Guess
+ * The line under the guess box: a hint before the first Guess, the Refused
+ * guess, or the last Guess
  */
 const GuessStatus = ({
   view,
   refusedName,
-  isFirstVisit,
 }: {
-  view: PuzzleView
+  view: Exclude<PuzzleView, { status: `solved` }>
   refusedName: string | null
-  isFirstVisit: boolean
 }) =>
-  refusedName === null ? (
-    isFirstVisit ? (
-      <p className='px-1 text-sm text-muted'>
-        Matching names show up here as you type.
-      </p>
-    ) : (
-      <LastGuess view={view} />
-    )
+  view.status === `new` ? (
+    <p className='px-1 text-sm text-muted'>
+      Matching names show up here as you type.
+    </p>
+  ) : refusedName === null ? (
+    <LastGuess view={view} />
   ) : (
     <RefusedGuess name={refusedName} view={view} />
   )
