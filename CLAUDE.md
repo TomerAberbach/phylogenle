@@ -77,6 +77,7 @@ pnpm data:sitelinks   # How many Wikimedia sites cover each taxon
 pnpm data:candidates  # Candidates, best known first
 pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes a count, and `--rejected` to review rejected Candidates again
 pnpm data:articles    # Wikipedia articles, by name, for accepted Candidates whose items have none
+pnpm data:casing      # Whether each Display name keeps its capital mid-sentence, through `claude -p`
 pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for Well-known groups the game lacks
 pnpm data:audit       # Corrections to accepted names
@@ -84,16 +85,16 @@ pnpm data:answers     # The game data's Answers, relatives together, to read wit
 ```
 
 After `data:gaps` suggests names, run `data:candidates`, `data:review`,
-`data:articles`, and `data:game` again. After `data:audit`, run `data:articles`
-and `data:game` again.
+`data:articles`, `data:casing`, and `data:game` again. After `data:audit`, run
+`data:articles`, `data:casing`, and `data:game` again.
 
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
   Credit it on the about page
 - Names come from Wikidata, which anyone can edit, and from Claude. Read the
-  diffs of `data/verdicts.json` and `data/suggested-names.json` before building
-  the game, and read the Answers with `pnpm -s data:answers | less` before a
-  deploy
+  diffs of `data/verdicts.json`, `data/suggested-names.json`, and
+  `data/casing.json` before building the game, and read the Answers with
+  `pnpm -s data:answers | less` before a deploy
 - `data/verdicts.json` leaves out each accepted Verdict's `answer` and `reason`,
   which would tell the Answer pool apart. They're in
   `data/answer-judgments.json.enc`, encrypted like the game's data, and
@@ -116,7 +117,10 @@ and `data:game` again.
 - Don't limit **Guesses** against scripts. A player who scripts only spoils
   their own game
 - Show only what the player guessed. The chronogram never names a split or shows
-  a clade the player didn't guess
+  a clade the player didn't guess. Only the **Clue** names more: the closest
+  relative card says when the **Answer** includes the closest **Miss**, and
+  outside **Hard mode**, when the **Answer** is one of it or the narrowest named
+  group holding both
 
 ## Conventions
 

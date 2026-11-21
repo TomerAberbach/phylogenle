@@ -12,6 +12,8 @@ const DATA: GameData = {
     `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,Parrots_ott4:64)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
   ),
   aliases: [[1, [`owl`, `Strigiformes`]]],
+  capitalizedNames: [],
+  scientificNames: [],
   answers: [
     {
       ott: 1,
@@ -130,6 +132,70 @@ test(`in default mode, every guess inside the answer counts`, () => {
     `Eagles`,
     `Parrots`,
   ])
+})
+
+test.each([
+  {
+    case: `a sister group`,
+    guesses: [4],
+    clue: {
+      kind: `shared`,
+      group: { text: `land birds`, isScientific: false },
+    },
+  },
+  {
+    case: `a sister group whose shared ancestor is unnamed`,
+    guesses: [2],
+    clue: {
+      kind: `shared`,
+      group: { text: `land birds`, isScientific: false },
+    },
+  },
+  {
+    case: `a group holding the answer`,
+    guesses: [5],
+    clue: { kind: `one-of`, name: { text: `land birds`, isScientific: false } },
+  },
+  {
+    case: `a guess sharing only the root`,
+    guesses: [6],
+    clue: { kind: `none` },
+  },
+])(`in default mode, $case gets its clue`, ({ guesses, clue }) => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
+
+  expect(view).toMatchObject({ clue })
+})
+
+test(`in hard mode, only a guess inside the answer gets a clue`, () => {
+  const { viewPuzzle } = createGame(LAND_BIRDS_DATA)
+  const { viewPuzzle: viewOwls } = createGame(DATA)
+
+  const inside = viewPuzzle(FIRST_PUZZLE, [1], `hard`)
+  const sister = viewOwls(FIRST_PUZZLE, [4], `hard`)
+
+  expect(inside).toMatchObject({
+    clue: { kind: `includes`, name: { text: `owls`, isScientific: false } },
+  })
+  expect(sister).toMatchObject({ clue: { kind: `none` } })
+})
+
+test(`a name that starts with a proper noun keeps its capital`, () => {
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    capitalizedNames: [5],
+  })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({
+    clue: {
+      kind: `shared`,
+      group: { text: `Land birds`, isScientific: false },
+    },
+  })
 })
 
 test(`each Puzzle's answer is its entry in the schedule, wrapping around`, () => {

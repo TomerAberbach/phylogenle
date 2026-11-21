@@ -10,6 +10,7 @@ import {
 import { newestPuzzleNumber } from '../app/puzzle/puzzles.ts'
 import {
   readCandidates,
+  readCasing,
   readVerdicts,
   readWikipediaArticles,
 } from '../pipeline/files/data-files.ts'
@@ -27,6 +28,7 @@ const data = buildGameData({
   tree: await loadDatedTree(),
   candidates: readCandidates(),
   verdicts: readVerdicts().values().toArray(),
+  casing: readCasing(),
   articles: new Map(
     readWikipediaArticles()
       .entries()

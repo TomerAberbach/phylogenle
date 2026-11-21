@@ -18,6 +18,7 @@ export const buildGameData = ({
   candidates,
   verdicts,
   articles = new Map(),
+  casing = new Map(),
   previous,
   keepThrough,
   randomInt,
@@ -30,6 +31,11 @@ export const buildGameData = ({
    * name, by OTT
    */
   articles?: ReadonlyMap<number, string>
+  /**
+   * Whether each English Display name keeps its first capital in the middle of
+   * a sentence, by name
+   */
+  casing?: ReadonlyMap<string, boolean>
   previous?: Pick<GameData, `schedule`>
   /** The last Puzzle whose Answer the previous schedule keeps */
   keepThrough: number
@@ -69,6 +75,15 @@ export const buildGameData = ({
   return {
     tree: gameTree,
     aliases: listUniqueAliases(guessPool),
+    capitalizedNames: guessPool
+      .filter(
+        ({ displayName, taxonName }) =>
+          displayName !== taxonName && casing.get(displayName) === true,
+      )
+      .map(({ ott }) => ott),
+    scientificNames: guessPool
+      .filter(({ displayName, taxonName }) => displayName === taxonName)
+      .map(({ ott }) => ott),
     answers: describeAnswers(
       tree,
       [...new Set(schedule)].toSorted((first, second) => first - second),

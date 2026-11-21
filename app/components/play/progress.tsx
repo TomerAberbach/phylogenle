@@ -1,5 +1,5 @@
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
-import type { PuzzleView } from '~/game/game.ts'
+import type { Clue, NameInSentence, PuzzleView } from '~/game/game.ts'
 import { closenessOf } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
 
@@ -65,24 +65,55 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
         </span>
       </div>
       <span className='truncate text-xl font-bold'>{closest.name}</span>
-      {closest.isInsideAnswer ? (
-        <span className='text-sm'>
-          The mystery clade contains <strong>{closest.name}</strong>. Try a
-          bigger group.
-        </span>
-      ) : (
-        <span className='text-sm'>
-          Common ancestor lived{` `}
-          <span className='font-mono font-medium'>
-            {formatMya(closest.splitAge)}
-          </span>
-          {` `}
-          million years ago.
-        </span>
-      )}
+      <ClueText clue={view.clue} splitAge={closest.splitAge} />
     </section>
   )
 }
+
+/** What the closest Miss says about the mystery clade */
+const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
+  switch (clue.kind) {
+    case `includes`:
+      return (
+        <span className='text-sm'>
+          The mystery clade includes <SentenceName name={clue.name} />. Try a
+          bigger group.
+        </span>
+      )
+    case `one-of`:
+      return (
+        <span className='text-sm'>
+          The mystery clade is one of the <SentenceName name={clue.name} />. Try
+          a smaller group.
+        </span>
+      )
+    case `shared`:
+      return (
+        <>
+          <span className='text-sm'>
+            Both are <SentenceName name={clue.group} />.
+          </span>
+          <AncestorAge splitAge={splitAge} />
+        </>
+      )
+    case `none`:
+      return <AncestorAge splitAge={splitAge} />
+  }
+}
+
+const AncestorAge = ({ splitAge }: { splitAge: number }) => (
+  <span className='text-sm'>
+    Common ancestor lived{` `}
+    <span className='font-mono font-medium'>{formatMya(splitAge)}</span>
+    {` `}
+    million years ago.
+  </span>
+)
+
+/** A Clade's name in a sentence, in italics when it's a scientific name */
+const SentenceName = ({ name }: { name: NameInSentence }) => (
+  <strong>{name.isScientific ? <em>{name.text}</em> : name.text}</strong>
+)
 
 /** The Miss with the youngest Split age, the earliest of any tie */
 const closestMiss = (view: PlayingView): Miss =>

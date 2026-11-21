@@ -11,6 +11,7 @@ export const createGame = (data: GameData): Game => {
   const depths = computeDepths(tree)
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const schedule = resolveSchedule(data, nodesByOtt)
+  const writeInSentence = createSentenceNamer(data)
 
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
@@ -66,12 +67,93 @@ export const createGame = (data: GameData): Game => {
         mode,
       }
     }
-    return hasMisses(placedMisses)
-      ? { ...view, status: `playing`, misses: placedMisses }
-      : { ...view, status: `new`, misses: [] }
+    if (!hasMisses(placedMisses)) {
+      return { ...view, status: `new`, misses: [] }
+    }
+    const closest = misses.reduce((best, miss) =>
+      miss.splitAge < best.splitAge ? miss : best,
+    )
+    return {
+      ...view,
+      status: `playing`,
+      misses: placedMisses,
+      clue: findClue({
+        tree,
+        depths,
+        node: closest.node,
+        answerNode: answer.node,
+        mode,
+        writeInSentence,
+      }),
+    }
   }
 
   return { viewPuzzle, guessNames: listGuessNames(data) }
+}
+
+/**
+ * How the closest Miss relates to the Answer. In every mode, the player learns
+ * when the Answer includes it. Outside Hard mode, the player also learns when
+ * the Answer is one of it, or else the narrowest named group holding both,
+ * except the whole tree, which says nothing
+ */
+const findClue = ({
+  tree,
+  depths,
+  node,
+  answerNode,
+  mode,
+  writeInSentence,
+}: {
+  tree: GameTree
+  depths: Int32Array
+  node: number
+  answerNode: number
+  mode: Mode
+  writeInSentence: (node: number) => NameInSentence
+}): Clue => {
+  const ancestor = findCommonAncestor(tree, depths, node, answerNode)
+  if (ancestor === answerNode) {
+    return { kind: `includes`, name: writeInSentence(node) }
+  }
+  if (mode === `hard`) {
+    return { kind: `none` }
+  }
+  if (ancestor === node) {
+    return { kind: `one-of`, name: writeInSentence(node) }
+  }
+  let group = ancestor
+  while (!tree.otts[group] && tree.parents[group] !== -1) {
+    group = tree.parents[group]!
+  }
+  return tree.otts[group] && tree.parents[group] !== -1
+    ? { kind: `shared`, group: writeInSentence(group) }
+    : { kind: `none` }
+}
+
+/**
+ * Writes a Clade's Display name as it reads in the middle of a sentence:
+ * lowercased, unless it starts with a proper noun or is a scientific name
+ */
+const createSentenceNamer = ({
+  tree,
+  capitalizedNames,
+  scientificNames,
+}: GameData): ((node: number) => NameInSentence) => {
+  const capitalized = new Set(capitalizedNames)
+  const scientific = new Set(scientificNames)
+  return node => {
+    const ott = tree.otts[node]!
+    const name = tree.names[node]!
+    const isScientific = scientific.has(ott)
+    return {
+      text:
+        isScientific || capitalized.has(ott)
+          ? name
+          : `${name.charAt(0).toLowerCase()}${name.slice(1)}`,
+      isScientific,
+    }
+  }
 }
 
 /**
@@ -206,6 +288,8 @@ export type PuzzleView = {
       status: `playing`
       /** The Guesses that aren't the Answer, in the order the player made them */
       misses: [...PlacedMiss[], PlacedMiss]
+      /** How the closest Miss relates to the Answer */
+      clue: Clue
     }
   | {
       status: `solved`
@@ -218,6 +302,19 @@ export type PuzzleView = {
 )
 
 type PlacedMiss = { ott: number; name: string } & Relation
+
+/**
+ * What the closest relative card says about the closest Miss: the Answer
+ * includes it, is one of it, or shares a named group with it
+ */
+export type Clue =
+  | { kind: `includes`; name: NameInSentence }
+  | { kind: `one-of`; name: NameInSentence }
+  | { kind: `shared`; group: NameInSentence }
+  | { kind: `none` }
+
+/** A Clade's name as it reads in the middle of a sentence */
+export type NameInSentence = { text: string; isScientific: boolean }
 
 /** How a Guess's Clade relates to the Answer */
 type Relation = {
@@ -237,6 +334,13 @@ export type GameData = {
   tree: GameTree
   /** Each named Clade's other names, which players may type */
   aliases: [ott: number, aliases: string[]][]
+  /**
+   * The Clades whose English Display names keep their first capital in the
+   * middle of a sentence, such as American crow
+   */
+  capitalizedNames: number[]
+  /** The Clades whose Display names are scientific names */
+  scientificNames: number[]
   /** Each Answer in the schedule, sorted by OTT */
   answers: ({ ott: number } & AnswerDetails)[]
   /**
