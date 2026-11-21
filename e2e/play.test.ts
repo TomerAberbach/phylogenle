@@ -5,7 +5,7 @@ test(`a player closes in on the answer and copies the share text`, async ({
   page,
 }) => {
   await page.goto(`/`)
-  const guessBox = page.getByRole(`combobox`, { name: `Guess a clade` })
+  const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })
 
   await guessBox.fill(`Croc`)
   await page.getByRole(`option`, { name: `Crocodiles` }).click()
@@ -24,7 +24,7 @@ test(`a player closes in on the answer and copies the share text`, async ({
 
 test(`a guess made earlier is still there after a reload`, async ({ page }) => {
   await page.goto(`/`)
-  await page.getByRole(`combobox`, { name: `Guess a clade` }).fill(`Parr`)
+  await page.getByRole(`textbox`, { name: `Guess a clade` }).fill(`Parr`)
   await page.getByRole(`option`, { name: `Parrots` }).click()
   await expect(page.getByText(`64 mya`).first()).toBeVisible()
 

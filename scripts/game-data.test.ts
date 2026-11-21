@@ -70,12 +70,23 @@ test(`an alias two clades share, or that is a display name, is dropped`, () => {
     tree: TREE,
     candidates: [],
     verdicts: [
-      accept(3, `Owls`, { aliases: [`owl`, `raptor`, `Strigiformes`] }),
+      accept(3, `Owls`, { aliases: [`Owl`, `Raptor`, `Strigiformes`] }),
       accept(4, `Eagles`, { aliases: [`raptor`, `owls`] }),
     ],
   })
 
-  expect(aliases).toStrictEqual([[3, [`owl`, `Strigiformes`]]])
+  expect(aliases).toStrictEqual([[3, [`Owl`, `Strigiformes`]]])
+})
+
+test(`an alias starts with a capital letter, as a display name does`, () => {
+  const { aliases } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [],
+    verdicts: [accept(3, `Owls`, { aliases: [`owl`, `éagle owl`] })],
+  })
+
+  expect(aliases).toStrictEqual([[3, [`Owl`, `Éagle owl`]]])
 })
 
 test(`the answer pool is the accepted clades marked as answers`, () => {
