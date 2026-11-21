@@ -4,8 +4,8 @@ export default [
   ...tomer,
   {
     settings: {
-      // Neither Vitest browser mode nor Playwright uses Testing Library, so
-      // their `page.getByRole` queries aren't Testing Library queries
+      // Playwright doesn't use Testing Library, so its `page.getByRole` queries
+      // aren't Testing Library queries
       'testing-library/utils-module': `off`,
     },
   },

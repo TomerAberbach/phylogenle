@@ -4,8 +4,5 @@
 /build/
 /.react-router/
 /test-results/
-/playwright-report/
-/.vitest/
-__screenshots__/
 /data/raw/
 /data/work/

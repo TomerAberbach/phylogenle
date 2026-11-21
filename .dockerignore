@@ -6,8 +6,6 @@ data/game/*
 node_modules
 build
 .react-router
-.vitest
 test-results
-playwright-report
 data/raw
 data/work
