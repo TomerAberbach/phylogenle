@@ -81,3 +81,8 @@ Stars are always welcome!
 
 For bugs and feature requests,
 [create an issue](https://github.com/TomerAberbach/phylogenle/issues/new).
+
+## License
+
+[MIT](https://github.com/TomerAberbach/phylogenle/blob/main/license) ©
+[Tomer Aberbach](https://github.com/TomerAberbach)
