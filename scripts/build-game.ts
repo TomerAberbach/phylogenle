@@ -33,7 +33,12 @@ const DEPLOY_MARGIN = 30
 /** How many names without casing the error lists */
 const LISTED_UNJUDGED_NAMES = 5
 
-const verdicts = readVerdicts().values().toArray()
+const reviewedTaxonNames = readReviewedTaxonNames()
+// With reviewed scientific names, which decide whether a Display name is one
+const verdicts = applyReviewedTaxonNames(
+  readVerdicts().values().toArray(),
+  reviewedTaxonNames,
+)
 const casing = readCasing()
 const unjudged = listUnjudgedNames(verdicts, casing)
 if (unjudged.length > 0) {
@@ -42,12 +47,11 @@ if (unjudged.length > 0) {
   )
 }
 
-const reviewedTaxonNames = readReviewedTaxonNames()
 const tree = await loadDatedTree()
 const data = buildGameData({
   tree,
   candidates: applyReviewedTaxonNames(readCandidates(), reviewedTaxonNames),
-  verdicts: applyReviewedTaxonNames(verdicts, reviewedTaxonNames),
+  verdicts,
   casing,
   articles: new Map(
     readWikipediaArticles()

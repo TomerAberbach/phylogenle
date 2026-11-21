@@ -314,8 +314,11 @@ export type WikidataTaxon = {
   photo: string
 }
 
+/** Whether the Candidate is a species, or a taxon below one */
+export const isSpecies = (
+  candidate: Candidate | undefined,
+): candidate is Candidate =>
+  candidate !== undefined && SPECIES_RANKS.has(candidate.rank)
+
 /** The ranks of species and the taxa below them */
-export const SPECIES_RANKS: ReadonlySet<string> = new Set([
-  `species`,
-  `subspecies`,
-])
+const SPECIES_RANKS: ReadonlySet<string> = new Set([`species`, `subspecies`])

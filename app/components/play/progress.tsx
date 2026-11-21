@@ -156,21 +156,18 @@ const Examples = ({
     <>
       , which also {isCollective ? `includes` : `include`}
       {` `}
-      {new Intl.ListFormat(`en`, { type: `conjunction` })
-        .formatToParts(examples.map((_, index) => String(index)))
-        .map((part, index) =>
+      {LIST_FORMAT.formatToParts(examples.map((_, index) => String(index))).map(
+        (part, index) =>
           part.type === `element` ? (
-            <ExampleName key={index} name={examples[Number(part.value)]!} />
+            <NameText key={index} name={examples[Number(part.value)]!} />
           ) : (
             part.value
           ),
-        )}
+      )}
     </>
   )
 
-/** A member's name in a sentence, in italics when it's a scientific name */
-const ExampleName = ({ name }: { name: NameInSentence }) =>
-  name.isScientific ? <em>{name.text}</em> : name.text
+const LIST_FORMAT = new Intl.ListFormat(`en`, { type: `conjunction` })
 
 /**
  * A Clade's name after "are", such as "owls" or "in the beech family"
@@ -208,7 +205,7 @@ const AncestorAge = ({ splitAge }: { splitAge: number }) => (
  * linking to its Wikipedia article when it has one
  */
 const SentenceName = ({ name }: { name: NameInSentence }) => {
-  const text = name.isScientific ? <em>{name.text}</em> : name.text
+  const text = <NameText name={name} />
   const linksNames = use(LinksNames)
   return (
     <strong>
@@ -225,6 +222,10 @@ const SentenceName = ({ name }: { name: NameInSentence }) => {
     </strong>
   )
 }
+
+/** A name in a sentence, in italics when it's a scientific name */
+const NameText = ({ name }: { name: NameInSentence }) =>
+  name.isScientific ? <em>{name.text}</em> : name.text
 
 /** Whether `SentenceName` links names to their Wikipedia articles */
 const LinksNames = createContext(true)

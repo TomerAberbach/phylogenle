@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
-import { layOutHeader, layOutTicks, measureNameHeight } from './axis-labels.ts'
+import { layOutHeader, layOutTicks } from './axis-labels.ts'
 import { layOutChronogram } from '~/components/chronogram/geological-zoom.ts'
 import type {
   Era,
@@ -142,9 +142,7 @@ const EraHeader = ({ eras }: { eras: Era[] }) => {
   const header = layOutHeader(eras)
   // As tall as the tallest column name showing
   const namesHeight = `max(0px, ${header.columnNames
-    .map(({ name, from, until }) =>
-      whilePlotFits(`${measureNameHeight(name)}px`, from, until),
-    )
+    .map(({ height, from, until }) => whilePlotFits(`${height}px`, from, until))
     .join(`, `)})`
   return (
     <div
@@ -188,13 +186,13 @@ const EraHeader = ({ eras }: { eras: Era[] }) => {
           </div>
         )
       })}
-      {header.columnNames.map(({ x, y, name, from, until }) => (
+      {header.columnNames.map(({ x, name, from, until }) => (
         <span
           key={name}
           className='absolute font-medium tracking-wide whitespace-nowrap text-ink group-data-keyboard:hidden short-view:hidden'
           style={{
             left: `calc(${toPlotPercent(x)} - 6px)`,
-            top: y,
+            top: header.nameTop,
             writingMode: `vertical-rl`,
             fontSize: whilePlotFits(`var(--text-3xs)`, from, until),
           }}

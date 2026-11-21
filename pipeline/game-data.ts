@@ -3,7 +3,7 @@ import { computeDepths, indexNodesByOtt, isAncestor } from '../app/game/tree.ts'
 import type { GameTree } from '../app/game/tree.ts'
 import { scheduleAnswers } from './answer-schedule.ts'
 import { listGroupExamples } from './group-examples.ts'
-import { SPECIES_RANKS } from './names/candidates.ts'
+import { isSpecies } from './names/candidates.ts'
 import type { Candidate } from './names/candidates.ts'
 import { isMadeUpName, spellings } from './names/gaps.ts'
 import { isScientificDisplayName } from './names/verdicts.ts'
@@ -51,10 +51,12 @@ export const buildGameData = ({
   const candidatesByOtt = new Map(
     candidates.map(candidate => [candidate.ott, candidate]),
   )
+  const sitelinksOf = (ott: number): number =>
+    candidatesByOtt.get(ott)?.sitelinks ?? 0
   const accepted = dropRedundantNamesakes(
     tree,
     verdicts.filter((verdict): verdict is AcceptedVerdict => verdict.accept),
-    candidatesByOtt,
+    sitelinksOf,
   )
   const subtree = induceSubtree(tree, node => accepted.has(tree.otts[node]!))
   // In the Game tree's order
@@ -88,16 +90,11 @@ export const buildGameData = ({
     scientificNames: guessPool
       .filter(isScientificDisplayName)
       .map(({ ott }) => ott),
-    singularNames: guessPool
-      .filter(
-        verdict =>
-          !isScientificDisplayName(verdict) &&
-          isSpecies(candidatesByOtt.get(verdict.ott)) &&
-          !verdict.displayName.endsWith(`s`),
-      )
+    species: guessPool
+      .filter(({ ott }) => isSpecies(candidatesByOtt.get(ott)))
       .map(({ ott }) => ott),
     examples: listGroupExamples(gameTree, {
-      sitelinksOf: ott => candidatesByOtt.get(ott)?.sitelinks ?? 0,
+      sitelinksOf,
       isSpecies: ott => isSpecies(candidatesByOtt.get(ott)),
     }),
     articles: guessPool
@@ -137,7 +134,7 @@ export const listDroppedAliases = (
   const kept = new Map(
     data.aliases.map(([ott, aliases]) => [
       ott,
-      new Set(aliases.map(alias => alias.toLowerCase())),
+      new Set(aliases.map(alias => toNameKey(alias))),
     ]),
   )
   const cladesByName = new Map<string, Set<string>>()
@@ -148,17 +145,13 @@ export const listDroppedAliases = (
     )
   }
   for (const { ott, displayName } of pool) {
-    addClade(displayName.toLowerCase(), ott)
+    addClade(toNameKey(displayName), ott)
   }
   const dropped = new Set<string>()
   for (const { ott, displayName, aliases } of pool) {
     for (const alias of aliases) {
-      const key = alias.trim().toLowerCase()
-      if (
-        key &&
-        key !== displayName.toLowerCase() &&
-        !kept.get(ott)?.has(key)
-      ) {
+      const key = toNameKey(alias)
+      if (key && key !== toNameKey(displayName) && !kept.get(ott)?.has(key)) {
         dropped.add(key)
         addClade(key, ott)
       }
@@ -176,9 +169,6 @@ export const listDroppedAliases = (
  */
 const isWellKnownEnough = (candidate: Candidate | undefined): boolean =>
   !isSpecies(candidate) || candidate.sitelinks >= MIN_SPECIES_SITELINKS
-
-const isSpecies = (candidate: Candidate | undefined): candidate is Candidate =>
-  candidate !== undefined && SPECIES_RANKS.has(candidate.rank)
 
 /** Keeps only the Clades of the Guess pool, with ages rounded to 0.01 Mya */
 const toGameTree = (
@@ -206,10 +196,8 @@ const toGameTree = (
 const dropRedundantNamesakes = (
   tree: DatedTree,
   verdicts: AcceptedVerdict[],
-  candidatesByOtt: ReadonlyMap<number, Candidate>,
+  sitelinksOf: (ott: number) => number,
 ): Map<number, AcceptedVerdict> => {
-  const sitelinksOf = (ott: number): number =>
-    candidatesByOtt.get(ott)?.sitelinks ?? 0
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const depths = computeDepths(tree)
   const contains = (ancestorOtt: number, ott: number): boolean => {
@@ -275,7 +263,7 @@ const dropRedundantNamesakes = (
  */
 const groupNamesakes = (verdicts: AcceptedVerdict[]): AcceptedVerdict[][] => {
   const verdictsByName = Map.groupBy(verdicts, ({ displayName }) =>
-    displayName.toLowerCase(),
+    toNameKey(displayName),
   )
   const grouped = new Set<string>()
   const groups: AcceptedVerdict[][] = []
@@ -411,13 +399,13 @@ const choosePhotos = (
 const disambiguate = (verdicts: AcceptedVerdict[]): Map<number, string> => {
   const counts = new Map<string, number>()
   for (const { displayName } of verdicts) {
-    const key = displayName.toLowerCase()
+    const key = toNameKey(displayName)
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   return new Map(
     verdicts.map(({ ott, displayName, taxonName }) => [
       ott,
-      counts.get(displayName.toLowerCase())! > 1
+      counts.get(toNameKey(displayName))! > 1
         ? `${displayName} (${taxonName})`
         : displayName,
     ]),
@@ -432,12 +420,12 @@ const listUniqueAliases = (
   verdicts: AcceptedVerdict[],
 ): [number, string[]][] => {
   const taken = new Set(
-    verdicts.map(({ displayName }) => displayName.toLowerCase()),
+    verdicts.map(({ displayName }) => toNameKey(displayName)),
   )
   const owners = new Map<string, Set<number>>()
   for (const { ott, aliases } of verdicts) {
     for (const alias of aliases) {
-      const key = alias.trim().toLowerCase()
+      const key = toNameKey(alias)
       owners.set(key, (owners.get(key) ?? new Set()).add(ott))
     }
   }
@@ -445,7 +433,7 @@ const listUniqueAliases = (
     .map(({ ott, aliases: allAliases }): [number, string[]] => {
       const seen = new Set<string>()
       const aliases = allAliases.filter(alias => {
-        const key = alias.trim().toLowerCase()
+        const key = toNameKey(alias)
         const isUnique =
           key !== `` &&
           !taken.has(key) &&
@@ -458,6 +446,12 @@ const listUniqueAliases = (
     })
     .filter(([, aliases]) => aliases.length > 0)
 }
+
+/**
+ * The key that decides when two names are the same name: trimmed and
+ * lowercased
+ */
+const toNameKey = (name: string): string => name.trim().toLowerCase()
 
 /**
  * Starts the name with a capital letter, as Display names do, so the names

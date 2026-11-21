@@ -14,7 +14,7 @@ const DATA: GameData = {
   aliases: [[1, [`owl`, `Strigiformes`]]],
   capitalizedNames: [],
   scientificNames: [],
-  singularNames: [],
+  species: [],
   articles: [],
   examples: [],
   answers: [
@@ -214,16 +214,16 @@ test.each([
 test.each([
   {
     case: `a group sharing a named group with the answer rules itself out`,
-    singularNames: [],
+    species: [],
     rulesOut: { text: `parrots`, isScientific: false },
   },
   {
     case: `a species rules out nothing`,
-    singularNames: [4],
+    species: [4],
     rulesOut: null,
   },
-])(`$case`, ({ singularNames, rulesOut }) => {
-  const { viewPuzzle } = createGame({ ...DATA, singularNames })
+])(`$case`, ({ species, rulesOut }) => {
+  const { viewPuzzle } = createGame({ ...DATA, species })
 
   const view = viewPuzzle(FIRST_PUZZLE, [2, 4], `default`)
 
@@ -302,6 +302,22 @@ test(`a shared group's examples swap out the answer and the guess`, () => {
   })
 })
 
+test(`a branch with only relatives of the answer gives its example's place to another branch`, () => {
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    examples: [[5, [[1], [2, 6]]]],
+  })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({
+    clue: {
+      kind: `shared`,
+      examples: [{ text: `eagles` }, { text: `crocodiles` }],
+    },
+  })
+})
+
 test(`a clue's group names its Wikipedia article`, () => {
   const { viewPuzzle } = createGame({ ...DATA, articles: [[5, `Land_bird`]] })
 
@@ -318,7 +334,7 @@ test(`a clue's group names its Wikipedia article`, () => {
 test(`a species' singular name among the examples starts with the`, () => {
   const { viewPuzzle } = createGame({
     ...DATA,
-    singularNames: [2],
+    species: [2],
     examples: [[5, [[2]]]],
   })
 
@@ -326,6 +342,21 @@ test(`a species' singular name among the examples starts with the`, () => {
 
   expect(view).toMatchObject({
     clue: { examples: [{ text: `the eagles`, isScientific: false }] },
+  })
+})
+
+test(`a species' scientific name among the examples starts without the`, () => {
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    species: [2],
+    scientificNames: [2],
+    examples: [[5, [[2]]]],
+  })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({
+    clue: { examples: [{ text: `Eagles`, isScientific: true }] },
   })
 })
 

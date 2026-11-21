@@ -6,6 +6,7 @@ import {
   encodeProgress,
   findSavedPuzzle,
   parsePuzzleCookie,
+  serializePuzzleCookie,
 } from './puzzle-cookie.ts'
 import type { PuzzleCookie } from './puzzle-cookie.ts'
 import type { SavedPuzzle } from './saved-puzzles.ts'
@@ -16,10 +17,10 @@ const SAVED: SavedPuzzle = {
   mode: `default`,
 }
 
-const COOKIE = {
+const COOKIE: PuzzleCookie = {
   timeZone: `Europe/Paris`,
   timeScale: `zoomed`,
-  puzzles: [{ puzzle: 3, saved: SAVED }],
+  puzzles: [{ puzzle: toPuzzleNumber(3)!, saved: SAVED }],
 }
 
 /** A `Cookie` header with another site's cookie and one holding the value */
@@ -112,15 +113,24 @@ test(`each puzzle's progress survives the cookie's encoding`, () => {
   expect(decodeProgress(encoded)).toStrictEqual(progress)
 })
 
-test(`the cookie's progress keeps only the newest thousand puzzles`, () => {
-  const progress = new Map([
-    [1, { isSolved: true, guessCount: 4 }],
-    [1500, { isSolved: true, guessCount: 6 }],
-  ])
+test(`the cookie drops the oldest puzzles' progress to fit browsers' limit`, async () => {
+  const progress = new Map(
+    Array.from({ length: 2000 }, (_, index) => [
+      index + 1,
+      { isSolved: true, guessCount: 12 },
+    ]),
+  )
+  const cookie = { ...COOKIE, progress: encodeProgress(progress) }
 
-  const decoded = decodeProgress(encodeProgress(progress))
+  const serialized = await serializePuzzleCookie(cookie, { secure: false })
 
-  expect(decoded.keys().toArray()).toStrictEqual([1500])
+  const [nameAndValue] = serialized.split(`;`)
+  expect(nameAndValue!.length).toBeLessThanOrEqual(4096)
+  const decoded = decodeProgress(
+    (await parsePuzzleCookie(nameAndValue!))?.progress,
+  )
+  expect(decoded.has(2000)).toBe(true)
+  expect(decoded.has(1)).toBe(false)
 })
 
 test(`a malformed progress leaves the rest of the cookie`, async () => {

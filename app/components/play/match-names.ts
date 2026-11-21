@@ -30,31 +30,40 @@ export const findMatches = (
   if (query === ``) {
     return { kind: `blank` }
   }
-  const options: RankedOption[] = []
-  // Each Clade's index in `options`
-  const indexes = new Map<number, number>()
+  // Each Clade's best match, by OTT, in the order of `searchable`
+  const best = new Map<number, Ranked & { index: number }>()
   let guessed: string | null = null
-  for (const { name, ott, key } of searchable) {
-    const ranked = rankMatch(key, query)
-    if (!ranked) {
+  for (const [index, { name, ott, key }] of searchable.entries()) {
+    const current = best.get(ott)
+    if (current?.rank === 0 || !key.includes(query)) {
       continue
     }
     if (guessedOtts.has(ott)) {
       guessed ??= name
       continue
     }
-    const option = { id: `${ott}:${name}`, name, ott, ...ranked }
-    const index = indexes.get(ott)
-    if (index === undefined) {
-      indexes.set(ott, options.push(option) - 1)
-    } else if (options[index]!.rank > option.rank) {
-      options[index] = option
+    const ranked = rankMatch(key, query)
+    if (!current || ranked.rank < current.rank) {
+      best.set(ott, { ...ranked, index })
     }
   }
-  const [first, ...rest] = options
-    .sort((left, right) => left.rank - right.rank)
+  // Grouped by rank instead of sorted, since the ranks are few
+  const byRank: (Ranked & { index: number })[][] = []
+  for (const ranked of best.values()) {
+    ;(byRank[ranked.rank] ??= []).push(ranked)
+  }
+  const [first, ...rest] = byRank
+    .flat()
     .slice(0, MAX_SUGGESTIONS)
-    .map(({ rank: _rank, ...option }) => option)
+    .map(({ index, start }): GuessNameOption => {
+      const { name, ott } = searchable[index]!
+      return {
+        id: `${ott}:${name}`,
+        name,
+        ott,
+        match: { start, length: query.length },
+      }
+    })
   return first
     ? { kind: `options`, options: [first, ...rest] }
     : { kind: `none`, guessedName: guessed }
@@ -63,14 +72,11 @@ export const findMatches = (
 const MAX_SUGGESTIONS = 8
 
 /**
- * The best place the query occurs in the key, and its rank there, lower first,
- * or undefined when it doesn't occur
+ * The best place the query occurs in the key, which holds it, and its rank
+ * there, lower first
  */
-const rankMatch = (
-  key: string,
-  query: string,
-): Pick<RankedOption, `rank` | `match`> | undefined => {
-  let best: Pick<RankedOption, `rank` | `match`> | undefined
+const rankMatch = (key: string, query: string): Ranked => {
+  let best: Ranked = { rank: Infinity, start: -1 }
   for (
     let start = key.indexOf(query);
     start !== -1;
@@ -85,8 +91,8 @@ const rankMatch = (
       : startsWord
         ? (isWholeWord ? 1 : 3) + (start === 0 ? 0 : 1)
         : 5
-    if (!best || rank < best.rank) {
-      best = { rank, match: { start, length: query.length } }
+    if (rank < best.rank) {
+      best = { rank, start }
     }
   }
   return best
@@ -135,5 +141,5 @@ export type GuessNameOption = {
   match: { start: number; length: number }
 }
 
-/** A matching name with its rank, lower first */
-type RankedOption = GuessNameOption & { rank: number }
+/** Where the query matched in a name's key, and its rank there, lower first */
+type Ranked = { rank: number; start: number }

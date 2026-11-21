@@ -5,10 +5,12 @@
 // judges only names it hasn't
 import {
   readCasing,
+  readReviewedTaxonNames,
   readVerdicts,
   writeCasing,
 } from '../pipeline/files/data-files.ts'
 import { judgeCasing, listUnjudgedNames } from '../pipeline/names/casing.ts'
+import { applyReviewedTaxonNames } from '../pipeline/names/reviewed-taxon-names.ts'
 import { chunk } from '../pipeline/sources/chunk.ts'
 import {
   askClaude,
@@ -19,7 +21,14 @@ import {
 const BATCH_SIZE = 300
 
 const casing = readCasing()
-const pending = listUnjudgedNames(readVerdicts().values(), casing)
+// With reviewed scientific names, which decide whether a Display name is one
+const pending = listUnjudgedNames(
+  applyReviewedTaxonNames(
+    readVerdicts().values().toArray(),
+    readReviewedTaxonNames(),
+  ),
+  casing,
+)
 const batches = chunk(pending, BATCH_SIZE)
 console.log(`Judging ${pending.length} names in ${batches.length} batches`)
 

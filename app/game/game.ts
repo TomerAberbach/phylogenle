@@ -4,12 +4,7 @@ import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
 import { writeThumbnailUrl } from './commons.ts'
-import {
-  computeDepths,
-  findCommonAncestor,
-  indexNodesByOtt,
-  isAncestor,
-} from './tree.ts'
+import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
 export const createGame = (data: GameData): Game => {
@@ -17,9 +12,9 @@ export const createGame = (data: GameData): Game => {
   const depths = computeDepths(tree)
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const schedule = resolveSchedule(data, nodesByOtt)
-  const writeInSentence = createSentenceNamer(data)
+  const species = new Set(data.species)
+  const writeInSentence = createSentenceNamer(data, species)
   const examplesByOtt = new Map(data.examples)
-  const singularNames = new Set(data.singularNames)
 
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
@@ -36,47 +31,74 @@ export const createGame = (data: GameData): Game => {
     /**
      * An example from each of the group's branches: its best-known member
      * unrelated to the Answer, which would give it away, and to the Guess,
-     * which the player knows. Swapping keeps the count, so a missing example
-     * never points to the Answer's branch
+     * which the player knows. A branch whose members are all related gives
+     * its place to another branch's next best, so the count never points to
+     * the Answer's branch
      */
-    const listExamples = (group: number, guess: number): NameInSentence[] =>
-      (examplesByOtt.get(tree.otts[group]!) ?? [])
-        .map(branch =>
-          branch
-            .map(ott => nodesByOtt.get(ott)!)
-            .find(example =>
-              [answer.node, guess].every(
-                node =>
-                  !isAncestor(tree, depths, example, node) &&
-                  !isAncestor(tree, depths, node, example),
-              ),
-            ),
-        )
+    const listExamples = (group: number, guess: number): NameInSentence[] => {
+      const isUnrelated = (example: number): boolean =>
+        [answer.node, guess].every(node => {
+          // Related when one holds the other
+          const ancestor = findCommonAncestor(tree, depths, example, node)
+          return ancestor !== example && ancestor !== node
+        })
+      const branches = (examplesByOtt.get(tree.otts[group]!) ?? []).map(
+        branch => branch.map(ott => nodesByOtt.get(ott)!).filter(isUnrelated),
+      )
+      const firsts = branches
+        .map(([first]) => first)
         .filter(example => example !== undefined)
+      const spares = branches.flatMap(([, ...rest]) => rest)
+      return [...firsts, ...spares]
+        .slice(0, branches.length)
         .map(example => writeInSentence(example, { withThe: true }))
+    }
     /**
      * A Refused guess, its Clue, and the group it rules out: one that shares
      * no more than a named group with the Answer can't hold it. A species
      * rules out too little to say
      */
-    const describeRefusal = (node: number, guess: MissRecord): Refusal => {
-      const clue = findClue({
-        tree,
-        guess,
-        mode,
-        writeInSentence,
-        listExamples,
-      })
+    const describeRefusal = (guess: MissRecord): Refusal => {
+      const { node } = guess
+      const clue = findClue(guess)
       return {
         name: tree.names[node]!,
         clue,
         rulesOut:
           clue.kind !== `includes` &&
           clue.kind !== `one-of` &&
-          !singularNames.has(tree.otts[node]!)
+          !species.has(tree.otts[node]!)
             ? writeInSentence(node)
             : null,
       }
+    }
+    /**
+     * How a Guess's Clade relates to the Answer. In every mode, the player
+     * learns when the Answer includes it. Outside Hard mode, the player also
+     * learns when the Answer is one of it, or else the narrowest named Clade
+     * holding both, except the whole tree, which says nothing
+     */
+    const findClue = ({ node, ancestor, isInsideAnswer }: MissRecord): Clue => {
+      if (isInsideAnswer) {
+        return { kind: `includes`, clade: writeInSentence(node) }
+      }
+      if (mode === `hard`) {
+        return { kind: `none` }
+      }
+      if (ancestor === node) {
+        return { kind: `one-of`, clade: writeInSentence(node) }
+      }
+      let clade = ancestor
+      while (!tree.otts[clade] && tree.parents[clade] !== -1) {
+        clade = tree.parents[clade]!
+      }
+      return tree.otts[clade] && tree.parents[clade] !== -1
+        ? {
+            kind: `shared`,
+            clade: writeInSentence(clade),
+            examples: listExamples(clade, node),
+          }
+        : { kind: `none` }
     }
     const relate = (node: number): MissRecord => {
       const ancestor = findCommonAncestor(tree, depths, node, answer.node)
@@ -133,16 +155,8 @@ export const createGame = (data: GameData): Game => {
       ...view,
       status: `playing`,
       misses: placedMisses,
-      clue: findClue({
-        tree,
-        guess: findClosestMiss(misses),
-        mode,
-        writeInSentence,
-        listExamples,
-      }),
-      refusal: isLastRefused
-        ? describeRefusal(lastNode, relate(lastNode))
-        : null,
+      clue: findClue(findClosestMiss(misses)),
+      refusal: isLastRefused ? describeRefusal(relate(lastNode)) : null,
     }
   }
 
@@ -150,64 +164,16 @@ export const createGame = (data: GameData): Game => {
 }
 
 /**
- * How a Guess's Clade relates to the Answer. In every mode, the player learns
- * when the Answer includes it. Outside Hard mode, the player also learns when
- * the Answer is one of it, or else the narrowest named Clade holding both,
- * except the whole tree, which says nothing
- */
-const findClue = ({
-  tree,
-  guess: { node, ancestor, isInsideAnswer },
-  mode,
-  writeInSentence,
-  listExamples,
-}: {
-  tree: GameTree
-  guess: MissRecord
-  mode: Mode
-  writeInSentence: (node: number) => NameInSentence
-  listExamples: (group: number, guess: number) => NameInSentence[]
-}): Clue => {
-  if (isInsideAnswer) {
-    return { kind: `includes`, clade: writeInSentence(node) }
-  }
-  if (mode === `hard`) {
-    return { kind: `none` }
-  }
-  if (ancestor === node) {
-    return { kind: `one-of`, clade: writeInSentence(node) }
-  }
-  let clade = ancestor
-  while (!tree.otts[clade] && tree.parents[clade] !== -1) {
-    clade = tree.parents[clade]!
-  }
-  return tree.otts[clade] && tree.parents[clade] !== -1
-    ? {
-        kind: `shared`,
-        clade: writeInSentence(clade),
-        examples: listExamples(clade, node),
-      }
-    : { kind: `none` }
-}
-
-/**
  * Writes a Clade's Display name as it reads in the middle of a sentence:
  * lowercased, unless it starts with a proper noun or is a scientific name. With
  * `withThe`, a species' singular name starts with "the"
  */
-const createSentenceNamer = ({
-  tree,
-  capitalizedNames,
-  scientificNames,
-  singularNames,
-  articles,
-}: GameData): ((
-  node: number,
-  options?: { withThe?: boolean },
-) => NameInSentence) => {
+const createSentenceNamer = (
+  { tree, capitalizedNames, scientificNames, articles }: GameData,
+  species: ReadonlySet<number>,
+): ((node: number, options?: { withThe?: boolean }) => NameInSentence) => {
   const capitalized = new Set(capitalizedNames)
   const scientific = new Set(scientificNames)
-  const singular = new Set(singularNames)
   const articlesByOtt = new Map(articles)
   return (node, { withThe = false } = {}) => {
     const ott = tree.otts[node]!
@@ -218,7 +184,7 @@ const createSentenceNamer = ({
         ? name
         : `${name.charAt(0).toLowerCase()}${name.slice(1)}`
     return {
-      text: withThe && singular.has(ott) ? `the ${text}` : text,
+      text: withThe && !isScientific && species.has(ott) ? `the ${text}` : text,
       isScientific,
       isCollective: !isScientific && COLLECTIVE_NAME.test(name),
       article: articlesByOtt.get(ott) ?? ``,
@@ -443,10 +409,10 @@ export type GameData = {
   /** The Clades whose Display names are scientific names */
   scientificNames: number[]
   /**
-   * The Clades whose Display names are a species' singular English name, such
-   * as Common raven, which a sentence gives an article
+   * The Clades that are species, whose English Display names are singular,
+   * such as Common raven, so a sentence gives them an article
    */
-  singularNames: number[]
+  species: number[]
   /** Each Clade's English Wikipedia article's title, for those with one */
   articles: [ott: number, article: string][]
   /**

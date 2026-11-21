@@ -24,8 +24,8 @@ export const layOutHeader = (eras: Era[]): Header => {
     for (const column of era.columns) {
       columnNames.push({
         x: column.x + column.width / 2,
-        y: COLUMN_TOP + 6,
         name: column.name,
+        height: 8 + Math.ceil(column.name.length * CHARACTER_WIDTH),
         from: MIN_NAMED_COLUMN_WIDTH / column.width,
         until: isSplit ? Infinity : labelFrom,
       })
@@ -35,13 +35,10 @@ export const layOutHeader = (eras: Era[]): Header => {
     brackets,
     columnNames,
     columnTop: COLUMN_TOP,
+    nameTop: COLUMN_TOP + 6,
     heightWithoutNames: COLUMN_TOP + 4,
   }
 }
-
-/** How much taller the header grows to fit a vertical column name */
-export const measureNameHeight = (name: string): number =>
-  8 + Math.ceil(name.length * CHARACTER_WIDTH)
 
 /**
  * Places a tick at each column boundary, from left to right, with the plot
@@ -94,16 +91,21 @@ type Header = {
     labelFrom: number
     bracketFrom: number
   }[]
-  /** A column's name, written vertically, centered on `x` */
+  /**
+   * A column's name, written vertically, centered on `x`, and how much taller
+   * the header grows to fit it
+   */
   columnNames: {
     x: number
-    y: number
     name: string
+    height: number
     from: number
     until: number
   }[]
   /** Where the columns' shading starts */
   columnTop: number
+  /** Where the column names start */
+  nameTop: number
   /** The header's height when it shows no column names */
   heightWithoutNames: number
 }

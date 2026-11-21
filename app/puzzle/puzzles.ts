@@ -33,27 +33,8 @@ export const puzzleNumberInTimeZone = (
   now: Date,
   timeZone: string,
 ): PuzzleNumber | null => {
-  let format
-  try {
-    format = new Intl.DateTimeFormat(`en-US`, {
-      timeZone,
-      year: `numeric`,
-      month: `numeric`,
-      day: `numeric`,
-    })
-  } catch {
-    return null
-  }
-  const parts = format.formatToParts(now)
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    Number(parts.find(candidate => candidate.type === type)!.value)
-  return clampToFirstPuzzle(
-    puzzleNumberForDate({
-      year: part(`year`),
-      month: part(`month`),
-      day: part(`day`),
-    }),
-  )
+  const clock = readClock(now, timeZone)
+  return clock && clampToFirstPuzzle(puzzleNumberForDate(clock))
 }
 
 /**
@@ -63,10 +44,9 @@ export const puzzleNumberInTimeZone = (
  */
 export const minutesUntilNextPuzzle = (now: Date, timeZone: string): number => {
   const minuteOfDay = (instant: Date): number => {
-    const parts = clockFormat(timeZone).formatToParts(instant)
-    const part = (type: Intl.DateTimeFormatPartTypes) =>
-      Number(parts.find(candidate => candidate.type === type)!.value)
-    return part(`hour`) * 60 + part(`minute`) + part(`second`) / 60
+    const { hour, minute, second } =
+      readClock(instant, timeZone) ?? readClock(instant, `UTC`)!
+    return hour * 60 + minute + second / 60
   }
   const minutes = DAY_MINUTES - minuteOfDay(now)
   // A day when the clocks change has 23 or 25 hours, so the guess lands an
@@ -81,27 +61,64 @@ export const minutesUntilNextPuzzle = (now: Date, timeZone: string): number => {
 export const toMinute = (time: number): number =>
   Math.floor(time / 60_000) * 60_000
 
-/** Formats the time of day in the time zone, or in UTC for an unknown one */
-const clockFormat = (timeZone: string): Intl.DateTimeFormat => {
-  let format = clockFormats.get(timeZone)
+/**
+ * The date and time of day at the instant in the time zone, or null for a time
+ * zone the runtime doesn't know
+ */
+const readClock = (
+  instant: Date,
+  timeZone: string,
+): Record<ClockPart, number> | null => {
+  const format = clockFormat(timeZone)
   if (!format) {
-    const options: Intl.DateTimeFormatOptions = {
+    return null
+  }
+  const clock = { year: 0, month: 0, day: 0, hour: 0, minute: 0, second: 0 }
+  for (const { type, value } of format.formatToParts(instant)) {
+    if (type in clock) {
+      clock[type as ClockPart] = Number(value)
+    }
+  }
+  return clock
+}
+
+type ClockPart = `year` | `month` | `day` | `hour` | `minute` | `second`
+
+/**
+ * Formats the date and time of day in the time zone, or null for an unknown
+ * one. Caches each, up to `MAX_CLOCK_FORMATS`, since the server receives time
+ * zones from the cookie, which can spell one zone in any case
+ */
+const clockFormat = (timeZone: string): Intl.DateTimeFormat | null => {
+  if (clockFormats.has(timeZone)) {
+    return clockFormats.get(timeZone)!
+  }
+  let format: Intl.DateTimeFormat | null
+  try {
+    format = new Intl.DateTimeFormat(`en-US`, {
+      timeZone,
+      year: `numeric`,
+      month: `numeric`,
+      day: `numeric`,
       hour: `numeric`,
       minute: `numeric`,
       second: `numeric`,
       hourCycle: `h23`,
-    }
-    try {
-      format = new Intl.DateTimeFormat(`en-US`, { ...options, timeZone })
-    } catch {
-      format = new Intl.DateTimeFormat(`en-US`, { ...options, timeZone: `UTC` })
-    }
-    clockFormats.set(timeZone, format)
+    })
+  } catch {
+    format = null
   }
+  if (clockFormats.size === MAX_CLOCK_FORMATS) {
+    clockFormats.clear()
+  }
+  clockFormats.set(timeZone, format)
   return format
 }
 
-const clockFormats = new Map<string, Intl.DateTimeFormat>()
+const clockFormats = new Map<string, Intl.DateTimeFormat | null>()
+
+/** More than the IANA time zones, about 600 */
+const MAX_CLOCK_FORMATS = 1000
 
 const DAY_MINUTES = 24 * 60
 

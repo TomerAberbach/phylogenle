@@ -25,9 +25,45 @@ export const updatePuzzleCookie = async ({
   if (!next) {
     return
   }
-  document.cookie = await puzzleCookie.serialize(next, {
+  document.cookie = await serializePuzzleCookie(next, {
     secure: location.protocol === `https:`,
   })
+}
+
+/**
+ * The cookie's `Set-Cookie` value, without the oldest Puzzles' progress that
+ * would take it past `MAX_COOKIE_LENGTH`
+ */
+export const serializePuzzleCookie = async (
+  cookie: PuzzleCookie,
+  options: { secure: boolean },
+): Promise<string> => {
+  let { progress } = cookie
+  for (;;) {
+    const serialized = await puzzleCookie.serialize(
+      { ...cookie, progress },
+      options,
+    )
+    if (!progress || serialized.split(`;`, 1)[0]!.length <= MAX_COOKIE_LENGTH) {
+      return serialized
+    }
+    progress = dropOldestProgress(progress)
+  }
+}
+
+/**
+ * The most characters of the cookie's name and value. Browsers ignore a cookie
+ * past 4,096, and `createCookie` base64-encodes the JSON, a third longer
+ */
+const MAX_COOKIE_LENGTH = 4000
+
+/** Drops the oldest quarter of the Puzzles that `encodeProgress` wrote */
+const dropOldestProgress = (encoded: string): string => {
+  const [first, tokens] = encoded.split(`:`) as [string, string]
+  const list = tokens.split(`.`)
+  const dropped = Math.ceil(list.length / 4)
+  const rest = list.slice(dropped)
+  return rest.length > 0 ? `${Number(first) + dropped}:${rest.join(`.`)}` : ``
 }
 
 /** Reads the cookie from a `Cookie` header, or null when it's missing or bad */
@@ -103,8 +139,7 @@ const readPuzzleCookie = (value: unknown): PuzzleCookie | null => {
 
 /**
  * Writes each Puzzle's progress compactly, such as `3:s5..p2` for Puzzle 3
- * solved in 5 Guesses, Puzzle 4 not played, and Puzzle 5 in progress with 2.
- * Only the newest `MAX_PROGRESS_PUZZLES` fit, so the cookie stays small
+ * solved in 5 Guesses, Puzzle 4 not played, and Puzzle 5 in progress with 2
  */
 export const encodeProgress = (
   progress: ReadonlyMap<number, Progress>,
@@ -113,11 +148,7 @@ export const encodeProgress = (
   if (last === 0) {
     return ``
   }
-  const first = Math.max(
-    1,
-    last - MAX_PROGRESS_PUZZLES + 1,
-    Math.min(...progress.keys()),
-  )
+  const first = Math.min(...progress.keys())
   const tokens = Array.from({ length: last - first + 1 }, (_, index) => {
     const puzzleProgress = progress.get(first + index)
     return puzzleProgress
@@ -146,12 +177,6 @@ export const decodeProgress = (
   }
   return progress
 }
-
-/**
- * The most Puzzles the progress holds. About three characters each, they
- * keep the cookie under browsers' 4 KB limit
- */
-const MAX_PROGRESS_PUZZLES = 1000
 
 const PROGRESS_PATTERN = /^(?:\d+:(?:[ps]\d+)?(?:\.(?:[ps]\d+)?)*)?$/u
 
