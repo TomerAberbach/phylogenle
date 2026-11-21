@@ -85,7 +85,7 @@ pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes 
 pnpm data:articles    # Wikipedia articles, by name, for accepted Candidates whose items have none
 pnpm data:casing      # Whether each Display name keeps its capital mid-sentence, through `claude -p`
 pnpm data:game        # The game's data from the accepted Verdicts
-pnpm data:gaps        # Suggested names for Well-known groups the game lacks
+pnpm data:gaps        # Suggested names for Well-known groups the game lacks, and for groups near its well-known Clades
 pnpm data:audit       # Corrections to accepted names
 pnpm data:answers     # The game data's Answers, relatives together, to read with `less`
 ```
@@ -109,6 +109,9 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
 - Of Clades whose Display names match or differ only as singular and plural,
   where one contains the other, the game keeps only the best known. To keep
   both, give one another Display name, as Felidae has "Cat family"
+- `data:gaps` asks Claude for the groups near every Clade with at least 40
+  sitelinks, as well as near each Answer, so the committed Suggested names don't
+  point to the Answers. Keep it asking about more than the Answers
 - `data/verdicts.json` leaves out each accepted Verdict's `answer` and `reason`,
   which would tell the Answer pool apart. They're in
   `data/answer-judgments.json.enc`, encrypted like the game's data, and

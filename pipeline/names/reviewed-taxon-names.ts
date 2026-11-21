@@ -12,10 +12,18 @@ export type ReviewedTaxonName = {
   ott: number
   taxonName: string
   rank: string
+  /**
+   * The English Wikipedia article's title, when the Wikidata item that gave
+   * the wrong name also gave the wrong article
+   */
+  article?: string
   reason: string
 }
 
-/** Replaces the scientific name, and the rank where there is one, with the reviewed ones */
+/**
+ * Replaces the scientific name, and the rank and article where there are
+ * ones, with the reviewed ones
+ */
 export const applyReviewedTaxonNames = <
   T extends { ott: number; taxonName: string },
 >(
@@ -29,7 +37,14 @@ export const applyReviewedTaxonNames = <
       return item
     }
     return `rank` in item
-      ? { ...item, taxonName: name.taxonName, rank: name.rank }
+      ? {
+          ...item,
+          taxonName: name.taxonName,
+          rank: name.rank,
+          ...(name.article !== undefined && `article` in item
+            ? { article: name.article }
+            : {}),
+        }
       : { ...item, taxonName: name.taxonName }
   })
 }

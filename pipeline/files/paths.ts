@@ -46,6 +46,11 @@ export const WELL_KNOWN_GROUPS_PATH = join(
   WORK_DIRECTORY,
   `well-known-groups.json`,
 )
+/**
+ * The groups players would guess near each well-known Clade, by the Clade's
+ * OTT, which Claude listed
+ */
+export const NEARBY_GROUPS_PATH = join(WORK_DIRECTORY, `nearby-groups.json`)
 export const CANDIDATES_PATH = join(WORK_DIRECTORY, `candidates.json`)
 export const BROKEN_TAXA_PLACEMENTS_PATH = join(
   WORK_DIRECTORY,

@@ -49,3 +49,16 @@ test(`an answer's name that differs from the tree's is unreviewed until reviewed
     { ott: 1, taxonName: `Spoderman`, treeName: `Apis` },
   ])
 })
+
+test(`a reviewed article replaces the Candidate's`, () => {
+  const reviewed = [{ ...review(1, `Propithecus`, `genus`), article: `Sifaka` }]
+
+  const candidates = applyReviewedTaxonNames(
+    [candidate(1, { taxonName: `Protopithecus`, article: `Protopithecus` })],
+    reviewed,
+  )
+
+  expect(candidates).toMatchObject([
+    { taxonName: `Propithecus`, article: `Sifaka` },
+  ])
+})

@@ -82,6 +82,21 @@ test(`a group without a matching scientific name goes to its members' unnamed an
   ])
 })
 
+test(`a group whose members meet at an unnamed node an earlier group took is unmatched`, () => {
+  const seals = [`Phoca vitulina`, `Odobenus rosmarus`]
+  const badgers = group(`Badgers`, [], seals)
+
+  const { suggestedNames, unmatched } = suggestNames(
+    TREE,
+    [group(`Pinnipeds`, [], seals), badgers],
+    FIRST_SUGGESTED_OTT,
+    new Map(),
+  )
+
+  expect(suggestedNames.map(({ name }) => name)).toStrictEqual([`Pinnipeds`])
+  expect(unmatched).toStrictEqual([badgers])
+})
+
 test(`a scientific name whose node lacks the group's members gives way to the members' ancestor`, () => {
   // Pinus stands in for a homonym outside the carnivorans
   const { suggestedNames } = suggestNames(

@@ -39,7 +39,8 @@ export const findMissingGroups = (
  * as a genus and its namesake subgenus are, it matches the outermost. Names
  * also match through the taxonomy's `synonyms`, by OTT. An unnamed ancestor
  * gets the next ID after `lastOtt`, and the Suggested name records its members
- * by their names on the tree
+ * by their names on the tree. A group whose members meet at an unnamed node an
+ * earlier group took is unmatched, since a node gets one name
  */
 export const suggestNames = (
   tree: DatedTree,
@@ -59,6 +60,8 @@ export const suggestNames = (
   const suggestedNames: SuggestedName[] = []
   const unmatched: WellKnownGroup[] = []
   let nextOtt = Math.max(lastOtt, FIRST_SUGGESTED_OTT - 1) + 1
+  // An unnamed node gets one Suggested name, since the tree gives a node one
+  const placedUnnamed = new Set<number>()
   for (const group of groups) {
     const ancestor = findMembersAncestor(
       tree,
@@ -78,7 +81,7 @@ export const suggestNames = (
           ),
         )
         .find(found => found !== undefined) ?? ancestor?.node
-    if (node === undefined) {
+    if (node === undefined || placedUnnamed.has(node)) {
       unmatched.push(group)
     } else if (tree.otts[node]) {
       suggestedNames.push({
@@ -87,6 +90,7 @@ export const suggestNames = (
         name: group.name,
       })
     } else {
+      placedUnnamed.add(node)
       suggestedNames.push({
         ott: nextOtt++,
         members: ancestor!.members,
