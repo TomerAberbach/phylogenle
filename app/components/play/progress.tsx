@@ -12,7 +12,7 @@ import { formatMya } from '~/puzzle/format.ts'
  * tap meant for the box would follow the link
  */
 export const RefusedGuess = ({
-  refusal: { name, clue, rulesOut },
+  refusal,
   view,
 }: {
   refusal: Refusal
@@ -21,37 +21,49 @@ export const RefusedGuess = ({
   <output className='flex min-w-0 flex-col px-1 text-sm text-pretty'>
     <LinksNames value={false}>
       <span>
-        <strong>{name}</strong> isn’t closer than{` `}
+        <strong>{refusal.name}</strong> isn’t closer than{` `}
         <strong>{findClosestMiss(view.misses).name}</strong>, so it doesn’t
         count.
       </span>
       <span>
-        {clue.kind === `shared` && rulesOut ? (
-          <>
-            Both are <InGroup name={clue.clade} />, but the mystery clade isn’t
-            {` `}
-            <MemberOf name={rulesOut} />.
-          </>
-        ) : clue.kind === `shared` ? (
-          <>
-            <strong>{name}</strong> and the mystery clade are both{` `}
-            <InGroup name={clue.clade} />.
-          </>
-        ) : clue.kind === `one-of` ? (
-          <>
-            The mystery clade is <MemberOf name={clue.clade} />.
-          </>
-        ) : rulesOut ? (
-          <>
-            The mystery clade isn’t <MemberOf name={rulesOut} />.
-          </>
-        ) : (
-          `Try a closer relative.`
-        )}
+        <RefusalClue refusal={refusal} />
       </span>
     </LinksNames>
   </output>
 )
+
+/** What a Refused guess says about the Answer */
+const RefusalClue = ({ refusal }: { refusal: Refusal }) => {
+  switch (refusal.kind) {
+    case `one-of`:
+      return (
+        <>
+          The mystery clade is <MemberOf name={refusal.clade} />.
+        </>
+      )
+    case `shared`:
+      return refusal.rulesOut ? (
+        <>
+          Both are <InGroup name={refusal.clade} />, but the mystery clade isn’t
+          {` `}
+          <MemberOf name={refusal.rulesOut} />.
+        </>
+      ) : (
+        <>
+          <strong>{refusal.name}</strong> and the mystery clade are both{` `}
+          <InGroup name={refusal.clade} />.
+        </>
+      )
+    case `none`:
+      return refusal.rulesOut ? (
+        <>
+          The mystery clade isn’t <MemberOf name={refusal.rulesOut} />.
+        </>
+      ) : (
+        `Try a closer relative.`
+      )
+  }
+}
 
 /** The latest Miss, and how it compares with the closest */
 export const LastGuess = ({ view }: { view: PlayingView }) => {

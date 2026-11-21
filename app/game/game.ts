@@ -66,16 +66,21 @@ export const createGame = (data: GameData): Game => {
      */
     const describeRefusal = (guess: MissRecord): Refusal => {
       const { node } = guess
+      const name = tree.names[node]!
+      const rulesOut = species.has(tree.otts[node]!)
+        ? null
+        : writeInSentence(node)
       const clue = findClue(guess)
-      return {
-        name: tree.names[node]!,
-        clue,
-        rulesOut:
-          clue.kind !== `includes` &&
-          clue.kind !== `one-of` &&
-          !species.has(tree.otts[node]!)
-            ? writeInSentence(node)
-            : null,
+      switch (clue.kind) {
+        case `one-of`:
+          return { kind: `one-of`, name, clade: clue.clade }
+        case `shared`:
+          return { kind: `shared`, name, clade: clue.clade, rulesOut }
+        case `none`:
+          return { kind: `none`, name, rulesOut }
+        case `includes`:
+          // A Guess inside the Answer counts, so it's never refused
+          throw new Error(`The Refused guess ${name} is inside the Answer`)
       }
     }
     /**
@@ -372,13 +377,17 @@ export type Clue =
     }
   | { kind: `none` }
 
-/** A Refused guess, and how it relates to the Answer */
-export type Refusal = {
-  name: string
-  clue: Clue
-  /** The group the Refused guess shows the Answer is outside, if it says */
-  rulesOut: NameInSentence | null
-}
+/**
+ * A Refused guess, and how it relates to the Answer: the Answer is one of it,
+ * the two share a named group, or nothing names what they share. Unless the
+ * guess holds the Answer, `rulesOut` is the guess itself, which the Answer is
+ * outside, or null for a species, which rules out too little to say
+ */
+export type Refusal = { name: string } & (
+  | { kind: `one-of`; clade: NameInSentence }
+  | { kind: `shared`; clade: NameInSentence; rulesOut: NameInSentence | null }
+  | { kind: `none`; rulesOut: NameInSentence | null }
+)
 
 /** A Clade's name as it reads in the middle of a sentence */
 export type NameInSentence = {

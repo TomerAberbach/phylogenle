@@ -181,28 +181,24 @@ test.each([
     case: `a sister group of the answer`,
     guesses: [2, 4],
     refusal: {
+      kind: `shared`,
       name: `Parrots`,
-      clue: {
-        kind: `shared`,
-        clade: { text: `land birds`, isScientific: false },
-      },
+      clade: { text: `land birds`, isScientific: false },
     },
   },
   {
     case: `a group holding the answer`,
     guesses: [2, 5],
     refusal: {
+      kind: `one-of`,
       name: `Land birds`,
-      clue: {
-        kind: `one-of`,
-        clade: { text: `land birds`, isScientific: false },
-      },
+      clade: { text: `land birds`, isScientific: false },
     },
   },
   {
     case: `a guess sharing only the root`,
     guesses: [4, 6],
-    refusal: { name: `Crocodiles`, clue: { kind: `none` } },
+    refusal: { kind: `none`, name: `Crocodiles` },
   },
 ])(`a refused guess of $case gets its clue`, ({ guesses, refusal }) => {
   const { viewPuzzle } = createGame(DATA)
@@ -229,14 +225,6 @@ test.each([
   const view = viewPuzzle(FIRST_PUZZLE, [2, 4], `default`)
 
   expect(view).toMatchObject({ refusal: { name: `Parrots`, rulesOut } })
-})
-
-test(`a refused group holding the answer rules out nothing`, () => {
-  const { viewPuzzle } = createGame(DATA)
-
-  const view = viewPuzzle(FIRST_PUZZLE, [2, 5], `default`)
-
-  expect(view).toMatchObject({ refusal: { rulesOut: null } })
 })
 
 test(`only the last guess's refusal is reported`, () => {
