@@ -111,6 +111,9 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
 - Of Clades whose Display names match or differ only as singular and plural,
   where one contains the other, the game keeps only the best known. To keep
   both, give one another Display name, as Felidae has "Cat family"
+- Decide a Verdict by hand only in `data/verdict-overrides.json`, with a reason.
+  A review or an audit replaces a Verdict edited in `data/verdicts.json`, and
+  the overrides apply whenever the pipeline reads the Verdicts
 - `data:gaps` asks Claude for the groups near every Clade with at least 40
   sitelinks, as well as near each Answer, so the committed Suggested names don't
   point to the Answers. Keep it asking about more than the Answers

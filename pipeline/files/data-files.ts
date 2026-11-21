@@ -6,6 +6,8 @@ import {
 import type { Candidate, WikidataTaxon } from '../names/candidates.ts'
 import type { SuggestedName } from '../names/gaps.ts'
 import type { ReviewedTaxonName } from '../names/reviewed-taxon-names.ts'
+import { applyVerdictOverrides } from '../names/verdict-overrides.ts'
+import type { VerdictOverride } from '../names/verdict-overrides.ts'
 import type { AcceptedVerdict, Verdict } from '../names/verdicts.ts'
 import type { TreePatch } from '../tree/tree-patches.ts'
 import {
@@ -17,6 +19,7 @@ import {
   SITELINKS_PATH,
   SUGGESTED_NAMES_PATH,
   TREE_PATCHES_PATH,
+  VERDICT_OVERRIDES_PATH,
   VERDICTS_PATH,
   WIKIDATA_NAMES_PATH,
   WIKIDATA_TAXA_PATH,
@@ -33,10 +36,16 @@ export const writeCandidates = (candidates: Candidate[]): void => {
 }
 
 /**
- * By OTT. Throws when the encrypted file lacks an accepted Verdict's `answer`
- * and `reason`
+ * By OTT, with the overrides in data/verdict-overrides.json applied. Throws
+ * when the encrypted file lacks an accepted Verdict's `answer` and `reason`
  */
-export const readVerdicts = (): Map<number, Verdict> => {
+export const readVerdicts = (): Map<number, Verdict> =>
+  applyVerdictOverrides(
+    readStoredVerdicts(),
+    readJson<VerdictOverride[]>(VERDICT_OVERRIDES_PATH, []),
+  )
+
+const readStoredVerdicts = (): Map<number, Verdict> => {
   const judgments = readAnswerJudgments()
   return new Map(
     readJson<ShownVerdict[]>(VERDICTS_PATH, []).map(
