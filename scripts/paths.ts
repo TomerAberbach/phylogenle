@@ -27,6 +27,14 @@ export const WIKIDATA_FETCHED_OTTS_PATH = join(
 )
 export const SITELINKS_PATH = join(RAW_DIRECTORY, `sitelinks.tsv`)
 /**
+ * The English Wikipedia article each accepted Candidate without one leads to
+ * by name, or none, with the names tried
+ */
+export const WIKIPEDIA_ARTICLES_PATH = join(
+  RAW_DIRECTORY,
+  `wikipedia-articles.tsv`,
+)
+/**
  * Wikidata items that lack an OTT, each linked to one through another
  * taxonomy's ID or a taxon it's the common name of
  */

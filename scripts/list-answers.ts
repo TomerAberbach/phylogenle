@@ -6,7 +6,7 @@ import { readCandidates, readVerdicts } from './data-files.ts'
 import { GAME_DATA_PATH } from './paths.ts'
 
 const { tree, answers, aliases } = readGameData(GAME_DATA_PATH)
-const photos = new Map(answers.map(({ ott, photo }) => [ott, photo]))
+const details = new Map(answers.map(answer => [answer.ott, answer]))
 const aliasesByOtt = new Map(aliases)
 const candidates = new Map(
   readCandidates().map(candidate => [candidate.ott, candidate]),
@@ -14,11 +14,11 @@ const candidates = new Map(
 const verdicts = readVerdicts()
 
 for (const [node, ott] of tree.otts.entries()) {
-  if (!photos.has(ott)) {
+  if (!details.has(ott)) {
     continue
   }
   const candidate = candidates.get(ott)
-  const photo = photos.get(ott)
+  const { photo, article } = details.get(ott)!
   console.log(
     `${tree.names[node]} (${verdicts.get(ott)?.taxonName}, ${candidate?.species} species)`,
   )
@@ -32,6 +32,7 @@ for (const [node, ott] of tree.otts.entries()) {
   if (aliasesByOtt.get(ott)?.length) {
     console.log(`  also: ${aliasesByOtt.get(ott)!.join(`, `)}`)
   }
+  console.log(article ? `  article: ${article}` : `  no article`)
   if (!photo) {
     console.log(`  no photo`)
   } else if (photo.member) {

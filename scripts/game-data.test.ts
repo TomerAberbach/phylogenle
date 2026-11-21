@@ -285,3 +285,15 @@ test(`of namesakes where one contains the other, only the best known stays`, () 
     `Owls (Taxon 4)`,
   ])
 })
+
+test(`an answer whose candidate lacks an article gets the one its names lead to`, () => {
+  const { answers } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [],
+    verdicts: [accept(3, `Owls`, { answer: true })],
+    articles: new Map([[3, `Owl`]]),
+  })
+
+  expect(answers).toMatchObject([{ ott: 3, article: `Owl` }])
+})

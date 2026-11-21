@@ -71,14 +71,16 @@ pnpm data:wikidata    # Names and details of taxa, and links to items that lack 
 pnpm data:sitelinks   # How many Wikimedia sites cover each taxon
 pnpm data:candidates  # Candidates, best known first
 pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes a count, and `--rejected` to review rejected Candidates again
+pnpm data:articles    # Wikipedia articles, by name, for accepted Candidates whose items have none
 pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for Well-known groups the game lacks
 pnpm data:audit       # Corrections to accepted names
 pnpm data:answers     # The game data's Answers, relatives together, to read with `less`
 ```
 
-After `data:gaps` suggests names, run `data:candidates`, `data:review`, and
-`data:game` again. After `data:audit`, run `data:game` again.
+After `data:gaps` suggests names, run `data:candidates`, `data:review`,
+`data:articles`, and `data:game` again. After `data:audit`, run `data:articles`
+and `data:game` again.
 
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.

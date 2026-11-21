@@ -6,6 +6,12 @@ import type { DatedTree } from './dated-tree.ts'
  * cover it, best first, and species from both sides of its oldest split,
  * whose most recent common ancestor is the group
  */
+/**
+ * Starts the scientific name the pipeline makes up for a clade with a
+ * Suggested name and no name in the taxonomy
+ */
+export const MADE_UP_NAME_PREFIX = `Clade of `
+
 export type WellKnownGroup = {
   name: string
   scientificNames: string[]
@@ -245,6 +251,6 @@ export const nameSuggestedClades = (
       )
     }
     tree.otts[node] = ott
-    tree.names[node] = `Clade of ${members.join(` and `)}`
+    tree.names[node] = `${MADE_UP_NAME_PREFIX}${members.join(` and `)}`
   }
 }

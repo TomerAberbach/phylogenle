@@ -5,7 +5,11 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { readGameData, writeGameData } from '../app/game-data-file.server.ts'
 import { newestPuzzleNumber } from '../app/puzzles.ts'
-import { readCandidates, readVerdicts } from './data-files.ts'
+import {
+  readCandidates,
+  readVerdicts,
+  readWikipediaArticles,
+} from './data-files.ts'
 import { buildGameData } from './game-data.ts'
 import { loadDatedTree } from './load-tree.ts'
 import { GAME_DATA_PATH } from './paths.ts'
@@ -20,6 +24,12 @@ const data = buildGameData({
   tree: (await loadDatedTree()).tree,
   candidates: readCandidates(),
   verdicts: readVerdicts().values().toArray(),
+  articles: new Map(
+    readWikipediaArticles()
+      .entries()
+      .filter(([, { article }]) => article)
+      .map(([ott, { article }]) => [ott, article]),
+  ),
   previous: existsSync(GAME_DATA_PATH)
     ? readGameData(GAME_DATA_PATH)
     : undefined,

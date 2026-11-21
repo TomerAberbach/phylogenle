@@ -15,6 +15,7 @@ export const buildGameData = ({
   tree,
   candidates,
   verdicts,
+  articles = new Map(),
   previous,
   keepThrough,
   randomInt,
@@ -22,6 +23,11 @@ export const buildGameData = ({
   tree: DatedTree
   candidates: Candidate[]
   verdicts: Verdict[]
+  /**
+   * The English Wikipedia article each Candidate without one leads to by
+   * name, by OTT
+   */
+  articles?: ReadonlyMap<number, string>
   previous?: Pick<GameData, `schedule`>
   /** The last Puzzle whose Answer the previous schedule keeps */
   keepThrough: number
@@ -57,6 +63,7 @@ export const buildGameData = ({
       displayNames,
       candidates,
       accepted,
+      articles,
     ),
     schedule,
   }
@@ -195,7 +202,8 @@ const dropNestedNamesakes = (
 
 /**
  * Gives each Answer its photo, its Wikipedia article, and its scientific name
- * and rank, from its Candidate
+ * and rank, from its Candidate. An Answer whose Candidate lacks an article
+ * gets the one its names lead to
  */
 const describeAnswers = (
   tree: DatedTree,
@@ -203,6 +211,7 @@ const describeAnswers = (
   displayNames: ReadonlyMap<number, string>,
   candidates: Candidate[],
   verdicts: ReadonlyMap<number, AcceptedVerdict>,
+  articles: ReadonlyMap<number, string>,
 ): GameData[`answers`] => {
   const photos = choosePhotos(tree, answerOtts, displayNames, candidates)
   const candidatesByOtt = new Map(
@@ -212,7 +221,7 @@ const describeAnswers = (
     const candidate = candidatesByOtt.get(ott)
     const details: AnswerDetails = {
       photo: photos.get(ott) ?? null,
-      article: candidate?.article ?? ``,
+      article: [candidate?.article, articles.get(ott)].find(Boolean) ?? ``,
       taxonName: candidate?.taxonName ?? verdicts.get(ott)!.taxonName,
       rank: candidate?.rank ?? ``,
     }

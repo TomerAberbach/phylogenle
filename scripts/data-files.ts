@@ -9,8 +9,10 @@ import {
   SUGGESTED_NAMES_PATH,
   TREE_PATCHES_PATH,
   VERDICTS_PATH,
+  WIKIPEDIA_ARTICLES_PATH,
 } from './paths.ts'
 import type { TreePatch } from './tree-patches.ts'
+import { readTsv } from './tsv.ts'
 import type { AcceptedVerdict, Verdict } from './verdicts.ts'
 
 /**
@@ -98,3 +100,22 @@ export const readIgnoredCommonNames = (): IgnoredCommonName[] =>
 
 export const readTreePatches = (): TreePatch[] =>
   readJson<TreePatch[]>(TREE_PATCHES_PATH)
+
+/**
+ * By OTT, the names each looked-up Candidate tried, joined by `|`, and the
+ * article they led to, or an empty string
+ */
+export const readWikipediaArticles = (): Map<
+  number,
+  { titles: string; article: string }
+> =>
+  new Map(
+    existsSync(WIKIPEDIA_ARTICLES_PATH)
+      ? readTsv(WIKIPEDIA_ARTICLES_PATH).map(
+          ([ott, titles = ``, article = ``]) => [
+            Number(ott),
+            { titles, article },
+          ],
+        )
+      : [],
+  )
