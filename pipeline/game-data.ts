@@ -45,7 +45,7 @@ export const buildGameData = ({
    * pool
    */
   randomInt: (max: number) => number
-}): GameData => {
+}): { data: GameData; droppedAliases: DroppedAlias[] } => {
   const candidatesByOtt = new Map(
     candidates.map(candidate => [candidate.ott, candidate]),
   )
@@ -75,9 +75,10 @@ export const buildGameData = ({
     isGuessable: ott => displayNames.has(ott),
     randomInt,
   })
-  return {
+  const { aliases, droppedAliases } = listUniqueAliases(guessPool, displayNames)
+  const data: GameData = {
     tree: gameTree,
-    aliases: listUniqueAliases(guessPool),
+    aliases,
     capitalizedNames: guessPool
       .filter(
         verdict =>
@@ -118,53 +119,7 @@ export const buildGameData = ({
     ),
     schedule,
   }
-}
-
-/**
- * The aliases of the Guess pool that the game's data leaves out because they
- * repeat another Clade's Display name or alias, each with the names of the
- * Clades that have it as either
- */
-export const listDroppedAliases = (
-  verdicts: Verdict[],
-  data: Pick<GameData, `tree` | `aliases`>,
-): { alias: string; clades: string[] }[] => {
-  const namesByOtt = new Map(
-    data.tree.otts.map((ott, node) => [ott, data.tree.names[node]!]),
-  )
-  const pool = verdicts.filter(
-    (verdict): verdict is AcceptedVerdict =>
-      verdict.accept && namesByOtt.has(verdict.ott),
-  )
-  const kept = new Map(
-    data.aliases.map(([ott, aliases]) => [
-      ott,
-      new Set(aliases.map(alias => toNameKey(alias))),
-    ]),
-  )
-  const cladesByName = new Map<string, Set<string>>()
-  const addClade = (key: string, ott: number): void => {
-    cladesByName.set(
-      key,
-      (cladesByName.get(key) ?? new Set()).add(namesByOtt.get(ott)!),
-    )
-  }
-  for (const { ott, displayName } of pool) {
-    addClade(toNameKey(displayName), ott)
-  }
-  const dropped = new Set<string>()
-  for (const { ott, displayName, aliases } of pool) {
-    for (const alias of aliases) {
-      const key = toNameKey(alias)
-      if (key && key !== toNameKey(displayName) && !kept.get(ott)?.has(key)) {
-        dropped.add(key)
-        addClade(key, ott)
-      }
-    }
-  }
-  return [...dropped]
-    .toSorted((first, second) => first.localeCompare(second))
-    .map(alias => ({ alias, clades: [...cladesByName.get(alias)!] }))
+  return { data, droppedAliases }
 }
 
 /**
@@ -420,38 +375,62 @@ const disambiguate = (verdicts: AcceptedVerdict[]): Map<number, string> => {
 
 /**
  * Keeps the aliases that mean one Clade, and drops any that repeats a display
- * name before disambiguation, so typing a name never means two things
+ * name before disambiguation, so typing a name never means two things. Lists
+ * each alias it drops with the names of the Clades that have it as a Display
+ * name or alias, by their `displayNames`
  */
 const listUniqueAliases = (
   verdicts: AcceptedVerdict[],
-): [number, string[]][] => {
+  displayNames: ReadonlyMap<number, string>,
+): { aliases: GameData[`aliases`]; droppedAliases: DroppedAlias[] } => {
+  const owners = new Map<string, Set<number>>()
+  const own = (key: string, ott: number): void => {
+    owners.set(key, (owners.get(key) ?? new Set()).add(ott))
+  }
+  for (const { ott, displayName, aliases } of verdicts) {
+    own(toNameKey(displayName), ott)
+    for (const alias of aliases) {
+      own(toNameKey(alias), ott)
+    }
+  }
   const taken = new Set(
     verdicts.map(({ displayName }) => toNameKey(displayName)),
   )
-  const owners = new Map<string, Set<number>>()
-  for (const { ott, aliases } of verdicts) {
-    for (const alias of aliases) {
-      const key = toNameKey(alias)
-      owners.set(key, (owners.get(key) ?? new Set()).add(ott))
-    }
-  }
-  return verdicts
-    .map(({ ott, aliases: allAliases }): [number, string[]] => {
-      const seen = new Set<string>()
-      const aliases = allAliases.filter(alias => {
+  const dropped = new Set<string>()
+  const aliases = verdicts
+    .map(({ ott, displayName, aliases: allAliases }): [number, string[]] => {
+      const seen = new Set<string>([toNameKey(displayName)])
+      const kept = allAliases.filter(alias => {
         const key = toNameKey(alias)
-        const isUnique =
-          key !== `` &&
-          !taken.has(key) &&
-          owners.get(key)!.size === 1 &&
-          !seen.has(key)
+        if (key === `` || seen.has(key)) {
+          return false
+        }
         seen.add(key)
-        return isUnique
+        if (taken.has(key) || owners.get(key)!.size > 1) {
+          dropped.add(key)
+          return false
+        }
+        return true
       })
-      return [ott, aliases.map(alias => capitalize(alias.trim()))]
+      return [ott, kept.map(alias => capitalize(alias.trim()))]
     })
-    .filter(([, aliases]) => aliases.length > 0)
+    .filter(([, kept]) => kept.length > 0)
+  return {
+    aliases,
+    droppedAliases: [...dropped]
+      .toSorted((first, second) => first.localeCompare(second))
+      .map(alias => ({
+        alias,
+        clades: [...owners.get(alias)!].map(ott => displayNames.get(ott)!),
+      })),
+  }
 }
+
+/**
+ * An alias the game's data leaves out because it repeats another Clade's
+ * Display name or alias, with the names of the Clades that have it
+ */
+export type DroppedAlias = { alias: string; clades: string[] }
 
 /**
  * The key that decides when two names are the same name: trimmed and

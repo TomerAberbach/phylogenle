@@ -16,7 +16,7 @@ import {
   readWikipediaArticles,
 } from '../pipeline/files/data-files.ts'
 import { GAME_DATA_PATH } from '../pipeline/files/paths.ts'
-import { buildGameData, listDroppedAliases } from '../pipeline/game-data.ts'
+import { buildGameData } from '../pipeline/game-data.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
 import { listUnjudgedNames } from '../pipeline/names/name-grammar.ts'
 import { listUnreviewedTaxonNames } from '../pipeline/names/reviewed-taxon-names.ts'
@@ -40,7 +40,7 @@ if (unjudged.length > 0) {
 }
 
 const tree = await loadDatedTree()
-const data = buildGameData({
+const { data, droppedAliases } = buildGameData({
   tree,
   candidates: readCandidates(),
   verdicts,
@@ -63,7 +63,6 @@ console.log(
   `Saved ${data.tree.otts.filter(Boolean).length} clades in a tree of ${data.tree.parents.length} nodes, with ${data.answers.length} Answers scheduled through Puzzle ${data.schedule.length}`,
 )
 
-const droppedAliases = listDroppedAliases(verdicts, data)
 if (droppedAliases.length > 0) {
   console.log(
     `\nDropped ${droppedAliases.length} aliases that repeat another Clade's Display name or alias:`,

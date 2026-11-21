@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { candidate } from '../test/candidate.ts'
-import { buildGameData, listDroppedAliases } from './game-data.ts'
+import { buildGameData } from './game-data.ts'
 import type { AcceptedVerdict } from './names/verdicts.ts'
 import { parseDatedTree } from './tree/newick.ts'
 
@@ -29,7 +29,9 @@ const accept = (
 })
 
 test(`the game tree keeps accepted clades and the splits between them`, () => {
-  const { tree } = buildGameData({
+  const {
+    data: { tree },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [],
@@ -49,7 +51,9 @@ test(`the game tree keeps accepted clades and the splits between them`, () => {
 })
 
 test(`a display name two clades share gets each one's scientific name`, () => {
-  const { tree } = buildGameData({
+  const {
+    data: { tree },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [],
@@ -66,7 +70,9 @@ test(`a display name two clades share gets each one's scientific name`, () => {
 })
 
 test(`an alias two clades share, or that is a display name, is dropped`, () => {
-  const { aliases } = buildGameData({
+  const {
+    data: { aliases },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [],
@@ -80,7 +86,9 @@ test(`an alias two clades share, or that is a display name, is dropped`, () => {
 })
 
 test(`an alias starts with a capital letter, as a display name does`, () => {
-  const { aliases } = buildGameData({
+  const {
+    data: { aliases },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [],
@@ -91,7 +99,9 @@ test(`an alias starts with a capital letter, as a display name does`, () => {
 })
 
 test(`the answer pool is the accepted clades marked as answers, with their details`, () => {
-  const { answers } = buildGameData({
+  const {
+    data: { answers },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [
@@ -119,7 +129,9 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
 })
 
 test(`an answer without a photo shows its best-known member's`, () => {
-  const { answers } = buildGameData({
+  const {
+    data: { answers },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [
@@ -139,7 +151,9 @@ test(`an answer without a photo shows its best-known member's`, () => {
 })
 
 test(`an answer whose pooled members lack photos shows another member's, by its scientific name`, () => {
-  const { answers } = buildGameData({
+  const {
+    data: { answers },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [
@@ -158,7 +172,9 @@ test(`an answer whose pooled members lack photos shows another member's, by its 
 })
 
 test(`an alias that a shared display name also uses is dropped`, () => {
-  const { aliases } = buildGameData({
+  const {
+    data: { aliases },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [],
@@ -176,7 +192,9 @@ test(`the schedule keeps played answers, then puts never scheduled ones first`, 
     accept(ott, `Clade ${ott}`, { answer: true }),
   )
 
-  const { schedule } = buildGameData({
+  const {
+    data: { schedule },
+  } = buildGameData({
     ...SCHEDULING,
     keepThrough: 3,
     tree: TREE,
@@ -195,7 +213,9 @@ test(`every pass after the first schedules each answer once`, () => {
     accept(ott, `Clade ${ott}`, { answer: true }),
   )
 
-  const { schedule } = buildGameData({
+  const {
+    data: { schedule },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [],
@@ -221,7 +241,9 @@ test(`a played answer that left the guess pool stops the build`, () => {
 })
 
 test(`of namesakes where one contains the other, only the best known stays`, () => {
-  const { tree } = buildGameData({
+  const {
+    data: { tree },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [
@@ -239,7 +261,7 @@ test(`of namesakes where one contains the other, only the best known stays`, () 
 })
 
 test(`of clades whose names differ only as singular and plural, where one contains the other, the best known stays under both names`, () => {
-  const data = buildGameData({
+  const { data } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [
@@ -258,7 +280,9 @@ test(`of clades whose names differ only as singular and plural, where one contai
 })
 
 test(`the clade kept in place of a dropped answer is an answer`, () => {
-  const { schedule } = buildGameData({
+  const {
+    data: { schedule },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [
@@ -275,7 +299,9 @@ test(`the clade kept in place of a dropped answer is an answer`, () => {
 })
 
 test(`of namesakes apart in the tree with one scientific name, only the best known stays`, () => {
-  const { tree } = buildGameData({
+  const {
+    data: { tree },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [
@@ -293,7 +319,9 @@ test(`of namesakes apart in the tree with one scientific name, only the best kno
 })
 
 test(`an answer whose candidate lacks an article gets the one its names lead to`, () => {
-  const { answers } = buildGameData({
+  const {
+    data: { answers },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [],
@@ -305,7 +333,9 @@ test(`an answer whose candidate lacks an article gets the one its names lead to`
 })
 
 test(`an answer whose scientific name the pipeline made up has none`, () => {
-  const { answers } = buildGameData({
+  const {
+    data: { answers },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [],
@@ -318,7 +348,9 @@ test(`an answer whose scientific name the pipeline made up has none`, () => {
 })
 
 test(`a species is an answer only when it's famous, while a group needn't be`, () => {
-  const { schedule } = buildGameData({
+  const {
+    data: { schedule },
+  } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [
@@ -341,16 +373,15 @@ test(`the dropped aliases are those two clades share or that repeat another clad
     accept(3, `Owls`, { aliases: [`Owl`, `Raptor`, `owls`] }),
     accept(4, `Eagles`, { aliases: [`raptor`, `owls`] }),
   ]
-  const data = buildGameData({
+
+  const { droppedAliases } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [],
     verdicts,
   })
 
-  const dropped = listDroppedAliases(verdicts, data)
-
-  expect(dropped).toStrictEqual([
+  expect(droppedAliases).toStrictEqual([
     { alias: `owls`, clades: [`Owls`, `Eagles`] },
     { alias: `raptor`, clades: [`Owls`, `Eagles`] },
   ])
