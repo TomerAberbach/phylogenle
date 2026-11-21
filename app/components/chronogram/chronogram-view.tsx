@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { layOutHeader, layOutTicks } from './axis-labels.ts'
 import { layOutChronogram } from '~/components/chronogram/geological-zoom.ts'
@@ -305,14 +306,17 @@ const Tip = ({
     height,
     marginTop: -height / 2,
   }
-  const box = `absolute right-0 flex rounded-lg px-2`
+  const box = `@container absolute right-0 flex rounded-lg px-2`
   if (node.kind === `answer`) {
     return view.status === `solved` ? (
       <div
         className={`${box} flex-col justify-center bg-ink text-white`}
         style={style}
       >
-        <span className='truncate text-sm leading-tight font-semibold'>
+        <span
+          className='truncate leading-tight font-semibold'
+          style={fitToCard(view.answer.name)}
+        >
           {view.answer.name}
         </span>
         {isCompact ? null : (
@@ -341,7 +345,10 @@ const Tip = ({
       }`}
       style={style}
     >
-      <span className='truncate text-sm leading-tight font-semibold'>
+      <span
+        className='truncate leading-tight font-semibold'
+        style={fitToCard(miss.name)}
+      >
         {miss.name}
       </span>
       <span className='shrink-0 font-mono text-2xs'>
@@ -351,6 +358,21 @@ const Tip = ({
     </div>
   )
 }
+
+/**
+ * Shrinks a long name's text to fit the card's width, down to the smallest
+ * size, past which the name is cut off. The size comes from the name's length,
+ * so the server renders it without measuring
+ */
+const fitToCard = (name: string): CSSProperties => ({
+  fontSize: `clamp(var(--text-xs), calc(100cqi / ${CHARACTER_WIDTH_EM * name.length}), var(--text-sm))`,
+})
+
+/**
+ * A character's width in Space Grotesk semibold, in ems. English names average
+ * 0.53 to 0.55, and the margin keeps a name from being cut off
+ */
+const CHARACTER_WIDTH_EM = 0.57
 
 /** Shades the top edge while clades are scrolled above the view */
 const MoreCladesHint = () => (
