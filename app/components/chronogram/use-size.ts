@@ -17,7 +17,11 @@ export const useSize = (
     }
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry!.contentRect
-      setSize({ width, height })
+      setSize(previous =>
+        previous.width === width && previous.height === height
+          ? previous
+          : { width, height },
+      )
     })
     observer.observe(element)
     return () => {

@@ -112,7 +112,7 @@ test(`in default mode, a guess at the closest miss's split age doesn't count`, (
 })
 
 test(`a guess inside the answer is marked inside and splits at the answer's own age`, () => {
-  const { viewPuzzle } = createGame({ ...LAND_BIRDS_DATA })
+  const { viewPuzzle } = createGame(LAND_BIRDS_DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, [6, 1], `default`)
 
@@ -123,7 +123,7 @@ test(`a guess inside the answer is marked inside and splits at the answer's own 
 })
 
 test(`in default mode, every guess inside the answer counts`, () => {
-  const { viewPuzzle } = createGame({ ...LAND_BIRDS_DATA })
+  const { viewPuzzle } = createGame(LAND_BIRDS_DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, [1, 2, 4], `default`)
 
@@ -154,7 +154,10 @@ test.each([
   {
     case: `a group holding the answer`,
     guesses: [5],
-    clue: { kind: `one-of`, name: { text: `land birds`, isScientific: false } },
+    clue: {
+      kind: `one-of`,
+      clade: { text: `land birds`, isScientific: false },
+    },
   },
   {
     case: `a guess sharing only the root`,
@@ -177,7 +180,7 @@ test(`in hard mode, only a guess inside the answer gets a clue`, () => {
   const sister = viewOwls(FIRST_PUZZLE, [4], `hard`)
 
   expect(inside).toMatchObject({
-    clue: { kind: `includes`, name: { text: `owls`, isScientific: false } },
+    clue: { kind: `includes`, clade: { text: `owls`, isScientific: false } },
   })
   expect(sister).toMatchObject({ clue: { kind: `none` } })
 })

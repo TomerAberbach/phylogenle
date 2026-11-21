@@ -12,6 +12,7 @@ import {
 } from '../pipeline/files/data-files.ts'
 import { auditVerdicts } from '../pipeline/names/audit.ts'
 import { SPECIES_RANKS } from '../pipeline/names/candidates.ts'
+import { isScientificDisplayName } from '../pipeline/names/verdicts.ts'
 import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
 import { chunk } from '../pipeline/sources/chunk.ts'
 import {
@@ -37,7 +38,8 @@ const looksWrongInNumber = ({
   const name = displayName.replace(/ \(.*\)$/u, ``)
   return SPECIES_RANKS.has(candidates.get(ott)?.rank ?? ``)
     ? name.endsWith(`s`)
-    : !name.endsWith(`s`) && name !== taxonName
+    : !name.endsWith(`s`) &&
+        !isScientificDisplayName({ displayName: name, taxonName })
 }
 
 const candidates = new Map(

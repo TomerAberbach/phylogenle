@@ -25,9 +25,11 @@ export const createGame = (data: GameData): Game => {
     mode: Mode,
   ): PuzzleView => {
     const answer = schedule[(puzzle - 1) % schedule.length]!
-    const relate = (node: number): Relation => {
+    const relate = (node: number): MissRecord => {
       const ancestor = findCommonAncestor(tree, depths, node, answer.node)
       return {
+        node,
+        ancestor,
         splitAge: tree.ages[ancestor]!,
         isInsideAnswer: ancestor === answer.node,
       }
@@ -71,16 +73,13 @@ export const createGame = (data: GameData): Game => {
     if (!hasMisses(placedMisses)) {
       return { ...view, status: `new`, misses: [] }
     }
-    const closest = findClosestMiss(misses)
     return {
       ...view,
       status: `playing`,
       misses: placedMisses,
       clue: findClue({
         tree,
-        depths,
-        node: closest.node,
-        answerNode: answer.node,
+        miss: findClosestMiss(misses),
         mode,
         writeInSentence,
       }),
@@ -98,28 +97,23 @@ export const createGame = (data: GameData): Game => {
  */
 const findClue = ({
   tree,
-  depths,
-  node,
-  answerNode,
+  miss: { node, ancestor, isInsideAnswer },
   mode,
   writeInSentence,
 }: {
   tree: GameTree
-  depths: Int32Array
-  node: number
-  answerNode: number
+  miss: MissRecord
   mode: Mode
   writeInSentence: (node: number) => NameInSentence
 }): Clue => {
-  const ancestor = findCommonAncestor(tree, depths, node, answerNode)
-  if (ancestor === answerNode) {
-    return { kind: `includes`, name: writeInSentence(node) }
+  if (isInsideAnswer) {
+    return { kind: `includes`, clade: writeInSentence(node) }
   }
   if (mode === `hard`) {
     return { kind: `none` }
   }
   if (ancestor === node) {
-    return { kind: `one-of`, name: writeInSentence(node) }
+    return { kind: `one-of`, clade: writeInSentence(node) }
   }
   let clade = ancestor
   while (!tree.otts[clade] && tree.parents[clade] !== -1) {
@@ -206,10 +200,10 @@ const placeGuesses = ({
   guessOtts: number[]
   nodesByOtt: ReadonlyMap<number, number>
   answerNode: number
-  relate: (node: number) => Relation
+  relate: (node: number) => MissRecord
   mode: Mode
-}): { misses: ({ node: number } & Relation)[]; isSolved: boolean } => {
-  const misses: ({ node: number } & Relation)[] = []
+}): { misses: MissRecord[]; isSolved: boolean } => {
+  const misses: MissRecord[] = []
   let closestAge = Infinity
   for (const ott of new Set(guessOtts)) {
     const node = nodesByOtt.get(ott)
@@ -219,16 +213,12 @@ const placeGuesses = ({
     if (node === undefined) {
       continue
     }
-    const relation = relate(node)
+    const miss = relate(node)
     // Every Miss inside the Answer shares the Answer's own age, so the
     // default mode counts each one, not only the first
-    if (
-      mode === `hard` ||
-      relation.isInsideAnswer ||
-      relation.splitAge < closestAge
-    ) {
-      misses.push({ node, ...relation })
-      closestAge = Math.min(closestAge, relation.splitAge)
+    if (mode === `hard` || miss.isInsideAnswer || miss.splitAge < closestAge) {
+      misses.push(miss)
+      closestAge = Math.min(closestAge, miss.splitAge)
     }
   }
   return { misses, isSolved: false }
@@ -260,6 +250,12 @@ const sortByName = (names: GuessName[]): GuessName[] =>
   names.sort(([first], [second]) => first.localeCompare(second))
 
 type ScheduledAnswer = { node: number; details: AnswerView }
+
+/**
+ * A Miss as the server places it: its node, and its common ancestor with the
+ * Answer
+ */
+type MissRecord = { node: number; ancestor: number } & Relation
 
 export type Game = {
   viewPuzzle: (
@@ -308,8 +304,8 @@ type PlacedMiss = { ott: number; name: string } & Relation
  * includes it, is one of it, or shares a named Clade with it
  */
 export type Clue =
-  | { kind: `includes`; name: NameInSentence }
-  | { kind: `one-of`; name: NameInSentence }
+  | { kind: `includes`; clade: NameInSentence }
+  | { kind: `one-of`; clade: NameInSentence }
   | { kind: `shared`; clade: NameInSentence }
   | { kind: `none` }
 

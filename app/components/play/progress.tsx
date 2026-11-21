@@ -13,7 +13,7 @@ export const RefusedGuess = ({
 }) => (
   <output className='px-1 text-sm'>
     <strong>{name}</strong> isn’t closer than{` `}
-    <strong>{closestMiss(view).name}</strong>, so it doesn’t count.
+    <strong>{findClosestMiss(view.misses).name}</strong>, so it doesn’t count.
     <br />
     Try a closer relative.
   </output>
@@ -22,7 +22,7 @@ export const RefusedGuess = ({
 /** The latest Miss, and how it compares with the closest */
 export const LastGuess = ({ view }: { view: PlayingView }) => {
   const latest = view.misses.at(-1)!
-  const closest = closestMiss(view)
+  const closest = findClosestMiss(view.misses)
   const note = latest.isInsideAnswer
     ? `inside the mystery clade`
     : latest === closest
@@ -49,7 +49,7 @@ export const LastGuess = ({ view }: { view: PlayingView }) => {
 
 /** The closest Miss so far, in its Closeness's colors, and the guess count */
 export const ClosestCard = ({ view }: { view: PlayingView }) => {
-  const closest = closestMiss(view)
+  const closest = findClosestMiss(view.misses)
   const guessCount = view.misses.length
   return (
     <section
@@ -74,19 +74,15 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
 const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
   switch (clue.kind) {
     case `includes`:
+    case `one-of`: {
+      const [before, after] = CLUE_SENTENCES[clue.kind]
       return (
         <span className='text-sm'>
-          The mystery clade includes <SentenceName name={clue.name} />. Try a
-          bigger group.
+          {before} <SentenceName name={clue.clade} />
+          {after}
         </span>
       )
-    case `one-of`:
-      return (
-        <span className='text-sm'>
-          The mystery clade is one of the <SentenceName name={clue.name} />. Try
-          a smaller group.
-        </span>
-      )
+    }
     case `shared`:
       return (
         <>
@@ -99,6 +95,15 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
     case `none`:
       return <AncestorAge splitAge={splitAge} />
   }
+}
+
+/** The words before and after the Clade's name in each Clue that names a Miss */
+const CLUE_SENTENCES: Record<
+  `includes` | `one-of`,
+  [before: string, after: string]
+> = {
+  includes: [`The mystery clade includes`, `. Try a bigger group.`],
+  'one-of': [`The mystery clade is one of the`, `. Try a smaller group.`],
 }
 
 /** When the closest Miss and the Answer last shared an ancestor */
@@ -115,11 +120,6 @@ const AncestorAge = ({ splitAge }: { splitAge: number }) => (
 const SentenceName = ({ name }: { name: NameInSentence }) => (
   <strong>{name.isScientific ? <em>{name.text}</em> : name.text}</strong>
 )
-
-const closestMiss = (view: PlayingView): Miss => findClosestMiss(view.misses)
-
-/** A placed Miss */
-type Miss = PlayingView[`misses`][number]
 
 /** A Puzzle with a Miss placed and the Answer still hidden */
 type PlayingView = Extract<PuzzleView, { status: `playing` }>

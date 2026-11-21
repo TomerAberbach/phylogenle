@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { buildGameData } from './game-data.ts'
+import type { Candidate } from './names/candidates.ts'
 import type { AcceptedVerdict } from './names/verdicts.ts'
 import { parseDatedTree } from './tree/newick.ts'
 
@@ -25,6 +26,25 @@ const accept = (
   audited: true,
   reason: ``,
   ...fields,
+})
+
+const candidate = (
+  ott: number,
+  overrides: Partial<Candidate> = {},
+): Candidate => ({
+  ott,
+  names: [],
+  taxonName: `Taxon ${ott}`,
+  rank: ``,
+  article: ``,
+  photo: ``,
+  sitelinks: 0,
+  age: 0,
+  species: 1,
+  lineage: [],
+  sharedNames: [],
+  examples: [],
+  ...overrides,
 })
 
 test(`the game tree keeps accepted clades and the splits between them`, () => {
@@ -94,20 +114,14 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
     ...SCHEDULING,
     tree: TREE,
     candidates: [
-      {
-        ott: 3,
-        names: [],
+      candidate(3, {
         taxonName: `Strigiformes`,
         rank: `order`,
         article: `Owl`,
         photo: `Owl.jpg`,
-        sitelinks: 0,
         age: 20,
         species: 2,
-        lineage: [],
-        sharedNames: [],
-        examples: [],
-      },
+      }),
     ],
     verdicts: [accept(3, `Owls`, { answer: true }), accept(4, `Eagles`)],
   })
@@ -124,27 +138,12 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
 })
 
 test(`an answer without a photo shows its best-known member's`, () => {
-  const photographed = (ott: number, photo: string, sitelinks: number) => ({
-    ott,
-    names: [],
-    taxonName: `Taxon ${ott}`,
-    rank: ``,
-    article: ``,
-    photo,
-    sitelinks,
-    age: 0,
-    species: 1,
-    lineage: [],
-    sharedNames: [],
-    examples: [],
-  })
-
   const { answers } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [
-      photographed(1, `Eagle-owl.jpg`, 10),
-      photographed(2, `Tawny owl.jpg`, 50),
+      candidate(1, { photo: `Eagle-owl.jpg`, sitelinks: 10 }),
+      candidate(2, { photo: `Tawny owl.jpg`, sitelinks: 50 }),
     ],
     verdicts: [
       accept(3, `Owls`, { answer: true }),
@@ -163,20 +162,11 @@ test(`an answer whose pooled members lack photos shows another member's`, () => 
     ...SCHEDULING,
     tree: TREE,
     candidates: [
-      {
-        ott: 1,
+      candidate(1, {
         names: [`Eagle-owls`],
         taxonName: `Bubo`,
-        rank: ``,
-        article: ``,
         photo: `Eagle-owl.jpg`,
-        sitelinks: 0,
-        age: 0,
-        species: 1,
-        lineage: [],
-        sharedNames: [],
-        examples: [],
-      },
+      }),
     ],
     verdicts: [accept(3, `Owls`, { answer: true })],
   })
@@ -250,25 +240,14 @@ test(`a played answer that left the guess pool stops the build`, () => {
 })
 
 test(`of namesakes where one contains the other, only the best known stays`, () => {
-  const candidate = (ott: number, sitelinks: number) => ({
-    ott,
-    names: [],
-    taxonName: `Taxon ${ott}`,
-    rank: ``,
-    article: ``,
-    photo: ``,
-    sitelinks,
-    age: 0,
-    species: 1,
-    lineage: [],
-    sharedNames: [],
-    examples: [],
-  })
-
   const { tree } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
-    candidates: [candidate(3, 10), candidate(1, 20), candidate(4, 5)],
+    candidates: [
+      candidate(3, { sitelinks: 10 }),
+      candidate(1, { sitelinks: 20 }),
+      candidate(4, { sitelinks: 5 }),
+    ],
     verdicts: [accept(3, `Owls`), accept(1, `Owls`), accept(4, `Owls`)],
   })
 
@@ -279,25 +258,13 @@ test(`of namesakes where one contains the other, only the best known stays`, () 
 })
 
 test(`of namesakes apart in the tree with one scientific name, only the best known stays`, () => {
-  const candidate = (ott: number, sitelinks: number) => ({
-    ott,
-    names: [],
-    taxonName: `Strix`,
-    rank: ``,
-    article: ``,
-    photo: ``,
-    sitelinks,
-    age: 0,
-    species: 1,
-    lineage: [],
-    sharedNames: [],
-    examples: [],
-  })
-
   const { tree } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
-    candidates: [candidate(2, 5), candidate(6, 20)],
+    candidates: [
+      candidate(2, { taxonName: `Strix`, sitelinks: 5 }),
+      candidate(6, { taxonName: `Strix`, sitelinks: 20 }),
+    ],
     verdicts: [
       accept(2, `Owls`, { taxonName: `Strix` }),
       accept(6, `Owls`, { taxonName: `Strix` }),
@@ -334,28 +301,13 @@ test(`an answer whose scientific name the pipeline made up has none`, () => {
 })
 
 test(`a species is an answer only when it's famous, while a group needn't be`, () => {
-  const candidate = (ott: number, rank: string, sitelinks: number) => ({
-    ott,
-    names: [],
-    taxonName: `Taxon ${ott}`,
-    rank,
-    article: ``,
-    photo: ``,
-    sitelinks,
-    age: 0,
-    species: 1,
-    lineage: [],
-    sharedNames: [],
-    examples: [],
-  })
-
   const { schedule } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
     candidates: [
-      candidate(1, `species`, 300),
-      candidate(2, `species`, 20),
-      candidate(3, `order`, 20),
+      candidate(1, { rank: `species`, sitelinks: 300 }),
+      candidate(2, { rank: `species`, sitelinks: 20 }),
+      candidate(3, { rank: `order`, sitelinks: 20 }),
     ],
     verdicts: [
       accept(1, `Eagle-owl`, { answer: true }),

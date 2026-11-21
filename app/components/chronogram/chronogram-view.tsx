@@ -305,8 +305,7 @@ const Tip = ({
     height,
     marginTop: -height / 2,
   }
-  // Inset by the latest tip's ring, which the scrolling frame would clip
-  const box = `absolute right-0.5 flex rounded-lg px-2`
+  const box = `absolute right-0 flex rounded-lg px-2`
   if (node.kind === `answer`) {
     return view.status === `solved` ? (
       <div
@@ -338,7 +337,7 @@ const Tip = ({
           ? `items-center justify-between gap-1`
           : `flex-col justify-center`
       } ${CLOSENESS_CLASSES[closenessOf(miss.splitAge)]} ${
-        isLatest ? `ring-2 ring-ink` : ``
+        isLatest ? `ring-2 ring-ink ring-inset` : ``
       }`}
       style={style}
     >

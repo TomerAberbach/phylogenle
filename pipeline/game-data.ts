@@ -5,6 +5,7 @@ import { scheduleAnswers } from './answer-schedule.ts'
 import { SPECIES_RANKS } from './names/candidates.ts'
 import type { Candidate } from './names/candidates.ts'
 import { isMadeUpName } from './names/gaps.ts'
+import { isScientificDisplayName } from './names/verdicts.ts'
 import type { AcceptedVerdict, Verdict } from './names/verdicts.ts'
 import { induceSubtree } from './tree/dated-tree.ts'
 import type { DatedTree } from './tree/dated-tree.ts'
@@ -46,10 +47,13 @@ export const buildGameData = ({
    */
   randomInt: (max: number) => number
 }): GameData => {
+  const candidatesByOtt = new Map(
+    candidates.map(candidate => [candidate.ott, candidate]),
+  )
   const accepted = dropRedundantNamesakes(
     tree,
     verdicts.filter((verdict): verdict is AcceptedVerdict => verdict.accept),
-    new Map(candidates.map(({ ott, sitelinks }) => [ott, sitelinks])),
+    candidatesByOtt,
   )
   const subtree = induceSubtree(tree, node => accepted.has(tree.otts[node]!))
   // In the Game tree's order
@@ -58,9 +62,6 @@ export const buildGameData = ({
     .filter(verdict => verdict !== undefined)
   const displayNames = disambiguate(guessPool)
   const gameTree = toGameTree(subtree, displayNames)
-  const candidatesByOtt = new Map(
-    candidates.map(candidate => [candidate.ott, candidate]),
-  )
   const schedule = scheduleAnswers({
     pool: guessPool
       .filter(
@@ -78,18 +79,19 @@ export const buildGameData = ({
     aliases: listUniqueAliases(guessPool),
     capitalizedNames: guessPool
       .filter(
-        ({ displayName, taxonName }) =>
-          displayName !== taxonName && casing.get(displayName) === true,
+        verdict =>
+          !isScientificDisplayName(verdict) &&
+          casing.get(verdict.displayName) === true,
       )
       .map(({ ott }) => ott),
     scientificNames: guessPool
-      .filter(({ displayName, taxonName }) => displayName === taxonName)
+      .filter(isScientificDisplayName)
       .map(({ ott }) => ott),
     answers: describeAnswers(
       tree,
       [...new Set(schedule)].toSorted((first, second) => first - second),
       displayNames,
-      candidates,
+      candidatesByOtt,
       accepted,
       articles,
     ),
@@ -131,8 +133,10 @@ const toGameTree = (
 const dropRedundantNamesakes = (
   tree: DatedTree,
   verdicts: AcceptedVerdict[],
-  sitelinks: ReadonlyMap<number, number>,
+  candidatesByOtt: ReadonlyMap<number, Candidate>,
 ): Map<number, AcceptedVerdict> => {
+  const sitelinksOf = (ott: number): number =>
+    candidatesByOtt.get(ott)?.sitelinks ?? 0
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const depths = computeDepths(tree)
   const contains = (ancestorOtt: number, ott: number): boolean => {
@@ -149,8 +153,7 @@ const dropRedundantNamesakes = (
     displayName.toLowerCase(),
   ).values()) {
     const ranked = namesakes.toSorted(
-      (first, second) =>
-        (sitelinks.get(second.ott) ?? 0) - (sitelinks.get(first.ott) ?? 0),
+      (first, second) => sitelinksOf(second.ott) - sitelinksOf(first.ott),
     )
     for (const [index, verdict] of ranked.entries()) {
       const repeatsKept = ranked
@@ -183,13 +186,15 @@ const describeAnswers = (
   tree: DatedTree,
   answerOtts: number[],
   displayNames: ReadonlyMap<number, string>,
-  candidates: Candidate[],
+  candidatesByOtt: ReadonlyMap<number, Candidate>,
   verdicts: ReadonlyMap<number, AcceptedVerdict>,
   articles: ReadonlyMap<number, string>,
 ): GameData[`answers`] => {
-  const photos = choosePhotos(tree, answerOtts, displayNames, candidates)
-  const candidatesByOtt = new Map(
-    candidates.map(candidate => [candidate.ott, candidate]),
+  const photos = choosePhotos(
+    tree,
+    answerOtts,
+    displayNames,
+    candidatesByOtt.values().toArray(),
   )
   return answerOtts.map((ott): GameData[`answers`][number] => {
     const candidate = candidatesByOtt.get(ott)

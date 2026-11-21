@@ -17,6 +17,8 @@ import {
 import { GAME_DATA_PATH } from '../pipeline/files/paths.ts'
 import { buildGameData } from '../pipeline/game-data.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
+import { isScientificDisplayName } from '../pipeline/names/verdicts.ts'
+import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
 
 /**
  * Days within which to deploy the data. Until then the deployed data serves
@@ -24,11 +26,33 @@ import { loadDatedTree } from '../pipeline/load-tree.ts'
  */
 const DEPLOY_MARGIN = 30
 
+/** How many names without casing the error lists */
+const LISTED_UNJUDGED_NAMES = 5
+
+const verdicts = readVerdicts().values().toArray()
+const casing = readCasing()
+const unjudged = [
+  ...new Set(
+    verdicts
+      .filter(
+        (verdict): verdict is AcceptedVerdict =>
+          verdict.accept && !isScientificDisplayName(verdict),
+      )
+      .map(({ displayName }) => displayName)
+      .filter(name => !casing.has(name)),
+  ),
+]
+if (unjudged.length > 0) {
+  throw new Error(
+    `${unjudged.length} English Display names have no entry in data/casing.json, such as ${unjudged.slice(0, LISTED_UNJUDGED_NAMES).join(`, `)}. Run \`pnpm data:casing\``,
+  )
+}
+
 const data = buildGameData({
   tree: await loadDatedTree(),
   candidates: readCandidates(),
-  verdicts: readVerdicts().values().toArray(),
-  casing: readCasing(),
+  verdicts,
+  casing,
   articles: new Map(
     readWikipediaArticles()
       .entries()

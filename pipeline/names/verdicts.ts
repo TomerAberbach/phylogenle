@@ -87,6 +87,13 @@ export const toVerdict = (
   }
 }
 
+/** Whether a Verdict's Display name is its scientific name */
+export const isScientificDisplayName = ({
+  displayName,
+  taxonName,
+}: Pick<AcceptedVerdict, `displayName` | `taxonName`>): boolean =>
+  displayName === taxonName
+
 const VERDICT_INSTRUCTIONS = `You review entries for a daily guessing game about the tree of life. Players type the English name of a clade, and the game places it on a time-scaled tree. Each entry is a node of the Open Tree of Life with the English names Wikidata and Wikipedia give it, and examples of the best-known organisms or groups inside it. Check that a name fits all of them.
 
 For each entry, decide:

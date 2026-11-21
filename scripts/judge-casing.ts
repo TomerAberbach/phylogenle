@@ -9,6 +9,7 @@ import {
   writeCasing,
 } from '../pipeline/files/data-files.ts'
 import { judgeCasing } from '../pipeline/names/casing.ts'
+import { isScientificDisplayName } from '../pipeline/names/verdicts.ts'
 import { chunk } from '../pipeline/sources/chunk.ts'
 import {
   askClaude,
@@ -24,7 +25,7 @@ const pending = [
     readVerdicts()
       .values()
       .filter(verdict => verdict.accept)
-      .filter(({ displayName, taxonName }) => displayName !== taxonName)
+      .filter(verdict => !isScientificDisplayName(verdict))
       .map(({ displayName }) => displayName)
       .filter(name => !casing.has(name)),
   ),
