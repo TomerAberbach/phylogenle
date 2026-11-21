@@ -73,3 +73,21 @@ export const SubmitIcon = () => (
     <path d='M5 12h14M13 6l6 6-6 6' />
   </Icon>
 )
+
+export const ExternalLinkIcon = () => (
+  <Icon size={16} strokeWidth={2.2}>
+    <path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5' />
+  </Icon>
+)
+
+export const ShareIcon = () => (
+  <Icon size={18} strokeWidth={2}>
+    <path d='M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6' />
+  </Icon>
+)
+
+export const CheckIcon = () => (
+  <Icon size={18} strokeWidth={2.2}>
+    <path d='M5 12.5l4.5 4.5L19 7.5' />
+  </Icon>
+)

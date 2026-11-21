@@ -9,7 +9,15 @@ const DATA: GameData = {
     `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,Parrots_ott4:64)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
   ),
   aliases: [[1, [`owl`, `Strigiformes`]]],
-  answers: [{ ott: 1, photo: { file: `Owl.jpg`, member: null } }],
+  answers: [
+    {
+      ott: 1,
+      photo: { file: `Owl.jpg`, member: null },
+      article: `Owl`,
+      taxonName: `Strigiformes`,
+      rank: `order`,
+    },
+  ],
   schedule: [1],
 }
 
@@ -48,6 +56,9 @@ test(`guessing the answer reveals it and ends the guesses`, () => {
       ott: 1,
       name: `Owls`,
       photo: { file: `Owl.jpg`, member: null },
+      article: `Owl`,
+      taxonName: `Strigiformes`,
+      rank: `order`,
     },
   })
 })
@@ -82,7 +93,7 @@ test(`in default mode, a guess at the closest miss's split age doesn't count`, (
 test(`each Puzzle's answer is its entry in the schedule, wrapping around`, () => {
   const { viewPuzzle } = createGame({
     ...DATA,
-    answers: [1, 2, 4].map(ott => ({ ott, photo: null })),
+    answers: [1, 2, 4].map(ott => ({ ...DATA.answers[0]!, ott })),
     schedule: [2, 4, 1],
   })
   const answerOf = (puzzle: number) => {
@@ -112,7 +123,7 @@ test.each([
 ])(`game data with $case fails to load`, ({ answers, schedule, error }) => {
   const data = {
     ...DATA,
-    answers: answers.map(ott => ({ ott, photo: null })),
+    answers: answers.map(ott => ({ ...DATA.answers[0]!, ott })),
     schedule,
   }
 

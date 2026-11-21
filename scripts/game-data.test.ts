@@ -89,7 +89,7 @@ test(`an alias starts with a capital letter, as a display name does`, () => {
   expect(aliases).toStrictEqual([[3, [`Owl`, `Éagle owl`]]])
 })
 
-test(`the answer pool is the accepted clades marked as answers`, () => {
+test(`the answer pool is the accepted clades marked as answers, with their details`, () => {
   const { answers } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
@@ -115,7 +115,13 @@ test(`the answer pool is the accepted clades marked as answers`, () => {
   })
 
   expect(answers).toStrictEqual([
-    { ott: 3, photo: { file: `Owl.jpg`, member: null } },
+    {
+      ott: 3,
+      photo: { file: `Owl.jpg`, member: null },
+      article: `Owl`,
+      taxonName: `Strigiformes`,
+      rank: `order`,
+    },
   ])
 })
 
@@ -151,7 +157,7 @@ test(`an answer without a photo shows its best-known member's`, () => {
     ],
   })
 
-  expect(answers).toStrictEqual([
+  expect(answers).toMatchObject([
     { ott: 3, photo: { file: `Tawny owl.jpg`, member: `Wood owls` } },
   ])
 })
@@ -181,7 +187,7 @@ test(`an answer whose pooled members lack photos shows another member's`, () => 
     verdicts: [accept(3, `Owls`, { answer: true })],
   })
 
-  expect(answers).toStrictEqual([
+  expect(answers).toMatchObject([
     { ott: 3, photo: { file: `Eagle-owl.jpg`, member: `Eagle-owls` } },
   ])
 })

@@ -1,5 +1,6 @@
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
+import { writeThumbnailUrl } from './commons.ts'
 import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
@@ -9,7 +10,7 @@ export type GameData = {
   /** Each named Clade's other names, which players may type */
   aliases: [ott: number, aliases: string[]][]
   /** Each Answer in the schedule, sorted by OTT */
-  answers: { ott: number; photo: Photo | null }[]
+  answers: ({ ott: number } & AnswerDetails)[]
   /**
    * Each Puzzle's Answer by OTT: Puzzle n's is entry n - 1, wrapping around.
    * The pipeline writes years of Puzzles ahead, in a random order, and keeps
@@ -24,6 +25,21 @@ export type GameData = {
  */
 export type Photo = { file: string; member: string | null }
 
+/** What the solved Puzzle shows about its Answer besides its name */
+export type AnswerDetails = {
+  photo: Photo | null
+  /** The English Wikipedia article's title, with underscores, or an empty string */
+  article: string
+  taxonName: string
+  /** Wikidata's rank, such as `tribe`, or an empty string */
+  rank: string
+}
+
+/** An Answer's details as the solved Puzzle shows them */
+export type AnswerView = Omit<AnswerDetails, `photo`> & {
+  photo: (Photo & { thumbnailUrl: string }) | null
+}
+
 type PlacedMiss = { ott: number; name: string; splitAge: number }
 
 export type PuzzleView = {
@@ -35,7 +51,7 @@ export type PuzzleView = {
   | { status: `playing` }
   | {
       status: `solved`
-      answer: { ott: number; name: string; photo: Photo | null }
+      answer: { ott: number; name: string } & AnswerView
     }
 )
 
@@ -96,7 +112,7 @@ export const createGame = (data: GameData): Game => {
           answer: {
             ott: tree.otts[answer.node]!,
             name: tree.names[answer.node]!,
-            photo: answer.photo,
+            ...answer.details,
           },
         }
       : { ...view, status: `playing` }
@@ -116,10 +132,10 @@ export const createGame = (data: GameData): Game => {
   return { viewPuzzle, guessNames }
 }
 
-type ScheduledAnswer = { node: number; photo: Photo | null }
+type ScheduledAnswer = { node: number; details: AnswerView }
 
 /**
- * Each scheduled Answer's node and photo, checked once so a bad data file
+ * Each scheduled Answer's node and details, checked once so a bad data file
  * fails at load and not on the day of the Puzzle that needs it
  */
 const resolveSchedule = (
@@ -130,12 +146,24 @@ const resolveSchedule = (
     throw new Error(`The Answer schedule is empty`)
   }
   const resolved = new Map(
-    answers.map(({ ott, photo }): [number, ScheduledAnswer] => {
+    answers.map(({ ott, photo, ...details }): [number, ScheduledAnswer] => {
       const node = nodesByOtt.get(ott)
       if (node === undefined) {
         throw new Error(`The Game tree lacks the Answer with OTT ${ott}`)
       }
-      return [ott, { node, photo }]
+      return [
+        ott,
+        {
+          node,
+          details: {
+            ...details,
+            photo: photo && {
+              ...photo,
+              thumbnailUrl: writeThumbnailUrl(photo.file),
+            },
+          },
+        },
+      ]
     }),
   )
   return schedule.map(ott => {

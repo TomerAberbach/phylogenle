@@ -3,7 +3,14 @@ import { expect, test } from '@playwright/test'
 // The fixture data's only Answer is owls
 test(`a player closes in on the answer and copies the share text`, async ({
   page,
+  context,
 }) => {
+  // Like a desktop browser without a share sheet, so Share copies
+  await page.addInitScript(() => {
+    // eslint-disable-next-line node/no-unsupported-features/node-builtins -- Runs in the browser
+    Reflect.deleteProperty(Navigator.prototype, `canShare`)
+  })
+  await context.grantPermissions([`clipboard-read`, `clipboard-write`])
   await page.goto(`/`)
   const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })
 
@@ -16,10 +23,21 @@ test(`a player closes in on the answer and copies the share text`, async ({
   await guessBox.fill(`Strig`)
   await page.getByRole(`option`, { name: `Strigiformes` }).click()
 
-  await expect(page.getByText(`It was`)).toContainText(`Owls`)
-  await expect(page.getByText(/Phylogenle #\d+ · 2 guesses/u)).toContainText(
-    `250 → ✅`,
+  const result = page.getByRole(`region`, { name: `Result` })
+  await expect(result).toContainText(`Solved in 2 guesses`)
+  await expect(result).toContainText(`Order Strigiformes`)
+  await expect(
+    result.getByRole(`link`, { name: `Owls, on Wikipedia` }),
+  ).toHaveAttribute(`href`, `https://en.wikipedia.org/wiki/Owl`)
+
+  await result.getByRole(`button`, { name: `Share` }).click()
+
+  await expect(page.getByText(`Copied to clipboard`)).toBeVisible()
+  const copied = await page.evaluate(() =>
+    // eslint-disable-next-line node/no-unsupported-features/node-builtins -- Runs in the browser
+    navigator.clipboard.readText(),
   )
+  expect(copied).toMatch(/^Phylogenle #\d+ · 2 guesses\n250 → ✅$/u)
 })
 
 test(`a guess made earlier is still there after a reload`, async ({ page }) => {

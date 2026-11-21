@@ -15,8 +15,9 @@ import { GuessInput } from '~/components/guess-input.tsx'
 import { ClosenessScale, HowToPlay } from '~/components/how-to-play.tsx'
 import { ArrowRightIcon } from '~/components/icons.tsx'
 import { Sheet } from '~/components/sheet.tsx'
+import { SolvedCard } from '~/components/solved-card.tsx'
 import { formatMya } from '~/format.ts'
-import type { GuessName, Mode, Photo, PuzzleView } from '~/game.ts'
+import type { GuessName, Mode, PuzzleView } from '~/game.ts'
 import type { TimeScale } from '~/geological-zoom.ts'
 import {
   formatPuzzleDate,
@@ -26,7 +27,6 @@ import {
 import { loadSavedPuzzles, storeSavedPuzzles } from '~/saved-puzzles.ts'
 import type { SavedPuzzle } from '~/saved-puzzles.ts'
 import { loadSettings } from '~/settings.ts'
-import { formatGuessCount, writeShareText } from '~/share.ts'
 
 /**
  * The player's Guesses are kept in the browser, and today's Puzzle depends on
@@ -220,6 +220,7 @@ const Home = ({ loaderData }: Route.ComponentProps) => {
         <SolvedCard
           view={view}
           mode={savedPuzzles[puzzle]?.mode ?? `default`}
+          isToday={isToday}
         />
       ) : isFirstVisit ? null : (
         <ClosestCard view={view} />
@@ -455,70 +456,4 @@ const TimeScaleToggle = ({
       </ToggleButton>
     ))}
   </ToggleButtonGroup>
-)
-
-const SolvedCard = ({
-  view,
-  mode,
-}: {
-  view: Extract<PuzzleView, { status: `solved` }>
-  mode: Mode
-}) => {
-  const [isCopied, setIsCopied] = useState(false)
-  const { answer } = view
-  const shareText = writeShareText({
-    puzzle: view.puzzle,
-    missAges: view.misses.map(({ splitAge }) => splitAge),
-    mode,
-  })
-  return (
-    <section
-      aria-label='Solved'
-      className='flex flex-col gap-3 rounded-2xl bg-ink p-4 text-white'
-    >
-      <p className='text-lg'>
-        It was <strong>{answer.name}</strong>, in{` `}
-        {formatGuessCount(view.misses.length + 1)}.
-      </p>
-      {answer.photo ? (
-        <AnswerPhoto name={answer.name} photo={answer.photo} />
-      ) : null}
-      <pre className='rounded-xl bg-white/10 p-3 font-mono text-sm whitespace-pre-wrap'>
-        {shareText}
-      </pre>
-      <Button
-        onPress={() => {
-          void navigator.clipboard.writeText(shareText).then(() => {
-            setIsCopied(true)
-          })
-        }}
-        className='min-h-12 rounded-full bg-accent font-medium text-white outline-none data-focus-visible:ring-2 data-focus-visible:ring-white'
-      >
-        {isCopied ? `Copied` : `Copy your result`}
-      </Button>
-    </section>
-  )
-}
-
-/**
- * A Wikimedia Commons photo, linking to its page there, which credits its
- * author and license
- */
-const AnswerPhoto = ({ name, photo }: { name: string; photo: Photo }) => (
-  <figure className='flex flex-col gap-1'>
-    <img
-      src={`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(photo.file)}?width=640`}
-      alt={photo.member ?? name}
-      className='max-h-64 w-full rounded-xl object-cover'
-    />
-    <figcaption className='text-xs'>
-      {photo.member ? `Pictured: ${photo.member}. ` : null}
-      <a
-        href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.file)}`}
-        className='text-white'
-      >
-        Photo and license on Wikimedia Commons
-      </a>
-    </figcaption>
-  </figure>
 )

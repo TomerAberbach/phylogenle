@@ -58,7 +58,10 @@
  "answers": [
   {
    "ott": 1,
-   "photo": null
+   "photo": null,
+   "article": "Owl",
+   "taxonName": "Strigiformes",
+   "rank": "order"
   }
  ]
 }

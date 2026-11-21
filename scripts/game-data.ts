@@ -1,4 +1,4 @@
-import type { GameData, Photo } from '../app/game.ts'
+import type { AnswerDetails, GameData, Photo } from '../app/game.ts'
 import { computeDepths, indexNodesByOtt, isAncestor } from '../app/tree.ts'
 import type { GameTree } from '../app/tree.ts'
 import type { Candidate } from './candidates.ts'
@@ -51,11 +51,12 @@ export const buildGameData = ({
   return {
     tree: gameTree,
     aliases: listUniqueAliases(gameTree.otts.filter(Boolean), accepted),
-    answers: choosePhotos(
+    answers: describeAnswers(
       tree,
       [...new Set(schedule)].toSorted((first, second) => first - second),
       displayNames,
       candidates,
+      accepted,
     ),
     schedule,
   }
@@ -193,6 +194,33 @@ const dropNestedNamesakes = (
 }
 
 /**
+ * Gives each Answer its photo, its Wikipedia article, and its scientific name
+ * and rank, from its Candidate
+ */
+const describeAnswers = (
+  tree: DatedTree,
+  answerOtts: number[],
+  displayNames: ReadonlyMap<number, string>,
+  candidates: Candidate[],
+  verdicts: ReadonlyMap<number, AcceptedVerdict>,
+): GameData[`answers`] => {
+  const photos = choosePhotos(tree, answerOtts, displayNames, candidates)
+  const candidatesByOtt = new Map(
+    candidates.map(candidate => [candidate.ott, candidate]),
+  )
+  return answerOtts.map((ott): GameData[`answers`][number] => {
+    const candidate = candidatesByOtt.get(ott)
+    const details: AnswerDetails = {
+      photo: photos.get(ott) ?? null,
+      article: candidate?.article ?? ``,
+      taxonName: candidate?.taxonName ?? verdicts.get(ott)!.taxonName,
+      rank: candidate?.rank ?? ``,
+    }
+    return { ott, ...details }
+  })
+}
+
+/**
  * Gives each Answer its own photo, or else the photo of its best-known member
  * by sitelinks, from the Guess pool when one there has a photo
  */
@@ -201,7 +229,7 @@ const choosePhotos = (
   answerOtts: number[],
   displayNames: ReadonlyMap<number, string>,
   candidates: Candidate[],
-): GameData[`answers`] => {
+): Map<number, Photo> => {
   const photoFilesByOtt = new Map(
     candidates
       .filter(({ photo }) => photo)
@@ -244,7 +272,7 @@ const choosePhotos = (
       }
     }
   }
-  return answerOtts.map(ott => ({ ott, photo: photos.get(ott) ?? null }))
+  return photos
 }
 
 /**
