@@ -18,7 +18,8 @@ export const scheduleAnswers = ({
   /** Cryptographically random */
   randomInt: (max: number) => number
 }): number[] => {
-  const kept = keepPlayedAnswers(previous, keepThrough)
+  // The Answers of Puzzles 1 to `keepThrough`
+  const kept = previous.slice(0, keepThrough)
   const lost = new Set(kept.filter(ott => !isGuessable(ott)))
   if (lost.size > 0) {
     throw new Error(
@@ -39,18 +40,6 @@ export const scheduleAnswers = ({
   }
   return schedule
 }
-
-/**
- * The Answers of Puzzles 1 to `keepThrough`, wrapping around the previous
- * schedule as the game does
- */
-const keepPlayedAnswers = (previous: number[], keepThrough: number) =>
-  previous.length === 0
-    ? []
-    : Array.from(
-        { length: keepThrough },
-        (_, index) => previous[index % previous.length]!,
-      )
 
 /** A Fisher–Yates shuffle */
 const shuffle = <T>(

@@ -371,7 +371,7 @@ test(`a species' scientific name among the examples starts without the`, () => {
   })
 })
 
-test(`each Puzzle's answer is its entry in the schedule, wrapping around`, () => {
+test(`each Puzzle's answer is its entry in the schedule`, () => {
   const { viewPuzzle } = createGame({
     ...DATA,
     answers: [1, 2, 4].map(ott => ({ ...DATA.answers[0]!, ott })),
@@ -382,9 +382,17 @@ test(`each Puzzle's answer is its entry in the schedule, wrapping around`, () =>
     return view.status === `solved` ? view.answer.name : null
   }
 
-  const answers = [1, 2, 3, 4].map(answerOf)
+  const answers = [1, 2, 3].map(answerOf)
 
-  expect(answers).toStrictEqual([`Eagles`, `Parrots`, `Owls`, `Eagles`])
+  expect(answers).toStrictEqual([`Eagles`, `Parrots`, `Owls`])
+})
+
+test(`a Puzzle past the end of the schedule throws`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  expect(() => viewPuzzle(toPuzzleNumber(2)!, [], `default`)).toThrow(
+    `Puzzle 2`,
+  )
 })
 
 test.each([

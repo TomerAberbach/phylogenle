@@ -27,7 +27,13 @@ export const createGame = (data: GameData): Game => {
     guessOtts: number[],
     mode: Mode,
   ): PuzzleView => {
-    const answer = schedule[(puzzle - 1) % schedule.length]!
+    const answer = schedule[puzzle - 1]
+    if (!answer) {
+      // The pipeline schedules ten years ahead, so the data is stale
+      throw new Error(
+        `The game's data schedules no Answer for Puzzle ${puzzle}. Build it again`,
+      )
+    }
     /**
      * An example from each of the group's branches: its best-known member
      * unrelated to the Answer, which would give it away, and to the Guess,
@@ -432,7 +438,7 @@ export type GameData = {
   /** Each Answer in the schedule, sorted by OTT */
   answers: ({ ott: number } & AnswerDetails)[]
   /**
-   * Each Puzzle's Answer by OTT: Puzzle n's is entry n - 1, wrapping around.
+   * Each Puzzle's Answer by OTT: Puzzle n's is entry n - 1.
    * The pipeline writes years of Puzzles ahead, in a random order, and keeps
    * the Answers of Puzzles that may have been played
    */
