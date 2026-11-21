@@ -166,17 +166,15 @@ const MatchChips = ({
   </ListBox>
 )
 
-/**
- * The name with the matched text in bold, where normalizing the name kept its
- * length, so the match's position in it holds in the name too
- */
+/** The name with the matched text in bold, where its position is known */
 const MatchedName = ({
   name,
-  match: { start, length },
+  match,
 }: Pick<GuessNameOption, `name` | `match`>) => {
-  if (normalizeQuery(name).length !== name.length) {
+  if (!match) {
     return <span>{name}</span>
   }
+  const { start, length } = match
   const end = start + length
   return (
     <span>

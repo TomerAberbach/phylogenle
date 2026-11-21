@@ -64,12 +64,13 @@ export const findMatches = (
     .flat()
     .slice(0, MAX_SUGGESTIONS)
     .map(({ index, start, length }): GuessNameOption => {
-      const { name, ott } = searchable[index]!
+      const { name, ott, key } = searchable[index]!
       return {
         id: `${ott}:${name}`,
         name,
         ott,
-        match: { start, length },
+        // The position holds in the name only when normalizing kept its length
+        match: key.length === name.length ? { start, length } : null,
       }
     })
   return first
@@ -137,14 +138,14 @@ export type Matches =
     }
 
 /**
- * A matching name, with where the query matched in its normalized text, which
- * holds in the name too when normalizing kept its length
+ * A matching name, with where the query matched in it, or null when that
+ * position doesn't carry over to the name
  */
 export type GuessNameOption = {
   id: string
   name: string
   ott: number
-  match: { start: number; length: number }
+  match: { start: number; length: number } | null
 }
 
 /**
