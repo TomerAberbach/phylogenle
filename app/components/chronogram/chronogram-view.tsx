@@ -363,8 +363,7 @@ const Tip = ({
           {miss.name}
         </span>
         <span className='shrink-0 font-mono text-2xs leading-none'>
-          {formatMya(miss.splitAge)}
-          <span className='short-tip:hidden'> Mya</span>
+          {formatMya(miss.splitAge)} Mya
         </span>
       </div>
     </div>
