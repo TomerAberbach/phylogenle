@@ -15,7 +15,8 @@ type Interval = {
  * Geological intervals from the International Chronostratigraphic Chart, in Mya
  */
 const ERAS: Interval[] = [
-  { name: `Precambrian`, abbreviation: `Pc`, from: 4000, to: 539 },
+  // From the Earth's formation, so the oldest Split in the Dated tree is inside
+  { name: `Precambrian`, abbreviation: `Pc`, from: 4567, to: 539 },
   {
     name: `Paleozoic`,
     abbreviation: `Pz`,

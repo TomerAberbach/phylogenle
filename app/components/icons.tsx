@@ -67,3 +67,9 @@ export const ArrowRightIcon = () => (
     <path d='M5 12h14M13 6l6 6-6 6' />
   </Icon>
 )
+
+export const SubmitIcon = () => (
+  <Icon size={22} strokeWidth={2.2}>
+    <path d='M5 12h14M13 6l6 6-6 6' />
+  </Icon>
+)

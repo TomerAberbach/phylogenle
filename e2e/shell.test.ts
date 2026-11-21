@@ -20,13 +20,15 @@ test(`the home page shows the game's name and today's clade`, async ({
 
 test(`a past puzzle shows its date and links to today's`, async ({ page }) => {
   await page.goto(`/?puzzle=1`)
-  await expect(page.getByRole(`heading`)).toHaveText(
+  await expect(page.getByRole(`heading`, { level: 1 })).toHaveText(
     `Clade #1 · Wednesday, Nov 18`,
   )
 
   await page.getByRole(`link`, { name: `Today’s puzzle` }).click()
 
-  await expect(page.getByRole(`heading`)).not.toHaveText(/^Clade #1 /u)
+  await expect(page.getByRole(`heading`, { level: 1 })).not.toHaveText(
+    /^Clade #1 /u,
+  )
   await expect(page.getByRole(`link`, { name: `Today’s puzzle` })).toHaveCount(
     0,
   )

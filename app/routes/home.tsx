@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   Button,
+  DialogTrigger,
   Link,
   ToggleButton,
   ToggleButtonGroup,
@@ -11,7 +12,9 @@ import { closenessOf } from '~/closeness.ts'
 import { ChronogramView } from '~/components/chronogram.tsx'
 import { CLOSENESS_CLASSES } from '~/components/closeness-classes.ts'
 import { GuessInput } from '~/components/guess-input.tsx'
+import { ClosenessScale, HowToPlay } from '~/components/how-to-play.tsx'
 import { ArrowRightIcon } from '~/components/icons.tsx'
+import { Sheet } from '~/components/sheet.tsx'
 import { formatMya } from '~/format.ts'
 import type { GuessName, Mode, Photo, PuzzleView } from '~/game.ts'
 import type { TimeScale } from '~/geological-zoom.ts'
@@ -181,13 +184,20 @@ export const HydrateFallback = () => (
   <p className='py-10 text-center text-muted'>Loading today’s puzzle…</p>
 )
 
+/** The page fills the screen, so the tree takes the room the rest leaves */
+export const handle = { fillsScreen: true }
+
 const Home = ({ loaderData }: Route.ComponentProps) => {
   const { puzzle, isToday, view, savedPuzzles, refusedName, names } = loaderData
   const fetcher = useFetcher()
   const [scale, setScale] = useState<TimeScale>(() => loadSettings().timeScale)
+  const [isTyping, setIsTyping] = useState(false)
+  // Counts the Guesses made on this page, which a Refused guess also changes
+  const [guessKey, setGuessKey] = useState(0)
+  const isFirstVisit = view.status === `playing` && view.misses.length === 0
 
   return (
-    <div className='flex min-h-full flex-col gap-3'>
+    <div className='flex min-h-0 flex-1 flex-col gap-2.5'>
       <title>{`phylogenle #${puzzle}`}</title>
       <div className='flex min-h-6 items-center gap-2 pt-1.5'>
         <h1 className='text-sm whitespace-nowrap text-muted'>
@@ -206,34 +216,59 @@ const Home = ({ loaderData }: Route.ComponentProps) => {
           </Link>
         )}
       </div>
-      <StatusCards view={view} />
-      <section
-        aria-label='Your guesses on a geological time scale'
-        className='flex flex-col gap-3 rounded-2xl border border-line bg-white p-3'
-      >
-        <TimeScaleToggle scale={scale} onChange={setScale} />
-        <ChronogramView view={view} scale={scale} isToday={isToday} />
-      </section>
       {view.status === `solved` ? (
         <SolvedCard
           view={view}
           mode={savedPuzzles[puzzle]?.mode ?? `default`}
         />
+      ) : isFirstVisit ? null : (
+        <ClosestCard view={view} />
+      )}
+      {isFirstVisit ? (
+        <IntroCard />
       ) : (
-        <div className='sticky bottom-0 mt-auto flex flex-col gap-2 bg-paper py-3'>
-          {refusedName === null ? null : (
-            <RefusedGuess name={refusedName} view={view} />
-          )}
+        <section
+          aria-labelledby='tree-heading'
+          className='flex min-h-48 flex-1 flex-col gap-1.5 rounded-2xl border border-line bg-white px-3 py-2.5'
+        >
+          <div className='flex items-center justify-between'>
+            <h2 id='tree-heading' className='text-sm font-semibold'>
+              Your phylogeny
+            </h2>
+            <TimeScaleToggle scale={scale} onChange={setScale} />
+          </div>
+          <ChronogramView view={view} scale={scale} isTyping={isTyping} />
+        </section>
+      )}
+      {view.status === `solved` ? null : (
+        <div className='mt-auto bg-paper pt-1'>
           <GuessInput
-            key={view.misses.length}
+            key={guessKey}
             names={names}
             guessedOtts={new Set(view.misses.map(({ ott }) => ott))}
+            status={
+              refusedName === null ? (
+                isFirstVisit ? (
+                  <p className='px-1 text-sm text-muted'>
+                    Matching names show up here as you type.
+                  </p>
+                ) : (
+                  <LastGuess view={view} />
+                )
+              ) : (
+                <RefusedGuess name={refusedName} view={view} />
+              )
+            }
             onGuess={(ott, name) => {
+              // The new key remounts the box without a blur
+              setGuessKey(key => key + 1)
+              setIsTyping(false)
               void fetcher.submit(
                 { puzzle, ott, name, isToday },
                 { method: `post`, action: `${href(`/`)}?index` },
               )
             }}
+            onTypingChange={setIsTyping}
           />
         </div>
       )}
@@ -242,36 +277,155 @@ const Home = ({ loaderData }: Route.ComponentProps) => {
 }
 export default Home
 
-/** Names the closest Miss, which a Refused guess wasn't closer than */
-const RefusedGuess = ({ name, view }: { name: string; view: PuzzleView }) => {
-  const closest = closestMiss(view)
-  return (
-    <output className='px-1 text-sm'>
-      <strong>{name}</strong> isn’t closer than{` `}
-      <strong>{closest?.name}</strong>, so it doesn’t count. Try a closer
-      relative.
-    </output>
-  )
-}
+type Miss = PuzzleView[`misses`][number]
 
-const closestMiss = (view: PuzzleView): PuzzleView[`misses`][number] | null =>
-  view.misses.reduce<PuzzleView[`misses`][number] | null>(
+const closestMiss = (view: PuzzleView): Miss | null =>
+  view.misses.reduce<Miss | null>(
     (best, miss) =>
       best === null || miss.splitAge < best.splitAge ? miss : best,
     null,
   )
 
+/** Names the closest Miss, which a Refused guess wasn't closer than */
+const RefusedGuess = ({ name, view }: { name: string; view: PuzzleView }) => (
+  <output className='px-1 text-sm'>
+    <strong>{name}</strong> isn’t closer than{` `}
+    <strong>{closestMiss(view)?.name}</strong>, so it doesn’t count.
+    <br />
+    Try a closer relative.
+  </output>
+)
+
+/** The latest Miss, and how it compares with the closest */
+const LastGuess = ({ view }: { view: PuzzleView }) => {
+  const latest = view.misses.at(-1)
+  const closest = closestMiss(view)
+  if (!latest || !closest) {
+    return null
+  }
+  const note =
+    latest === closest
+      ? `your closest yet`
+      : latest.splitAge === closest.splitAge
+        ? `as close as ${closest.name}`
+        : `${closest.name} is still closest`
+  return (
+    <output className='flex items-center gap-2 px-1 text-sm whitespace-nowrap text-muted'>
+      <span
+        aria-hidden
+        className={`size-3.5 shrink-0 rounded ${CLOSENESS_CLASSES[closenessOf(latest.splitAge)]}`}
+      />
+      <span className='truncate'>
+        <strong className='text-ink'>{latest.name}</strong>
+        {` · `}
+        <span className='font-mono'>{formatMya(latest.splitAge)}</span> Mya
+        {` · `}
+        {note}
+      </span>
+    </output>
+  )
+}
+
+const ClosestCard = ({ view }: { view: PuzzleView }) => {
+  const closest = closestMiss(view)!
+  const guessCount = view.misses.length
+  return (
+    <section
+      aria-label='Closest relative so far'
+      className={`flex shrink-0 flex-col rounded-2xl px-3.5 py-2.5 ${CLOSENESS_CLASSES[closenessOf(closest.splitAge)]}`}
+    >
+      <div className='flex items-baseline justify-between gap-3 text-xs'>
+        <span className='font-medium'>Closest relative so far</span>
+        <span>
+          <span className='font-mono text-sm font-medium'>{guessCount}</span>
+          {` `}
+          {guessCount === 1 ? `guess` : `guesses`}
+        </span>
+      </div>
+      <span className='truncate text-xl font-bold'>{closest.name}</span>
+      <span className='text-sm'>
+        Common ancestor lived{` `}
+        <span className='font-mono font-medium'>
+          {formatMya(closest.splitAge)}
+        </span>
+        {` `}
+        million years ago.
+      </span>
+    </section>
+  )
+}
+
+const IntroStep = ({
+  number,
+  children,
+}: {
+  number: number
+  children: React.ReactNode
+}) => (
+  <li className='flex gap-3'>
+    <span
+      aria-hidden
+      className='flex size-6.5 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-white'
+    >
+      {number}
+    </span>
+    <span>{children}</span>
+  </li>
+)
+
+/** What the game is, in place of the empty tree before the first Guess */
+const IntroCard = () => (
+  <section
+    aria-labelledby='intro-heading'
+    className='flex flex-col gap-3.5 rounded-2xl border border-line bg-white px-4 pt-4.5 pb-4'
+  >
+    <h2 id='intro-heading' className='text-2xl font-bold'>
+      Find today’s mystery clade
+    </h2>
+    <ol className='flex flex-col gap-3'>
+      <IntroStep number={1}>
+        Guess a{` `}
+        <strong>
+          <a href='https://en.wikipedia.org/wiki/Clade'>clade</a>
+        </strong>
+        , like <strong>sharks</strong>, <strong>roses</strong>, or{` `}
+        <strong>lions</strong>. A clade is an ancestor and all its descendants.
+      </IntroStep>
+      <IntroStep number={2}>
+        Each guess joins the tree at the{` `}
+        <strong>
+          <a href='https://en.wikipedia.org/wiki/Most_recent_common_ancestor'>
+            most recent common ancestor
+          </a>
+        </strong>
+        {` `}it shares with the mystery clade, dated in millions of years.
+      </IntroStep>
+      <IntroStep number={3}>
+        The more recent the ancestor, the closer the relative. Keep guessing
+        closer relatives until you name the clade.
+      </IntroStep>
+    </ol>
+    <div className='flex flex-col gap-1.5'>
+      <ClosenessScale />
+      <div className='flex justify-between text-xs text-muted'>
+        <span>Distant relative</span>
+        <span>Close relative</span>
+      </div>
+    </div>
+    <DialogTrigger>
+      <Button className='self-start text-sm font-semibold text-accent underline underline-offset-2 outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent'>
+        How to play
+      </Button>
+      <Sheet title='How to play'>
+        <HowToPlay />
+      </Sheet>
+    </DialogTrigger>
+  </section>
+)
+
 const TIME_SCALES = [
-  {
-    id: `zoomed`,
-    label: `Zoomed`,
-    caption: `Columns are geological time. Periods that hold splits get more room, so close splits stay apart. Time runs evenly within each column.`,
-  },
-  {
-    id: `true`,
-    label: `True scale`,
-    caption: `Time runs evenly across the whole axis, and each era is as wide as it was long.`,
-  },
+  { id: `zoomed`, label: `Zoomed` },
+  { id: `true`, label: `To scale` },
 ] as const
 
 const TimeScaleToggle = ({
@@ -281,66 +435,27 @@ const TimeScaleToggle = ({
   scale: TimeScale
   onChange: (scale: TimeScale) => void
 }) => (
-  <>
-    <ToggleButtonGroup
-      aria-label='Time scale'
-      selectionMode='single'
-      disallowEmptySelection
-      selectedKeys={[scale]}
-      onSelectionChange={keys => {
-        onChange([...keys][0] as TimeScale)
-      }}
-      className='flex self-start rounded-xl bg-era p-1'
-    >
-      {TIME_SCALES.map(({ id, label }) => (
-        <ToggleButton
-          key={id}
-          id={id}
-          className='min-h-9 rounded-lg px-3 text-sm font-medium text-ink outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-selected:bg-white data-selected:shadow-sm'
-        >
-          {label}
-        </ToggleButton>
-      ))}
-    </ToggleButtonGroup>
-    <p className='order-last text-xs text-muted'>
-      {TIME_SCALES.find(({ id }) => id === scale)!.caption}
-    </p>
-  </>
-)
-
-const StatusCards = ({ view }: { view: PuzzleView }) => {
-  const closest = closestMiss(view)
-  const guessCount = view.misses.length + (view.status === `solved` ? 1 : 0)
-  return (
-    <div className='flex gap-2'>
-      <div className='flex flex-1 flex-col rounded-xl border border-line bg-white px-3 py-2'>
-        <span className='text-xs text-muted'>Guesses</span>
-        <span className='font-mono text-xl'>{guessCount}</span>
-      </div>
-      <div
-        className={`flex flex-2 flex-col rounded-xl px-3 py-2 ${
-          closest === null
-            ? `border border-line bg-white`
-            : CLOSENESS_CLASSES[closenessOf(closest.splitAge)]
-        }`}
+  <ToggleButtonGroup
+    aria-label='Time axis'
+    selectionMode='single'
+    disallowEmptySelection
+    selectedKeys={[scale]}
+    onSelectionChange={keys => {
+      onChange([...keys][0] as TimeScale)
+    }}
+    className='flex rounded-xl bg-era p-0.5'
+  >
+    {TIME_SCALES.map(({ id, label }) => (
+      <ToggleButton
+        key={id}
+        id={id}
+        className='h-8 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-ink outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-selected:bg-white data-selected:shadow-sm'
       >
-        <span className='text-xs'>Closest split</span>
-        <span className='truncate text-xl'>
-          {closest === null ? (
-            `–`
-          ) : (
-            <>
-              <span className='font-mono'>
-                {formatMya(closest.splitAge)} mya
-              </span>
-              {` `}· {closest.name}
-            </>
-          )}
-        </span>
-      </div>
-    </div>
-  )
-}
+        {label}
+      </ToggleButton>
+    ))}
+  </ToggleButtonGroup>
+)
 
 const SolvedCard = ({
   view,

@@ -72,3 +72,15 @@ test(`eras older than the oldest split are left off the axis`, () => {
 
   expect(eras.map(({ name }) => name)).toStrictEqual([`Cenozoic`])
 })
+
+test(`the oldest split in the tree of life has a stem before it`, () => {
+  const chronogram: Chronogram = [
+    { kind: `split`, parent: -1, age: 4247 },
+    { kind: `miss`, parent: 0, miss: 0 },
+    { kind: `answer`, parent: 0 },
+  ]
+
+  const { positions } = layOutChronogram(chronogram, `zoomed`)
+
+  expect(positions[0]!.x).toBeGreaterThan(0)
+})

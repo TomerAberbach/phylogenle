@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
   Autocomplete,
+  Button,
   Input,
   ListBox,
   ListBoxItem,
   TextField,
 } from 'react-aria-components'
+import { SubmitIcon } from './icons.tsx'
 import type { GuessName } from '~/game.ts'
 
 const MAX_SUGGESTIONS = 8
@@ -22,106 +25,160 @@ const normalize = (text: string): string =>
 /**
  * A text box that suggests the names of Clades in one row of chips above the
  * box as the player types, so the Chronogram stays in view with a phone's
- * keyboard open. Give it a new key after each Guess. The new key empties the
- * box and closes a phone's keyboard, so the new Guess shows on the Chronogram
+ * keyboard open. Guessed Clades drop out of the chips. The row keeps its
+ * height, showing the status while the box is empty, so nothing above it
+ * moves. Give it a new key after each Guess. The new key empties the box and
+ * closes a phone's keyboard, so the new Guess shows on the Chronogram
  */
 export const GuessInput = ({
   names,
   guessedOtts,
+  status,
   onGuess,
+  onTypingChange,
 }: {
   names: GuessName[]
   guessedOtts: ReadonlySet<number>
+  /** What the row above the box shows while the box is empty */
+  status: ReactNode
   /** Receives the Clade's OTT and the name the player picked */
   onGuess: (ott: number, name: string) => void
+  /** Whether the box has focus or text, which a phone's keyboard follows */
+  onTypingChange: (isTyping: boolean) => void
 }) => {
   const [inputValue, setInputValue] = useState(``)
+  const [isFocused, setIsFocused] = useState(false)
   const searchable = useMemo(
     () => names.map(([name, ott]) => ({ name, ott, key: normalize(name) })),
     [names],
   )
+  const query = normalize(inputValue.trim())
 
   // Names that start with the text come first, then names that contain it
-  const matchingNames = useMemo((): GuessNameOption[] => {
-    const query = normalize(inputValue.trim())
+  const { matchingNames, guessedName } = useMemo(() => {
     if (query === ``) {
-      return []
+      return { matchingNames: [], guessedName: null }
     }
     const prefixMatches: typeof searchable = []
     const otherMatches: typeof searchable = []
+    let guessed: string | null = null
     for (const entry of searchable) {
-      if (entry.key.startsWith(query)) {
+      const isPrefix = entry.key.startsWith(query)
+      if (!isPrefix && !entry.key.includes(query)) {
+        continue
+      }
+      if (guessedOtts.has(entry.ott)) {
+        guessed ??= entry.name
+      } else if (isPrefix) {
         prefixMatches.push(entry)
         if (prefixMatches.length === MAX_SUGGESTIONS) {
           break
         }
-      } else if (
-        otherMatches.length < MAX_SUGGESTIONS &&
-        entry.key.includes(query)
-      ) {
+      } else if (otherMatches.length < MAX_SUGGESTIONS) {
         otherMatches.push(entry)
       }
     }
-    return [...prefixMatches, ...otherMatches]
-      .slice(0, MAX_SUGGESTIONS)
-      .map(({ name, ott }) => ({ id: `${ott}:${name}`, name, ott }))
-  }, [searchable, inputValue])
+    return {
+      matchingNames: [...prefixMatches, ...otherMatches]
+        .slice(0, MAX_SUGGESTIONS)
+        .map(({ name, ott }): GuessNameOption => ({
+          id: `${ott}:${name}`,
+          name,
+          ott,
+        })),
+      guessedName: guessed,
+    }
+  }, [searchable, query, guessedOtts])
 
-  const query = normalize(inputValue.trim())
+  const setTyping = (focused: boolean, value: string) => {
+    onTypingChange(focused || value.trim() !== ``)
+  }
+  const first = matchingNames[0]
   return (
-    <Autocomplete inputValue={inputValue} onInputChange={setInputValue}>
+    <Autocomplete
+      inputValue={inputValue}
+      onInputChange={value => {
+        setInputValue(value)
+        setTyping(isFocused, value)
+      }}
+    >
       <div className='flex flex-col gap-2'>
-        <TextField aria-label='Guess a clade' className='w-full'>
-          <Input
-            placeholder='Name a clade, like “sharks”'
-            className='h-12 w-full rounded-full border border-muted bg-white px-5 text-base text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent'
-          />
-        </TextField>
-        {query === `` ? null : (
-          <ListBox<GuessNameOption>
-            aria-label='Matching names'
-            orientation='horizontal'
-            items={matchingNames}
-            disabledKeys={matchingNames
-              .filter(({ ott }) => guessedOtts.has(ott))
-              .map(({ id }) => id)}
-            onAction={key => {
-              const option = matchingNames.find(({ id }) => id === key)
-              if (option) {
-                onGuess(option.ott, option.name)
+        {/* A column, so the chips' negative margins reach the screen's edges */}
+        <div className='flex h-11 flex-col justify-center'>
+          {query === `` ? (
+            status
+          ) : matchingNames.length === 0 ? (
+            <output className='px-1 text-sm text-muted'>
+              {guessedName === null ? (
+                <>
+                  No clade called <strong>“{inputValue.trim()}”</strong>.
+                  <br />
+                  Try a common name, like <strong>owls</strong>, or a scientific
+                  one.
+                </>
+              ) : (
+                <>
+                  You’ve already guessed <strong>{guessedName}</strong>.
+                </>
+              )}
+            </output>
+          ) : (
+            <ListBox<GuessNameOption>
+              aria-label='Matching names'
+              orientation='horizontal'
+              items={matchingNames}
+              onAction={key => {
+                const option = matchingNames.find(({ id }) => id === key)
+                if (option) {
+                  onGuess(option.ott, option.name)
+                }
+              }}
+              className='-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 outline-none'
+            >
+              {option => (
+                <ListBoxItem
+                  id={option.id}
+                  textValue={option.name}
+                  className='flex h-11 shrink-0 cursor-default items-center rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink outline-none data-focused:border-2 data-focused:border-accent data-focused:bg-accent-soft'
+                >
+                  <MatchedName name={option.name} query={query} />
+                </ListBoxItem>
+              )}
+            </ListBox>
+          )}
+        </div>
+        <div className='flex gap-2'>
+          <TextField aria-label='Guess a clade' className='min-w-0 flex-1'>
+            <Input
+              placeholder='Guess a clade, like “sharks”'
+              onFocus={() => {
+                setIsFocused(true)
+                setTyping(true, inputValue)
+              }}
+              onBlur={() => {
+                setIsFocused(false)
+                setTyping(false, inputValue)
+              }}
+              className='h-12.5 w-full rounded-full border border-muted bg-white px-4.5 text-base text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent'
+            />
+          </TextField>
+          <Button
+            aria-label='Guess the highlighted name'
+            isDisabled={first === undefined}
+            onPress={() => {
+              if (first) {
+                onGuess(first.ott, first.name)
               }
             }}
-            renderEmptyState={() => (
-              <p className='flex h-11 items-center px-1 text-sm text-muted'>
-                No matches
-              </p>
-            )}
-            // Above the box, though it follows the box for screen readers
-            className='order-first flex [scrollbar-width:none] gap-2 overflow-x-auto outline-none'
+            className='flex size-12.5 shrink-0 items-center justify-center rounded-full bg-accent text-white outline-none data-disabled:bg-line data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-offset-2'
           >
-            {option => (
-              <ListBoxItem
-                id={option.id}
-                textValue={option.name}
-                className='flex h-11 shrink-0 cursor-default items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink outline-none data-disabled:text-muted data-focused:border-accent data-focused:bg-accent-soft'
-              >
-                {({ isDisabled }) => (
-                  <>
-                    <MatchedName name={option.name} query={query} />
-                    {isDisabled ? (
-                      <span className='text-xs'>guessed</span>
-                    ) : null}
-                  </>
-                )}
-              </ListBoxItem>
-            )}
-          </ListBox>
-        )}
+            <SubmitIcon />
+          </Button>
+        </div>
       </div>
     </Autocomplete>
   )
 }
-
 /**
  * The name with the typed text in bold, where normalizing the name kept its
  * length, so the match's position in it holds in the name too

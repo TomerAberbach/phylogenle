@@ -10,8 +10,8 @@ test(`a player closes in on the answer and copies the share text`, async ({
   await guessBox.fill(`Croc`)
   await page.getByRole(`option`, { name: `Crocodiles` }).click()
 
-  await expect(page.getByText(`250 mya`).first()).toBeVisible()
-  await expect(page.getByText(`today’s clade`)).toBeVisible()
+  await expect(page.getByText(`250 Mya`).first()).toBeVisible()
+  await expect(page.getByText(`Mystery clade`)).toBeVisible()
 
   await guessBox.fill(`Strig`)
   await page.getByRole(`option`, { name: `Strigiformes` }).click()
@@ -26,11 +26,26 @@ test(`a guess made earlier is still there after a reload`, async ({ page }) => {
   await page.goto(`/`)
   await page.getByRole(`textbox`, { name: `Guess a clade` }).fill(`Parr`)
   await page.getByRole(`option`, { name: `Parrots` }).click()
-  await expect(page.getByText(`64 mya`).first()).toBeVisible()
+  await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 
   await page.reload()
 
-  await expect(page.getByText(`64 mya`).first()).toBeVisible()
+  await expect(page.getByText(`64 Mya`).first()).toBeVisible()
+})
+
+test(`a guessed clade drops out of the matching names`, async ({ page }) => {
+  await page.goto(`/`)
+  const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })
+  await guessBox.fill(`Parr`)
+  await page.getByRole(`option`, { name: `Parrots` }).click()
+  await expect(page.getByText(`64 Mya`).first()).toBeVisible()
+
+  await guessBox.fill(`Parr`)
+
+  await expect(page.getByRole(`option`)).toHaveCount(0)
+  await expect(page.getByRole(`status`)).toHaveText(
+    `You’ve already guessed Parrots.`,
+  )
 })
 
 test(`a guess no closer than an earlier miss doesn't count`, async ({
@@ -40,7 +55,7 @@ test(`a guess no closer than an earlier miss doesn't count`, async ({
   const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })
   await guessBox.fill(`Parr`)
   await page.getByRole(`option`, { name: `Parrots` }).click()
-  await expect(page.getByText(`64 mya`).first()).toBeVisible()
+  await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 
   await guessBox.fill(`Croc`)
   await page.getByRole(`option`, { name: `Crocodiles` }).click()
@@ -48,7 +63,8 @@ test(`a guess no closer than an earlier miss doesn't count`, async ({
   await expect(page.getByRole(`status`)).toContainText(
     `Crocodiles isn’t closer than Parrots`,
   )
-  await expect(page.getByText(`250 mya`)).toHaveCount(0)
+  await expect(page.getByText(`250 Mya`)).toHaveCount(0)
+  await expect(guessBox).toHaveValue(``)
 })
 
 test(`in hard mode, a guess no closer than an earlier miss counts`, async ({
@@ -63,12 +79,12 @@ test(`in hard mode, a guess no closer than an earlier miss counts`, async ({
   const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })
   await guessBox.fill(`Parr`)
   await page.getByRole(`option`, { name: `Parrots` }).click()
-  await expect(page.getByText(`64 mya`).first()).toBeVisible()
+  await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 
   await guessBox.fill(`Croc`)
   await page.getByRole(`option`, { name: `Crocodiles` }).click()
 
-  await expect(page.getByText(`250 mya`).first()).toBeVisible()
+  await expect(page.getByText(`250 Mya`).first()).toBeVisible()
 })
 
 test(`a puzzle after anyone's today isn't served`, async ({ request }) => {

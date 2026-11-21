@@ -11,6 +11,7 @@ import {
   Scripts,
   ScrollRestoration,
   useHref,
+  useMatches,
   useNavigate,
 } from 'react-router'
 import type { Route } from './+types/root.ts'
@@ -32,27 +33,40 @@ export const links: Route.LinksFunction = () => [
 
 export const Layout = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate()
+  const fillsScreen = useMatches().some(
+    ({ handle }) =>
+      typeof handle === `object` &&
+      handle !== null &&
+      `fillsScreen` in handle &&
+      handle.fillsScreen === true,
+  )
   return (
     // Browser extensions add attributes to <html> before hydration
     <html lang='en' suppressHydrationWarning>
       <head>
         <meta charSet='utf-8' />
-        <meta name='viewport' content='width=device-width, initial-scale=1' />
+        {/* A phone's keyboard shrinks the page, so the guess box stays above it */}
+        <meta
+          name='viewport'
+          content='width=device-width, initial-scale=1, interactive-widget=resizes-content'
+        />
         <Meta />
         {/* Stylesheets need no nonce. An empty one stops Links from using the
             router's, which only the server has, so hydration would mismatch.
             See https://github.com/remix-run/react-router/issues/15603 */}
         <Links nonce='' />
       </head>
-      <body className='flex min-h-screen flex-col'>
+      <body className={`flex flex-col ${fillsScreen ? `h-dvh` : `min-h-dvh`}`}>
         {/* React Aria links navigate through the router */}
         <RouterProvider
           navigate={(href, options) => void navigate(href, options)}
           useHref={useHref}
         >
-          <div className='mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pt-2 pb-6'>
+          <div
+            className={`mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col px-4 pt-2 ${fillsScreen ? `pb-2.5` : `pb-6`}`}
+          >
             <SiteHeader />
-            <main className='flex flex-1 flex-col'>{children}</main>
+            <main className='flex min-h-0 flex-1 flex-col'>{children}</main>
           </div>
         </RouterProvider>
         <ScrollRestoration />
