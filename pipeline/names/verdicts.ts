@@ -126,20 +126,6 @@ export const toVerdict = (
   }
 }
 
-const describeCandidate = (candidate: Candidate) => ({
-  ott: candidate.ott,
-  taxonName: candidate.taxonName,
-  rank: candidate.rank || `unranked`,
-  names: candidate.names,
-  species: candidate.species,
-  ageMya: Math.round(candidate.age * 10) / 10,
-  lineage: candidate.lineage,
-  sharedNames: candidate.sharedNames,
-  examples: candidate.examples,
-  wikipedia: candidate.article,
-  wikimediaSites: candidate.sitelinks,
-})
-
 /**
  * Asks the reviewer for Verdicts on a batch of Candidates, and returns one per
  * Candidate. Throws when the reply misses a Candidate or accepts one with an
@@ -164,3 +150,17 @@ export const reviewCandidates = async (
     return toVerdict(candidate, verdict, { audited: false })
   })
 }
+
+const describeCandidate = (candidate: Candidate) => ({
+  ott: candidate.ott,
+  taxonName: candidate.taxonName,
+  rank: candidate.rank || `unranked`,
+  names: candidate.names,
+  species: candidate.species,
+  ageMya: Math.round(candidate.age * 10) / 10,
+  lineage: candidate.lineage,
+  sharedNames: candidate.sharedNames,
+  examples: candidate.examples,
+  wikipedia: candidate.article,
+  wikimediaSites: candidate.sitelinks,
+})

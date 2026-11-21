@@ -43,12 +43,7 @@ type AnswerJudgment = Pick<AcceptedVerdict, `ott` | `answer` | `reason`>
 
 /** By OTT */
 export const readVerdicts = (): Map<number, Verdict> => {
-  const judgments = new Map(
-    (existsSync(ANSWER_JUDGMENTS_PATH)
-      ? (readJsonFile(ANSWER_JUDGMENTS_PATH) as AnswerJudgment[])
-      : []
-    ).map(judgment => [judgment.ott, judgment]),
-  )
+  const judgments = readAnswerJudgments()
   return new Map(
     readJson<Verdict[]>(VERDICTS_PATH, []).map(verdict => [
       verdict.ott,
@@ -56,6 +51,15 @@ export const readVerdicts = (): Map<number, Verdict> => {
     ]),
   )
 }
+
+/** The encrypted part of each accepted Verdict, by OTT */
+const readAnswerJudgments = (): Map<number, AnswerJudgment> =>
+  new Map(
+    (existsSync(ANSWER_JUDGMENTS_PATH)
+      ? (readJsonFile(ANSWER_JUDGMENTS_PATH) as AnswerJudgment[])
+      : []
+    ).map(judgment => [judgment.ott, judgment]),
+  )
 
 /**
  * In OTT order, so a change shows up as a small diff. Each accepted Verdict's

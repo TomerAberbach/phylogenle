@@ -5,13 +5,6 @@ import {
   writeFileSync,
 } from 'node:fs'
 
-/**
- * Tabs and line breaks inside a value become spaces, so every value stays in
- * its column
- */
-const formatRow = (row: readonly string[]): string =>
-  `${row.map(value => value.replaceAll(/[\t\r\n]/gu, ` `)).join(`\t`)}\n`
-
 export const writeTsv = (
   path: string,
   header: string[],
@@ -32,6 +25,16 @@ export const appendTsv = (
   appendFileSync(path, rows.map(formatRow).join(``))
 }
 
+/**
+ * Tabs and line breaks inside a value become spaces, so every value stays in
+ * its column
+ */
+const formatRow = (row: readonly string[]): string =>
+  `${row.map(value => value.replaceAll(/[\t\r\n]/gu, ` `)).join(`\t`)}\n`
+
+export const readTsv = (path: string): string[][] =>
+  parseTsv(readFileSync(path, `utf8`))
+
 /** The rows below the header row */
 const parseTsv = (tsv: string): string[][] =>
   tsv
@@ -39,9 +42,6 @@ const parseTsv = (tsv: string): string[][] =>
     .slice(1)
     .filter(line => line !== ``)
     .map(line => line.split(`\t`))
-
-export const readTsv = (path: string): string[][] =>
-  parseTsv(readFileSync(path, `utf8`))
 
 /**
  * Removes the rows below the header that `isRemoved` selects, by their values,

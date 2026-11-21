@@ -51,15 +51,9 @@ export const fetchTaxonDetails = async (
   bound:
     { otts: readonly string[] } | { links: readonly (readonly string[])[] },
 ): Promise<string[][]> => {
-  const values =
-    `otts` in bound
-      ? `
-    VALUES ?ott { ${bound.otts.map(ott => `"${ott}"`).join(` `)} }
-    ?item wdt:P9157 ?ott .`
-      : bindLinks(bound.links)
   const rows = await querySparql(`
     SELECT ?item ?ott ?label ?taxonName ?rank ?article ?image WHERE {
-      ${values}
+      ${`otts` in bound ? bindOtts(bound.otts) : bindLinks(bound.links)}
       OPTIONAL { ?item rdfs:label ?label . FILTER(LANG(?label) = "en") }
       OPTIONAL { ?item wdt:P225 ?taxonName }
       OPTIONAL { ?item wdt:P105 ?rank }
@@ -80,6 +74,11 @@ export const fetchTaxonDetails = async (
     image!,
   ])
 }
+
+/** A VALUES clause that binds the item with each OTT to it */
+const bindOtts = (otts: readonly string[]): string => `
+    VALUES ?ott { ${otts.map(ott => `"${ott}"`).join(` `)} }
+    ?item wdt:P9157 ?ott .`
 
 /** A VALUES clause that binds each item, such as `Q140`, to an OTT */
 const bindLinks = (links: readonly (readonly string[])[]): string =>

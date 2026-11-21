@@ -52,6 +52,19 @@ const listCandidatesWithoutArticles = (): {
     .toArray()
 }
 
+/**
+ * The first found article, by the order of `titles`, about an organism, or an
+ * empty string
+ */
+const findOrganismArticle = (
+  titles: string[],
+  found: ReadonlyMap<string, { item: string; title: string }>,
+  organismItems: ReadonlySet<string>,
+): string =>
+  titles
+    .map(title => found.get(title))
+    .find(article => article && organismItems.has(article.item))?.title ?? ``
+
 const cached = readWikipediaArticles()
 const wanted = listCandidatesWithoutArticles().map(({ ott, titles }) => {
   const joined = titles.join(SEPARATOR)
@@ -75,11 +88,7 @@ const organismItems = await findOrganismItems([
 const rows = wanted.map(({ ott, titles, joined, cachedArticle }) => [
   String(ott),
   joined,
-  cachedArticle ??
-    titles
-      .map(title => found.get(title))
-      .find(article => article && organismItems.has(article.item))?.title ??
-    ``,
+  cachedArticle ?? findOrganismArticle(titles, found, organismItems),
 ])
 writeTsv(WIKIPEDIA_ARTICLES_PATH, [`ott`, `titles`, `article`], rows)
 console.log(

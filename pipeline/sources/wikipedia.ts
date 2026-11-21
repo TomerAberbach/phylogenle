@@ -19,6 +19,45 @@ type QueryResponse = {
 /** An English Wikipedia article, by title with underscores, and its item */
 export type Article = { title: string; item: string }
 
+/** Looks up which article each title leads to, in batches */
+export const fetchArticles = async (
+  titles: readonly string[],
+): Promise<Map<string, Article>> => {
+  const articles = new Map<string, Article>()
+  for (const batch of chunk([...new Set(titles)], MAX_TITLES_PER_QUERY)) {
+    for (const [title, article] of readArticles(
+      batch,
+      await queryPageProps(batch),
+    )) {
+      articles.set(title, article)
+    }
+  }
+  return articles
+}
+
+/**
+ * Queries whether each titled page, after redirects, is a disambiguation page
+ * and which Wikidata item it has
+ */
+const queryPageProps = (titles: readonly string[]): Promise<QueryResponse> => {
+  const params = new URLSearchParams({
+    action: `query`,
+    format: `json`,
+    formatversion: `2`,
+    redirects: `1`,
+    prop: `pageprops`,
+    ppprop: `disambiguation|wikibase_item`,
+    titles: titles.join(`|`),
+  })
+  return fetchWithRetries(`${ENDPOINT}?${params}`, {}, `Wikipedia`, body => {
+    try {
+      return JSON.parse(body) as QueryResponse
+    } catch {
+      return undefined
+    }
+  })
+}
+
 /**
  * Reads which English Wikipedia article each title leads to, following
  * redirects, from the API's response. A disambiguation page or a page without
@@ -43,37 +82,3 @@ export const readArticles = (
   }
   return articles
 }
-
-/** Looks up which article each title leads to, in batches */
-export const fetchArticles = async (
-  titles: readonly string[],
-): Promise<Map<string, Article>> => {
-  const articles = new Map<string, Article>()
-  for (const batch of chunk([...new Set(titles)], MAX_TITLES_PER_QUERY)) {
-    const params = new URLSearchParams({
-      action: `query`,
-      format: `json`,
-      formatversion: `2`,
-      redirects: `1`,
-      prop: `pageprops`,
-      ppprop: `disambiguation|wikibase_item`,
-      titles: batch.join(`|`),
-    })
-    for (const [title, article] of readArticles(
-      batch,
-      await queryWikipedia(params),
-    )) {
-      articles.set(title, article)
-    }
-  }
-  return articles
-}
-
-const queryWikipedia = (params: URLSearchParams): Promise<QueryResponse> =>
-  fetchWithRetries(`${ENDPOINT}?${params}`, {}, `Wikipedia`, body => {
-    try {
-      return JSON.parse(body) as QueryResponse
-    } catch {
-      return undefined
-    }
-  })

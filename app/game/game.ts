@@ -118,18 +118,7 @@ export const createGame = (data: GameData): Game => {
       : { ...view, status: `playing` }
   }
 
-  const guessNames: GuessName[] = []
-  for (const [node, ott] of tree.otts.entries()) {
-    if (ott) {
-      guessNames.push([tree.names[node]!, ott])
-    }
-  }
-  for (const [ott, aliases] of data.aliases) {
-    guessNames.push(...aliases.map((alias): GuessName => [alias, ott]))
-  }
-  guessNames.sort(([first], [second]) => first.localeCompare(second))
-
-  return { viewPuzzle, guessNames }
+  return { viewPuzzle, guessNames: listGuessNames(data) }
 }
 
 type ScheduledAnswer = { node: number; details: AnswerView }
@@ -205,4 +194,19 @@ const placeGuesses = ({
     }
   }
   return { misses, isSolved: false }
+}
+
+/** Each named Clade's Display name and Aliases, sorted alphabetically */
+const listGuessNames = ({ tree, aliases }: GameData): GuessName[] => {
+  const guessNames: GuessName[] = []
+  for (const [node, ott] of tree.otts.entries()) {
+    if (ott) {
+      guessNames.push([tree.names[node]!, ott])
+    }
+  }
+  for (const [ott, cladeAliases] of aliases) {
+    guessNames.push(...cladeAliases.map((alias): GuessName => [alias, ott]))
+  }
+  guessNames.sort(([first], [second]) => first.localeCompare(second))
+  return guessNames
 }

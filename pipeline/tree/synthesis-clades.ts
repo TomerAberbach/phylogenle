@@ -21,28 +21,14 @@ export const nameSynthesisClades = (
   dated: DatedTree,
   synthesis: DatedTree,
 ): Map<number, number> => {
-  const datedHasChildren = markParents(dated)
-  const datedTips = new Map<number, number>()
-  for (const [node, ott] of dated.otts.entries()) {
-    if (ott && !datedHasChildren[node]) {
-      datedTips.set(ott, node)
-    }
-  }
-  const datedTipCounts = countTips(dated)
-
   const size = synthesis.parents.length
   const synthesisHasChildren = markParents(synthesis)
-  const datedTipOfNode = new Int32Array(size).fill(-1)
-  for (let node = 0; node < size; node++) {
-    if (!synthesisHasChildren[node]) {
-      datedTipOfNode[node] = datedTips.get(synthesis.otts[node]!) ?? -1
-    }
-  }
   const { tipCounts: presentTips, ancestors } = findTipAncestors(
     dated,
     synthesis.parents,
-    datedTipOfNode,
+    matchSynthesisTips(dated, synthesis, synthesisHasChildren),
   )
+  const datedTipCounts = countTips(dated)
 
   const namedOtts = new Set(dated.otts)
   const intruders = new Map<number, number>()
@@ -62,4 +48,30 @@ export const nameSynthesisClades = (
     }
   }
   return intruders
+}
+
+/**
+ * The Dated tree's tip for each tip of the synthesis, by the synthesis's node,
+ * or -1 for a node that is no tip of both
+ */
+const matchSynthesisTips = (
+  dated: DatedTree,
+  synthesis: DatedTree,
+  synthesisHasChildren: Uint8Array,
+): Int32Array => {
+  const datedHasChildren = markParents(dated)
+  const datedTips = new Map<number, number>()
+  for (const [node, ott] of dated.otts.entries()) {
+    if (ott && !datedHasChildren[node]) {
+      datedTips.set(ott, node)
+    }
+  }
+  const size = synthesis.parents.length
+  const datedTipOfNode = new Int32Array(size).fill(-1)
+  for (let node = 0; node < size; node++) {
+    if (!synthesisHasChildren[node]) {
+      datedTipOfNode[node] = datedTips.get(synthesis.otts[node]!) ?? -1
+    }
+  }
+  return datedTipOfNode
 }

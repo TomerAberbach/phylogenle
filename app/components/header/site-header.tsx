@@ -12,6 +12,7 @@ import { HowToPlay } from './how-to-play.tsx'
 import { SettingsPanel } from './settings-panel.tsx'
 import type { LoadedPuzzle } from '~/player/load-puzzle.ts'
 import { computeStats, loadSavedPuzzles } from '~/player/saved-puzzles.ts'
+import type { Stats } from '~/player/saved-puzzles.ts'
 import { localPuzzleNumber } from '~/puzzle/puzzles.ts'
 
 const NAV_ITEM_CLASSES = `flex h-12 w-12.5 flex-col items-center justify-center gap-0.5 rounded-xl text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-hovered:bg-era aria-expanded:bg-era aria-[current=page]:bg-era`
@@ -97,9 +98,6 @@ const StatsSummary = () => {
         stats.averageGuesses === null ? `–` : stats.averageGuesses.toFixed(1),
     },
   ]
-  const mostSolves = Math.max(
-    ...stats.guessCountRanges.map(({ count }) => count),
-  )
   return (
     <>
       <dl className='grid grid-cols-2 gap-2'>
@@ -114,31 +112,39 @@ const StatsSummary = () => {
         ))}
       </dl>
       <h3 className='font-bold'>Guesses per solve</h3>
-      <dl className='flex flex-col gap-1.5'>
-        {stats.guessCountRanges.map(({ label, count }) => (
-          <div key={label} className='flex items-center gap-2'>
-            <dt className='w-11 font-mono text-xs text-muted'>{label}</dt>
-            <dd className='flex flex-1'>
-              <span
-                style={{
-                  width: `${mostSolves === 0 ? 0 : (count / mostSolves) * 100}%`,
-                }}
-                className={`flex h-6 min-w-7 items-center justify-end rounded-md px-2 font-mono text-xs font-medium ${
-                  count > 0 && count === mostSolves
-                    ? `bg-closeness-4 text-white`
-                    : `bg-closeness-0 text-muted`
-                }`}
-              >
-                {count}
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <GuessCountBars ranges={stats.guessCountRanges} />
       <p className='text-sm text-muted'>
         Only puzzles solved on their own day count. Your stats are saved on this
         device.
       </p>
     </>
+  )
+}
+
+/** A bar for each range of guess counts, with the most common range highlighted */
+const GuessCountBars = ({ ranges }: { ranges: Stats[`guessCountRanges`] }) => {
+  const mostSolves = Math.max(...ranges.map(({ count }) => count))
+  return (
+    <dl className='flex flex-col gap-1.5'>
+      {ranges.map(({ label, count }) => (
+        <div key={label} className='flex items-center gap-2'>
+          <dt className='w-11 font-mono text-xs text-muted'>{label}</dt>
+          <dd className='flex flex-1'>
+            <span
+              style={{
+                width: `${mostSolves === 0 ? 0 : (count / mostSolves) * 100}%`,
+              }}
+              className={`flex h-6 min-w-7 items-center justify-end rounded-md px-2 font-mono text-xs font-medium ${
+                count > 0 && count === mostSolves
+                  ? `bg-closeness-4 text-white`
+                  : `bg-closeness-0 text-muted`
+              }`}
+            >
+              {count}
+            </span>
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }

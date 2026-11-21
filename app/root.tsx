@@ -33,13 +33,7 @@ export const links: Route.LinksFunction = () => [
 
 export const Layout = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate()
-  const fillsScreen = useMatches().some(
-    ({ handle }) =>
-      typeof handle === `object` &&
-      handle !== null &&
-      `fillsScreen` in handle &&
-      handle.fillsScreen === true,
-  )
+  const fillsScreen = useFillsScreen()
   return (
     // Browser extensions add attributes to <html> before hydration
     <html lang='en' suppressHydrationWarning>
@@ -75,6 +69,16 @@ export const Layout = ({ children }: { children: ReactNode }) => {
     </html>
   )
 }
+
+/** Whether a matched route's `handle` sets `fillsScreen` */
+const useFillsScreen = (): boolean =>
+  useMatches().some(
+    ({ handle }) =>
+      typeof handle === `object` &&
+      handle !== null &&
+      `fillsScreen` in handle &&
+      handle.fillsScreen === true,
+  )
 
 const App = () => <Outlet />
 export default App

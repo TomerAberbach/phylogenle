@@ -15,19 +15,24 @@ export const writeShareText = ({
   missAges: number[]
   mode: Mode
 }): string => {
-  const closest: number[] = []
-  for (const age of missAges) {
-    if (closest.length === 0 || age < closest.at(-1)!) {
-      closest.push(age)
-    }
-  }
-  const steps = [...closest.map(formatMya), `✅`]
+  const steps = [...listCloserAges(missAges).map(formatMya), `✅`]
   const title = [
     `Phylogenle #${puzzle}`,
     formatGuessCount(missAges.length + 1),
     ...(mode === `hard` ? [`hard mode`] : []),
   ].join(` · `)
   return `${title}\n${steps.join(` → `)}`
+}
+
+/** The Split age of each Miss closer than every earlier one */
+const listCloserAges = (missAges: number[]): number[] => {
+  const closer: number[] = []
+  for (const age of missAges) {
+    if (closer.length === 0 || age < closer.at(-1)!) {
+      closer.push(age)
+    }
+  }
+  return closer
 }
 
 export const formatGuessCount = (count: number): string =>

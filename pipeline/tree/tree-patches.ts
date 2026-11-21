@@ -28,14 +28,8 @@ export const patchTree = (
   }
   const size = tree.parents.length
   const capacity = size + 2 * patches.length
-  const parents = new Int32Array(capacity)
-  parents.set(tree.parents)
-  const ages = new Float64Array(capacity)
-  ages.set(tree.ages)
-  const otts = new Int32Array(capacity)
-  otts.set(tree.otts)
-  const names = [...tree.names]
-  const { firstChildren, nextSiblings } = linkChildren(parents, size, capacity)
+  const { parents, ages, otts, names } = copyWithCapacity(tree, capacity)
+  const children = linkChildren(parents, size, capacity)
   const nodesByOtt = indexPatchedNodes(tree.otts, patches)
   const findNode = (ott: number): number => {
     const node = nodesByOtt.get(ott)
@@ -76,40 +70,47 @@ export const patchTree = (
     names[split] = ``
     parents[tip] = split
     label(tip, patch.add)
-
-    // The split takes the sister's place among its parent's children
-    nextSiblings[split] = nextSiblings[sister]!
-    if (firstChildren[parent] === sister) {
-      firstChildren[parent] = split
-    } else {
-      let previous = firstChildren[parent]!
-      while (nextSiblings[previous] !== sister) {
-        previous = nextSiblings[previous]!
-      }
-      nextSiblings[previous] = split
-    }
     parents[sister] = split
-    firstChildren[split] = sister
-    nextSiblings[sister] = tip
+    insertSplit(children, { parent, sister, split, tip })
   }
 
-  const order = listPreorder(parents, firstChildren, nextSiblings, nodeCount)
-  const patched: DatedTree = {
-    parents: new Int32Array(nodeCount),
-    ages: new Float64Array(nodeCount),
-    otts: new Int32Array(nodeCount),
-    names: Array.from<string>({ length: nodeCount }),
+  return renumberInPreorder({ parents, ages, otts, names }, children, nodeCount)
+}
+
+/**
+ * Each node's children as a linked list: its first child, and each child's
+ * next sibling, or -1 for none
+ */
+type Children = { firstChildren: Int32Array; nextSiblings: Int32Array }
+
+/** The tree's columns copied into arrays with room for `capacity` nodes */
+const copyWithCapacity = (tree: DatedTree, capacity: number): DatedTree => {
+  const parents = new Int32Array(capacity)
+  parents.set(tree.parents)
+  const ages = new Float64Array(capacity)
+  ages.set(tree.ages)
+  const otts = new Int32Array(capacity)
+  otts.set(tree.otts)
+  return { parents, ages, otts, names: [...tree.names] }
+}
+
+/**
+ * Each node's children in index order, sized for `capacity` nodes, so nodes can
+ * be added
+ */
+const linkChildren = (
+  parents: Int32Array,
+  size: number,
+  capacity: number,
+): Children => {
+  const firstChildren = new Int32Array(capacity).fill(-1)
+  const nextSiblings = new Int32Array(capacity).fill(-1)
+  for (let node = size - 1; node > 0; node--) {
+    const parent = parents[node]!
+    nextSiblings[node] = firstChildren[parent]!
+    firstChildren[parent] = node
   }
-  const renumbered = new Int32Array(nodeCount)
-  for (let index = 0; index < nodeCount; index++) {
-    const node = order[index]!
-    renumbered[node] = index
-    patched.parents[index] = index === 0 ? -1 : renumbered[parents[node]!]!
-    patched.ages[index] = ages[node]!
-    patched.otts[index] = otts[node]!
-    patched.names[index] = names[node]!
-  }
-  return patched
+  return { firstChildren, nextSiblings }
 }
 
 /** The first node of each OTT that a patch replaces or adds a sister to */
@@ -131,30 +132,64 @@ const indexPatchedNodes = (
 }
 
 /**
- * Each node's children as a linked list in index order: its first child, and
- * each child's next sibling, or -1 for none. Sized for `capacity` nodes, so
- * nodes can be added
+ * Puts the split in the sister's place among its parent's children, with the
+ * sister and then the tip as the split's children
  */
-const linkChildren = (
-  parents: Int32Array,
-  size: number,
-  capacity: number,
-): { firstChildren: Int32Array; nextSiblings: Int32Array } => {
-  const firstChildren = new Int32Array(capacity).fill(-1)
-  const nextSiblings = new Int32Array(capacity).fill(-1)
-  for (let node = size - 1; node > 0; node--) {
-    const parent = parents[node]!
-    nextSiblings[node] = firstChildren[parent]!
-    firstChildren[parent] = node
+const insertSplit = (
+  { firstChildren, nextSiblings }: Children,
+  {
+    parent,
+    sister,
+    split,
+    tip,
+  }: { parent: number; sister: number; split: number; tip: number },
+): void => {
+  nextSiblings[split] = nextSiblings[sister]!
+  if (firstChildren[parent] === sister) {
+    firstChildren[parent] = split
+  } else {
+    let previous = firstChildren[parent]!
+    while (nextSiblings[previous] !== sister) {
+      previous = nextSiblings[previous]!
+    }
+    nextSiblings[previous] = split
   }
-  return { firstChildren, nextSiblings }
+  firstChildren[split] = sister
+  nextSiblings[sister] = tip
+}
+
+/**
+ * The tree's first `nodeCount` nodes renumbered depth-first from the root, so
+ * every parent comes before its children
+ */
+const renumberInPreorder = (
+  { parents, ages, otts, names }: DatedTree,
+  children: Children,
+  nodeCount: number,
+): DatedTree => {
+  const order = listPreorder(parents, children, nodeCount)
+  const patched: DatedTree = {
+    parents: new Int32Array(nodeCount),
+    ages: new Float64Array(nodeCount),
+    otts: new Int32Array(nodeCount),
+    names: Array.from<string>({ length: nodeCount }),
+  }
+  const renumbered = new Int32Array(nodeCount)
+  for (let index = 0; index < nodeCount; index++) {
+    const node = order[index]!
+    renumbered[node] = index
+    patched.parents[index] = index === 0 ? -1 : renumbered[parents[node]!]!
+    patched.ages[index] = ages[node]!
+    patched.otts[index] = otts[node]!
+    patched.names[index] = names[node]!
+  }
+  return patched
 }
 
 /** The nodes depth-first from the root, each node's children in list order */
 const listPreorder = (
   parents: Int32Array,
-  firstChildren: Int32Array,
-  nextSiblings: Int32Array,
+  { firstChildren, nextSiblings }: Children,
   nodeCount: number,
 ): Int32Array => {
   const order = new Int32Array(nodeCount)

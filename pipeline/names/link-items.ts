@@ -34,8 +34,41 @@ export const findLinks = async (
   const internal = new Set(
     tree.otts.filter((ott, node) => ott && hasChildren[node]),
   )
+  const { taxonomy, sourceIds, taxonNames } = await readTaxonomy(
+    unlinked,
+    internal,
+  )
+  console.log(`Linking items to ${unlinked.size} nodes`)
+  const idLinks = await matchSourceIds(sourceIds, taxonNames)
+
+  const sameNodeOtts = matchSameNodeTaxa(tree, taxonomy)
+  console.log(`Linking items of ${sameNodeOtts.size} taxa to their nodes`)
+  const sameNodeLinks = (
+    await findItemsByOtt(sameNodeOtts.keys().map(String).toArray())
+  ).map(([item, ott]) => ({ item, ott: sameNodeOtts.get(Number(ott))! }))
+
+  const ottsByItem = resolveLinks([...idLinks, ...sameNodeLinks])
+  const commonNameLinks = resolveLinks(
+    await matchCommonNames(ottsByItem, sameNodeOtts),
+  )
+  return toLinkRows(idLinks, sameNodeLinks, ottsByItem, commonNameLinks)
+}
+
+/**
+ * Reads the taxonomy's tree, and indexes the `unlinked` taxa by their IDs in
+ * other taxonomies, using NCBI's alone for taxa outside `internal`. Returns
+ * the OTTs with each ID, such as `ncbi:8570`, and each indexed taxon's
+ * lowercased name
+ */
+const readTaxonomy = async (
+  unlinked: ReadonlySet<number>,
+  internal: ReadonlySet<number>,
+): Promise<{
+  taxonomy: { otts: Int32Array; parents: Int32Array }
+  sourceIds: Map<string, number[]>
+  taxonNames: Map<number, Set<string>>
+}> => {
   const sourceIds = new Map<string, number[]>()
-  // The names of the taxa in `sourceIds`, lowercased
   const taxonNames = new Map<number, Set<string>>()
   const otts: number[] = []
   const parents: number[] = []
@@ -54,22 +87,27 @@ export const findLinks = async (
       }
     }
   })
-  console.log(`Linking items to ${unlinked.size} nodes`)
-  const idLinks = await matchSourceIds(sourceIds, taxonNames)
+  return {
+    taxonomy: {
+      otts: Int32Array.from(otts),
+      parents: Int32Array.from(parents),
+    },
+    sourceIds,
+    taxonNames,
+  }
+}
 
-  const sameNodeOtts = matchSameNodeTaxa(tree, {
-    otts: Int32Array.from(otts),
-    parents: Int32Array.from(parents),
-  })
-  console.log(`Linking items of ${sameNodeOtts.size} taxa to their nodes`)
-  const sameNodeLinks = (
-    await findItemsByOtt(sameNodeOtts.keys().map(String).toArray())
-  ).map(([item, ott]) => ({ item, ott: sameNodeOtts.get(Number(ott))! }))
-
-  const ottsByItem = resolveLinks([...idLinks, ...sameNodeLinks])
-  const commonNameLinks = resolveLinks(
-    await matchCommonNames(ottsByItem, sameNodeOtts),
-  )
+/**
+ * Rows of each linked item, its node's OTT, and how it was linked. An item
+ * linked by ID or by the same node takes precedence over one linked by a
+ * common name
+ */
+const toLinkRows = (
+  idLinks: Link[],
+  sameNodeLinks: Link[],
+  ottsByItem: ReadonlyMap<string, number>,
+  commonNameLinks: ReadonlyMap<string, number>,
+): string[][] => {
   const via = new Map([
     ...idLinks.map(({ item }) => [item, `id`] as const),
     ...sameNodeLinks.map(({ item }) => [item, `same node`] as const),
@@ -95,6 +133,23 @@ const matchSourceIds = async (
   sourceIds: ReadonlyMap<string, number[]>,
   taxonNames: Map<number, Set<string>>,
 ): Promise<Link[]> => {
+  const links = await linkItemsBySourceId(sourceIds)
+  const itemNames = await fetchLowercasedTaxonNames([
+    ...new Set(links.map(({ item }) => item)),
+  ])
+  await forEachSynonym(SYNONYMS_PATH, ({ ott, name }) => {
+    taxonNames.get(ott)?.add(name.toLowerCase())
+  })
+  return keepLinksWithTaxonNames(links, itemNames, taxonNames)
+}
+
+/**
+ * Links each item without an OTT to the OTTs that share one of its IDs in
+ * another taxonomy
+ */
+const linkItemsBySourceId = async (
+  sourceIds: ReadonlyMap<string, number[]>,
+): Promise<Link[]> => {
   const links: Link[] = []
   for (const [source, property] of Object.entries(SOURCE_PROPERTIES)) {
     const ids = sourceIds
@@ -109,27 +164,21 @@ const matchSourceIds = async (
       }
     }
   }
-
-  const itemNames = Map.groupBy(
-    await fetchTaxonNames([...new Set(links.map(({ item }) => item))]),
-    ([item]) => item,
-  )
-  await forEachSynonym(SYNONYMS_PATH, ({ ott, name }) => {
-    taxonNames.get(ott)?.add(name.toLowerCase())
-  })
-  return keepLinksWithTaxonNames(
-    links,
-    new Map(
-      itemNames
-        .entries()
-        .map(([item, rows]) => [
-          item,
-          rows.map(([, name]) => name.toLowerCase()),
-        ]),
-    ),
-    taxonNames,
-  )
+  return links
 }
+
+/** Each item's scientific names, lowercased */
+const fetchLowercasedTaxonNames = async (
+  items: string[],
+): Promise<Map<string, string[]>> =>
+  new Map(
+    Map.groupBy(await fetchTaxonNames(items), ([item]) => item)
+      .entries()
+      .map(([item, rows]) => [
+        item,
+        rows.map(([, name]) => name.toLowerCase()),
+      ]),
+  )
 
 /**
  * Items for a common name, such as "snake", each matched to the node of the

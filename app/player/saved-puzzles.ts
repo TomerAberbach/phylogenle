@@ -86,12 +86,22 @@ export const computeStats = (puzzles: SavedPuzzles, today: number): Stats => {
       .filter(([, saved]) => saved.status === `solved`)
       .map(([puzzle]) => Number(puzzle)),
   )
-  let longestStreak = 0
-  let streak = 0
-  for (let puzzle = 1; puzzle <= today; puzzle++) {
-    streak = solved.has(puzzle) ? streak + 1 : 0
-    longestStreak = Math.max(longestStreak, streak)
+  const guessCounts = [...solved].map(puzzle => puzzles[puzzle]!.guesses.length)
+  return {
+    solved: solved.size,
+    currentStreak: countCurrentStreak(solved, today),
+    longestStreak: countLongestStreak(solved, today),
+    averageGuesses:
+      guessCounts.length === 0
+        ? null
+        : guessCounts.reduce((total, count) => total + count, 0) /
+          guessCounts.length,
+    guessCountRanges: countGuessCountRanges(guessCounts),
   }
+}
+
+/** The current Streak's length, ending at today's Puzzle or yesterday's */
+const countCurrentStreak = (solved: Set<number>, today: number): number => {
   let currentStreak = 0
   for (
     let puzzle = solved.has(today) ? today : today - 1;
@@ -100,8 +110,25 @@ export const computeStats = (puzzles: SavedPuzzles, today: number): Stats => {
   ) {
     currentStreak++
   }
-  const guessCounts = [...solved].map(puzzle => puzzles[puzzle]!.guesses.length)
-  const guessCountRanges = GUESS_COUNT_RANGE_STARTS.map((start, index) => {
+  return currentStreak
+}
+
+/** The longest Streak's length through today's Puzzle */
+const countLongestStreak = (solved: Set<number>, today: number): number => {
+  let longestStreak = 0
+  let streak = 0
+  for (let puzzle = 1; puzzle <= today; puzzle++) {
+    streak = solved.has(puzzle) ? streak + 1 : 0
+    longestStreak = Math.max(longestStreak, streak)
+  }
+  return longestStreak
+}
+
+/** How many of the guess counts fall in each range */
+const countGuessCountRanges = (
+  guessCounts: number[],
+): Stats[`guessCountRanges`] =>
+  GUESS_COUNT_RANGE_STARTS.map((start, index) => {
     const next = GUESS_COUNT_RANGE_STARTS[index + 1]
     return {
       label: next === undefined ? `${start}+` : `${start}–${next - 1}`,
@@ -110,15 +137,3 @@ export const computeStats = (puzzles: SavedPuzzles, today: number): Stats => {
       ).length,
     }
   })
-  return {
-    solved: solved.size,
-    currentStreak,
-    longestStreak,
-    averageGuesses:
-      guessCounts.length === 0
-        ? null
-        : guessCounts.reduce((total, count) => total + count, 0) /
-          guessCounts.length,
-    guessCountRanges,
-  }
-}

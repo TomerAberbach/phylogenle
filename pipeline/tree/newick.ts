@@ -79,11 +79,7 @@ export const parseDatedTree = (newick: string): DatedTree => {
       }
       case COLON: {
         const node = currentNode()
-        const end = findLabelEnd(newick, index + 1)
-        const length = Number(newick.slice(index + 1, end))
-        if (!Number.isFinite(length)) {
-          throw new SyntaxError(`Invalid branch length at ${index}`)
-        }
+        const [length, end] = readBranchLength(newick, index)
         lengths[node] = length
         index = end
 
@@ -108,12 +104,14 @@ export const parseDatedTree = (newick: string): DatedTree => {
   return toDatedTree({ parents, lengths, labels, quoted })
 }
 
-const findLabelEnd = (newick: string, start: number): number => {
-  let end = start
-  while (end < newick.length && !isLabelEnd(newick.codePointAt(end)!)) {
-    end++
+/** Reads the branch length after the colon at `colon` and returns it and where it ends */
+const readBranchLength = (newick: string, colon: number): [number, number] => {
+  const end = findLabelEnd(newick, colon + 1)
+  const length = Number(newick.slice(colon + 1, end))
+  if (!Number.isFinite(length)) {
+    throw new SyntaxError(`Invalid branch length at ${colon}`)
   }
-  return end
+  return [length, end]
 }
 
 /**
@@ -141,6 +139,14 @@ const readLabel = (
     index++
   }
   throw new SyntaxError(`Unterminated quoted label at ${start}`)
+}
+
+const findLabelEnd = (newick: string, start: number): number => {
+  let end = start
+  while (end < newick.length && !isLabelEnd(newick.codePointAt(end)!)) {
+    end++
+  }
+  return end
 }
 
 const toDatedTree = ({

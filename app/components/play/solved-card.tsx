@@ -6,6 +6,9 @@ import type { AnswerView, PuzzleView } from '~/game/game.ts'
 import type { Mode } from '~/puzzle/mode.ts'
 import { formatGuessCount, writeShareText } from '~/puzzle/share.ts'
 
+/** The solved Puzzle's Answer */
+type SolvedAnswer = Extract<PuzzleView, { status: `solved` }>[`answer`]
+
 /** Ranks whose scientific names are italicized */
 const ITALIC_RANKS = new Set([`genus`, `species`, `subspecies`])
 
@@ -42,30 +45,10 @@ export const SolvedCard = ({
             Solved in {formatGuessCount(view.misses.length + 1)}
           </span>
           <h2 className='text-2xl font-bold'>
-            {answer.article ? (
-              <a
-                href={`https://en.wikipedia.org/wiki/${encodeURIComponent(answer.article)}`}
-                aria-label={`${answer.name}, on Wikipedia`}
-                className='inline-flex items-center gap-1.5 text-white no-underline'
-              >
-                {answer.name}
-                <span className='opacity-70'>
-                  <ExternalLinkIcon />
-                </span>
-              </a>
-            ) : (
-              answer.name
-            )}
+            <AnswerName answer={answer} />
           </h2>
           <span className='text-sm text-line'>
-            {answer.rank && answer.rank !== `clade`
-              ? `${answer.rank.charAt(0).toUpperCase()}${answer.rank.slice(1)} `
-              : null}
-            {ITALIC_RANKS.has(answer.rank) ? (
-              <em>{answer.taxonName}</em>
-            ) : (
-              answer.taxonName
-            )}
+            <TaxonName answer={answer} />
           </span>
         </div>
       </div>
@@ -79,6 +62,37 @@ export const SolvedCard = ({
     </section>
   )
 }
+
+/** The Answer's name, linking to its Wikipedia article when it has one */
+const AnswerName = ({ answer }: { answer: SolvedAnswer }) =>
+  answer.article ? (
+    <a
+      href={`https://en.wikipedia.org/wiki/${encodeURIComponent(answer.article)}`}
+      aria-label={`${answer.name}, on Wikipedia`}
+      className='inline-flex items-center gap-1.5 text-white no-underline'
+    >
+      {answer.name}
+      <span className='opacity-70'>
+        <ExternalLinkIcon />
+      </span>
+    </a>
+  ) : (
+    answer.name
+  )
+
+/** The Answer's scientific name, after its capitalized rank unless it's a clade */
+const TaxonName = ({ answer }: { answer: SolvedAnswer }) => (
+  <>
+    {answer.rank && answer.rank !== `clade`
+      ? `${answer.rank.charAt(0).toUpperCase()}${answer.rank.slice(1)} `
+      : null}
+    {ITALIC_RANKS.has(answer.rank) ? (
+      <em>{answer.taxonName}</em>
+    ) : (
+      answer.taxonName
+    )}
+  </>
+)
 
 /**
  * A Wikimedia Commons photo, linking to its page there, which credits its
@@ -134,10 +148,7 @@ const NextPuzzleCountdown = () => {
   if (minute === null) {
     return <span />
   }
-  const now = new Date(minute)
-  const midnight = new Date(now)
-  midnight.setHours(24, 0, 0, 0)
-  const minutes = Math.ceil((midnight.getTime() - now.getTime()) / 60_000)
+  const minutes = minutesUntilMidnight(new Date(minute))
   const hours = Math.floor(minutes / 60)
   return (
     <span className='text-sm text-line'>
@@ -149,6 +160,13 @@ const NextPuzzleCountdown = () => {
       </span>
     </span>
   )
+}
+
+/** The minutes from `now` until the next local midnight, rounded up */
+const minutesUntilMidnight = (now: Date): number => {
+  const midnight = new Date(now)
+  midnight.setHours(24, 0, 0, 0)
+  return Math.ceil((midnight.getTime() - now.getTime()) / 60_000)
 }
 
 /**

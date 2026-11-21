@@ -75,17 +75,7 @@ const PuzzleRow = ({
   isToday: boolean
   saved: SavedPuzzle | undefined
 }) => {
-  const status = saved
-    ? saved.status === `playing`
-      ? {
-          label: `In progress · ${formatGuessCount(saved.guesses.length)}`,
-          dot: `bg-closeness-2`,
-        }
-      : {
-          label: `Solved in ${formatGuessCount(saved.guesses.length)}`,
-          dot: `bg-accent`,
-        }
-    : { label: `Not played`, dot: `border border-muted` }
+  const status = progressStatus(saved)
   return (
     <Link
       href={isToday ? href(`/`) : `${href(`/`)}?puzzle=${puzzle}`}
@@ -121,4 +111,22 @@ const PuzzleRow = ({
       </span>
     </Link>
   )
+}
+
+/** A Puzzle's progress as a label and the classes of the dot beside it */
+const progressStatus = (
+  saved: SavedPuzzle | undefined,
+): { label: string; dot: string } => {
+  if (!saved) {
+    return { label: `Not played`, dot: `border border-muted` }
+  }
+  return saved.status === `playing`
+    ? {
+        label: `In progress · ${formatGuessCount(saved.guesses.length)}`,
+        dot: `bg-closeness-2`,
+      }
+    : {
+        label: `Solved in ${formatGuessCount(saved.guesses.length)}`,
+        dot: `bg-accent`,
+      }
 }

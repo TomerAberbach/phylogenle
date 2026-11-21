@@ -132,24 +132,7 @@ export const matchSameNodeTaxa = (
   taxonomy: TaxonomyOrder,
 ): Map<number, number> => {
   const size = taxonomy.otts.length
-  const rows = new Map<number, number>()
-  for (let row = 0; row < size; row++) {
-    rows.set(taxonomy.otts[row]!, row)
-  }
-  const parentRows = taxonomy.parents.map(parent => rows.get(parent) ?? -1)
-  const hasChildren = markParents(tree)
-  const tipOfRow = new Int32Array(size).fill(-1)
-  for (const [node, ott] of tree.otts.entries()) {
-    const row = rows.get(ott)
-    if (ott && !hasChildren[node] && row !== undefined) {
-      tipOfRow[row] = node
-    }
-  }
-  const { tipCounts: counts, ancestors } = findTipAncestors(
-    tree,
-    parentRows,
-    tipOfRow,
-  )
+  const { tipCounts: counts, ancestors } = findTaxonTipAncestors(tree, taxonomy)
 
   const named = new Set(tree.otts)
   const tipCounts = countTips(tree)
@@ -167,4 +150,29 @@ export const matchSameNodeTaxa = (
     }
   }
   return matches
+}
+
+/**
+ * For each row of the taxonomy, how many of the tree's tips the taxon holds and
+ * their most recent common ancestor in the tree, or -1 when it holds none
+ */
+const findTaxonTipAncestors = (
+  tree: DatedTree,
+  taxonomy: TaxonomyOrder,
+): { tipCounts: Uint32Array; ancestors: Int32Array } => {
+  const size = taxonomy.otts.length
+  const rows = new Map<number, number>()
+  for (let row = 0; row < size; row++) {
+    rows.set(taxonomy.otts[row]!, row)
+  }
+  const parentRows = taxonomy.parents.map(parent => rows.get(parent) ?? -1)
+  const hasChildren = markParents(tree)
+  const tipOfRow = new Int32Array(size).fill(-1)
+  for (const [node, ott] of tree.otts.entries()) {
+    const row = rows.get(ott)
+    if (ott && !hasChildren[node] && row !== undefined) {
+      tipOfRow[row] = node
+    }
+  }
+  return findTipAncestors(tree, parentRows, tipOfRow)
 }

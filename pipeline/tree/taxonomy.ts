@@ -14,23 +14,6 @@ export type Taxon = {
   sourceinfo: string
 }
 
-/**
- * Reads a file of the taxonomy one row at a time below its header, since the
- * files are too large to read whole. Their columns are separated by `\t|\t`
- */
-const forEachRow = async (
-  path: string,
-  visit: (columns: string[]) => void,
-): Promise<void> => {
-  let isHeader = true
-  for await (const line of createInterface({ input: createReadStream(path) })) {
-    if (!isHeader) {
-      visit(line.split(`\t|\t`))
-    }
-    isHeader = false
-  }
-}
-
 /** Reads taxonomy.tsv, which lists each parent before its children */
 export const forEachTaxon = (
   path: string,
@@ -43,15 +26,6 @@ export const forEachTaxon = (
       name: name!,
       sourceinfo: sourceinfo!,
     })
-  })
-
-/** Reads synonyms.tsv: each other name of a taxon */
-export const forEachSynonym = (
-  path: string,
-  visit: (synonym: { name: string; ott: number }) => void,
-): Promise<void> =>
-  forEachRow(path, ([name, ott]) => {
-    visit({ name: name!, ott: Number(ott) })
   })
 
 /** The synonyms of the taxa with the OTTs, by OTT */
@@ -68,4 +42,30 @@ export const readSynonyms = async (
     }
   })
   return synonyms
+}
+
+/** Reads synonyms.tsv: each other name of a taxon */
+export const forEachSynonym = (
+  path: string,
+  visit: (synonym: { name: string; ott: number }) => void,
+): Promise<void> =>
+  forEachRow(path, ([name, ott]) => {
+    visit({ name: name!, ott: Number(ott) })
+  })
+
+/**
+ * Reads a file of the taxonomy one row at a time below its header, since the
+ * files are too large to read whole. Their columns are separated by `\t|\t`
+ */
+const forEachRow = async (
+  path: string,
+  visit: (columns: string[]) => void,
+): Promise<void> => {
+  let isHeader = true
+  for await (const line of createInterface({ input: createReadStream(path) })) {
+    if (!isHeader) {
+      visit(line.split(`\t|\t`))
+    }
+    isHeader = false
+  }
 }

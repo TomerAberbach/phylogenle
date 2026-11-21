@@ -67,6 +67,28 @@ export const puzzleNumberInTimeZone = (
   now: Date,
   timeZone: string,
 ): number | null => {
+  const format = zoneDateFormat(timeZone)
+  if (!format) {
+    return null
+  }
+  const parts = format.formatToParts(now)
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find(candidate => candidate.type === type)!.value)
+  return Math.max(
+    1,
+    puzzleNumberForDate({
+      year: part(`year`),
+      month: part(`month`),
+      day: part(`day`),
+    }),
+  )
+}
+
+/**
+ * A numeric date formatter for the time zone, cached when the name is
+ * canonical, or null for a time zone the runtime doesn't know
+ */
+const zoneDateFormat = (timeZone: string): Intl.DateTimeFormat | null => {
   let format = zoneDateFormats.get(timeZone)
   if (!format) {
     try {
@@ -84,17 +106,7 @@ export const puzzleNumberInTimeZone = (
       zoneDateFormats.set(timeZone, format)
     }
   }
-  const parts = format.formatToParts(now)
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    Number(parts.find(candidate => candidate.type === type)!.value)
-  return Math.max(
-    1,
-    puzzleNumberForDate({
-      year: part(`year`),
-      month: part(`month`),
-      day: part(`day`),
-    }),
-  )
+  return format
 }
 
 /**

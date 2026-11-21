@@ -39,22 +39,7 @@ export const buildChronogram = ({
     tipsByNode.set(node, { kind: `miss`, parent: -1, miss })
   }
 
-  // The children through which each ancestor of a tip leads to tips
-  const tipChildren = new Map<number, Set<number>>()
-  for (const tipNode of tipsByNode.keys()) {
-    for (
-      let child = tipNode, parent = tree.parents[tipNode]!;
-      parent !== -1;
-      child = parent, parent = tree.parents[parent]!
-    ) {
-      const children = tipChildren.get(parent)
-      if (children) {
-        children.add(child)
-      } else {
-        tipChildren.set(parent, new Set([child]))
-      }
-    }
-  }
+  const tipChildren = findTipChildren(tree, tipsByNode.keys())
   // Every parent's index is below its children's, so ascending order lists
   // parents first
   const kept = [...new Set([...tipsByNode.keys(), ...tipChildren.keys()])]
@@ -80,6 +65,29 @@ export const buildChronogram = ({
     }
   }
   return orderCanonically(chronogram)
+}
+
+/** The children through which each ancestor of a tip leads to tips */
+const findTipChildren = (
+  tree: GameTree,
+  tipNodes: Iterable<number>,
+): Map<number, Set<number>> => {
+  const tipChildren = new Map<number, Set<number>>()
+  for (const tipNode of tipNodes) {
+    for (
+      let child = tipNode, parent = tree.parents[tipNode]!;
+      parent !== -1;
+      child = parent, parent = tree.parents[parent]!
+    ) {
+      const children = tipChildren.get(parent)
+      if (children) {
+        children.add(child)
+      } else {
+        tipChildren.set(parent, new Set([child]))
+      }
+    }
+  }
+  return tipChildren
 }
 
 /**

@@ -29,20 +29,6 @@ export type SuggestedName = { ott: number; name: string } & (
 
 export const FIRST_SUGGESTED_OTT = 100_000_000
 
-/** The spellings of a name in the singular and the plural, lowercased */
-const spellings = (name: string): string[] => {
-  const lower = name.trim().toLowerCase()
-  return [
-    lower,
-    `${lower}s`,
-    `${lower}es`,
-    lower.replace(/s$/u, ``),
-    lower.replace(/es$/u, ``),
-    lower.replace(/ies$/u, `y`),
-    lower.replace(/y$/u, `ies`),
-  ]
-}
-
 /**
  * The groups no Guess name matches, in the singular or the plural, leaving
  * out a group whose name is only scientific, which a Candidate never keeps as
@@ -62,6 +48,144 @@ export const findMissingGroups = (
         scientificName => scientificName.toLowerCase() === name.toLowerCase(),
       ),
   )
+}
+
+/** The spellings of a name in the singular and the plural, lowercased */
+const spellings = (name: string): string[] => {
+  const lower = name.trim().toLowerCase()
+  return [
+    lower,
+    `${lower}s`,
+    `${lower}es`,
+    lower.replace(/s$/u, ``),
+    lower.replace(/es$/u, ``),
+    lower.replace(/ies$/u, `y`),
+    lower.replace(/y$/u, `ies`),
+  ]
+}
+
+/**
+ * Suggests each group's name for a node: the one its first matching
+ * scientific name names, or else its members' common ancestor. A scientific
+ * name matches the nodes it names that hold the group's members, such as
+ * Theria's node in the mammals and not the moth genus's. Where they're nested,
+ * as a genus and its namesake subgenus are, it matches the outermost. Names
+ * also match through the taxonomy's `synonyms`, by OTT. An unnamed ancestor
+ * gets the next ID after `lastOtt`, and the Suggested name records its members
+ * by their names on the tree
+ */
+export const suggestNames = (
+  tree: DatedTree,
+  groups: WellKnownGroup[],
+  lastOtt: number,
+  synonyms: ReadonlyMap<number, string[]> = new Map(),
+): { suggestedNames: SuggestedName[]; unmatched: WellKnownGroup[] } => {
+  const nodesByName = indexNodesByName(
+    tree,
+    groups.flatMap(({ scientificNames, members }) => [
+      ...scientificNames,
+      ...members,
+    ]),
+    synonyms,
+  )
+  const depths = computeDepths(tree)
+  const suggestedNames: SuggestedName[] = []
+  const unmatched: WellKnownGroup[] = []
+  let nextOtt = Math.max(lastOtt, FIRST_SUGGESTED_OTT - 1) + 1
+  for (const group of groups) {
+    const ancestor = findMembersAncestor(
+      tree,
+      depths,
+      nodesByName,
+      group.members,
+    )
+    const node =
+      group.scientificNames
+        .map(scientificName =>
+          findTaxonNode(
+            tree,
+            depths,
+            nodesByName,
+            scientificName,
+            ancestor?.node,
+          ),
+        )
+        .find(found => found !== undefined) ?? ancestor?.node
+    if (node === undefined) {
+      unmatched.push(group)
+    } else if (tree.otts[node]) {
+      suggestedNames.push({
+        ott: tree.otts[node],
+        taxonName: tree.names[node]!,
+        name: group.name,
+      })
+    } else {
+      suggestedNames.push({
+        ott: nextOtt++,
+        members: ancestor!.members,
+        name: group.name,
+      })
+    }
+  }
+  return { suggestedNames, unmatched }
+}
+
+/**
+ * The outermost node a scientific name names among those that hold
+ * `membersAncestor`, when there's exactly one
+ */
+const findTaxonNode = (
+  tree: DatedTree,
+  depths: Int32Array,
+  nodesByName: ReadonlyMap<string, number[]>,
+  scientificName: string,
+  membersAncestor: number | undefined,
+): number | undefined => {
+  const holding = (nodesByName.get(scientificName.toLowerCase()) ?? []).filter(
+    node =>
+      membersAncestor === undefined ||
+      isAncestor(tree, depths, node, membersAncestor),
+  )
+  const outermost = holding.filter(node =>
+    holding.every(other => isAncestor(tree, depths, node, other)),
+  )
+  return outermost.length === 1 ? outermost[0] : undefined
+}
+
+/**
+ * Names each unnamed node that Suggested names place by members, with its
+ * suggested ID. Its name lists the members, since the taxonomy has none.
+ * Throws when a Suggested name's members no longer meet at an unnamed node,
+ * such as after a Tree patch, since its Clade would drop out of the game
+ */
+export const nameSuggestedClades = (
+  tree: DatedTree,
+  suggestedNames: SuggestedName[],
+): void => {
+  const placedByMembers = suggestedNames.filter(
+    suggestedName => `members` in suggestedName,
+  )
+  const nodesByName = indexNodesByName(
+    tree,
+    placedByMembers.flatMap(({ members }) => members),
+    new Map(),
+  )
+  const depths = computeDepths(tree)
+  for (const { ott, name, members } of placedByMembers) {
+    const node = findMembersAncestor(tree, depths, nodesByName, members)?.node
+    if (node === undefined) {
+      throw new Error(
+        `The tree lacks members of the Suggested name ${name} (OTT ${ott}) among ${members.join(`, `)}`,
+      )
+    }
+    if (tree.otts[node]) {
+      throw new Error(
+        `The members of the Suggested name ${name} (OTT ${ott}) meet at ${tree.names[node]} (OTT ${tree.otts[node]}), which already has a name`,
+      )
+    }
+    tree.otts[node] = ott
+    tree.names[node] = `${MADE_UP_NAME_PREFIX}${members.join(` and `)}`
+  }
 }
 
 /**
@@ -114,15 +238,6 @@ const addNode = (
   }
 }
 
-/** The node a name names, when it names exactly one */
-const findNamedNode = (
-  nodesByName: ReadonlyMap<string, number[]>,
-  name: string,
-): number | undefined => {
-  const nodes = nodesByName.get(name.toLowerCase())
-  return nodes?.length === 1 ? nodes[0] : undefined
-}
-
 /**
  * The most recent common ancestor of the members the tree has, and their names
  * on the tree. A group needs two of its members, and a species its one
@@ -146,109 +261,11 @@ const findMembersAncestor = (
       }
 }
 
-/**
- * Suggests each group's name for a node: the one its first matching
- * scientific name names, or else its members' common ancestor. A scientific
- * name matches the nodes it names that hold the group's members, such as
- * Theria's node in the mammals and not the moth genus's. Where they're nested,
- * as a genus and its namesake subgenus are, it matches the outermost. Names
- * also match through the taxonomy's `synonyms`, by OTT. An unnamed ancestor
- * gets the next ID after `lastOtt`, and the Suggested name records its members
- * by their names on the tree
- */
-export const suggestNames = (
-  tree: DatedTree,
-  groups: WellKnownGroup[],
-  lastOtt: number,
-  synonyms: ReadonlyMap<number, string[]> = new Map(),
-): { suggestedNames: SuggestedName[]; unmatched: WellKnownGroup[] } => {
-  const nodesByName = indexNodesByName(
-    tree,
-    groups.flatMap(({ scientificNames, members }) => [
-      ...scientificNames,
-      ...members,
-    ]),
-    synonyms,
-  )
-  const depths = computeDepths(tree)
-  const suggestedNames: SuggestedName[] = []
-  const unmatched: WellKnownGroup[] = []
-  let nextOtt = Math.max(lastOtt, FIRST_SUGGESTED_OTT - 1) + 1
-  for (const group of groups) {
-    const ancestor = findMembersAncestor(
-      tree,
-      depths,
-      nodesByName,
-      group.members,
-    )
-    const findTaxonNode = (scientificName: string) => {
-      const holding = (
-        nodesByName.get(scientificName.toLowerCase()) ?? []
-      ).filter(
-        node =>
-          ancestor === undefined ||
-          isAncestor(tree, depths, node, ancestor.node),
-      )
-      const outermost = holding.filter(node =>
-        holding.every(other => isAncestor(tree, depths, node, other)),
-      )
-      return outermost.length === 1 ? outermost[0] : undefined
-    }
-    const node =
-      group.scientificNames
-        .map(findTaxonNode)
-        .find(found => found !== undefined) ?? ancestor?.node
-    if (node === undefined) {
-      unmatched.push(group)
-    } else if (tree.otts[node]) {
-      suggestedNames.push({
-        ott: tree.otts[node],
-        taxonName: tree.names[node]!,
-        name: group.name,
-      })
-    } else {
-      suggestedNames.push({
-        ott: nextOtt++,
-        members: ancestor!.members,
-        name: group.name,
-      })
-    }
-  }
-  return { suggestedNames, unmatched }
-}
-
-/**
- * Names each unnamed node that Suggested names place by members, with its
- * suggested ID. Its name lists the members, since the taxonomy has none.
- * Throws when a Suggested name's members no longer meet at an unnamed node,
- * such as after a Tree patch, since its Clade would drop out of the game
- */
-export const nameSuggestedClades = (
-  tree: DatedTree,
-  suggestedNames: SuggestedName[],
-): void => {
-  const placedByMembers = suggestedNames.filter(
-    suggestedName => `members` in suggestedName,
-  )
-  const nodesByName = indexNodesByName(
-    tree,
-    placedByMembers.flatMap(({ members }) => members),
-    new Map(),
-  )
-  const depths = computeDepths(tree)
-  for (const { ott, name, members } of placedByMembers) {
-    const node = findMembersAncestor(tree, depths, nodesByName, members)?.node
-    if (node === undefined) {
-      throw new Error(
-        `The tree lacks members of the Suggested name ${name} (OTT ${ott}) among ${members.join(`, `)}`,
-      )
-    }
-    if (tree.otts[node]) {
-      throw new Error(
-        `The members of the Suggested name ${name} (OTT ${ott}) meet at ${tree.names[node]} (OTT ${tree.otts[node]}), which already has a name`,
-      )
-    }
-    tree.otts[node] = ott
-    tree.names[node] = `${MADE_UP_NAME_PREFIX}${members.join(` and `)}`
-  }
+/** The node a name names, when it names exactly one */
+const findNamedNode = (
+  nodesByName: ReadonlyMap<string, number[]>,
+  name: string,
+): number | undefined => {
+  const nodes = nodesByName.get(name.toLowerCase())
+  return nodes?.length === 1 ? nodes[0] : undefined
 }

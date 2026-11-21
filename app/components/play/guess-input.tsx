@@ -55,41 +55,10 @@ export const GuessInput = ({
   )
   const query = normalize(inputValue.trim())
 
-  // Names that start with the text come first, then names that contain it
-  const { matchingNames, guessedName } = useMemo(() => {
-    if (query === ``) {
-      return { matchingNames: [], guessedName: null }
-    }
-    const prefixMatches: typeof searchable = []
-    const otherMatches: typeof searchable = []
-    let guessed: string | null = null
-    for (const entry of searchable) {
-      const isPrefix = entry.key.startsWith(query)
-      if (!isPrefix && !entry.key.includes(query)) {
-        continue
-      }
-      if (guessedOtts.has(entry.ott)) {
-        guessed ??= entry.name
-      } else if (isPrefix) {
-        prefixMatches.push(entry)
-        if (prefixMatches.length === MAX_SUGGESTIONS) {
-          break
-        }
-      } else if (otherMatches.length < MAX_SUGGESTIONS) {
-        otherMatches.push(entry)
-      }
-    }
-    return {
-      matchingNames: [...prefixMatches, ...otherMatches]
-        .slice(0, MAX_SUGGESTIONS)
-        .map(({ name, ott }): GuessNameOption => ({
-          id: `${ott}:${name}`,
-          name,
-          ott,
-        })),
-      guessedName: guessed,
-    }
-  }, [searchable, query, guessedOtts])
+  const { matchingNames, guessedName } = useMemo(
+    () => findMatches(searchable, query, guessedOtts),
+    [searchable, query, guessedOtts],
+  )
 
   const setTyping = (focused: boolean, value: string) => {
     onTypingChange(focused || value.trim() !== ``)
@@ -117,43 +86,16 @@ export const GuessInput = ({
           {query === `` ? (
             status
           ) : matchingNames.length === 0 ? (
-            <output className='px-1 text-sm text-muted'>
-              {guessedName === null ? (
-                <>
-                  No clade called <strong>“{inputValue.trim()}”</strong>.
-                  <br />
-                  Try a common name, like <strong>owls</strong>, or a scientific
-                  one.
-                </>
-              ) : (
-                <>
-                  You’ve already guessed <strong>{guessedName}</strong>.
-                </>
-              )}
-            </output>
+            <NoMatchMessage
+              text={inputValue.trim()}
+              guessedName={guessedName}
+            />
           ) : (
-            <ListBox<GuessNameOption>
-              aria-label='Matching names'
-              orientation='horizontal'
-              items={matchingNames}
-              onAction={key => {
-                const option = matchingNames.find(({ id }) => id === key)
-                if (option) {
-                  guess(option)
-                }
-              }}
-              className='-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 outline-none'
-            >
-              {option => (
-                <ListBoxItem
-                  id={option.id}
-                  textValue={option.name}
-                  className='flex h-11 shrink-0 cursor-default items-center rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink outline-none data-focused:border-2 data-focused:border-accent data-focused:bg-accent-soft'
-                >
-                  <MatchedName name={option.name} query={query} />
-                </ListBoxItem>
-              )}
-            </ListBox>
+            <MatchChips
+              matchingNames={matchingNames}
+              query={query}
+              onGuess={guess}
+            />
           )}
         </div>
         <div className='flex gap-2'>
@@ -189,6 +131,107 @@ export const GuessInput = ({
     </Autocomplete>
   )
 }
+/** A searchable Guess name, with its normalized text */
+type SearchableName = { name: string; ott: number; key: string }
+
+/**
+ * The Guess names that match the query, those that start with it first and
+ * then those that contain it, leaving out guessed Clades. Also returns the
+ * first guessed Clade's name that matches
+ */
+const findMatches = (
+  searchable: SearchableName[],
+  query: string,
+  guessedOtts: ReadonlySet<number>,
+): { matchingNames: GuessNameOption[]; guessedName: string | null } => {
+  if (query === ``) {
+    return { matchingNames: [], guessedName: null }
+  }
+  const prefixMatches: SearchableName[] = []
+  const otherMatches: SearchableName[] = []
+  let guessed: string | null = null
+  for (const entry of searchable) {
+    const isPrefix = entry.key.startsWith(query)
+    if (!isPrefix && !entry.key.includes(query)) {
+      continue
+    }
+    if (guessedOtts.has(entry.ott)) {
+      guessed ??= entry.name
+    } else if (isPrefix) {
+      prefixMatches.push(entry)
+      if (prefixMatches.length === MAX_SUGGESTIONS) {
+        break
+      }
+    } else if (otherMatches.length < MAX_SUGGESTIONS) {
+      otherMatches.push(entry)
+    }
+  }
+  return {
+    matchingNames: [...prefixMatches, ...otherMatches]
+      .slice(0, MAX_SUGGESTIONS)
+      .map(({ name, ott }) => ({ id: `${ott}:${name}`, name, ott })),
+    guessedName: guessed,
+  }
+}
+
+/** Why the typed text matches no Guess name the player can still pick */
+const NoMatchMessage = ({
+  text,
+  guessedName,
+}: {
+  text: string
+  /** The guessed Clade the text matches, if any */
+  guessedName: string | null
+}) => (
+  <output className='px-1 text-sm text-muted'>
+    {guessedName === null ? (
+      <>
+        No clade called <strong>“{text}”</strong>.
+        <br />
+        Try a common name, like <strong>owls</strong>, or a scientific one.
+      </>
+    ) : (
+      <>
+        You’ve already guessed <strong>{guessedName}</strong>.
+      </>
+    )}
+  </output>
+)
+
+/** The matching names as one row of chips, each of which makes a Guess */
+const MatchChips = ({
+  matchingNames,
+  query,
+  onGuess,
+}: {
+  matchingNames: GuessNameOption[]
+  query: string
+  onGuess: (option: GuessNameOption) => void
+}) => (
+  <ListBox<GuessNameOption>
+    aria-label='Matching names'
+    orientation='horizontal'
+    items={matchingNames}
+    onAction={key => {
+      const option = matchingNames.find(({ id }) => id === key)
+      if (option) {
+        onGuess(option)
+      }
+    }}
+    className='-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 outline-none'
+  >
+    {option => (
+      <ListBoxItem
+        id={option.id}
+        textValue={option.name}
+        className='flex h-11 shrink-0 cursor-default items-center rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink outline-none data-focused:border-2 data-focused:border-accent data-focused:bg-accent-soft'
+      >
+        <MatchedName name={option.name} query={query} />
+      </ListBoxItem>
+    )}
+  </ListBox>
+)
+
 /**
  * The name with the typed text in bold, where normalizing the name kept its
  * length, so the match's position in it holds in the name too

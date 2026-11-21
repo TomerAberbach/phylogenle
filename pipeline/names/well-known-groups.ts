@@ -47,6 +47,21 @@ const GROUPS_SCHEMA = {
   additionalProperties: false,
 }
 
+/**
+ * Asks Claude, through `ask`, for the groups and organisms players would guess
+ * in each category
+ */
+export const askForWellKnownGroups = async (
+  ask: Reviewer,
+): Promise<WellKnownGroup[]> => {
+  const groups: WellKnownGroup[] = []
+  await runConcurrently(CATEGORIES, CONCURRENCY, async category => {
+    groups.push(...(await withRetries(() => askForGroups(category, ask))))
+    console.log(`Listed ${category}`)
+  })
+  return groups
+}
+
 const askForGroups = async (
   category: string,
   ask: Reviewer,
@@ -61,19 +76,4 @@ For each, give:
     GROUPS_SCHEMA,
   )) as { groups: WellKnownGroup[] }
   return reply.groups
-}
-
-/**
- * Asks Claude, through `ask`, for the groups and organisms players would guess
- * in each category
- */
-export const askForWellKnownGroups = async (
-  ask: Reviewer,
-): Promise<WellKnownGroup[]> => {
-  const groups: WellKnownGroup[] = []
-  await runConcurrently(CATEGORIES, CONCURRENCY, async category => {
-    groups.push(...(await withRetries(() => askForGroups(category, ask))))
-    console.log(`Listed ${category}`)
-  })
-  return groups
 }

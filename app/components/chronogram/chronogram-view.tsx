@@ -64,7 +64,6 @@ export const ChronogramView = ({
   }, [scrolls, rows, height])
 
   const plotWidth = width * PLOT_SHARE
-  const header = layOutHeader(eras, plotWidth, isTyping)
   const latestMiss = view.status === `playing` ? view.misses.length - 1 : -1
   const rowY = (y: number) =>
     scrolls
@@ -73,40 +72,7 @@ export const ChronogramView = ({
 
   return (
     <div className='flex min-h-0 flex-1 flex-col'>
-      <div
-        aria-hidden
-        className='relative shrink-0'
-        style={{ height: header.height }}
-      >
-        <ColumnShading
-          eras={eras}
-          plotWidth={plotWidth}
-          className='bottom-0'
-          style={{ top: header.columnTop }}
-        />
-        {header.brackets.map(({ x, width: bracketWidth, label }) => (
-          <div
-            key={x}
-            className='absolute top-1 flex h-3 justify-center rounded-t-sm border border-b-0 border-muted'
-            style={{ left: x + 1, width: bracketWidth - 2 }}
-          >
-            {label ? (
-              <span className='-mt-2 bg-white px-1 text-3xs font-bold whitespace-nowrap text-ink'>
-                {label}
-              </span>
-            ) : null}
-          </div>
-        ))}
-        {header.columnNames.map(({ x, y, name }) => (
-          <span
-            key={name}
-            className='absolute text-3xs font-medium tracking-wide whitespace-nowrap text-ink'
-            style={{ left: x, top: y, writingMode: `vertical-rl` }}
-          >
-            {name}
-          </span>
-        ))}
-      </div>
+      <EraHeader eras={eras} plotWidth={plotWidth} isTyping={isTyping} />
       <div ref={frameRef} className='relative min-h-0 flex-1'>
         {/* Behind the rows, so it spans the frame however few rows there are */}
         <ColumnShading
@@ -139,14 +105,10 @@ export const ChronogramView = ({
             />
             {chronogram.map((node, index) =>
               node.kind === `split` ? (
-                <span
+                <SplitDot
                   key={index}
-                  aria-hidden
-                  className='absolute size-1.75 -translate-1/2 rounded-full bg-ink'
-                  style={{
-                    left: positions[index]!.x * plotWidth,
-                    top: rowY(positions[index]!.y),
-                  }}
+                  left={positions[index]!.x * plotWidth}
+                  top={rowY(positions[index]!.y)}
                 />
               ) : (
                 <Tip
@@ -161,26 +123,59 @@ export const ChronogramView = ({
             )}
           </div>
         </div>
-        {scrolls && hasCladesAbove ? (
-          <>
-            <div
-              aria-hidden
-              className='pointer-events-none absolute inset-x-0 top-0 h-2.5 bg-linear-to-b from-ink/15'
-            />
-            <span
-              aria-hidden
-              className='pointer-events-none absolute top-1.5 flex justify-center'
-              style={{ left: `${TIP_SHARE * 100}%`, right: 0 }}
-            >
-              <span className='rounded-full border border-line bg-white px-2.5 text-2xs leading-5 font-semibold text-ink shadow-sm'>
-                ↑ More clades
-              </span>
-            </span>
-          </>
-        ) : null}
+        {scrolls && hasCladesAbove ? <MoreCladesHint /> : null}
       </div>
       <TickLabels eras={eras} plotWidth={plotWidth} />
       <p className='text-2xs text-muted'>Million years ago (Mya)</p>
+    </div>
+  )
+}
+
+/** The era brackets and the vertical column names above the branches */
+const EraHeader = ({
+  eras,
+  plotWidth,
+  isTyping,
+}: {
+  eras: Era[]
+  plotWidth: number
+  isTyping: boolean
+}) => {
+  const header = layOutHeader(eras, plotWidth, isTyping)
+  return (
+    <div
+      aria-hidden
+      className='relative shrink-0'
+      style={{ height: header.height }}
+    >
+      <ColumnShading
+        eras={eras}
+        plotWidth={plotWidth}
+        className='bottom-0'
+        style={{ top: header.columnTop }}
+      />
+      {header.brackets.map(({ x, width: bracketWidth, label }) => (
+        <div
+          key={x}
+          className='absolute top-1 flex h-3 justify-center rounded-t-sm border border-b-0 border-muted'
+          style={{ left: x + 1, width: bracketWidth - 2 }}
+        >
+          {label ? (
+            <span className='-mt-2 bg-white px-1 text-3xs font-bold whitespace-nowrap text-ink'>
+              {label}
+            </span>
+          ) : null}
+        </div>
+      ))}
+      {header.columnNames.map(({ x, y, name }) => (
+        <span
+          key={name}
+          className='absolute text-3xs font-medium tracking-wide whitespace-nowrap text-ink'
+          style={{ left: x, top: y, writingMode: `vertical-rl` }}
+        >
+          {name}
+        </span>
+      ))}
     </div>
   )
 }
@@ -235,14 +230,7 @@ const Branches = ({
   plotWidth: number
   padding: number
 }) => {
-  const lineage = new Set<number>()
-  for (
-    let node = chronogram.findIndex(({ kind }) => kind === `answer`);
-    node !== -1;
-    node = chronogram[node]!.parent
-  ) {
-    lineage.add(node)
-  }
+  const lineage = answerLineage(chronogram)
   const root = positions[0]!
   const strokeOf = (node: number) =>
     lineage.has(node)
@@ -287,25 +275,26 @@ const Branches = ({
   )
 }
 
-/** Labels era boundaries with their age */
-const TickLabels = ({
-  eras,
-  plotWidth,
-}: {
-  eras: Era[]
-  plotWidth: number
-}) => (
-  <div aria-hidden className='relative h-4 shrink-0'>
-    {layOutTicks(eras, plotWidth).map(({ age, x }) => (
-      <span
-        key={age}
-        className='absolute top-0.5 -translate-x-1/2 font-mono text-3xs text-muted'
-        style={{ left: x }}
-      >
-        {age === 0 ? `now` : formatMya(age)}
-      </span>
-    ))}
-  </div>
+/** The nodes from the Answer's tip up to the root */
+const answerLineage = (chronogram: Chronogram): Set<number> => {
+  const lineage = new Set<number>()
+  for (
+    let node = chronogram.findIndex(({ kind }) => kind === `answer`);
+    node !== -1;
+    node = chronogram[node]!.parent
+  ) {
+    lineage.add(node)
+  }
+  return lineage
+}
+
+/** A Split, drawn where its branches fork */
+const SplitDot = ({ left, top }: { left: number; top: string }) => (
+  <span
+    aria-hidden
+    className='absolute size-1.75 -translate-1/2 rounded-full bg-ink'
+    style={{ left, top }}
+  />
 )
 
 const Tip = ({
@@ -380,3 +369,43 @@ const Tip = ({
     </div>
   )
 }
+
+/** Shades the top edge and points up, while clades are scrolled above the view */
+const MoreCladesHint = () => (
+  <>
+    <div
+      aria-hidden
+      className='pointer-events-none absolute inset-x-0 top-0 h-2.5 bg-linear-to-b from-ink/15'
+    />
+    <span
+      aria-hidden
+      className='pointer-events-none absolute top-1.5 flex justify-center'
+      style={{ left: `${TIP_SHARE * 100}%`, right: 0 }}
+    >
+      <span className='rounded-full border border-line bg-white px-2.5 text-2xs leading-5 font-semibold text-ink shadow-sm'>
+        ↑ More clades
+      </span>
+    </span>
+  </>
+)
+
+/** Labels era boundaries with their age */
+const TickLabels = ({
+  eras,
+  plotWidth,
+}: {
+  eras: Era[]
+  plotWidth: number
+}) => (
+  <div aria-hidden className='relative h-4 shrink-0'>
+    {layOutTicks(eras, plotWidth).map(({ age, x }) => (
+      <span
+        key={age}
+        className='absolute top-0.5 -translate-x-1/2 font-mono text-3xs text-muted'
+        style={{ left: x }}
+      >
+        {age === 0 ? `now` : formatMya(age)}
+      </span>
+    ))}
+  </div>
+)

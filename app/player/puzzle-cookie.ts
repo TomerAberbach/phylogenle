@@ -23,11 +23,7 @@ const MAX_AGE = 365 * 24 * 60 * 60
 export const parsePuzzleCookie = (
   header: string | null,
 ): PuzzleCookie | null => {
-  const raw = header
-    ?.split(`;`)
-    .map(pair => pair.trim())
-    .find(pair => pair.startsWith(`${NAME}=`))
-    ?.slice(NAME.length + 1)
+  const raw = findCookieValue(header)
   if (raw === undefined) {
     return null
   }
@@ -39,6 +35,14 @@ export const parsePuzzleCookie = (
   }
   return isPuzzleCookie(value) ? value : null
 }
+
+/** The raw value of the `phylogenle` cookie in a `Cookie` header */
+const findCookieValue = (header: string | null): string | undefined =>
+  header
+    ?.split(`;`)
+    .map(pair => pair.trim())
+    .find(pair => pair.startsWith(`${NAME}=`))
+    ?.slice(NAME.length + 1)
 
 const isPuzzleCookie = (value: unknown): value is PuzzleCookie =>
   typeof value === `object` &&

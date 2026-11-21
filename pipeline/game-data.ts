@@ -253,13 +253,6 @@ const disambiguate = (
 }
 
 /**
- * Starts the name with a capital letter, as Display names do, so the names
- * players see are capitalized alike
- */
-const capitalize = (name: string): string =>
-  name.charAt(0).toLocaleUpperCase(`en`) + name.slice(1)
-
-/**
  * Keeps the aliases that mean one Clade, and drops any that repeats a display
  * name before disambiguation, so typing a name never means two things
  */
@@ -294,3 +287,10 @@ const listUniqueAliases = (
     })
     .filter(([, aliases]) => aliases.length > 0)
 }
+
+/**
+ * Starts the name with a capital letter, as Display names do, so the names
+ * players see are capitalized alike
+ */
+const capitalize = (name: string): string =>
+  name.charAt(0).toLocaleUpperCase(`en`) + name.slice(1)

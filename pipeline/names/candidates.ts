@@ -57,8 +57,10 @@ export type WikidataTaxon = {
   photo: string
 }
 
-const LINEAGE_LENGTH = 5
-
+/**
+ * Builds a Candidate for each node of the Dated tree with a Wikidata item or a
+ * Suggested name, best known first
+ */
 export const buildCandidates = ({
   tree,
   intruders,
@@ -100,15 +102,10 @@ export const buildCandidates = ({
       continue
     }
     const taxonName = taxon.taxonName || tree.names[node]!
-    const names = distinctNames(
-      [
-        ...items.flatMap(item => [
-          ...(namesByItem.get(item.item) ?? []).map(({ name }) => name),
-          item.label,
-          readArticleName(item.article),
-        ]),
-        ...(suggestedByOtt.get(taxon.ott) ?? []).map(({ name }) => name),
-      ],
+    const names = collectNames(
+      items,
+      namesByItem,
+      suggestedByOtt.get(taxon.ott) ?? [],
       taxonName,
     )
     const species = speciesCounts[node]!
@@ -141,43 +138,6 @@ export const buildCandidates = ({
   )
   listExamples(tree, nodesByOtt, candidates)
   return candidates
-}
-
-const EXAMPLE_COUNT = 5
-
-/**
- * Lists, on each Candidate, the best-known Candidates inside it. Expects the
- * Candidates best known first
- */
-const listExamples = (
-  tree: DatedTree,
-  nodesByOtt: ReadonlyMap<number, number>,
-  candidates: Candidate[],
-): void => {
-  const byNode = new Map<number, Candidate>()
-  for (const candidate of candidates) {
-    const node = nodesByOtt.get(candidate.ott)
-    if (node !== undefined) {
-      byNode.set(node, candidate)
-    }
-  }
-  for (const candidate of candidates) {
-    const candidateNode = nodesByOtt.get(candidate.ott)
-    if (candidateNode === undefined) {
-      continue
-    }
-    const example = candidate.names[0] ?? candidate.taxonName
-    for (
-      let node = tree.parents[candidateNode]!;
-      node !== -1;
-      node = tree.parents[node]!
-    ) {
-      const ancestor = byNode.get(node)
-      if (ancestor && ancestor.examples.length < EXAMPLE_COUNT) {
-        ancestor.examples.push(example)
-      }
-    }
-  }
 }
 
 /**
@@ -218,6 +178,14 @@ const mergeTaxaByOtt = (
   })
 }
 
+const fillTaxon = (taxon: WikidataTaxon, other: WikidataTaxon): void => {
+  taxon.label ||= other.label
+  taxon.taxonName ||= other.taxonName
+  taxon.rank ||= other.rank
+  taxon.article ||= other.article
+  taxon.photo ||= other.photo
+}
+
 const itemlessTaxon = (ott: number): WikidataTaxon => ({
   item: ``,
   ott,
@@ -228,12 +196,69 @@ const itemlessTaxon = (ott: number): WikidataTaxon => ({
   photo: ``,
 })
 
-const fillTaxon = (taxon: WikidataTaxon, other: WikidataTaxon): void => {
-  taxon.label ||= other.label
-  taxon.taxonName ||= other.taxonName
-  taxon.rank ||= other.rank
-  taxon.article ||= other.article
-  taxon.photo ||= other.photo
+/**
+ * The English common names of a taxon's items, their labels, and their
+ * articles' titles, then its Suggested names, without the scientific name
+ */
+const collectNames = (
+  items: WikidataTaxon[],
+  namesByItem: ReadonlyMap<string, { item: string; name: string }[]>,
+  suggestedNames: { name: string }[],
+  taxonName: string,
+): string[] =>
+  distinctNames(
+    [
+      ...items.flatMap(item => [
+        ...(namesByItem.get(item.item) ?? []).map(({ name }) => name),
+        item.label,
+        readArticleName(item.article),
+      ]),
+      ...suggestedNames.map(({ name }) => name),
+    ],
+    taxonName,
+  )
+
+/**
+ * Reads the taxon's name from an article title, such as `Robin` from
+ * `Robin_(bird)`
+ */
+const readArticleName = (article: string): string =>
+  article
+    .replaceAll(`_`, ` `)
+    .replace(/ \([^)]*\)$/u, ``)
+    .trim()
+
+/**
+ * Drops blanks, the scientific name, and repeats that differ only in case,
+ * keeping the first spelling
+ */
+const distinctNames = (names: string[], taxonName: string): string[] => {
+  const seen = new Set([taxonName.toLowerCase(), ``])
+  const distinct: string[] = []
+  for (const name of names) {
+    const trimmed = name.trim()
+    if (!seen.has(trimmed.toLowerCase())) {
+      seen.add(trimmed.toLowerCase())
+      distinct.push(trimmed)
+    }
+  }
+  return distinct
+}
+
+const LINEAGE_LENGTH = 5
+
+const readLineage = (tree: DatedTree, node: number): string[] => {
+  const lineage: string[] = []
+  for (
+    let ancestor = tree.parents[node]!;
+    ancestor !== -1 && lineage.length < LINEAGE_LENGTH;
+    ancestor = tree.parents[ancestor]!
+  ) {
+    if (tree.names[ancestor]) {
+      lineage.push(tree.names[ancestor]!)
+    }
+  }
+  return lineage
 }
 
 /**
@@ -263,43 +288,39 @@ const findSharedNames = (candidates: Candidate[]): void => {
   }
 }
 
-/**
- * Reads the taxon's name from an article title, such as `Robin` from
- * `Robin_(bird)`
- */
-const readArticleName = (article: string): string =>
-  article
-    .replaceAll(`_`, ` `)
-    .replace(/ \([^)]*\)$/u, ``)
-    .trim()
+const EXAMPLE_COUNT = 5
 
 /**
- * Drops blanks, the scientific name, and repeats that differ only in case,
- * keeping the first spelling
+ * Lists, on each Candidate, the best-known Candidates inside it. Expects the
+ * Candidates best known first
  */
-const distinctNames = (names: string[], taxonName: string): string[] => {
-  const seen = new Set([taxonName.toLowerCase(), ``])
-  const distinct: string[] = []
-  for (const name of names) {
-    const trimmed = name.trim()
-    if (!seen.has(trimmed.toLowerCase())) {
-      seen.add(trimmed.toLowerCase())
-      distinct.push(trimmed)
+const listExamples = (
+  tree: DatedTree,
+  nodesByOtt: ReadonlyMap<number, number>,
+  candidates: Candidate[],
+): void => {
+  const byNode = new Map<number, Candidate>()
+  for (const candidate of candidates) {
+    const node = nodesByOtt.get(candidate.ott)
+    if (node !== undefined) {
+      byNode.set(node, candidate)
     }
   }
-  return distinct
-}
-
-const readLineage = (tree: DatedTree, node: number): string[] => {
-  const lineage: string[] = []
-  for (
-    let ancestor = tree.parents[node]!;
-    ancestor !== -1 && lineage.length < LINEAGE_LENGTH;
-    ancestor = tree.parents[ancestor]!
-  ) {
-    if (tree.names[ancestor]) {
-      lineage.push(tree.names[ancestor]!)
+  for (const candidate of candidates) {
+    const candidateNode = nodesByOtt.get(candidate.ott)
+    if (candidateNode === undefined) {
+      continue
+    }
+    const example = candidate.names[0] ?? candidate.taxonName
+    for (
+      let node = tree.parents[candidateNode]!;
+      node !== -1;
+      node = tree.parents[node]!
+    ) {
+      const ancestor = byNode.get(node)
+      if (ancestor && ancestor.examples.length < EXAMPLE_COUNT) {
+        ancestor.examples.push(example)
+      }
     }
   }
-  return lineage
 }

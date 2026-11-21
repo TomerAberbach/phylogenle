@@ -110,13 +110,8 @@ const fetchPuzzleView = async (
   const localToday = localPuzzleNumber(new Date())
   for (const today of [localToday, localToday - 1]) {
     const puzzle = requested !== null && requested <= today ? requested : today
-    const saved = savedPuzzles[puzzle]
-    const params = new URLSearchParams({
-      guesses: (saved?.guesses ?? []).join(`,`),
-      mode: modeOf(saved, settings),
-    })
     const response = await fetch(
-      `${href(`/api/puzzles/:puzzle`, { puzzle: String(puzzle) })}?${params}`,
+      writePuzzleViewUrl(puzzle, savedPuzzles[puzzle], settings),
     )
     if (response.ok) {
       return { today, puzzle, view: (await response.json()) as PuzzleView }
@@ -126,6 +121,19 @@ const fetchPuzzleView = async (
     }
   }
   throw new Response(null, { status: 404 })
+}
+
+/** The API URL that places the saved Guesses on the Puzzle in its mode */
+const writePuzzleViewUrl = (
+  puzzle: number,
+  saved: SavedPuzzle | undefined,
+  settings: Settings,
+): string => {
+  const params = new URLSearchParams({
+    guesses: (saved?.guesses ?? []).join(`,`),
+    mode: modeOf(saved, settings),
+  })
+  return `${href(`/api/puzzles/:puzzle`, { puzzle: String(puzzle) })}?${params}`
 }
 
 /**

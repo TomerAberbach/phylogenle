@@ -84,13 +84,36 @@ const listOttsToFetch = async (
     }
   }
 
-  // Tips whose items have an English Wikipedia article, such as the cheetah's,
-  // though Wikidata gives them no English common name
+  const tips = await readTipsWithArticles(tree, hasChildren, otts, isRelinking)
+  for (const ott of tips) {
+    otts.add(ott)
+  }
+
+  const fetched = new Set(
+    existsSync(WIKIDATA_FETCHED_OTTS_PATH)
+      ? readFileSync(WIKIDATA_FETCHED_OTTS_PATH, `utf8`).split(`\n`)
+      : [],
+  )
+  return [...otts.difference(fetched)]
+}
+
+/**
+ * The OTTs of tips whose items have an English Wikipedia article, such as the
+ * cheetah's, though Wikidata gives them no English common name. Finds them
+ * when relinking or the first time, leaving out the OTTs in `known`, and reads
+ * the saved ones after
+ */
+const readTipsWithArticles = async (
+  tree: DatedTree,
+  hasChildren: Uint8Array,
+  known: ReadonlySet<string>,
+  isRelinking: boolean,
+): Promise<string[]> => {
   if (isRelinking || !existsSync(WIKIDATA_ARTICLE_OTTS_PATH)) {
     console.log(`Finding tips with an English Wikipedia article`)
     const tips = tree.otts
       .filter(
-        (ott, node) => ott && !hasChildren[node] && !otts.has(String(ott)),
+        (ott, node) => ott && !hasChildren[node] && !known.has(String(ott)),
       )
       .values()
       .map(String)
@@ -101,18 +124,7 @@ const listOttsToFetch = async (
       [...new Set(items.map(([, ott]) => ott))].join(`\n`),
     )
   }
-  for (const ott of readFileSync(WIKIDATA_ARTICLE_OTTS_PATH, `utf8`).split(
-    `\n`,
-  )) {
-    otts.add(ott)
-  }
-
-  const fetched = new Set(
-    existsSync(WIKIDATA_FETCHED_OTTS_PATH)
-      ? readFileSync(WIKIDATA_FETCHED_OTTS_PATH, `utf8`).split(`\n`)
-      : [],
-  )
-  return [...otts.difference(fetched)]
+  return readFileSync(WIKIDATA_ARTICLE_OTTS_PATH, `utf8`).split(`\n`)
 }
 
 const fetchNewDetails = async (pending: string[]): Promise<void> => {

@@ -17,6 +17,7 @@ import { AlertIcon, ArrowRightIcon } from '~/components/ui/icons.tsx'
 import { PageTitle } from '~/components/ui/page-title.tsx'
 import { Sheet } from '~/components/ui/sheet.tsx'
 import { loadGame } from '~/game/game.server.ts'
+import type { PuzzleView } from '~/game/game.ts'
 import { useGuessNames } from '~/player/guess-names.ts'
 import { loadPuzzle, saveGuess } from '~/player/load-puzzle.ts'
 import type { LoadedPuzzle } from '~/player/load-puzzle.ts'
@@ -39,8 +40,30 @@ export const loader = ({ request }: Route.LoaderArgs): LoadedPuzzle | null => {
   if (!cookie) {
     return null
   }
+  const requested = requestedPuzzle(request, cookie.timeZone)
+  if (cookie.puzzle !== requested?.puzzle) {
+    return null
+  }
+  const { saved } = cookie
+  return {
+    ...requested,
+    view: loadGame().viewPuzzle(requested.puzzle, saved.guesses, saved.mode),
+    saved,
+    refusedName: null,
+    timeScale: cookie.timeScale,
+  }
+}
+
+/**
+ * The Puzzle `?puzzle=` asks for, or the player's today when it's missing or
+ * later. Null when the time zone is invalid
+ */
+const requestedPuzzle = (
+  request: Request,
+  timeZone: string,
+): { puzzle: number; isToday: boolean } | null => {
   const now = new Date()
-  const localToday = puzzleNumberInTimeZone(now, cookie.timeZone)
+  const localToday = puzzleNumberInTimeZone(now, timeZone)
   if (localToday === null) {
     return null
   }
@@ -50,18 +73,7 @@ export const loader = ({ request }: Route.LoaderArgs): LoadedPuzzle | null => {
     new URL(request.url).searchParams.get(`puzzle`),
   )
   const puzzle = requested !== null && requested <= today ? requested : today
-  if (cookie.puzzle !== puzzle) {
-    return null
-  }
-  const { saved } = cookie
-  return {
-    puzzle,
-    isToday: puzzle === today,
-    view: loadGame().viewPuzzle(puzzle, saved.guesses, saved.mode),
-    saved,
-    refusedName: null,
-    timeScale: cookie.timeScale,
-  }
+  return { puzzle, isToday: puzzle === today }
 }
 
 /**
@@ -174,24 +186,7 @@ const Puzzle = ({
 
   return (
     <div className='flex min-h-0 flex-1 flex-col gap-2.5'>
-      <title>{`phylogenle #${puzzle}`}</title>
-      <div className='flex min-h-6 items-center gap-2 pt-1.5'>
-        <h1 className='text-sm whitespace-nowrap text-muted'>
-          <span className='font-semibold text-ink'>Clade&nbsp;#{puzzle}</span>
-          <span className='mx-0.5'>{` · `}</span>
-          {formatPuzzleDate(puzzle)}
-        </h1>
-        {isToday ? null : (
-          <Link
-            href={href(`/`)}
-            aria-label='Today’s puzzle'
-            className='ml-auto inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap'
-          >
-            Today
-            <ArrowRightIcon />
-          </Link>
-        )}
-      </div>
+      <PuzzleHeading puzzle={puzzle} isToday={isToday} />
       {view.status === `solved` ? (
         <SolvedCard view={view} mode={saved.mode} isToday={isToday} />
       ) : isFirstVisit ? null : (
@@ -200,22 +195,12 @@ const Puzzle = ({
       {isFirstVisit ? (
         <IntroCard />
       ) : (
-        <section
-          aria-labelledby='tree-heading'
-          className='flex min-h-48 flex-1 flex-col gap-1.5 rounded-2xl border border-line bg-white px-3 py-2.5'
-        >
-          <div className='flex items-center justify-between'>
-            <h2 id='tree-heading' className='text-sm font-semibold'>
-              Your phylogeny
-            </h2>
-            <TimeScaleToggle
-              aria-label='Time axis'
-              scale={scale}
-              onChange={setScale}
-            />
-          </div>
-          <ChronogramView view={view} scale={scale} isTyping={isTyping} />
-        </section>
+        <ChronogramCard
+          view={view}
+          scale={scale}
+          onScaleChange={setScale}
+          isTyping={isTyping}
+        />
       )}
       {view.status === `solved` ? null : (
         <div className='mt-auto bg-paper pt-1'>
@@ -223,17 +208,11 @@ const Puzzle = ({
             names={names}
             guessedOtts={guessedOtts}
             status={
-              refusedName === null ? (
-                isFirstVisit ? (
-                  <p className='px-1 text-sm text-muted'>
-                    Matching names show up here as you type.
-                  </p>
-                ) : (
-                  <LastGuess view={view} />
-                )
-              ) : (
-                <RefusedGuess name={refusedName} view={view} />
-              )
+              <GuessStatus
+                view={view}
+                refusedName={refusedName}
+                isFirstVisit={isFirstVisit}
+              />
             }
             onGuess={(ott, name) => {
               void fetcher.submit(
@@ -248,6 +227,91 @@ const Puzzle = ({
     </div>
   )
 }
+
+/** The Puzzle's number and date, with a link to today's when it's past */
+const PuzzleHeading = ({
+  puzzle,
+  isToday,
+}: {
+  puzzle: number
+  isToday: boolean
+}) => (
+  <>
+    <title>{`phylogenle #${puzzle}`}</title>
+    <div className='flex min-h-6 items-center gap-2 pt-1.5'>
+      <h1 className='text-sm whitespace-nowrap text-muted'>
+        <span className='font-semibold text-ink'>Clade&nbsp;#{puzzle}</span>
+        <span className='mx-0.5'>{` · `}</span>
+        {formatPuzzleDate(puzzle)}
+      </h1>
+      {isToday ? null : (
+        <Link
+          href={href(`/`)}
+          aria-label='Today’s puzzle'
+          className='ml-auto inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap'
+        >
+          Today
+          <ArrowRightIcon />
+        </Link>
+      )}
+    </div>
+  </>
+)
+
+/** The Chronogram under its heading and the Time scale toggle */
+const ChronogramCard = ({
+  view,
+  scale,
+  onScaleChange,
+  isTyping,
+}: {
+  view: PuzzleView
+  scale: TimeScale
+  onScaleChange: (scale: TimeScale) => void
+  isTyping: boolean
+}) => (
+  <section
+    aria-labelledby='tree-heading'
+    className='flex min-h-48 flex-1 flex-col gap-1.5 rounded-2xl border border-line bg-white px-3 py-2.5'
+  >
+    <div className='flex items-center justify-between'>
+      <h2 id='tree-heading' className='text-sm font-semibold'>
+        Your phylogeny
+      </h2>
+      <TimeScaleToggle
+        aria-label='Time axis'
+        scale={scale}
+        onChange={onScaleChange}
+      />
+    </div>
+    <ChronogramView view={view} scale={scale} isTyping={isTyping} />
+  </section>
+)
+
+/**
+ * The line under the guess box: the Refused guess, a hint before the first
+ * Guess, or the last Guess
+ */
+const GuessStatus = ({
+  view,
+  refusedName,
+  isFirstVisit,
+}: {
+  view: PuzzleView
+  refusedName: string | null
+  isFirstVisit: boolean
+}) =>
+  refusedName === null ? (
+    isFirstVisit ? (
+      <p className='px-1 text-sm text-muted'>
+        Matching names show up here as you type.
+      </p>
+    ) : (
+      <LastGuess view={view} />
+    )
+  ) : (
+    <RefusedGuess name={refusedName} view={view} />
+  )
 
 const IntroStep = ({
   number,
