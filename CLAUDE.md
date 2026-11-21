@@ -42,6 +42,10 @@ CI runs each script that `pnpm check` runs, `check:static`, `check:test`, and
 `test:e2e`, as its own parallel job. Add a new check to one of them, or add its
 script to both `check` and the matrix in `.github/workflows/ci.yml`.
 
+`.node-version` pins Node 24 for CI and the Dockerfile's base image. Run the
+checks on the same major version before trusting them, since Node's messages and
+defaults change between majors.
+
 After a dependency changes, hard-reload the dev app (Cmd+Shift+R). The browser
 keeps Vite's old prebundled chunks, so the page loads two copies of React and
 never hydrates.

@@ -1,3 +1,4 @@
+# Matches .node-version, which CI reads
 FROM node:24-slim AS base
 RUN corepack enable && corepack prepare pnpm@12.9.0 --activate
 WORKDIR /app
