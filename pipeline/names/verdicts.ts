@@ -116,7 +116,7 @@ const describeCandidate = (candidate: Candidate) => ({
   taxonName: candidate.taxonName,
   rank: candidate.rank || `unranked`,
   names: candidate.names,
-  species: candidate.species,
+  speciesCount: candidate.speciesCount,
   ageMya: Math.round(candidate.age * 10) / 10,
   lineage: candidate.lineage,
   sharedNames: candidate.sharedNames,

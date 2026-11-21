@@ -13,7 +13,7 @@ export const candidate = (
   photo: ``,
   sitelinks: 0,
   age: 0,
-  species: 1,
+  speciesCount: 1,
   lineage: [],
   sharedNames: [],
   examples: [],

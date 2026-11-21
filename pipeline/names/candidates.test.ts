@@ -125,7 +125,7 @@ test(`a candidate records its clade's age, size, and named ancestors`, () => {
 
   expect(owls).toMatchObject({
     age: 20,
-    species: 2,
+    speciesCount: 2,
     lineage: [`Telluraves`, `Aves`],
   })
 })

@@ -20,7 +20,7 @@ for (const [node, ott] of tree.otts.entries()) {
   const candidate = candidates.get(ott)
   const { photo, article } = details.get(ott)!
   console.log(
-    `${tree.names[node]} (${verdicts.get(ott)?.taxonName}, ${candidate?.species} species)`,
+    `${tree.names[node]} (${verdicts.get(ott)?.taxonName}, ${candidate?.speciesCount} species)`,
   )
   console.log(`  why: ${verdicts.get(ott)?.reason}`)
   if (candidate?.examples.length) {

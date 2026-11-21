@@ -21,7 +21,7 @@ export const auditVerdicts = async (
     ({ ott, taxonName, displayName, aliases, answer }) => ({
       ott,
       taxonName,
-      species: candidates.get(ott)?.species,
+      speciesCount: candidates.get(ott)?.speciesCount,
       lineage: candidates.get(ott)?.lineage,
       examples: candidates.get(ott)?.examples,
       displayName,

@@ -101,7 +101,7 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
         article: `Owl`,
         photo: `Owl.jpg`,
         age: 20,
-        species: 2,
+        speciesCount: 2,
       }),
     ],
     verdicts: [accept(3, `Owls`, { answer: true }), accept(4, `Eagles`)],

@@ -69,9 +69,9 @@ export const buildCandidates = ({
       suggestedByOtt.get(taxon.ott) ?? [],
       taxonName,
     )
-    const species = speciesCounts[node]!
+    const speciesCount = speciesCounts[node]!
     // A tip with no common name has nothing a player would type
-    if (names.length === 0 && species === 1) {
+    if (names.length === 0 && speciesCount === 1) {
       continue
     }
     candidates.push({
@@ -83,7 +83,7 @@ export const buildCandidates = ({
       photo: taxon.photo,
       sitelinks: sitelinks.get(taxon.item) ?? 0,
       age: tree.ages[node]!,
-      species,
+      speciesCount,
       lineage: readLineage(tree, node),
       sharedNames: [],
       examples: [],
@@ -303,7 +303,8 @@ export type Candidate = {
    */
   sitelinks: number
   age: number
-  species: number
+  /** How many species the Dated tree has in it */
+  speciesCount: number
   /** The scientific names of the nearest named ancestors, nearest first */
   lineage: string[]
   /** The scientific names of other Candidates that share one of its names */
