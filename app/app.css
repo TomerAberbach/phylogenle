@@ -97,3 +97,40 @@
     @slot;
   }
 }
+
+/*
+ * Shades the chronogram's top edge while clades are scrolled above the view.
+ * The scroller's scroll timeline drives it, so it shows on the first paint.
+ * The timeline is inactive when nothing scrolls, which leaves it hidden.
+ * Browsers without scroll timelines read `--clades-above`, which JavaScript
+ * sets
+ */
+@utility chronogram-scroller {
+  scroll-timeline: --chronogram-scroll block;
+}
+
+@utility chronogram-timeline-scope {
+  timeline-scope: --chronogram-scroll;
+}
+
+@utility clades-above-shadow {
+  opacity: var(--clades-above, 0);
+
+  @supports (animation-timeline: scroll()) {
+    opacity: 0;
+    animation: clades-above linear both;
+    animation-timeline: --chronogram-scroll;
+  }
+}
+
+@keyframes clades-above {
+  from {
+    opacity: 1;
+  }
+  99% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

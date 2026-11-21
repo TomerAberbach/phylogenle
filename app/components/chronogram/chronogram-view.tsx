@@ -54,13 +54,16 @@ export const ChronogramView = ({
       className='group flex min-h-0 flex-1 flex-col chronogram-view'
     >
       <EraHeader eras={eras} plotWidth={plotWidth} />
-      <div className='relative min-h-0 flex-1 chronogram-frame'>
+      <div
+        className='relative min-h-0 flex-1 chronogram-frame chronogram-timeline-scope'
+        style={{ '--clades-above': hasCladesAbove ? 1 : 0 } as CSSProperties}
+      >
         {/* Behind the rows, so it spans the frame however few rows there are */}
         <ColumnShading eras={eras} className='inset-y-0' />
         {/* Reversed, so it starts scrolled to the most recent splits */}
         <div
           ref={scrollerRef}
-          className='absolute inset-0 flex flex-col-reverse overflow-y-auto'
+          className='absolute inset-0 flex flex-col-reverse overflow-y-auto chronogram-scroller'
         >
           <div
             className='relative shrink-0'
@@ -92,7 +95,7 @@ export const ChronogramView = ({
             )}
           </div>
         </div>
-        {hasCladesAbove ? <MoreCladesHint /> : null}
+        <MoreCladesHint />
       </div>
       <TickLabels eras={eras} plotWidth={plotWidth} />
       <p className='text-2xs text-muted'>Million years ago (Mya)</p>
@@ -372,11 +375,14 @@ const fitToCard = (name: string): CSSProperties => ({
  */
 const CHARACTER_WIDTH_EM = 0.57
 
-/** Shades the top edge while clades are scrolled above the view */
+/**
+ * Shades the top edge while clades are scrolled above the view, through the
+ * scroller's scroll timeline in `app.css`
+ */
 const MoreCladesHint = () => (
   <div
     aria-hidden
-    className='pointer-events-none absolute inset-x-0 top-0 h-2.5 bg-linear-to-b from-ink/15'
+    className='pointer-events-none absolute inset-x-0 top-0 h-2.5 clades-above-shadow bg-linear-to-b from-ink/15'
   />
 )
 
