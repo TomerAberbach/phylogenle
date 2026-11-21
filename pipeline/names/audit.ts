@@ -11,13 +11,15 @@ import type {
  * Asks the reviewer to check a batch of accepted Verdicts' names, and returns
  * each Verdict audited, with the reviewer's corrections. A correction's reason
  * replaces the review's, so the Verdict records why it changed. `candidates`
- * gives each Clade's size and lineage. Throws when a correction accepts with an
- * empty displayName
+ * gives each Clade's size and lineage. `focus`, when given, asks the reviewer to
+ * check one rule closely. Throws when a correction accepts with an empty
+ * displayName
  */
 export const auditVerdicts = async (
   verdicts: AcceptedVerdict[],
   candidates: ReadonlyMap<number, Candidate>,
   review: Reviewer,
+  focus?: string,
 ): Promise<Verdict[]> => {
   const entries = verdicts.map(
     ({ ott, taxonName, displayName, aliases, answer }) => ({
@@ -30,7 +32,10 @@ export const auditVerdicts = async (
       answer,
     }),
   )
-  const prompt = `${AUDIT_INSTRUCTIONS}\n\nEntries:\n${JSON.stringify(entries, null, 1)}`
+  const instructions = focus
+    ? `${AUDIT_INSTRUCTIONS}\n\nThis pass checks one rule closely: ${focus}`
+    : AUDIT_INSTRUCTIONS
+  const prompt = `${instructions}\n\nEntries:\n${JSON.stringify(entries, null, 1)}`
   const reply = (await review(prompt, replySchema(`corrections`))) as {
     corrections: ReplyVerdict[]
   }

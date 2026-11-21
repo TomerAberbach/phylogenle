@@ -18920,7 +18920,7 @@
    "floatingheart"
   ],
   "accept": true,
-  "displayName": "Floatingheart",
+  "displayName": "Floatinghearts",
   "aliases": [
    "Nymphoides",
    "floating hearts",
@@ -27258,10 +27258,12 @@
    "Mare's Tail"
   ],
   "accept": true,
-  "displayName": "Mare's tail",
+  "displayName": "Mare's tails",
   "aliases": [
    "Hippuris",
-   "Mares tail"
+   "Mares tail",
+   "Mare's tail",
+   "Mares tails"
   ],
   "audited": true
  },
@@ -29477,8 +29479,7 @@
   "accept": true,
   "displayName": "Protea family",
   "aliases": [
-   "Proteaceae",
-   "Proteas"
+   "Proteaceae"
   ],
   "audited": true
  },
@@ -31535,10 +31536,11 @@
    "Goat's rue"
   ],
   "accept": true,
-  "displayName": "Goat's rue",
+  "displayName": "Goat's rues",
   "aliases": [
    "Galega",
-   "goats rue"
+   "goats rue",
+   "Goat's rue"
   ],
   "audited": true
  },
@@ -32535,9 +32537,9 @@
    "Haliotidae"
   ],
   "accept": true,
-  "displayName": "Abalone",
+  "displayName": "Abalones",
   "aliases": [
-   "Abalones",
+   "Abalone",
    "Haliotis",
    "Haliotidae"
   ],
@@ -34157,9 +34159,10 @@
   "taxonName": "Aldrovanda",
   "names": [],
   "accept": true,
-  "displayName": "Waterwheel plant",
+  "displayName": "Waterwheel plants",
   "aliases": [
-   "Aldrovanda"
+   "Aldrovanda",
+   "Waterwheel plant"
   ],
   "audited": true
  },
@@ -42237,9 +42240,9 @@
    "rupturewort"
   ],
   "accept": true,
-  "displayName": "Rupturewort",
+  "displayName": "Ruptureworts",
   "aliases": [
-   "Ruptureworts",
+   "Rupturewort",
    "Herniaria"
   ],
   "audited": true
@@ -62198,9 +62201,9 @@
   "taxonName": "Ancistrus",
   "names": [],
   "accept": true,
-  "displayName": "Bristlenose catfish",
+  "displayName": "Bristlenose catfishes",
   "aliases": [
-   "Bristlenose catfishes",
+   "Bristlenose catfish",
    "Bristlenose plecos",
    "Ancistrus"
   ],
@@ -88293,10 +88296,10 @@
    "pellitory"
   ],
   "accept": true,
-  "displayName": "Pellitory",
+  "displayName": "Pellitories",
   "aliases": [
    "Parietaria",
-   "pellitories"
+   "pellitory"
   ],
   "audited": true
  },
@@ -103101,8 +103104,7 @@
   "accept": true,
   "displayName": "Nutmeg family",
   "aliases": [
-   "Myristicaceae",
-   "nutmegs"
+   "Myristicaceae"
   ],
   "audited": true
  },
@@ -141024,8 +141026,7 @@
   "accept": true,
   "displayName": "Pepper family",
   "aliases": [
-   "Piperaceae",
-   "peppers"
+   "Piperaceae"
   ],
   "audited": true
  },
