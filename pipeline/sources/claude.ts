@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { promisify } from 'node:util'
+import { chunk } from './chunk.ts'
 
 /**
  * Sends a prompt to Claude through `claude -p` on the user's subscription,
@@ -43,8 +44,35 @@ export const askClaude: AskClaude = async (prompt, schema) => {
   return result.structured_output
 }
 
+/**
+ * Asks about the items in batches of `batchSize`, a few batches at a time, and
+ * passes each batch's reply to `onBatch` as it arrives, so the caller can save
+ * it. A batch whose `ask` throws, as on a reply that misses an item, is asked
+ * again. Logs the progress
+ */
+export const askInBatches = async <T, R>({
+  items,
+  batchSize,
+  ask,
+  onBatch,
+}: {
+  items: T[]
+  batchSize: number
+  ask: (batch: T[]) => Promise<R>
+  onBatch: (reply: R, batch: T[]) => void
+}): Promise<void> => {
+  const batches = chunk(items, batchSize)
+  console.log(`Asking about ${items.length} in ${batches.length} batches`)
+  let finished = 0
+  await runConcurrently(batches, async batch => {
+    onBatch(await withRetries(() => ask(batch)), batch)
+    finished++
+    console.log(`${finished} of ${batches.length} batches done`)
+  })
+}
+
 /** Runs the task again when it throws, up to `ATTEMPTS` attempts in all */
-export const withRetries = async <T>(task: () => Promise<T>): Promise<T> => {
+const withRetries = async <T>(task: () => Promise<T>): Promise<T> => {
   for (let attempt = 1; ; attempt++) {
     try {
       return await task()
@@ -58,7 +86,7 @@ export const withRetries = async <T>(task: () => Promise<T>): Promise<T> => {
 }
 
 /** Runs `run` on every item, at most `CONCURRENCY` at a time */
-export const runConcurrently = async <T>(
+const runConcurrently = async <T>(
   items: T[],
   run: (item: T) => Promise<void>,
 ): Promise<void> => {

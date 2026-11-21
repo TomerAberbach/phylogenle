@@ -1,6 +1,5 @@
-import { chunk } from '../sources/chunk.ts'
+import { askInBatches } from '../sources/claude.ts'
 import type { AskClaude } from '../sources/claude.ts'
-import { runConcurrently, withRetries } from '../sources/claude.ts'
 
 /**
  * Asks Claude, through `ask`, for the groups and organisms players would guess
@@ -10,9 +9,11 @@ export const askForWellKnownGroups = async (
   ask: AskClaude,
 ): Promise<WellKnownGroup[]> => {
   const groups: WellKnownGroup[] = []
-  await runConcurrently(CATEGORIES, async category => {
-    groups.push(...(await withRetries(() => askForGroups(category, ask))))
-    console.log(`Listed ${category}`)
+  await askInBatches({
+    items: CATEGORIES,
+    batchSize: 1,
+    ask: ([category]) => askForGroups(category!, ask),
+    onBatch: reply => groups.push(...reply),
   })
   return groups
 }
@@ -28,16 +29,16 @@ export const askForNearbyGroups = async (
   ask: AskClaude,
   onBatch: (otts: number[], groups: WellKnownGroup[]) => void,
 ): Promise<void> => {
-  const batches = chunk(clades, NEARBY_BATCH_SIZE)
-  let done = 0
-  await runConcurrently(batches, async batch => {
-    const groups = await withRetries(() => askForNearby(batch, ask))
-    onBatch(
-      batch.map(({ ott }) => ott),
-      groups,
-    )
-    done++
-    console.log(`Listed the groups near ${done} of ${batches.length} batches`)
+  await askInBatches({
+    items: clades,
+    batchSize: NEARBY_BATCH_SIZE,
+    ask: batch => askForNearby(batch, ask),
+    onBatch: (groups, batch) => {
+      onBatch(
+        batch.map(({ ott }) => ott),
+        groups,
+      )
+    },
   })
 }
 

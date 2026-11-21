@@ -12,12 +12,7 @@ import {
   writeVerdicts,
 } from '../pipeline/files/data-files.ts'
 import { reviewCandidates } from '../pipeline/names/verdicts.ts'
-import { chunk } from '../pipeline/sources/chunk.ts'
-import {
-  askClaude,
-  runConcurrently,
-  withRetries,
-} from '../pipeline/sources/claude.ts'
+import { askClaude, askInBatches } from '../pipeline/sources/claude.ts'
 
 const DEFAULT_REVIEW_COUNT = 10_000
 const BATCH_SIZE = 50
@@ -46,21 +41,16 @@ const pending = candidates.filter(({ ott, names }) => {
     (isReviewingRejected && !verdict!.accept)
   )
 })
-const batches = chunk(pending, BATCH_SIZE)
-console.log(
-  `Reviewing ${pending.length} of ${candidates.length} candidates in ${batches.length} batches`,
-)
-
-let finished = 0
-await runConcurrently(batches, async batch => {
-  // Retries a reply that misses a Candidate, too
-  for (const verdict of await withRetries(() =>
-    reviewCandidates(batch, askClaude),
-  )) {
-    verdicts.set(verdict.ott, verdict)
-  }
-  writeVerdicts(verdicts)
-  finished++
-  console.log(`${finished} batches reviewed`)
+console.log(`Reviewing ${pending.length} of ${candidates.length} candidates`)
+await askInBatches({
+  items: pending,
+  batchSize: BATCH_SIZE,
+  ask: batch => reviewCandidates(batch, askClaude),
+  onBatch: reviewed => {
+    for (const verdict of reviewed) {
+      verdicts.set(verdict.ott, verdict)
+    }
+    writeVerdicts(verdicts)
+  },
 })
 console.log(`Saved ${verdicts.size} verdicts`)

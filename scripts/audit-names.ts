@@ -19,12 +19,7 @@ import { auditVerdicts } from '../pipeline/names/audit.ts'
 import { isSpecies } from '../pipeline/names/candidates.ts'
 import { isMadeUpName } from '../pipeline/names/gaps.ts'
 import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
-import { chunk } from '../pipeline/sources/chunk.ts'
-import {
-  askClaude,
-  runConcurrently,
-  withRetries,
-} from '../pipeline/sources/claude.ts'
+import { askClaude, askInBatches } from '../pipeline/sources/claude.ts'
 
 const BATCH_SIZE = 100
 
@@ -96,24 +91,20 @@ const pending = verdicts
   )
   .toArray()
   .sort((first, second) => lineageOf(first).localeCompare(lineageOf(second)))
-const batches = chunk(pending, BATCH_SIZE)
-console.log(`Auditing ${pending.length} verdicts in ${batches.length} batches`)
-
-let finished = 0
 let changed = 0
-await runConcurrently(batches, async batch => {
-  const audited = await withRetries(() =>
-    auditVerdicts(batch, candidates, askClaude, focus),
-  )
-  for (const [index, verdict] of audited.entries()) {
-    if (verdict.reason !== batch[index]!.reason) {
-      changed++
-      console.log(`${verdict.taxonName}: ${verdict.reason}`)
+await askInBatches({
+  items: pending,
+  batchSize: BATCH_SIZE,
+  ask: batch => auditVerdicts(batch, candidates, askClaude, focus),
+  onBatch: (audited, batch) => {
+    for (const [index, verdict] of audited.entries()) {
+      if (verdict.reason !== batch[index]!.reason) {
+        changed++
+        console.log(`${verdict.taxonName}: ${verdict.reason}`)
+      }
+      verdicts.set(verdict.ott, verdict)
     }
-    verdicts.set(verdict.ott, verdict)
-  }
-  writeVerdicts(verdicts)
-  finished++
-  console.log(`${finished} batches audited`)
+    writeVerdicts(verdicts)
+  },
 })
 console.log(`Corrected ${changed} verdicts`)

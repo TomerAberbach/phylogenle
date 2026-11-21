@@ -13,28 +13,19 @@ import {
   judgeGrammar,
   listUnjudgedNames,
 } from '../pipeline/names/name-grammar.ts'
-import { chunk } from '../pipeline/sources/chunk.ts'
-import {
-  askClaude,
-  runConcurrently,
-  withRetries,
-} from '../pipeline/sources/claude.ts'
+import { askClaude, askInBatches } from '../pipeline/sources/claude.ts'
 
 const BATCH_SIZE = 300
 
 const grammar = readNameGrammar()
-const batches = chunk(
-  listUnjudgedNames(readVerdicts().values(), grammar),
-  BATCH_SIZE,
-)
-let finished = 0
-await runConcurrently(batches, async batch => {
-  for (const [name, judged] of await withRetries(() =>
-    judgeGrammar(batch, askClaude),
-  )) {
-    grammar.set(name, judged)
-  }
-  writeNameGrammar(grammar)
-  finished++
-  console.log(`${finished} of ${batches.length} batches judged`)
+await askInBatches({
+  items: listUnjudgedNames(readVerdicts().values(), grammar),
+  batchSize: BATCH_SIZE,
+  ask: batch => judgeGrammar(batch, askClaude),
+  onBatch: judged => {
+    for (const [name, nameGrammar] of judged) {
+      grammar.set(name, nameGrammar)
+    }
+    writeNameGrammar(grammar)
+  },
 })
