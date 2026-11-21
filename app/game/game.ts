@@ -23,20 +23,28 @@ export const createGame = (data: GameData): Game => {
     mode: Mode,
   ): PuzzleView => {
     const answer = schedule[(puzzle - 1) % schedule.length]!
-    const splitAgeOf = (node: number): number =>
-      tree.ages[findCommonAncestor(tree, depths, node, answer.node)]!
+    const relate = (node: number): Relation => {
+      const ancestor = findCommonAncestor(tree, depths, node, answer.node)
+      return {
+        splitAge: tree.ages[ancestor]!,
+        isInsideAnswer: ancestor === answer.node,
+      }
+    }
     const { misses, isSolved } = placeGuesses({
       guessOtts,
       nodesByOtt,
       answerNode: answer.node,
-      splitAgeOf,
+      relate,
       mode,
     })
-    const placedMisses = misses.map(({ node, splitAge }): PlacedMiss => ({
-      ott: tree.otts[node]!,
-      name: tree.names[node]!,
-      splitAge,
-    }))
+    const placedMisses = misses.map(
+      ({ node, splitAge, isInsideAnswer }): PlacedMiss => ({
+        ott: tree.otts[node]!,
+        name: tree.names[node]!,
+        splitAge,
+        isInsideAnswer,
+      }),
+    )
     const view = {
       puzzle,
       chronogram: buildChronogram({
@@ -111,16 +119,16 @@ const placeGuesses = ({
   guessOtts,
   nodesByOtt,
   answerNode,
-  splitAgeOf,
+  relate,
   mode,
 }: {
   guessOtts: number[]
   nodesByOtt: ReadonlyMap<number, number>
   answerNode: number
-  splitAgeOf: (node: number) => number
+  relate: (node: number) => Relation
   mode: Mode
-}): { misses: { node: number; splitAge: number }[]; isSolved: boolean } => {
-  const misses: { node: number; splitAge: number }[] = []
+}): { misses: ({ node: number } & Relation)[]; isSolved: boolean } => {
+  const misses: ({ node: number } & Relation)[] = []
   let closestAge = Infinity
   for (const ott of new Set(guessOtts)) {
     const node = nodesByOtt.get(ott)
@@ -130,10 +138,16 @@ const placeGuesses = ({
     if (node === undefined) {
       continue
     }
-    const splitAge = splitAgeOf(node)
-    if (mode === `hard` || splitAge < closestAge) {
-      misses.push({ node, splitAge })
-      closestAge = Math.min(closestAge, splitAge)
+    const relation = relate(node)
+    // Every Miss inside the Answer shares the Answer's own age, so the
+    // default mode counts each one, not only the first
+    if (
+      mode === `hard` ||
+      relation.isInsideAnswer ||
+      relation.splitAge < closestAge
+    ) {
+      misses.push({ node, ...relation })
+      closestAge = Math.min(closestAge, relation.splitAge)
     }
   }
   return { misses, isSolved: false }
@@ -203,7 +217,17 @@ export type PuzzleView = {
     }
 )
 
-type PlacedMiss = { ott: number; name: string; splitAge: number }
+type PlacedMiss = { ott: number; name: string } & Relation
+
+/** How a Guess's Clade relates to the Answer */
+type Relation = {
+  splitAge: number
+  /**
+   * Whether the Answer contains the Guess, so the Split age is the Answer's
+   * own age
+   */
+  isInsideAnswer: boolean
+}
 
 /** A name a player can type, and the Clade it means */
 export type GuessName = [name: string, ott: number]

@@ -24,15 +24,22 @@ const DATA: GameData = {
   schedule: [1],
 }
 
+/** The same tree, with Land birds, which holds owls, eagles, and parrots, as the Answer */
+const LAND_BIRDS_DATA: GameData = {
+  ...DATA,
+  answers: [{ ...DATA.answers[0]!, ott: 5 }],
+  schedule: [5],
+}
+
 test(`each miss shows when it split from the answer`, () => {
   const { viewPuzzle } = createGame(DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, [6, 4, 2], `default`)
 
   expect(view.misses).toStrictEqual([
-    { ott: 6, name: `Crocodiles`, splitAge: 250 },
-    { ott: 4, name: `Parrots`, splitAge: 64 },
-    { ott: 2, name: `Eagles`, splitAge: 62 },
+    { ott: 6, name: `Crocodiles`, splitAge: 250, isInsideAnswer: false },
+    { ott: 4, name: `Parrots`, splitAge: 64, isInsideAnswer: false },
+    { ott: 2, name: `Eagles`, splitAge: 62, isInsideAnswer: false },
   ])
   expect(view.status).toBe(`playing`)
 })
@@ -43,7 +50,7 @@ test(`a guess that contains the answer splits at its own age`, () => {
   const view = viewPuzzle(FIRST_PUZZLE, [5], `default`)
 
   expect(view.misses).toStrictEqual([
-    { ott: 5, name: `Land birds`, splitAge: 64 },
+    { ott: 5, name: `Land birds`, splitAge: 64, isInsideAnswer: false },
   ])
 })
 
@@ -100,6 +107,29 @@ test(`in default mode, a guess at the closest miss's split age doesn't count`, (
   const view = viewPuzzle(FIRST_PUZZLE, [4, 5], `default`)
 
   expect(view.misses.map(({ name }) => name)).toStrictEqual([`Parrots`])
+})
+
+test(`a guess inside the answer is marked inside and splits at the answer's own age`, () => {
+  const { viewPuzzle } = createGame({ ...LAND_BIRDS_DATA })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [6, 1], `default`)
+
+  expect(view.misses).toMatchObject([
+    { name: `Crocodiles`, splitAge: 250, isInsideAnswer: false },
+    { name: `Owls`, splitAge: 64, isInsideAnswer: true },
+  ])
+})
+
+test(`in default mode, every guess inside the answer counts`, () => {
+  const { viewPuzzle } = createGame({ ...LAND_BIRDS_DATA })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [1, 2, 4], `default`)
+
+  expect(view.misses.map(({ name }) => name)).toStrictEqual([
+    `Owls`,
+    `Eagles`,
+    `Parrots`,
+  ])
 })
 
 test(`each Puzzle's answer is its entry in the schedule, wrapping around`, () => {

@@ -23,8 +23,9 @@ export const RefusedGuess = ({
 export const LastGuess = ({ view }: { view: PlayingView }) => {
   const latest = view.misses.at(-1)!
   const closest = closestMiss(view)
-  const note =
-    latest === closest
+  const note = latest.isInsideAnswer
+    ? `inside the mystery clade`
+    : latest === closest
       ? `your closest yet`
       : latest.splitAge === closest.splitAge
         ? `as close as ${closest.name}`
@@ -64,14 +65,21 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
         </span>
       </div>
       <span className='truncate text-xl font-bold'>{closest.name}</span>
-      <span className='text-sm'>
-        Common ancestor lived{` `}
-        <span className='font-mono font-medium'>
-          {formatMya(closest.splitAge)}
+      {closest.isInsideAnswer ? (
+        <span className='text-sm'>
+          The mystery clade contains <strong>{closest.name}</strong>. Try a
+          bigger group.
         </span>
-        {` `}
-        million years ago.
-      </span>
+      ) : (
+        <span className='text-sm'>
+          Common ancestor lived{` `}
+          <span className='font-mono font-medium'>
+            {formatMya(closest.splitAge)}
+          </span>
+          {` `}
+          million years ago.
+        </span>
+      )}
     </section>
   )
 }
