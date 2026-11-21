@@ -79,7 +79,7 @@ const PuzzleRow = ({
   return (
     <Link
       href={isToday ? href(`/`) : `${href(`/`)}?puzzle=${puzzle}`}
-      className='flex min-h-16 items-center gap-3 px-3 py-2.5 text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-inset data-hovered:bg-accent-soft'
+      className='flex min-h-16 items-center gap-3 px-3 py-2.5 text-ink no-underline focus-ring data-focus-visible:ring-inset data-hovered:bg-accent-soft'
     >
       <span
         aria-hidden

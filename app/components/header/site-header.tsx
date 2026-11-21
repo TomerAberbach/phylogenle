@@ -27,7 +27,7 @@ export const SiteHeader = () => {
     <header className='flex items-center justify-between'>
       <Link
         href={href(`/`)}
-        className='py-2.5 text-2xl font-bold tracking-tight text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent'
+        className='py-2.5 text-2xl font-bold tracking-tight text-ink no-underline focus-ring'
       >
         phylogenle
       </Link>
@@ -147,4 +147,4 @@ const GuessCountBars = ({ ranges }: { ranges: Stats[`guessCountRanges`] }) => {
   )
 }
 
-const NAV_ITEM_CLASSES = `flex h-12 w-12.5 flex-col items-center justify-center gap-0.5 rounded-xl text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-hovered:bg-era aria-expanded:bg-era aria-[current=page]:bg-era`
+const NAV_ITEM_CLASSES = `flex h-12 w-12.5 flex-col items-center justify-center gap-0.5 rounded-xl text-ink no-underline focus-ring data-hovered:bg-era aria-expanded:bg-era aria-[current=page]:bg-era`

@@ -28,7 +28,7 @@ export const loadSettings = (): Settings => {
 }
 
 export const storeSettings = (settings: Settings): void => {
-  updatePuzzleCookie({ timeScale: settings.timeScale })
+  void updatePuzzleCookie({ timeScale: settings.timeScale })
   storeJson(STORAGE_KEY, settings)
 }
 

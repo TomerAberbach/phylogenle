@@ -1,6 +1,5 @@
-import { Link } from 'react-aria-components'
-import { href } from 'react-router'
 import { PageTitle } from '~/components/ui/page-title.tsx'
+import { PlayTodayLink } from '~/components/ui/play-today-link.tsx'
 
 const About = () => (
   <div className='flex flex-col gap-3.5 pt-4.5'>
@@ -27,12 +26,7 @@ const About = () => (
         </div>
       ))}
     </dl>
-    <Link
-      href={href(`/`)}
-      className='mt-1 flex h-12 items-center self-start rounded-full bg-ink px-5 font-semibold text-white no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-offset-2'
-    >
-      Play today’s puzzle
-    </Link>
+    <PlayTodayLink />
   </div>
 )
 export default About

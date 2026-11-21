@@ -33,7 +33,7 @@ export const Sheet = ({
           <Button
             slot='close'
             aria-label='Close'
-            className='flex size-11 items-center justify-center rounded-full bg-era text-ink outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent'
+            className='flex size-11 items-center justify-center rounded-full bg-era text-ink focus-ring'
           >
             <CloseIcon />
           </Button>

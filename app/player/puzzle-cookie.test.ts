@@ -1,3 +1,4 @@
+import { createCookie } from 'react-router'
 import { expect, test } from 'vitest'
 import { parsePuzzleCookie } from './puzzle-cookie.ts'
 
@@ -8,11 +9,14 @@ const COOKIE = {
   saved: { guesses: [1, 2], status: `playing`, mode: `default` },
 }
 
-const header = (value: unknown) =>
-  `other=1; phylogenle=${encodeURIComponent(JSON.stringify(value))}`
+/** A `Cookie` header with another site's cookie and one holding the value */
+const header = async (value: unknown) =>
+  `other=1; ${(await createCookie(`phylogenle`).serialize(value)).split(`;`)[0]}`
 
-test(`the cookie is read from among the request's cookies`, () => {
-  expect(parsePuzzleCookie(header(COOKIE))).toStrictEqual(COOKIE)
+test(`the cookie is read from among the request's cookies`, async () => {
+  await expect(parsePuzzleCookie(await header(COOKIE))).resolves.toStrictEqual(
+    COOKIE,
+  )
 })
 
 test.each([
@@ -21,15 +25,15 @@ test.each([
   { case: `a cookie that isn't JSON`, cookieHeader: `phylogenle=%7B` },
   {
     case: `a cookie with bad guesses`,
-    cookieHeader: header({
+    cookieHeader: await header({
       ...COOKIE,
       saved: { ...COOKIE.saved, guesses: [`x`] },
     }),
   },
   {
     case: `a cookie for a puzzle before the first`,
-    cookieHeader: header({ ...COOKIE, puzzle: 0 }),
+    cookieHeader: await header({ ...COOKIE, puzzle: 0 }),
   },
-])(`a request with $case has no cookie`, ({ cookieHeader }) => {
-  expect(parsePuzzleCookie(cookieHeader)).toBeNull()
+])(`a request with $case has no cookie`, async ({ cookieHeader }) => {
+  await expect(parsePuzzleCookie(cookieHeader)).resolves.toBeNull()
 })

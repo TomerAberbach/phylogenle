@@ -1,6 +1,10 @@
 import { href } from 'react-router'
 import type { PuzzleView } from '../game/game.ts'
-import { localPuzzleNumber, toPuzzleNumber } from '../puzzle/puzzles.ts'
+import {
+  choosePuzzle,
+  localPuzzleNumber,
+  toPuzzleNumber,
+} from '../puzzle/puzzles.ts'
 import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import type { TimeScale } from '../puzzle/time-scale.ts'
 import { updatePuzzleCookie } from './puzzle-cookie.ts'
@@ -61,7 +65,7 @@ export const loadPuzzle = async (
   storeSavedPuzzles(savedPuzzles)
   const { timeScale } = settings
   const placedGuesses: readonly number[] = placed.guesses
-  updatePuzzleCookie({
+  await updatePuzzleCookie({
     timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
     timeScale,
     puzzle,
@@ -96,7 +100,7 @@ const fetchPuzzleView = async (
   for (const today of yesterday === null
     ? [localToday]
     : [localToday, yesterday]) {
-    const puzzle = requested !== null && requested <= today ? requested : today
+    const puzzle = choosePuzzle(requested, today)
     const response = await fetch(
       writePuzzleViewUrl(puzzle, savedPuzzles[puzzle], settings),
     )

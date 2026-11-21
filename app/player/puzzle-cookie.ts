@@ -1,3 +1,4 @@
+import { createCookie } from 'react-router'
 import { toPuzzleNumber } from '../puzzle/puzzles.ts'
 import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { isTimeScale } from '../puzzle/time-scale.ts'
@@ -6,40 +7,24 @@ import { parseSavedPuzzle } from './saved-puzzles.ts'
 import type { SavedPuzzle } from './saved-puzzles.ts'
 
 /** Changes the browser's cookie, keeping the fields left out */
-export const updatePuzzleCookie = (changes: Partial<PuzzleCookie>): void => {
-  const current = parsePuzzleCookie(document.cookie)
+export const updatePuzzleCookie = async (
+  changes: Partial<PuzzleCookie>,
+): Promise<void> => {
+  const current = await parsePuzzleCookie(document.cookie)
   const next = readPuzzleCookie({ ...current, ...changes })
   if (!next) {
     return
   }
-
-  document.cookie = `${NAME}=${encodeURIComponent(JSON.stringify(next))}; Path=/; Max-Age=${MAX_AGE}; SameSite=Lax${location.protocol === `https:` ? `; Secure` : ``}`
+  document.cookie = await puzzleCookie.serialize(next, {
+    secure: location.protocol === `https:`,
+  })
 }
 
 /** Reads the cookie from a `Cookie` header, or null when it's missing or bad */
-export const parsePuzzleCookie = (
+export const parsePuzzleCookie = async (
   header: string | null,
-): PuzzleCookie | null => {
-  const raw = findCookieValue(header)
-  if (raw === undefined) {
-    return null
-  }
-  let value: unknown
-  try {
-    value = JSON.parse(decodeURIComponent(raw))
-  } catch {
-    return null
-  }
-  return readPuzzleCookie(value)
-}
-
-/** The raw value of the `phylogenle` cookie in a `Cookie` header */
-const findCookieValue = (header: string | null): string | undefined =>
-  header
-    ?.split(`;`)
-    .map(pair => pair.trim())
-    .find(pair => pair.startsWith(`${NAME}=`))
-    ?.slice(NAME.length + 1)
+): Promise<PuzzleCookie | null> =>
+  readPuzzleCookie(await puzzleCookie.parse(header))
 
 /** The cookie's fields from its JSON, or null when one is missing or bad */
 const readPuzzleCookie = (value: unknown): PuzzleCookie | null => {
@@ -62,9 +47,15 @@ const readPuzzleCookie = (value: unknown): PuzzleCookie | null => {
     : { timeZone: value.timeZone, timeScale: value.timeScale, puzzle, saved }
 }
 
-const NAME = `phylogenle`
 /** A year, renewed whenever the player opens a Puzzle */
 const MAX_AGE = 365 * 24 * 60 * 60
+
+/** The `phylogenle` cookie, which holds its value as encoded JSON */
+const puzzleCookie = createCookie(`phylogenle`, {
+  path: `/`,
+  sameSite: `lax`,
+  maxAge: MAX_AGE,
+})
 
 /**
  * What the server needs to render the Puzzle the player last opened, which

@@ -59,3 +59,12 @@
     @apply text-accent underline underline-offset-2;
   }
 }
+
+/* Removes the browser's outline and rings a control focused from the keyboard */
+@utility focus-ring {
+  @apply outline-none;
+
+  &[data-focus-visible] {
+    @apply ring-2 ring-accent;
+  }
+}

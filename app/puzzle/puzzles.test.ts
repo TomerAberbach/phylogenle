@@ -1,11 +1,13 @@
 import { expect, test } from 'vitest'
 import {
+  choosePuzzle,
   formatPuzzleDate,
   localPuzzleNumber,
   newestPuzzleNumber,
   puzzleNumberForDate,
   puzzleNumberInTimeZone,
 } from './puzzles.ts'
+import type { PuzzleNumber } from './puzzles.ts'
 
 test.each([
   { date: { year: 2026, month: 11, day: 18 }, number: 1 },
@@ -49,3 +51,17 @@ test.each([
 test(`an unknown time zone has no today`, () => {
   expect(puzzleNumberInTimeZone(new Date(), `Mars/Olympus_Mons`)).toBeNull()
 })
+
+test.each([
+  { requested: 3, chosen: 3 },
+  { requested: 5, chosen: 5 },
+  { requested: 6, chosen: 5 },
+  { requested: null, chosen: 5 },
+])(
+  `a request for Puzzle $requested on Puzzle 5's day picks Puzzle $chosen`,
+  ({ requested, chosen }) => {
+    expect(
+      choosePuzzle(requested as PuzzleNumber | null, 5 as PuzzleNumber),
+    ).toBe(chosen)
+  },
+)

@@ -88,7 +88,7 @@ export const GuessInput = ({
                 guess(matches.options[0])
               }
             }}
-            className='flex size-12.5 shrink-0 items-center justify-center rounded-full bg-accent text-white outline-none data-disabled:bg-line data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-offset-2'
+            className='flex size-12.5 shrink-0 items-center justify-center rounded-full bg-accent text-white focus-ring data-disabled:bg-line data-focus-visible:ring-offset-2'
           >
             <ArrowRightIcon size={22} strokeWidth={2.2} />
           </Button>

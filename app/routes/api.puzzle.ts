@@ -1,5 +1,6 @@
 import type { Route } from './+types/api.puzzle.ts'
 import { loadGame } from '~/game/game.server.ts'
+import { isMode } from '~/puzzle/mode.ts'
 import { newestPuzzleNumber, parsePuzzleNumber } from '~/puzzle/puzzles.ts'
 
 /**
@@ -14,13 +15,10 @@ export const loader = ({ params, request }: Route.LoaderArgs): Response => {
   }
   const { searchParams } = new URL(request.url)
   const guesses = (searchParams.get(`guesses`) ?? ``).split(`,`).map(Number)
+  const mode = searchParams.get(`mode`)
   // A shared cache could otherwise serve one player's solved view to another
   return Response.json(
-    loadGame().viewPuzzle(
-      puzzle,
-      guesses,
-      searchParams.get(`mode`) === `hard` ? `hard` : `default`,
-    ),
+    loadGame().viewPuzzle(puzzle, guesses, isMode(mode) ? mode : `default`),
     {
       headers: { 'cache-control': `no-store` },
     },

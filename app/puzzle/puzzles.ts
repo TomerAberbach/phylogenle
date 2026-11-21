@@ -73,6 +73,16 @@ export const newestPuzzleNumber = (now: Date): number => {
 export const parsePuzzleNumber = (raw: unknown): PuzzleNumber | null =>
   typeof raw === `string` && raw !== `` ? toPuzzleNumber(Number(raw)) : null
 
+/**
+ * The requested Puzzle when it's no later than today, or else today's. The
+ * server and the browser must pick the same Puzzle
+ */
+export const choosePuzzle = (
+  requested: PuzzleNumber | null,
+  today: PuzzleNumber,
+): PuzzleNumber =>
+  requested !== null && requested <= today ? requested : today
+
 /** A Puzzle's date, at midnight UTC */
 const puzzleDate = (puzzle: number): Date =>
   new Date(FIRST_PUZZLE_DATE + (puzzle - 1) * DAY)

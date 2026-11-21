@@ -1,8 +1,7 @@
 import bodyFont from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url'
 import type { ReactNode } from 'react'
-import { Link, RouterProvider } from 'react-aria-components'
+import { RouterProvider } from 'react-aria-components'
 import {
-  href,
   isRouteErrorResponse,
   Links,
   Meta,
@@ -16,8 +15,8 @@ import {
 import type { Route } from './+types/root.ts'
 import stylesheet from './app.css?url'
 import { SiteHeader } from './components/header/site-header.tsx'
-import { PRIMARY_BUTTON_CLASSES } from './components/ui/button-classes.ts'
 import { PageTitle } from './components/ui/page-title.tsx'
+import { PlayTodayLink } from './components/ui/play-today-link.tsx'
 
 export const links: Route.LinksFunction = () => [
   { rel: `stylesheet`, href: stylesheet },
@@ -106,9 +105,3 @@ const useFillsScreen = (): boolean =>
       `fillsScreen` in handle &&
       handle.fillsScreen === true,
   )
-
-const PlayTodayLink = () => (
-  <Link href={href(`/`)} className={`mt-1.5 ${PRIMARY_BUTTON_CLASSES}`}>
-    Play today’s puzzle
-  </Link>
-)

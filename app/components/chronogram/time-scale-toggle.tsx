@@ -24,7 +24,7 @@ export const TimeScaleToggle = ({
       <ToggleButton
         key={id}
         id={id}
-        className='h-8 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-ink outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-selected:bg-white data-selected:shadow-sm'
+        className='h-8 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-ink focus-ring data-selected:bg-white data-selected:shadow-sm'
       >
         {label}
       </ToggleButton>

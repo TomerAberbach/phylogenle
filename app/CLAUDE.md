@@ -25,6 +25,7 @@ app
 - Use Tailwind's scales, not arbitrary values such as `text-[13px]`. When a
   scale lacks a value, add it to the theme in `app.css`
 - Build interactive controls on React Aria Components
+- Mark keyboard focus with the `focus-ring` utility from `app.css`
 - Give each page a `PageTitle`, which sets both its heading and its tab title,
   instead of a `meta` export. The root layout puts `SiteHeader` above every
   page, and its site name isn't a heading. The home page's heading is the

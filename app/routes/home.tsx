@@ -23,6 +23,7 @@ import { loadPuzzle, saveGuess } from '~/player/load-puzzle.ts'
 import type { LoadedPuzzle } from '~/player/load-puzzle.ts'
 import { parsePuzzleCookie } from '~/player/puzzle-cookie.ts'
 import {
+  choosePuzzle,
   formatPuzzleDate,
   newestPuzzleNumber,
   parsePuzzleNumber,
@@ -36,8 +37,10 @@ import type { TimeScale } from '~/puzzle/time-scale.ts'
  * or the player's today. Otherwise it returns null, and the browser loads the
  * Puzzle from its storage
  */
-export const loader = ({ request }: Route.LoaderArgs): LoadedPuzzle | null => {
-  const cookie = parsePuzzleCookie(request.headers.get(`cookie`))
+export const loader = async ({
+  request,
+}: Route.LoaderArgs): Promise<LoadedPuzzle | null> => {
+  const cookie = await parsePuzzleCookie(request.headers.get(`cookie`))
   if (!cookie) {
     return null
   }
@@ -315,7 +318,7 @@ const IntroCard = () => (
       </div>
     </div>
     <DialogTrigger>
-      <Button className='self-start text-sm font-semibold text-accent underline underline-offset-2 outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent'>
+      <Button className='self-start text-sm font-semibold text-accent underline underline-offset-2 focus-ring'>
         How to play
       </Button>
       <Sheet title='How to play'>
@@ -359,6 +362,6 @@ const requestedPuzzle = (
   const requested = parsePuzzleNumber(
     new URL(request.url).searchParams.get(`puzzle`),
   )
-  const puzzle = requested !== null && requested <= today ? requested : today
+  const puzzle = choosePuzzle(requested, today)
   return { puzzle, isToday: puzzle === today }
 }
