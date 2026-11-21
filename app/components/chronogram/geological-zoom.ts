@@ -73,7 +73,6 @@ const placeColumns = (
     const width = weights[index]! / totalWeight
     const column = {
       name: interval.name,
-      abbreviation: interval.abbreviation,
       from: interval.from,
       to: interval.to,
       x,
@@ -86,7 +85,6 @@ const placeColumns = (
     } else {
       eras.push({
         name: era.name,
-        abbreviation: era.abbreviation,
         from: era.from,
         to: era.to,
         x,
@@ -172,7 +170,6 @@ export type Era = Column & { columns: Column[] }
  */
 type Column = {
   name: string
-  abbreviation: string
   from: number
   to: number
   x: number
@@ -184,60 +181,55 @@ type Column = {
  */
 const ERAS: Interval[] = [
   // From the Earth's formation, so the oldest Split in the Dated tree is inside
-  { name: `Precambrian`, abbreviation: `Pc`, from: 4567, to: 539 },
+  { name: `Precambrian`, from: 4567, to: 539 },
   {
     name: `Paleozoic`,
-    abbreviation: `Pz`,
     from: 539,
     to: 251.9,
     subintervals: [
-      { name: `Cambrian`, abbreviation: `Cm`, from: 539, to: 485.4 },
-      { name: `Ordovician`, abbreviation: `O`, from: 485.4, to: 443.8 },
-      { name: `Silurian`, abbreviation: `S`, from: 443.8, to: 419.2 },
-      { name: `Devonian`, abbreviation: `D`, from: 419.2, to: 358.9 },
-      { name: `Carboniferous`, abbreviation: `C`, from: 358.9, to: 298.9 },
-      { name: `Permian`, abbreviation: `P`, from: 298.9, to: 251.9 },
+      { name: `Cambrian`, from: 539, to: 485.4 },
+      { name: `Ordovician`, from: 485.4, to: 443.8 },
+      { name: `Silurian`, from: 443.8, to: 419.2 },
+      { name: `Devonian`, from: 419.2, to: 358.9 },
+      { name: `Carboniferous`, from: 358.9, to: 298.9 },
+      { name: `Permian`, from: 298.9, to: 251.9 },
     ],
   },
   {
     name: `Mesozoic`,
-    abbreviation: `Mz`,
     from: 251.9,
     to: 66,
     subintervals: [
-      { name: `Triassic`, abbreviation: `T`, from: 251.9, to: 201.4 },
-      { name: `Jurassic`, abbreviation: `J`, from: 201.4, to: 145 },
-      { name: `Cretaceous`, abbreviation: `K`, from: 145, to: 66 },
+      { name: `Triassic`, from: 251.9, to: 201.4 },
+      { name: `Jurassic`, from: 201.4, to: 145 },
+      { name: `Cretaceous`, from: 145, to: 66 },
     ],
   },
   {
     name: `Cenozoic`,
-    abbreviation: `Cz`,
     from: 66,
     to: 0,
     subintervals: [
       {
         name: `Paleogene`,
-        abbreviation: `Pg`,
         from: 66,
         to: 23,
         subintervals: [
-          { name: `Paleocene`, abbreviation: `Pal`, from: 66, to: 56 },
-          { name: `Eocene`, abbreviation: `Eo`, from: 56, to: 33.9 },
-          { name: `Oligocene`, abbreviation: `Ol`, from: 33.9, to: 23 },
+          { name: `Paleocene`, from: 66, to: 56 },
+          { name: `Eocene`, from: 56, to: 33.9 },
+          { name: `Oligocene`, from: 33.9, to: 23 },
         ],
       },
       {
         name: `Neogene`,
-        abbreviation: `N`,
         from: 23,
         to: 2.58,
         subintervals: [
-          { name: `Miocene`, abbreviation: `Mi`, from: 23, to: 5.33 },
-          { name: `Pliocene`, abbreviation: `Pli`, from: 5.33, to: 2.58 },
+          { name: `Miocene`, from: 23, to: 5.33 },
+          { name: `Pliocene`, from: 5.33, to: 2.58 },
         ],
       },
-      { name: `Quaternary`, abbreviation: `Q`, from: 2.58, to: 0 },
+      { name: `Quaternary`, from: 2.58, to: 0 },
     ],
   },
 ]
@@ -258,7 +250,6 @@ const ROOT_MARGIN = 1.3
 
 type Interval = {
   name: string
-  abbreviation: string
   /** Mya at the interval's older and younger ends */
   from: number
   to: number
