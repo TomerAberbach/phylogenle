@@ -56,9 +56,11 @@ The server reads `PORT`, `APP_URL`, which defaults to `http://localhost:3000`,
 write encrypted files read `.env`, which is gitignored and holds `GAME_DATA_KEY`
 locally.
 
-The app deploys to Fly.io and is served at `phylogenle.com`. Cloudflare hosts
-the domain's DNS, with its records set to DNS only, because Fly issues the
-certificate and Cloudflare's proxy would block its check.
+The app deploys to Fly.io and is served at `phylogenle.com`. Every push to
+`main` deploys once CI passes on it, through `.github/workflows/deploy.yml` and
+the `FLY_API_TOKEN` GitHub secret. Cloudflare hosts the domain's DNS, with its
+records set to DNS only, because Fly issues the certificate and Cloudflare's
+proxy would block its check.
 
 The game's data is encrypted with AES-256-GCM, since it holds the Answer
 schedule. Only a file whose name ends in `.enc` is encrypted, so the e2e fixture
