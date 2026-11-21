@@ -1,16 +1,25 @@
 import { useState } from 'react'
-import { Button, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
+import {
+  Button,
+  Link,
+  ToggleButton,
+  ToggleButtonGroup,
+} from 'react-aria-components'
 import { href, useFetcher } from 'react-router'
 import type { Route } from './+types/home.ts'
 import { closenessOf } from '~/closeness.ts'
 import { ChronogramView } from '~/components/chronogram.tsx'
 import { CLOSENESS_CLASSES } from '~/components/closeness-classes.ts'
 import { GuessInput } from '~/components/guess-input.tsx'
-import { SiteHeader } from '~/components/site-header.tsx'
+import { ArrowRightIcon } from '~/components/icons.tsx'
 import { formatMya } from '~/format.ts'
 import type { GuessName, Mode, Photo, PuzzleView } from '~/game.ts'
 import type { TimeScale } from '~/geological-zoom.ts'
-import { localPuzzleNumber, parsePuzzleNumber } from '~/puzzles.ts'
+import {
+  formatPuzzleDate,
+  localPuzzleNumber,
+  parsePuzzleNumber,
+} from '~/puzzles.ts'
 import { loadSavedPuzzles, storeSavedPuzzles } from '~/saved-puzzles.ts'
 import type { SavedPuzzle } from '~/saved-puzzles.ts'
 import { loadSettings } from '~/settings.ts'
@@ -41,7 +50,6 @@ export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
     storeSavedPuzzles(savedPuzzles)
   }
   return {
-    today,
     puzzle,
     isToday,
     view,
@@ -174,21 +182,30 @@ export const HydrateFallback = () => (
 )
 
 const Home = ({ loaderData }: Route.ComponentProps) => {
-  const { today, puzzle, isToday, view, savedPuzzles, refusedName, names } =
-    loaderData
+  const { puzzle, isToday, view, savedPuzzles, refusedName, names } = loaderData
   const fetcher = useFetcher()
   const [scale, setScale] = useState<TimeScale>(() => loadSettings().timeScale)
 
   return (
-    // The site header is the page's heading, so the page sets only its title
     <div className='flex min-h-full flex-col gap-3'>
       <title>{`phylogenle #${puzzle}`}</title>
-      <SiteHeader puzzle={puzzle} savedPuzzles={savedPuzzles} today={today} />
-      {isToday ? null : (
-        <p className='text-sm text-muted'>
-          A past puzzle. It doesn’t count toward your streak.
-        </p>
-      )}
+      <div className='flex min-h-6 items-center gap-2 pt-1.5'>
+        <h1 className='text-sm whitespace-nowrap text-muted'>
+          <span className='font-semibold text-ink'>Clade&nbsp;#{puzzle}</span>
+          <span className='mx-0.5'>{` · `}</span>
+          {formatPuzzleDate(puzzle)}
+        </h1>
+        {isToday ? null : (
+          <Link
+            href={href(`/`)}
+            aria-label='Today’s puzzle'
+            className='ml-auto inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap'
+          >
+            Today
+            <ArrowRightIcon />
+          </Link>
+        )}
+      </div>
       <StatusCards view={view} />
       <section
         aria-label='Your guesses on a geological time scale'

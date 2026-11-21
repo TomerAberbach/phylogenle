@@ -6,12 +6,13 @@ import {
   Modal,
   ModalOverlay,
 } from 'react-aria-components'
+import { CloseIcon } from './icons.tsx'
 
 /**
- * A dialog over a dimmed page, closed by its button, Escape, or a click
- * outside
+ * A dialog that rises from the bottom over a dimmed page, closed by its
+ * button, Escape, or a tap outside
  */
-export const ModalDialog = ({
+export const Sheet = ({
   title,
   children,
 }: {
@@ -20,9 +21,9 @@ export const ModalDialog = ({
 }) => (
   <ModalOverlay
     isDismissable
-    className='fixed inset-0 z-10 flex items-center justify-center bg-ink/40 p-4'
+    className='fixed inset-0 z-10 flex items-end justify-center bg-ink/45 pt-12'
   >
-    <Modal className='w-full max-w-md rounded-2xl bg-white p-5 shadow-xl'>
+    <Modal className='max-h-full w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-4 pt-4 pb-6'>
       <Dialog className='flex flex-col gap-4 outline-none'>
         <div className='flex items-center justify-between'>
           <Heading slot='title' className='text-xl font-bold'>
@@ -30,9 +31,10 @@ export const ModalDialog = ({
           </Heading>
           <Button
             slot='close'
-            className='min-h-11 rounded-full px-3 text-sm font-medium text-muted outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent'
+            aria-label='Close'
+            className='flex size-11 items-center justify-center rounded-full bg-era text-ink outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent'
           >
-            Close
+            <CloseIcon />
           </Button>
         </div>
         {children}

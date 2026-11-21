@@ -1,16 +1,26 @@
+import type { ReactNode } from 'react'
+
 /**
  * Stroke icons drawn in the text color. Decorative, so labels go on their
  * buttons and links
  */
-const Icon = ({ children }: { children: React.ReactNode }) => (
+const Icon = ({
+  size = 20,
+  strokeWidth = 1.8,
+  children,
+}: {
+  size?: number
+  strokeWidth?: number
+  children: ReactNode
+}) => (
   <svg
     aria-hidden
-    width='22'
-    height='22'
+    width={size}
+    height={size}
     viewBox='0 0 24 24'
     fill='none'
     stroke='currentColor'
-    strokeWidth='1.8'
+    strokeWidth={strokeWidth}
     strokeLinecap='round'
     strokeLinejoin='round'
   >
@@ -20,21 +30,21 @@ const Icon = ({ children }: { children: React.ReactNode }) => (
 
 export const CalendarIcon = () => (
   <Icon>
-    <rect x='3' y='4' width='18' height='18' rx='2' />
-    <path d='M16 2v4M8 2v4M3 10h18' />
+    <rect x='3.5' y='5' width='17' height='15.5' rx='2' />
+    <path d='M3.5 10h17M8 3v4M16 3v4' />
   </Icon>
 )
 
 export const StatsIcon = () => (
   <Icon>
-    <path d='M3 3v18h18M7 16v-4M12 16V8M17 16v-7' />
+    <path d='M5 20V11M12 20V5M19 20v-6' />
   </Icon>
 )
 
 export const HelpIcon = () => (
   <Icon>
-    <circle cx='12' cy='12' r='10' />
-    <path d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01' />
+    <circle cx='12' cy='12' r='8.5' />
+    <path d='M9.6 9.4a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.6M12 17.2h.01' />
   </Icon>
 )
 
@@ -43,5 +53,17 @@ export const SettingsIcon = () => (
     <path d='M4 7h9M17 7h3M4 17h3M11 17h9' />
     <circle cx='15' cy='7' r='2' />
     <circle cx='9' cy='17' r='2' />
+  </Icon>
+)
+
+export const CloseIcon = () => (
+  <Icon size={18} strokeWidth={2.2}>
+    <path d='M6 6l12 12M18 6L6 18' />
+  </Icon>
+)
+
+export const ArrowRightIcon = () => (
+  <Icon size={14} strokeWidth={2.4}>
+    <path d='M5 12h14M13 6l6 6-6 6' />
   </Icon>
 )

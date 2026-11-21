@@ -16,6 +16,7 @@ import {
 import type { Route } from './+types/root.ts'
 import stylesheet from './app.css?url'
 import { PageTitle } from './components/page-title.tsx'
+import { SiteHeader } from './components/site-header.tsx'
 
 export const links: Route.LinksFunction = () => [
   { rel: `stylesheet`, href: stylesheet },
@@ -49,9 +50,10 @@ export const Layout = ({ children }: { children: ReactNode }) => {
           navigate={(href, options) => void navigate(href, options)}
           useHref={useHref}
         >
-          <main className='mx-auto w-full max-w-xl flex-1 px-4 py-6'>
-            {children}
-          </main>
+          <div className='mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pt-2 pb-6'>
+            <SiteHeader />
+            <main className='flex flex-1 flex-col'>{children}</main>
+          </div>
         </RouterProvider>
         <ScrollRestoration />
         <Scripts />

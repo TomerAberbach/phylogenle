@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import {
+  formatPuzzleDate,
   localPuzzleNumber,
   newestPuzzleNumber,
   puzzleNumberForDate,
@@ -23,4 +24,11 @@ test(`the newest Puzzle is the next day's once it's that day 14 hours ahead`, ()
 
 test(`a player whose date is before Puzzle 1's plays Puzzle 1`, () => {
   expect(localPuzzleNumber(new Date(2026, 10, 17, 20))).toBe(1)
+})
+
+test.each([
+  { puzzle: 1, date: `Wednesday, Nov 18` },
+  { puzzle: 45, date: `Friday, Jan 1` },
+])(`Puzzle $puzzle's date is $date`, ({ puzzle, date }) => {
+  expect(formatPuzzleDate(puzzle)).toBe(date)
 })

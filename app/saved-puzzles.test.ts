@@ -24,7 +24,7 @@ test(`the current streak counts back from today's solved puzzle`, () => {
     4: solved(4),
   }
 
-  expect(computeStats(puzzles, 4)).toStrictEqual({
+  expect(computeStats(puzzles, 4)).toMatchObject({
     solved: 3,
     currentStreak: 2,
     longestStreak: 2,
@@ -52,7 +52,7 @@ test(`a puzzle solved later from the archive doesn't count`, () => {
     3: solved(3),
   }
 
-  expect(computeStats(puzzles, 3)).toStrictEqual({
+  expect(computeStats(puzzles, 3)).toMatchObject({
     solved: 2,
     currentStreak: 1,
     longestStreak: 1,
@@ -62,4 +62,21 @@ test(`a puzzle solved later from the archive doesn't count`, () => {
 
 test(`a player who hasn't solved any puzzle has no average`, () => {
   expect(computeStats({}, 4).averageGuesses).toBeNull()
+})
+
+test(`solves are counted by ranges of guess counts`, () => {
+  const puzzles: SavedPuzzles = {
+    1: solved(5),
+    2: solved(6),
+    3: solved(10),
+    4: solved(40),
+  }
+
+  expect(computeStats(puzzles, 4).guessCountRanges).toStrictEqual([
+    { label: `1–5`, count: 1 },
+    { label: `6–10`, count: 2 },
+    { label: `11–15`, count: 0 },
+    { label: `16–20`, count: 0 },
+    { label: `21+`, count: 1 },
+  ])
 })

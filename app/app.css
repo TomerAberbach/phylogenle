@@ -14,6 +14,10 @@
   --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* The labels under the header's icons, which fit four to a phone's width */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
   --color-white: #ffffff;
   --color-paper: #f7f6f2;
   --color-ink: #1c1b19;

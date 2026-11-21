@@ -19,7 +19,7 @@ app
   scale lacks a value, add it to the theme in `app.css`
 - Build interactive controls on React Aria Components
 - Give each page a `PageTitle`, which sets both its heading and its tab title,
-  instead of a `meta` export. Pages under `SiteHeader`, whose heading is the
-  site's name, set only a `<title>`
+  instead of a `meta` export. The root layout puts `SiteHeader` above every
+  page, and its site name isn't a heading
 - Design for a phone first. The layout must work at 360px wide with the keyboard
   open

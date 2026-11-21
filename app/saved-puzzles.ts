@@ -66,7 +66,12 @@ export type Stats = {
   currentStreak: number
   longestStreak: number
   averageGuesses: number | null
+  /** How many Puzzles were solved in each range of guess counts */
+  guessCountRanges: { label: string; count: number }[]
 }
+
+/** The lowest guess count of each range, the last open-ended */
+const GUESS_COUNT_RANGE_STARTS = [1, 6, 11, 16, 21]
 
 /**
  * Counts the daily Puzzles solved on their own day. A streak is a run of
@@ -94,6 +99,15 @@ export const computeStats = (puzzles: SavedPuzzles, today: number): Stats => {
     currentStreak++
   }
   const guessCounts = [...solved].map(puzzle => puzzles[puzzle]!.guesses.length)
+  const guessCountRanges = GUESS_COUNT_RANGE_STARTS.map((start, index) => {
+    const next = GUESS_COUNT_RANGE_STARTS[index + 1]
+    return {
+      label: next === undefined ? `${start}+` : `${start}–${next - 1}`,
+      count: guessCounts.filter(
+        count => count >= start && (next === undefined || count < next),
+      ).length,
+    }
+  })
   return {
     solved: solved.size,
     currentStreak,
@@ -103,5 +117,6 @@ export const computeStats = (puzzles: SavedPuzzles, today: number): Stats => {
         ? null
         : guessCounts.reduce((total, count) => total + count, 0) /
           guessCounts.length,
+    guessCountRanges,
   }
 }
