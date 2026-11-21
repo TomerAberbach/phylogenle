@@ -10,12 +10,14 @@ const examplesOf = (
     species = [],
   }: { sitelinks?: Record<number, number>; species?: number[] } = {},
 ): number[] =>
-  new Map(
-    listGroupExamples(parseGameTree(newick), {
-      sitelinksOf: ott => sitelinks[ott] ?? 0,
-      isSpecies: ott => species.includes(ott),
-    }),
-  ).get(group) ?? []
+  (
+    new Map(
+      listGroupExamples(parseGameTree(newick), {
+        sitelinksOf: ott => sitelinks[ott] ?? 0,
+        isSpecies: ott => species.includes(ott),
+      }),
+    ).get(group) ?? []
+  ).map(branch => branch[0]!)
 
 test(`a group's examples come from its oldest branches`, () => {
   const examples = examplesOf(
@@ -47,4 +49,19 @@ test(`a branch gives a name that reads well in a list before a better-known one`
 
   expect(examples).toContain(1)
   expect(examples).not.toContain(3)
+})
+
+test(`each branch offers its best-known members in order`, () => {
+  const tree = parseGameTree(
+    `(((Lion_ott1:5,Tiger_ott2:5)Big_cats_ott3:10,Lynxes_ott4:15)Cats_ott5:5,Hyenas_ott6:20,Civets_ott7:20,Mongooses_ott8:20)Feliforms_ott9;`,
+  )
+
+  const branches = new Map(
+    listGroupExamples(tree, {
+      sitelinksOf: ott => ({ 5: 100, 3: 90, 4: 80, 1: 300 })[ott] ?? 0,
+      isSpecies: ott => ott === 1 || ott === 2,
+    }),
+  ).get(9)
+
+  expect(branches).toContainEqual([5, 3, 4, 1, 2])
 })

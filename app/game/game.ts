@@ -33,19 +33,25 @@ export const createGame = (data: GameData): Game => {
   ): PuzzleView => {
     const answer = schedule[(puzzle - 1) % schedule.length]!
     /**
-     * The group's examples, except any related to the Answer, which would give
-     * it away, or to the Guess, which the player knows
+     * An example from each of the group's branches: its best-known member
+     * unrelated to the Answer, which would give it away, and to the Guess,
+     * which the player knows. Swapping keeps the count, so a missing example
+     * never points to the Answer's branch
      */
     const listExamples = (group: number, guess: number): NameInSentence[] =>
       (examplesByOtt.get(tree.otts[group]!) ?? [])
-        .map(ott => nodesByOtt.get(ott)!)
-        .filter(example =>
-          [answer.node, guess].every(
-            node =>
-              !isAncestor(tree, depths, example, node) &&
-              !isAncestor(tree, depths, node, example),
-          ),
+        .map(branch =>
+          branch
+            .map(ott => nodesByOtt.get(ott)!)
+            .find(example =>
+              [answer.node, guess].every(
+                node =>
+                  !isAncestor(tree, depths, example, node) &&
+                  !isAncestor(tree, depths, node, example),
+              ),
+            ),
         )
+        .filter(example => example !== undefined)
         .map(example => writeInSentence(example, { withArticle: true }))
     const relate = (node: number): MissRecord => {
       const ancestor = findCommonAncestor(tree, depths, node, answer.node)
@@ -403,8 +409,11 @@ export type GameData = {
    * as Common raven, which a sentence gives an article
    */
   singularNames: number[]
-  /** Each named group's members that show its breadth, best known first */
-  examples: [ott: number, examples: number[]][]
+  /**
+   * Each named group's members that show its breadth: for each of its
+   * branches, a few members, best known first
+   */
+  examples: [ott: number, branches: number[][]][]
   /** Each Answer in the schedule, sorted by OTT */
   answers: ({ ott: number } & AnswerDetails)[]
   /**

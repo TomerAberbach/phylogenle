@@ -1,27 +1,34 @@
 import type { GameTree } from '../app/game/tree.ts'
 
 /**
- * Up to `EXAMPLE_COUNT` members of each named group that show its breadth, such
- * as primates, rodents, bats, and carnivorans for boreoeutherians. The group is
- * split into its deepest branches, and each branch gives its best-known group,
- * or its best-known species when it holds no group
+ * Members of each named group that show its breadth, such as primates,
+ * rodents, bats, and carnivorans for boreoeutherians. The group is split into
+ * up to `EXAMPLE_COUNT` of its deepest branches. Each branch gives a few
+ * members, best known first, so one unrelated to the Answer can stand in for
+ * one that would give it away
  */
 export const listGroupExamples = (
   tree: GameTree,
-  { sitelinksOf, isSpecies }: Fame,
-): [ott: number, examples: number[]][] => {
+  fame: Fame,
+): [ott: number, branches: number[][]][] => {
   const children = listChildren(tree)
   const namedCounts = countNamedClades(tree)
-  const best = findBestKnownMembers(tree, { sitelinksOf, isSpecies })
   return tree.otts
-    .map((ott, node): [number, number[]] => {
+    .map((ott, node): [number, number[][]] => {
       if (!ott || children[node]!.length === 0) {
         return [ott, []]
       }
       const branches = splitIntoBranches(node, tree, children, namedCounts)
-      return [ott, branches.map(branch => tree.otts[best[branch]!]!)]
+      return [
+        ott,
+        branches.map(branch =>
+          rankMembers(branch, tree, children, fame).map(
+            member => tree.otts[member]!,
+          ),
+        ),
+      ]
     })
-    .filter(([, examples]) => examples.length > 0)
+    .filter(([, branches]) => branches.length > 0)
 }
 
 /** How well known a Clade is, by OTT */
@@ -69,51 +76,39 @@ const splitIntoBranches = (
 }
 
 /**
- * The best-known named Clade at or below each node, preferring a group to a
- * species, and either to a name that reads badly in a list, or -1 for a node
- * with none
+ * Up to `CANDIDATE_COUNT` named Clades at or below the branch, best known
+ * first. A group reads best in a list of examples, then a
+ * species, then a name that is itself a list or holds a scientific name, such
+ * as "Hedgehogs and gymnures" or "Robin (Erithacus)"
  */
-const findBestKnownMembers = (
+const rankMembers = (
+  branch: number,
   tree: GameTree,
+  children: number[][],
   { sitelinksOf, isSpecies }: Fame,
-): Int32Array => {
-  const isBetter = (node: number, other: number): boolean => {
-    if (other === -1) {
-      return true
-    }
-    const tier = tierOf(node)
-    const otherTier = tierOf(other)
-    return tier === otherTier
-      ? sitelinksOf(tree.otts[node]!) > sitelinksOf(tree.otts[other]!)
-      : tier > otherTier
-  }
-  /**
-   * A group reads best in a list of examples, then a species, then a name
-   * that is itself a list or holds a scientific name, such as "Hedgehogs and
-   * gymnures" or "Robin (Erithacus)"
-   */
+): number[] => {
   const tierOf = (node: number): number =>
     /\band\b|\(/u.test(tree.names[node]!)
       ? 0
       : isSpecies(tree.otts[node]!)
         ? 1
         : 2
-  const best = new Int32Array(tree.parents.length).fill(-1)
-  // Children come after their parents, so each node sees its children's best
-  for (let node = tree.parents.length - 1; node >= 0; node--) {
-    if (tree.otts[node] && isBetter(node, best[node]!)) {
-      best[node] = node
+  const named: number[] = []
+  const pending = [branch]
+  while (pending.length > 0) {
+    const node = pending.pop()!
+    if (tree.otts[node]) {
+      named.push(node)
     }
-    const parent = tree.parents[node]!
-    if (
-      parent !== -1 &&
-      best[node] !== -1 &&
-      isBetter(best[node]!, best[parent]!)
-    ) {
-      best[parent] = best[node]!
-    }
+    pending.push(...children[node]!)
   }
-  return best
+  return named
+    .toSorted(
+      (first, second) =>
+        tierOf(second) - tierOf(first) ||
+        sitelinksOf(tree.otts[second]!) - sitelinksOf(tree.otts[first]!),
+    )
+    .slice(0, CANDIDATE_COUNT)
 }
 
 /** How many named Clades each node has at or below it */
@@ -143,6 +138,9 @@ const listChildren = (tree: GameTree): number[][] => {
 
 /** The most examples a group gets */
 const EXAMPLE_COUNT = 4
+
+/** How many members each branch offers, for when the best known can't show */
+const CANDIDATE_COUNT = 5
 
 /** The smallest share of a group's named Clades a branch needs to give an example */
 const MIN_BRANCH_SHARE = 0.01
