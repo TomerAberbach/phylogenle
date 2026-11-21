@@ -27,15 +27,15 @@ export const localPuzzleNumber = (now: Date): PuzzleNumber =>
 
 /**
  * Today's Puzzle in a time zone, such as `Europe/Paris`, like
- * `localPuzzleNumber`, or null for a time zone the runtime doesn't know
+ * `localPuzzleNumber`, or in UTC for a time zone the runtime doesn't know
  */
 export const puzzleNumberInTimeZone = (
   now: Date,
   timeZone: string,
-): PuzzleNumber | null => {
-  const clock = readClock(now, timeZone)
-  return clock && clampToFirstPuzzle(puzzleNumberForDate(clock))
-}
+): PuzzleNumber =>
+  clampToFirstPuzzle(
+    puzzleNumberForDate(readClock(now, timeZone) ?? readClock(now, `UTC`)!),
+  )
 
 /**
  * The minutes from `now` until the next midnight in the time zone, when the

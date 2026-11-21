@@ -1,7 +1,10 @@
 import { gzipSync } from 'node:zlib'
+import type { Mode } from '../puzzle/mode.ts'
+import { newestPuzzleNumber } from '../puzzle/puzzles.ts'
+import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { readGameData } from './game-data-file.server.ts'
 import { createGame } from './game.ts'
-import type { Game } from './game.ts'
+import type { Game, PuzzleView } from './game.ts'
 
 /**
  * Every name players can type, serialized and compressed once since it's the
@@ -17,6 +20,19 @@ export const loadGuessNamesJson = (): {
   }
   return guessNamesJson
 }
+
+/**
+ * Places the Guesses on the Puzzle, or null for a Puzzle later than anyone's
+ * today, which isn't served, so its Answer stays hidden
+ */
+export const viewServedPuzzle = (
+  puzzle: PuzzleNumber,
+  guessOtts: number[],
+  mode: Mode,
+): PuzzleView | null =>
+  puzzle > newestPuzzleNumber(new Date())
+    ? null
+    : loadGame().viewPuzzle(puzzle, guessOtts, mode)
 
 /** Reads the game's data once, on first use */
 export const loadGame = (): Game => {

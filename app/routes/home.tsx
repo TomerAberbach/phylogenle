@@ -16,7 +16,7 @@ import { PRIMARY_BUTTON_CLASSES } from '~/components/ui/button-classes.ts'
 import { AlertIcon, ArrowRightIcon } from '~/components/ui/icons.tsx'
 import { PageTitle } from '~/components/ui/page-title.tsx'
 import { Sheet } from '~/components/ui/sheet.tsx'
-import { loadGame } from '~/game/game.server.ts'
+import { viewServedPuzzle } from '~/game/game.server.ts'
 import type { PuzzleView } from '~/game/game.ts'
 import { useGuessNames } from '~/player/guess-names.ts'
 import { loadPuzzle, saveGuess } from '~/player/load-puzzle.ts'
@@ -26,7 +26,6 @@ import { DEFAULT_SETTINGS } from '~/player/settings.ts'
 import {
   choosePuzzle,
   formatPuzzleDate,
-  newestPuzzleNumber,
   parsePuzzleNumber,
   puzzleNumberInTimeZone,
   toMinute,
@@ -46,18 +45,19 @@ export const loader = async ({
   const cookie = await parsePuzzleCookie(request.headers.get(`cookie`))
   const timeZone = cookie?.timeZone ?? `UTC`
   const requested = requestedPuzzle(request, timeZone)
-  if (!requested) {
-    return null
-  }
   const saved = findSavedPuzzle(cookie, requested.puzzle)
   if (!saved) {
     return null
   }
   // A Puzzle with no Guess places none in either mode
   const mode = `mode` in saved ? saved.mode : `default`
+  const view = viewServedPuzzle(requested.puzzle, saved.guesses, mode)
+  if (!view) {
+    return null
+  }
   return {
     ...requested,
-    view: loadGame().viewPuzzle(requested.puzzle, saved.guesses, mode),
+    view,
     saved,
     timeScale: cookie?.timeScale ?? DEFAULT_SETTINGS.timeScale,
     clock: { timeZone, renderedAt: toMinute(Date.now()) },
@@ -363,17 +363,13 @@ const IntroStep = ({
 
 /**
  * The Puzzle `?puzzle=` asks for, or the player's today when it's missing or
- * later. Null when the time zone is invalid, or before Puzzle 1's day anywhere
+ * later
  */
 const requestedPuzzle = (
   request: Request,
   timeZone: string,
-): { puzzle: PuzzleNumber; isToday: boolean } | null => {
-  const now = new Date()
-  const today = puzzleNumberInTimeZone(now, timeZone)
-  if (today === null || today > newestPuzzleNumber(now)) {
-    return null
-  }
+): { puzzle: PuzzleNumber; isToday: boolean } => {
+  const today = puzzleNumberInTimeZone(new Date(), timeZone)
   const requested = parsePuzzleNumber(
     new URL(request.url).searchParams.get(`puzzle`),
   )

@@ -22,9 +22,7 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
   const cookie = await parsePuzzleCookie(request.headers.get(`cookie`))
   const now = new Date()
   return {
-    today:
-      puzzleNumberInTimeZone(now, cookie?.timeZone ?? `UTC`) ??
-      puzzleNumberInTimeZone(now, `UTC`)!,
+    today: puzzleNumberInTimeZone(now, cookie?.timeZone ?? `UTC`),
     progress: [...decodeProgress(cookie?.progress)],
   }
 }

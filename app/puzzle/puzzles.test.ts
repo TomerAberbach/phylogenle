@@ -49,8 +49,12 @@ test.each([
   },
 )
 
-test(`an unknown time zone has no today`, () => {
-  expect(puzzleNumberInTimeZone(new Date(), `Mars/Olympus_Mons`)).toBeNull()
+test(`an unknown time zone's today is UTC's`, () => {
+  const now = new Date(`2026-11-18T23:00:00Z`)
+
+  const puzzle = puzzleNumberInTimeZone(now, `Mars/Olympus_Mons`)
+
+  expect(puzzle).toBe(puzzleNumberInTimeZone(now, `UTC`))
 })
 
 test.each([
