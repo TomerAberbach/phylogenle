@@ -1,4 +1,5 @@
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
+import { writeWikipediaUrl } from '../ui/wikipedia.ts'
 import type { Clue, NameInSentence, PuzzleView, Refusal } from '~/game/game.ts'
 import { closenessOf, findClosestMiss } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
@@ -159,10 +160,27 @@ const AncestorAge = ({ splitAge }: { splitAge: number }) => (
   </span>
 )
 
-/** A Clade's name in a sentence, in italics when it's a scientific name */
-const SentenceName = ({ name }: { name: NameInSentence }) => (
-  <strong>{name.isScientific ? <em>{name.text}</em> : name.text}</strong>
-)
+/**
+ * A Clade's name in a sentence, in italics when it's a scientific name, and
+ * linking to its Wikipedia article when it has one
+ */
+const SentenceName = ({ name }: { name: NameInSentence }) => {
+  const text = name.isScientific ? <em>{name.text}</em> : name.text
+  return (
+    <strong>
+      {name.article ? (
+        <a
+          href={writeWikipediaUrl(name.article)}
+          className='rounded-sm text-inherit focus-ring'
+        >
+          {text}
+        </a>
+      ) : (
+        text
+      )}
+    </strong>
+  )
+}
 
 /** A Puzzle with a Miss placed and the Answer still hidden */
 type PlayingView = Extract<PuzzleView, { status: `playing` }>

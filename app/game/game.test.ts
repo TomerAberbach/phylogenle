@@ -15,6 +15,7 @@ const DATA: GameData = {
   capitalizedNames: [],
   scientificNames: [],
   singularNames: [],
+  articles: [],
   examples: [],
   answers: [
     {
@@ -274,7 +275,20 @@ test(`a shared group's examples swap out the answer and the guess`, () => {
   })
 })
 
-test(`a species' singular name among the examples gets an article`, () => {
+test(`a clue's group names its Wikipedia article`, () => {
+  const { viewPuzzle } = createGame({ ...DATA, articles: [[5, `Land_bird`]] })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({
+    clue: {
+      kind: `shared`,
+      clade: { text: `land birds`, article: `Land_bird` },
+    },
+  })
+})
+
+test(`a species' singular name among the examples starts with the`, () => {
   const { viewPuzzle } = createGame({
     ...DATA,
     singularNames: [2],

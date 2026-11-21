@@ -100,6 +100,12 @@ export const buildGameData = ({
       sitelinksOf: ott => candidatesByOtt.get(ott)?.sitelinks ?? 0,
       isSpecies: ott => isSpecies(candidatesByOtt.get(ott)),
     }),
+    articles: guessPool
+      .map(({ ott }): [number, string] => [
+        ott,
+        findArticle(ott, candidatesByOtt, articles),
+      ])
+      .filter(([, article]) => article),
     answers: describeAnswers(
       tree,
       [...new Set(schedule)].toSorted((first, second) => first - second),
@@ -319,7 +325,7 @@ const describeAnswers = (
     return {
       ott,
       photo: photos.get(ott) ?? null,
-      article: [candidate?.article, articles.get(ott)].find(Boolean) ?? ``,
+      article: findArticle(ott, candidatesByOtt, articles),
       taxonName: writeRealTaxonName(
         candidate?.taxonName ?? verdicts.get(ott)!.taxonName,
       ),
@@ -327,6 +333,17 @@ const describeAnswers = (
     }
   })
 }
+
+/**
+ * The Clade's English Wikipedia article: its Candidate's, or else the one its
+ * names lead to, or an empty string
+ */
+const findArticle = (
+  ott: number,
+  candidatesByOtt: ReadonlyMap<number, Candidate>,
+  articles: ReadonlyMap<number, string>,
+): string =>
+  [candidatesByOtt.get(ott)?.article, articles.get(ott)].find(Boolean) ?? ``
 
 /** The scientific name, or an empty string for one the pipeline made up */
 const writeRealTaxonName = (taxonName: string): string =>

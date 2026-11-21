@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Button } from 'react-aria-components'
 import { PRIMARY_BUTTON_CLASSES } from '../ui/button-classes.ts'
 import { CheckIcon, ExternalLinkIcon, ShareIcon } from '../ui/icons.tsx'
+import { writeWikipediaUrl } from '../ui/wikipedia.ts'
 import type { AnswerView, PuzzleView } from '~/game/game.ts'
 import { formatGuessCount, writeShareText } from '~/puzzle/share.ts'
 
@@ -58,7 +59,7 @@ export const SolvedCard = ({
 const AnswerName = ({ answer }: { answer: SolvedAnswer }) =>
   answer.article ? (
     <a
-      href={`https://en.wikipedia.org/wiki/${encodeURIComponent(answer.article)}`}
+      href={writeWikipediaUrl(answer.article)}
       aria-label={`${answer.name}, on Wikipedia`}
       className='inline-flex items-center gap-1.5 text-white no-underline'
     >

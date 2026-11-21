@@ -52,7 +52,7 @@ export const createGame = (data: GameData): Game => {
             ),
         )
         .filter(example => example !== undefined)
-        .map(example => writeInSentence(example, { withArticle: true }))
+        .map(example => writeInSentence(example, { withThe: true }))
     const relate = (node: number): MissRecord => {
       const ancestor = findCommonAncestor(tree, depths, node, answer.node)
       return {
@@ -177,21 +177,23 @@ const findClue = ({
 /**
  * Writes a Clade's Display name as it reads in the middle of a sentence:
  * lowercased, unless it starts with a proper noun or is a scientific name. With
- * an article, a species' singular name starts with "the"
+ * `withThe`, a species' singular name starts with "the"
  */
 const createSentenceNamer = ({
   tree,
   capitalizedNames,
   scientificNames,
   singularNames,
+  articles,
 }: GameData): ((
   node: number,
-  options?: { withArticle?: boolean },
+  options?: { withThe?: boolean },
 ) => NameInSentence) => {
   const capitalized = new Set(capitalizedNames)
   const scientific = new Set(scientificNames)
   const singular = new Set(singularNames)
-  return (node, { withArticle = false } = {}) => {
+  const articlesByOtt = new Map(articles)
+  return (node, { withThe = false } = {}) => {
     const ott = tree.otts[node]!
     const name = tree.names[node]!
     const isScientific = scientific.has(ott)
@@ -200,8 +202,9 @@ const createSentenceNamer = ({
         ? name
         : `${name.charAt(0).toLowerCase()}${name.slice(1)}`
     return {
-      text: withArticle && singular.has(ott) ? `the ${text}` : text,
+      text: withThe && singular.has(ott) ? `the ${text}` : text,
       isScientific,
+      article: articlesByOtt.get(ott) ?? ``,
     }
   }
 }
@@ -377,7 +380,12 @@ export type Clue =
 export type Refusal = { name: string; clue: Clue }
 
 /** A Clade's name as it reads in the middle of a sentence */
-export type NameInSentence = { text: string; isScientific: boolean }
+export type NameInSentence = {
+  text: string
+  isScientific: boolean
+  /** The English Wikipedia article's title, or an empty string */
+  article: string
+}
 
 /** How a Guess's Clade relates to the Answer */
 type Relation = {
@@ -409,6 +417,8 @@ export type GameData = {
    * as Common raven, which a sentence gives an article
    */
   singularNames: number[]
+  /** Each Clade's English Wikipedia article's title, for those with one */
+  articles: [ott: number, article: string][]
   /**
    * Each named group's members that show its breadth: for each of its
    * branches, a few members, best known first
