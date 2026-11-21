@@ -3,6 +3,7 @@ import type { Mode } from '../puzzle/mode.ts'
 import { isTimeScale } from '../puzzle/time-scale.ts'
 import type { TimeScale } from '../puzzle/time-scale.ts'
 import { updatePuzzleCookie } from './puzzle-cookie.ts'
+import { lockedModeOf } from './saved-puzzles.ts'
 import type { SavedPuzzle } from './saved-puzzles.ts'
 import { readStoredJson, storeJson } from './storage.ts'
 
@@ -39,7 +40,7 @@ export const storeSettings = (settings: Settings): void => {
 export const modeOf = (
   saved: SavedPuzzle | undefined,
   settings: Settings,
-): Mode => (saved !== undefined && `mode` in saved ? saved.mode : settings.mode)
+): Mode => lockedModeOf(saved) ?? settings.mode
 
 const STORAGE_KEY = `phylogenle:settings`
 export const DEFAULT_SETTINGS: Settings = {

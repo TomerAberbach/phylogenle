@@ -3,16 +3,17 @@ import { SwitchButton, SwitchField, Text } from 'react-aria-components'
 import { TimeScaleToggle } from '../chronogram/time-scale-toggle.tsx'
 import { loadSettings, storeSettings } from '~/player/settings.ts'
 import type { Settings } from '~/player/settings.ts'
+import type { Mode } from '~/puzzle/mode.ts'
 
 /**
  * The player's settings, saved as they change. Hard mode is locked once the
  * open Puzzle has a Guess, and shows that Puzzle's mode
  */
 export const SettingsPanel = ({
-  lockedHardMode,
+  lockedMode,
 }: {
-  /** The open Puzzle's Hard mode, once its first Guess locks it */
-  lockedHardMode: boolean | null
+  /** The open Puzzle's mode, once its first Guess locks it */
+  lockedMode: Mode | null
 }) => {
   const [settings, setSettings] = useState(loadSettings)
   const update = (changes: Partial<Settings>) => {
@@ -23,8 +24,8 @@ export const SettingsPanel = ({
   return (
     <div className='flex flex-col gap-3'>
       <SwitchField
-        isSelected={lockedHardMode ?? settings.mode === `hard`}
-        isDisabled={lockedHardMode !== null}
+        isSelected={(lockedMode ?? settings.mode) === `hard`}
+        isDisabled={lockedMode !== null}
         onChange={isSelected => {
           update({ mode: isSelected ? `hard` : `default` })
         }}

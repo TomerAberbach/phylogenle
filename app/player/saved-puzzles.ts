@@ -147,6 +147,13 @@ const STORAGE_KEY = `phylogenle:puzzles`
 /** The lowest guess count of each range, the last open-ended */
 const GUESS_COUNT_RANGE_STARTS = [1, 6, 11, 16, 21]
 
+/**
+ * The mode a Saved puzzle's first Guess locked it in, or null before its first
+ * Guess, when the player's setting still applies
+ */
+export const lockedModeOf = (saved: SavedPuzzle | undefined): Mode | null =>
+  saved !== undefined && `mode` in saved ? saved.mode : null
+
 export type SavedPuzzles = Record<number, SavedPuzzle>
 
 export type Stats = {

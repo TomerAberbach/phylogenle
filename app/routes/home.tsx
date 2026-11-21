@@ -22,6 +22,7 @@ import { useGuessNames } from '~/player/guess-names.ts'
 import { loadPuzzle, saveGuess } from '~/player/load-puzzle.ts'
 import type { LoadedPuzzle } from '~/player/load-puzzle.ts'
 import { findSavedPuzzle, parsePuzzleCookie } from '~/player/puzzle-cookie.ts'
+import { lockedModeOf } from '~/player/saved-puzzles.ts'
 import { DEFAULT_SETTINGS } from '~/player/settings.ts'
 import {
   choosePuzzle,
@@ -50,7 +51,7 @@ export const loader = async ({
     return null
   }
   // A Puzzle with no Guess places none in either mode
-  const mode = `mode` in saved ? saved.mode : `default`
+  const mode = lockedModeOf(saved) ?? `default`
   const view = viewServedPuzzle(requested.puzzle, saved.guesses, mode)
   if (!view) {
     return null

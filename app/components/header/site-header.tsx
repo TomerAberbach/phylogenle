@@ -11,8 +11,12 @@ import { Sheet } from '../ui/sheet.tsx'
 import { HowToPlay } from './how-to-play.tsx'
 import { SettingsPanel } from './settings-panel.tsx'
 import type { LoadedPuzzle } from '~/player/load-puzzle.ts'
-import { computeStats, loadSavedPuzzles } from '~/player/saved-puzzles.ts'
 import type { Stats } from '~/player/saved-puzzles.ts'
+import {
+  computeStats,
+  loadSavedPuzzles,
+  lockedModeOf,
+} from '~/player/saved-puzzles.ts'
 import { localPuzzleNumber } from '~/puzzle/puzzles.ts'
 
 /**
@@ -47,13 +51,7 @@ export const SiteHeader = () => {
           <HowToPlay />
         </SheetItem>
         <SheetItem icon={<SettingsIcon />} label='Settings' title='Settings'>
-          <SettingsPanel
-            lockedHardMode={
-              openPuzzle && `mode` in openPuzzle
-                ? openPuzzle.mode === `hard`
-                : null
-            }
-          />
+          <SettingsPanel lockedMode={lockedModeOf(openPuzzle)} />
         </SheetItem>
       </nav>
     </header>
