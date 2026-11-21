@@ -7,7 +7,9 @@ and turns their names into Candidates and Verdicts. At the top level,
 `load-tree.ts` loads the Dated tree with every name applied, and `game-data.ts`
 and `answer-schedule.ts` build the game's data.
 
-Keep every SPARQL query in `sources/wikidata.ts`.
+Keep every SPARQL query in `sources/wikidata.ts`, and split a query's values
+into batches with `forEachQueryBatch` in `sources/sparql.ts`. Read and write
+`data/` and `data/raw/` only through `files/data-files.ts`.
 
 Send every request to Wikidata and Wikipedia through `fetchWithRetries` in
 `sources/fetch-with-retries.ts`, one at a time. It sends the User-Agent with the
@@ -42,7 +44,8 @@ way.
   was. After a change, run `pnpm data:wikidata --relink` and the rest of the
   pipeline
 - Claude runs through `askClaude` in `sources/claude.ts`, on the user's
-  subscription
+  subscription. Ask about many items with `askInBatches`, which retries a failed
+  batch and passes each reply on to be saved
 - Named nodes have Open Tree Taxonomy IDs, which Wikidata stores as P9157.
   Unnamed **Splits** matter too, because a **Split age** is often an unnamed
   node's age. Keep them with `induceSubtree` in `dated-tree.ts`

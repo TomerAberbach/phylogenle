@@ -42,12 +42,17 @@ app
   the cookie the `loader` renders UTC's today with none. For an older Puzzle the
   cookie lacks, the `loader` returns null and the page loads in the browser
 - The cookie also holds each Puzzle's progress, so the Past page renders on the
-  server, and its `clientLoader` runs after hydration to correct it
+  server. `serializePuzzleCookie` drops the oldest progress to keep the cookie
+  under browsers' 4 KB limit
 - Render nothing on load that depends on the browser alone. Size and show things
   with CSS, such as container queries and scroll timelines, or pass what the
   server needs through the cookie, such as the time zone the countdown uses
-- After hydration, the home page runs its `clientLoader` once, which corrects a
-  render from a stale cookie or the wrong time zone and writes the cookie
+- The home and Past pages set `clientLoader.hydrate`, so their `clientLoader`
+  runs after hydration, correcting a render from a stale cookie or the wrong
+  time zone and writing the cookie. Don't export a `HydrateFallback` from them,
+  which would replace the server's render
+- View a Puzzle on the server only through `viewServedPuzzle` in
+  `app/game/game.server.ts`, which serves no Puzzle later than the newest one
 - Keep `app/game/` out of the browser bundle, since it imports `node:crypto`.
   Import only its types from routes and components. `commons.server.ts` makes
   the build fail when browser code imports more

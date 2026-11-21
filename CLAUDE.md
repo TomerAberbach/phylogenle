@@ -74,7 +74,7 @@ stays plain JSON. Losing the key loses the schedule.
 
 Run the steps in order. Each skips work it has done. The steps cache
 intermediate output in `data/raw/` and `data/work/`, both gitignored. Review,
-gaps, audit, and game write the committed files in `data/`.
+grammar, gaps, audit, and game write the committed files in `data/`.
 
 ```sh
 pnpm data:download    # The Dated tree, the synthesis tree, its Broken taxa, and the taxonomy
@@ -112,8 +112,9 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   where one contains the other, the game keeps only the best known. To keep
   both, give one another Display name, as Felidae has "Cat family"
 - Decide a Verdict by hand only in `data/verdict-overrides.json`, with a reason.
-  A review or an audit replaces a Verdict edited in `data/verdicts.json`, and
-  the overrides apply whenever the pipeline reads the Verdicts
+  A review or an audit replaces a Verdict edited in `data/verdicts.json`.
+  `readVerdicts` applies the overrides, so a step that writes Verdicts reads
+  them with `readStoredVerdicts` instead, and no override gets stored
 - `data:gaps` asks Claude for the groups near every Clade with at least 40
   sitelinks, as well as near each Answer, so the committed Suggested names don't
   point to the Answers. Keep it asking about more than the Answers
@@ -144,9 +145,10 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   outside **Hard mode**, when the **Answer** is one of it or the narrowest named
   group holding both. That group comes with a well-known member from each of up
   to four of its oldest branches, swapping any related to the **Answer** or the
-  **Miss** for the branch's next best known. A **Refused guess** gets the same
-  **Clue** about itself, and says the **Answer** is outside it, unless it's a
-  species
+  **Miss** for the branch's next best known, or another branch's when none is
+  left, so the count never points to the Answer's branch. A **Refused guess**
+  gets the same **Clue** about itself, and says the **Answer** is outside it,
+  unless it's a species
 
 ## Conventions
 
