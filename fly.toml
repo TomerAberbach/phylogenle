@@ -2,7 +2,7 @@ app = 'phylogenle'
 primary_region = 'iad'
 
 [env]
-  APP_URL = 'https://phylogenle.fly.dev'
+  APP_URL = 'https://phylogenle.com'
 
 [http_service]
   internal_port = 3000

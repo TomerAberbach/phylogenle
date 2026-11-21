@@ -45,7 +45,7 @@
 
 ## Play
 
-Open [phylogenle.fly.dev](https://phylogenle.fly.dev).
+Open [phylogenle.com](https://phylogenle.com).
 
 ## Development
 
