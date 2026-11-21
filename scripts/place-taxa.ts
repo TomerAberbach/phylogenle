@@ -10,7 +10,7 @@ const MAX_ERROR_SHARE = 0.25
 
 export type Placement = { ott: number; node: number; intruders: number }
 
-type Match = Placement & { error: number }
+type ScoredPlacement = Placement & { error: number }
 
 /**
  * Places each Broken taxon at the node of the Dated tree that best matches its
@@ -18,7 +18,7 @@ type Match = Placement & { error: number }
  * plus Intruders inside. Taking the node that holds every member instead
  * would let a few misplaced species pull a taxon such as Agaricales far down
  * the tree. A taxon is left out when the best node still differs from it by
- * too much, or already has a name. Where taxa share a node, the closest match
+ * too much, or already has a name. Where taxa share a node, the closest Placement
  * takes it. `taxonParents` holds each OTT's parent in the taxonomy, or 0
  */
 export const placeBrokenTaxa = (
@@ -27,23 +27,23 @@ export const placeBrokenTaxa = (
   brokenOtts: Iterable<number>,
 ): Placement[] => {
   const tipCounts = countTips(tree)
-  const best = new Map<number, Match>()
+  const best = new Map<number, ScoredPlacement>()
   for (const [ott, members] of listBrokenTaxonMembers(
     tree,
     taxonParents,
     new Set(brokenOtts),
   )) {
-    const match = findBestNode(tree, tipCounts, ott, members)
+    const placement = findBestNode(tree, tipCounts, ott, members)
     if (
-      !match ||
-      match.error > members.length * MAX_ERROR_SHARE ||
-      tree.otts[match.node]
+      !placement ||
+      placement.error > members.length * MAX_ERROR_SHARE ||
+      tree.otts[placement.node]
     ) {
       continue
     }
-    const current = best.get(match.node)
-    if (!current || match.error < current.error) {
-      best.set(match.node, match)
+    const current = best.get(placement.node)
+    if (!current || placement.error < current.error) {
+      best.set(placement.node, placement)
     }
   }
   return best
@@ -91,7 +91,7 @@ const findBestNode = (
   tipCounts: Uint32Array,
   ott: number,
   members: number[],
-): Match | undefined => {
+): ScoredPlacement | undefined => {
   if (members.length < 2) {
     return undefined
   }
@@ -108,14 +108,14 @@ const findBestNode = (
       inside.set(node, (inside.get(node) ?? 0) + 1)
     }
   }
-  let match: Match | undefined
+  let best: ScoredPlacement | undefined
   for (const [node, count] of inside) {
     const error = members.length + tipCounts[node]! - 2 * count
-    if (!match || error < match.error) {
-      match = { ott, node, intruders: tipCounts[node]! - count, error }
+    if (!best || error < best.error) {
+      best = { ott, node, intruders: tipCounts[node]! - count, error }
     }
   }
-  return match
+  return best
 }
 
 /** The taxonomy's taxa in order, with each parent before its children */
@@ -125,7 +125,7 @@ export type TaxonomyOrder = { otts: Int32Array; parents: Int32Array }
  * Matches each taxon the tree has no node for to the named node whose tips
  * are exactly its members, such as a genus with one species to the species,
  * or a family that is all of its order to the order. Returns the OTT of each
- * match's node by the taxon's OTT
+ * node it matches by the taxon's OTT
  */
 export const matchSameNodeTaxa = (
   tree: DatedTree,

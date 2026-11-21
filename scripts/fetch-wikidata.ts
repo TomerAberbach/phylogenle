@@ -34,7 +34,7 @@ import { MAX_VALUES_PER_QUERY, querySparql } from './sparql.ts'
 import { forEachSynonym, forEachTaxon } from './taxonomy.ts'
 import { appendTsv, readTsv, writeTsv } from './tsv.ts'
 import {
-  keepMatchesWithTaxonNames,
+  keepLinksWithTaxonNames,
   parseSourceIds,
   resolveLinks,
   SOURCE_PROPERTIES,
@@ -332,26 +332,26 @@ const writeLinks = async (
     }
   })
   console.log(`Linking items to ${unlinked.size} nodes`)
-  const idMatches = await matchSourceIds(sourceIds, taxonNames)
+  const idLinks = await matchSourceIds(sourceIds, taxonNames)
 
   const sameNodeOtts = matchSameNodeTaxa(tree, {
     otts: Int32Array.from(otts),
     parents: Int32Array.from(parents),
   })
   console.log(`Linking items of ${sameNodeOtts.size} taxa to their nodes`)
-  const sameNodeMatches = (
+  const sameNodeLinks = (
     await queryStatements(`P9157`, {
       values: sameNodeOtts.keys().map(String).toArray(),
     })
   ).map(([item, ott]) => ({ item, ott: sameNodeOtts.get(Number(ott))! }))
 
-  const ottsByItem = resolveLinks([...idMatches, ...sameNodeMatches])
+  const ottsByItem = resolveLinks([...idLinks, ...sameNodeLinks])
   const commonNameLinks = resolveLinks(
     await matchCommonNames(ottsByItem, sameNodeOtts),
   )
   const via = new Map([
-    ...idMatches.map(({ item }) => [item, `id`] as const),
-    ...sameNodeMatches.map(({ item }) => [item, `same node`] as const),
+    ...idLinks.map(({ item }) => [item, `id`] as const),
+    ...sameNodeLinks.map(({ item }) => [item, `same node`] as const),
   ])
   writeTsv(
     WIKIDATA_LINKS_PATH,
@@ -378,7 +378,7 @@ const matchSourceIds = async (
   sourceIds: ReadonlyMap<string, number[]>,
   taxonNames: Map<number, Set<string>>,
 ): Promise<Link[]> => {
-  const matches: Link[] = []
+  const links: Link[] = []
   for (const [source, property] of Object.entries(SOURCE_PROPERTIES)) {
     const ids = sourceIds
       .keys()
@@ -393,22 +393,22 @@ const matchSourceIds = async (
     )
     for (const [item, id] of items) {
       for (const ott of sourceIds.get(`${source}:${id}`) ?? []) {
-        matches.push({ item, ott })
+        links.push({ item, ott })
       }
     }
   }
 
   const itemNames = Map.groupBy(
     await queryStatements(`P225`, {
-      items: [...new Set(matches.map(({ item }) => item))],
+      items: [...new Set(links.map(({ item }) => item))],
     }),
     ([item]) => item,
   )
   await forEachSynonym(SYNONYMS_PATH, ({ ott, name }) => {
     taxonNames.get(ott)?.add(name.toLowerCase())
   })
-  return keepMatchesWithTaxonNames(
-    matches,
+  return keepLinksWithTaxonNames(
+    links,
     new Map(
       itemNames
         .entries()
@@ -441,7 +441,7 @@ const matchCommonNames = async (
   const ignored = new Set(
     readIgnoredCommonNames().map(({ item, taxon }) => `${item} ${taxon}`),
   )
-  const matches: Link[] = []
+  const links: Link[] = []
   for (const [item, taxon, ott] of rows) {
     if (ignored.has(`${item} ${taxon}`)) {
       continue
@@ -450,10 +450,10 @@ const matchCommonNames = async (
       ? (sameNodeOtts.get(Number(ott)) ?? Number(ott))
       : ottsByItem.get(taxon!)
     if (linked) {
-      matches.push({ item: item!, ott: linked })
+      links.push({ item: item!, ott: linked })
     }
   }
-  return matches
+  return links
 }
 
 /**

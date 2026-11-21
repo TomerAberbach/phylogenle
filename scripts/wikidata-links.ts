@@ -24,12 +24,12 @@ export const parseSourceIds = (sourceinfo: string): string[] =>
 export type Link = { item: string; ott: number }
 
 /**
- * Links each item to the OTT its matches agree on, leaving out an item whose
- * matches point to different OTTs
+ * Links each item to the OTT its Links agree on, leaving out an item whose
+ * Links point to different OTTs
  */
-export const resolveLinks = (matches: Iterable<Link>): Map<string, number> => {
+export const resolveLinks = (links: Iterable<Link>): Map<string, number> => {
   const otts = new Map<string, Set<number>>()
-  for (const { item, ott } of matches) {
+  for (const { item, ott } of links) {
     otts.set(item, (otts.get(item) ?? new Set()).add(ott))
   }
   return new Map(
@@ -41,17 +41,17 @@ export const resolveLinks = (matches: Iterable<Link>): Map<string, number> => {
 }
 
 /**
- * Leaves out a match whose item's scientific names are all other than the
+ * Leaves out a Link whose item's scientific names are all other than the
  * taxon's name and synonyms, as when another taxonomy reused an ID or two
  * kingdoms share a name. An item without a scientific name stays matched.
  * Both maps hold lowercased names
  */
-export const keepMatchesWithTaxonNames = (
-  matches: Link[],
+export const keepLinksWithTaxonNames = (
+  links: Link[],
   itemNames: ReadonlyMap<string, string[]>,
   taxonNames: ReadonlyMap<number, ReadonlySet<string>>,
 ): Link[] =>
-  matches.filter(({ item, ott }) => {
+  links.filter(({ item, ott }) => {
     const names = itemNames.get(item) ?? []
     return (
       names.length === 0 ||

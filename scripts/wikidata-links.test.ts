@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import {
-  keepMatchesWithTaxonNames,
+  keepLinksWithTaxonNames,
   parseSourceIds,
   resolveLinks,
 } from './wikidata-links.ts'
@@ -11,7 +11,7 @@ test(`a taxon's source IDs keep only the taxonomies Wikidata records`, () => {
   expect(sourceIds).toStrictEqual([`ncbi:8570`, `worms:196112`])
 })
 
-test(`an item whose matches agree links to their OTT`, () => {
+test(`an item whose links agree links to their OTT`, () => {
   const links = resolveLinks([
     { item: `Q7372`, ott: 78_477 },
     { item: `Q7372`, ott: 78_477 },
@@ -20,7 +20,7 @@ test(`an item whose matches agree links to their OTT`, () => {
   expect(links).toStrictEqual(new Map([[`Q7372`, 78_477]]))
 })
 
-test(`an item whose matches disagree stays unlinked`, () => {
+test(`an item whose links disagree stays unlinked`, () => {
   const links = resolveLinks([
     { item: `Q1`, ott: 1 },
     { item: `Q1`, ott: 2 },
@@ -30,13 +30,13 @@ test(`an item whose matches disagree stays unlinked`, () => {
   expect(links).toStrictEqual(new Map([[`Q2`, 3]]))
 })
 
-test(`a match stays when the item has no scientific name or one of the taxon's names`, () => {
+test(`a Link stays when the item has no scientific name or one of the taxon's names`, () => {
   const taxonNames = new Map([
     [78_477, new Set([`selachii`, `selachimorpha`])],
     [401_872, new Set([`anthophila`])],
   ])
 
-  const kept = keepMatchesWithTaxonNames(
+  const kept = keepLinksWithTaxonNames(
     [
       { item: `Q7372`, ott: 78_477 },
       { item: `Q2102`, ott: 401_872 },
