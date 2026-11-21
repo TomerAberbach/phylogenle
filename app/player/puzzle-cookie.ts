@@ -1,5 +1,5 @@
-import { isTimeScale } from '../components/chronogram/geological-zoom.ts'
-import type { TimeScale } from '../components/chronogram/geological-zoom.ts'
+import { isTimeScale } from '../puzzle/time-scale.ts'
+import type { TimeScale } from '../puzzle/time-scale.ts'
 import { isSavedPuzzle } from './saved-puzzles.ts'
 import type { SavedPuzzle } from './saved-puzzles.ts'
 

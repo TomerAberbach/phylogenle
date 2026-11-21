@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseDatedTree } from './dated-tree.ts'
+import { parseDatedTree } from './newick.ts'
 import { matchSameNodeTaxa, placeBrokenTaxa } from './place-taxa.ts'
 
 /** Taxon 10 has members 1 to 5 in the taxonomy. Taxon 20 holds 10 and 6 to 9 */

@@ -46,7 +46,8 @@ export type Candidate = {
   intruders: number
 }
 
-type WikidataTaxon = {
+/** A row of Wikidata's details of a taxon, one item's for one OTT */
+export type WikidataTaxon = {
   item: string
   ott: number
   label: string

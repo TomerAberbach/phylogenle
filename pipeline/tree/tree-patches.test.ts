@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseDatedTree } from './dated-tree.ts'
+import { parseDatedTree } from './newick.ts'
 import { patchTree } from './tree-patches.ts'
 
 const TREE = parseDatedTree(

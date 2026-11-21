@@ -3,43 +3,39 @@ import { Button, DialogTrigger, Link } from 'react-aria-components'
 import { href, useFetcher, useRevalidator } from 'react-router'
 import type { Route } from './+types/home.ts'
 import { ChronogramView } from '~/components/chronogram/chronogram-view.tsx'
-import type { TimeScale } from '~/components/chronogram/geological-zoom.ts'
 import { TimeScaleToggle } from '~/components/chronogram/time-scale-toggle.tsx'
 import { ClosenessScale, HowToPlay } from '~/components/header/how-to-play.tsx'
 import { GuessInput } from '~/components/play/guess-input.tsx'
+import {
+  ClosestCard,
+  LastGuess,
+  RefusedGuess,
+} from '~/components/play/progress.tsx'
 import { SolvedCard } from '~/components/play/solved-card.tsx'
 import { PRIMARY_BUTTON_CLASSES } from '~/components/ui/button-classes.ts'
-import { CLOSENESS_CLASSES } from '~/components/ui/closeness-classes.ts'
 import { AlertIcon, ArrowRightIcon } from '~/components/ui/icons.tsx'
 import { PageTitle } from '~/components/ui/page-title.tsx'
 import { Sheet } from '~/components/ui/sheet.tsx'
 import { loadGame } from '~/game/game.server.ts'
-import type { GuessName, PuzzleView } from '~/game/game.ts'
-import {
-  parsePuzzleCookie,
-  updatePuzzleCookie,
-} from '~/player/puzzle-cookie.ts'
-import { loadSavedPuzzles, storeSavedPuzzles } from '~/player/saved-puzzles.ts'
-import type { SavedPuzzle, SavedPuzzles } from '~/player/saved-puzzles.ts'
-import { loadSettings, modeOf } from '~/player/settings.ts'
-import type { Settings } from '~/player/settings.ts'
-import { closenessOf } from '~/puzzle/closeness.ts'
-import { formatMya } from '~/puzzle/format.ts'
+import { useGuessNames } from '~/player/guess-names.ts'
+import { loadPuzzle, saveGuess } from '~/player/load-puzzle.ts'
+import type { LoadedPuzzle } from '~/player/load-puzzle.ts'
+import { parsePuzzleCookie } from '~/player/puzzle-cookie.ts'
 import {
   formatPuzzleDate,
-  localPuzzleNumber,
   MAX_GUESSES,
   newestPuzzleNumber,
   parsePuzzleNumber,
   puzzleNumberInTimeZone,
 } from '~/puzzle/puzzles.ts'
+import type { TimeScale } from '~/puzzle/time-scale.ts'
 
 /**
  * Renders the Puzzle the cookie holds, when it's the one requested: `?puzzle=`
  * or the player's today. Otherwise it returns null, and the browser loads the
  * Puzzle from its storage
  */
-export const loader = ({ request }: Route.LoaderArgs) => {
+export const loader = ({ request }: Route.LoaderArgs): LoadedPuzzle | null => {
   const cookie = parsePuzzleCookie(request.headers.get(`cookie`))
   if (!cookie) {
     return null
@@ -82,184 +78,24 @@ export const headers: Route.HeadersFunction = () => ({
 })
 
 /**
- * Places the player's Guesses from the browser's storage, and copies them
- * into the cookie for the server's next render. `?puzzle=` picks a past
- * Puzzle from the Archive
+ * Places the player's Guesses from the browser's storage. `?puzzle=` picks a
+ * past Puzzle from the Archive
  */
-export const clientLoader = async ({ request }: Route.ClientLoaderArgs) => {
-  const guessed = guessedPuzzle
-  guessedPuzzle = undefined
-  const savedPuzzles = loadSavedPuzzles()
-  const settings = loadSettings()
-  const { today, puzzle, view } = await fetchPuzzleView(
-    guessed?.puzzle ??
-      parsePuzzleNumber(new URL(request.url).searchParams.get(`puzzle`)),
-    savedPuzzles,
-    settings,
-  )
-  const isToday = guessed?.isToday ?? puzzle === today
-  const saved = savedPuzzles[puzzle]
-  const placed = placeSavedPuzzle(view, saved, settings, isToday)
-  if (
-    placed.guesses.join(`,`) !== saved?.guesses.join(`,`) ||
-    placed.status !== saved.status
-  ) {
-    savedPuzzles[puzzle] = placed
-    storeSavedPuzzles(savedPuzzles)
-  }
-  const { timeScale } = settings
-  updatePuzzleCookie({
-    timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
-    timeScale,
-    puzzle,
-    saved: placed,
-  })
-  return {
-    puzzle,
-    isToday,
-    view,
-    saved: placed,
-    // The server places every Guess but a Refused guess
-    refusedName:
-      guessed && !placed.guesses.includes(guessed.ott) ? guessed.name : null,
-    timeScale,
-  }
-}
+export const clientLoader = ({ request }: Route.ClientLoaderArgs) =>
+  loadPuzzle(parsePuzzleNumber(new URL(request.url).searchParams.get(`puzzle`)))
 
-/**
- * The Guess just made, by OTT and the name the player picked. The reload after
- * the Guess shows its Puzzle, and counts it as the player's today if it was
- * when they guessed, even after midnight has passed since
- */
-let guessedPuzzle:
-  { puzzle: number; isToday: boolean; ott: number; name: string } | undefined
-
-/**
- * Places the saved Guesses on the requested Puzzle, or else on today's. A
- * device whose clock runs ahead of every time zone gets the day before, which
- * the server serves
- */
-const fetchPuzzleView = async (
-  requested: number | null,
-  savedPuzzles: SavedPuzzles,
-  settings: Settings,
-): Promise<{ today: number; puzzle: number; view: PuzzleView }> => {
-  const localToday = localPuzzleNumber(new Date())
-  for (const today of [localToday, localToday - 1]) {
-    const puzzle = requested !== null && requested <= today ? requested : today
-    const saved = savedPuzzles[puzzle]
-    const params = new URLSearchParams({
-      guesses: (saved?.guesses ?? []).join(`,`),
-      mode: modeOf(saved, settings),
-    })
-    const response = await fetch(
-      `${href(`/api/puzzles/:puzzle`, { puzzle: String(puzzle) })}?${params}`,
-    )
-    if (response.ok) {
-      return { today, puzzle, view: (await response.json()) as PuzzleView }
-    }
-    if (response.status !== 404 || puzzle !== today || today === 1) {
-      throw new Response(null, { status: response.status })
-    }
-  }
-  throw new Response(null, { status: 404 })
-}
-
-/**
- * The saved puzzle as the server placed it, without any Guess it skipped,
- * such as a Refused guess or one no longer in the Guess pool. A Puzzle solved
- * on its own day counts toward stats, and one solved from the Archive doesn't
- */
-const placeSavedPuzzle = (
-  view: PuzzleView,
-  saved: SavedPuzzle | undefined,
-  settings: Settings,
-  isToday: boolean,
-): SavedPuzzle => {
-  const misses = view.misses.map(({ ott }) => ott)
-  const mode = modeOf(saved, settings)
-  if (view.status === `playing`) {
-    return { guesses: misses, status: `playing`, mode }
-  }
-  const wasSolved = saved !== undefined && saved.status !== `playing`
-  return {
-    guesses: [...misses, view.answer.ott],
-    status: wasSolved ? saved.status : isToday ? `solved` : `solved-late`,
-    mode,
-  }
-}
-
-/**
- * The names change only with the game's data, so one fetch serves every
- * Puzzle the player opens. A failed fetch is tried again on the next load
- */
-let guessNames: Promise<GuessName[]> | undefined
-const loadGuessNames = (): Promise<GuessName[]> => {
-  guessNames ??= fetch(href(`/api/names`)).then(
-    response => {
-      if (!response.ok) {
-        guessNames = undefined
-        throw new Response(null, { status: response.status })
-      }
-      return response.json() as Promise<GuessName[]>
-    },
-    (error: unknown) => {
-      guessNames = undefined
-      throw error
-    },
-  )
-  return guessNames
-}
-
-/** Every name players can type, once loaded, and an empty list until then */
-const useGuessNames = (): GuessName[] => {
-  const [names, setNames] = useState<GuessName[]>([])
-  useEffect(() => {
-    let isCurrent = true
-    loadGuessNames().then(
-      loaded => {
-        if (isCurrent) {
-          setNames(loaded)
-        }
-      },
-      () => {
-        // Typing shows no matches, and the next load tries again
-      },
-    )
-    return () => {
-      isCurrent = false
-    }
-  }, [])
-  return names
-}
-
-/**
- * Saves a Guess in the browser, after which the loader places it. The
- * Puzzle's first Guess sets its mode from the player's settings
- */
+/** Saves a Guess in the browser, after which the `clientLoader` places it */
 export const clientAction = async ({ request }: Route.ClientActionArgs) => {
   const form = await request.formData()
   const puzzle = parsePuzzleNumber(form.get(`puzzle`))
   const ott = Number(form.get(`ott`))
   const name = form.get(`name`)
   if (
-    puzzle === null ||
-    !Number.isSafeInteger(ott) ||
-    typeof name !== `string`
+    puzzle !== null &&
+    Number.isSafeInteger(ott) &&
+    typeof name === `string`
   ) {
-    return null
-  }
-  guessedPuzzle = { puzzle, isToday: form.get(`isToday`) === `true`, ott, name }
-  const savedPuzzles = loadSavedPuzzles()
-  const saved = savedPuzzles[puzzle]
-  const { guesses, status }: Pick<SavedPuzzle, `guesses` | `status`> =
-    saved && saved.guesses.length > 0
-      ? saved
-      : { guesses: [], status: `playing` }
-  const mode = modeOf(saved, loadSettings())
-  if (status === `playing` && !guesses.includes(ott)) {
-    savedPuzzles[puzzle] = { guesses: [...guesses, ott], status, mode }
-    storeSavedPuzzles(savedPuzzles)
+    saveGuess({ puzzle, isToday: form.get(`isToday`) === `true`, ott, name })
   }
   return null
 }
@@ -329,7 +165,7 @@ export default Home
 const Puzzle = ({
   data: { puzzle, isToday, view, saved, refusedName, timeScale },
 }: {
-  data: NonNullable<Route.ComponentProps[`loaderData`]>
+  data: LoadedPuzzle
 }) => {
   const fetcher = useFetcher()
   const names = useGuessNames()
@@ -415,84 +251,6 @@ const Puzzle = ({
         </div>
       )}
     </div>
-  )
-}
-
-type Miss = PuzzleView[`misses`][number]
-
-const closestMiss = (view: PuzzleView): Miss | null =>
-  view.misses.reduce<Miss | null>(
-    (best, miss) =>
-      best === null || miss.splitAge < best.splitAge ? miss : best,
-    null,
-  )
-
-/** Names the closest Miss, which a Refused guess wasn't closer than */
-const RefusedGuess = ({ name, view }: { name: string; view: PuzzleView }) => (
-  <output className='px-1 text-sm'>
-    <strong>{name}</strong> isn’t closer than{` `}
-    <strong>{closestMiss(view)?.name}</strong>, so it doesn’t count.
-    <br />
-    Try a closer relative.
-  </output>
-)
-
-/** The latest Miss, and how it compares with the closest */
-const LastGuess = ({ view }: { view: PuzzleView }) => {
-  const latest = view.misses.at(-1)
-  const closest = closestMiss(view)
-  if (!latest || !closest) {
-    return null
-  }
-  const note =
-    latest === closest
-      ? `your closest yet`
-      : latest.splitAge === closest.splitAge
-        ? `as close as ${closest.name}`
-        : `${closest.name} is still closest`
-  return (
-    <output className='flex items-center gap-2 px-1 text-sm whitespace-nowrap text-muted'>
-      <span
-        aria-hidden
-        className={`size-3.5 shrink-0 rounded ${CLOSENESS_CLASSES[closenessOf(latest.splitAge)]}`}
-      />
-      <span className='truncate'>
-        <strong className='text-ink'>{latest.name}</strong>
-        {` · `}
-        <span className='font-mono'>{formatMya(latest.splitAge)}</span> Mya
-        {` · `}
-        {note}
-      </span>
-    </output>
-  )
-}
-
-const ClosestCard = ({ view }: { view: PuzzleView }) => {
-  const closest = closestMiss(view)!
-  const guessCount = view.misses.length
-  return (
-    <section
-      aria-label='Closest relative so far'
-      className={`flex shrink-0 flex-col rounded-2xl px-3.5 py-2.5 ${CLOSENESS_CLASSES[closenessOf(closest.splitAge)]}`}
-    >
-      <div className='flex items-baseline justify-between gap-3 text-xs'>
-        <span className='font-medium'>Closest relative so far</span>
-        <span>
-          <span className='font-mono text-sm font-medium'>{guessCount}</span>
-          {` `}
-          {guessCount === 1 ? `guess` : `guesses`}
-        </span>
-      </div>
-      <span className='truncate text-xl font-bold'>{closest.name}</span>
-      <span className='text-sm'>
-        Common ancestor lived{` `}
-        <span className='font-mono font-medium'>
-          {formatMya(closest.splitAge)}
-        </span>
-        {` `}
-        million years ago.
-      </span>
-    </section>
   )
 }
 

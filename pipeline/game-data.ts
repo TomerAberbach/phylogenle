@@ -1,6 +1,7 @@
 import type { GameData, Photo } from '../app/game/game.ts'
 import { computeDepths, indexNodesByOtt, isAncestor } from '../app/game/tree.ts'
 import type { GameTree } from '../app/game/tree.ts'
+import { scheduleAnswers } from './answer-schedule.ts'
 import type { Candidate } from './names/candidates.ts'
 import { isMadeUpName } from './names/gaps.ts'
 import type { AcceptedVerdict, Verdict } from './names/verdicts.ts'
@@ -51,7 +52,8 @@ export const buildGameData = ({
   const gameTree = toGameTree(subtree, displayNames)
   const schedule = scheduleAnswers({
     pool: gameTree.otts.filter(ott => ott && accepted.get(ott)!.answer),
-    kept: keepPlayedAnswers(previous?.schedule ?? [], keepThrough),
+    previous: previous?.schedule ?? [],
+    keepThrough,
     isGuessable: ott => displayNames.has(ott),
     randomInt,
   })
@@ -82,73 +84,6 @@ const toGameTree = (
     otts,
     names: otts.map(ott => (ott ? displayNames.get(ott)! : ``)),
   }
-}
-
-/**
- * The Answers of Puzzles 1 to `keepThrough`, wrapping around the previous
- * schedule as the game does
- */
-const keepPlayedAnswers = (previous: number[], keepThrough: number) =>
-  previous.length === 0
-    ? []
-    : Array.from(
-        { length: keepThrough },
-        (_, index) => previous[index % previous.length]!,
-      )
-
-/** Puzzles to schedule after the kept ones, about ten years */
-const PUZZLES_AHEAD = 3650
-
-/**
- * Keeps the Answers of Puzzles that may have been played, then schedules the
- * pool for years ahead. The first pass puts Answers never scheduled first,
- * then those scheduled longest ago. Each later pass is in its own random order
- */
-const scheduleAnswers = ({
-  pool,
-  kept,
-  isGuessable,
-  randomInt,
-}: {
-  pool: number[]
-  kept: number[]
-  isGuessable: (ott: number) => boolean
-  randomInt: (max: number) => number
-}): number[] => {
-  const lost = new Set(kept.filter(ott => !isGuessable(ott)))
-  if (lost.size > 0) {
-    throw new Error(
-      `Puzzles that may have been played have Answers that left the Guess pool, with OTTs ${[...lost].join(`, `)}. Accept them again`,
-    )
-  }
-  const sorted = pool.toSorted((first, second) => first - second)
-  const lastScheduled = new Map(kept.map((ott, index) => [ott, index]))
-  const schedule = [
-    ...kept,
-    ...shuffle(sorted, randomInt).toSorted(
-      (first, second) =>
-        (lastScheduled.get(first) ?? -1) - (lastScheduled.get(second) ?? -1),
-    ),
-  ]
-  while (pool.length > 0 && schedule.length < kept.length + PUZZLES_AHEAD) {
-    schedule.push(...shuffle(sorted, randomInt))
-  }
-  return schedule
-}
-
-/** A Fisher–Yates shuffle */
-const shuffle = <T>(
-  values: readonly T[],
-  randomInt: (max: number) => number,
-): T[] => {
-  const shuffled = [...values]
-  for (let index = shuffled.length - 1; index > 0; index--) {
-    const other = randomInt(index + 1)
-    const value = shuffled[index]!
-    shuffled[index] = shuffled[other]!
-    shuffled[other] = value
-  }
-  return shuffled
 }
 
 /**

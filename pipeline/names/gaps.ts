@@ -4,6 +4,7 @@ import {
   isAncestor,
 } from '../../app/game/tree.ts'
 import type { DatedTree } from '../tree/dated-tree.ts'
+import type { WellKnownGroup } from './well-known-groups.ts'
 
 /**
  * Starts the scientific name the pipeline makes up for a clade with a
@@ -14,17 +15,6 @@ const MADE_UP_NAME_PREFIX = `Clade of `
 /** Whether the pipeline made up the scientific name */
 export const isMadeUpName = (name: string): boolean =>
   name.startsWith(MADE_UP_NAME_PREFIX)
-
-/**
- * A group or organism players would guess, with the scientific names that
- * cover it, best first, and species from both sides of its oldest split,
- * whose most recent common ancestor is the group
- */
-export type WellKnownGroup = {
-  name: string
-  scientificNames: string[]
-  members: string[]
-}
 
 /**
  * A common name Claude suggested for a node of the Dated tree that lacks it,

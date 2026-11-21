@@ -1,5 +1,5 @@
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components'
-import type { TimeScale } from '~/components/chronogram/geological-zoom.ts'
+import type { TimeScale } from '~/puzzle/time-scale.ts'
 
 const TIME_SCALES = [
   { id: `zoomed`, label: `Zoomed` },

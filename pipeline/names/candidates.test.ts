@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseDatedTree } from '../tree/dated-tree.ts'
+import { parseDatedTree } from '../tree/newick.ts'
 import { buildCandidates } from './candidates.ts'
 
 /** Owls and eagles, with a robin elsewhere in the tree */

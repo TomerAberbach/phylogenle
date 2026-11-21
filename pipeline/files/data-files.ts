@@ -3,7 +3,7 @@ import {
   readJsonFile,
   writeJsonFile,
 } from '../../app/game/game-data-file.server.ts'
-import type { Candidate } from '../names/candidates.ts'
+import type { Candidate, WikidataTaxon } from '../names/candidates.ts'
 import type { SuggestedName } from '../names/gaps.ts'
 import type { AcceptedVerdict, Verdict } from '../names/verdicts.ts'
 import type { TreePatch } from '../tree/tree-patches.ts'
@@ -11,9 +11,12 @@ import {
   ANSWER_JUDGMENTS_PATH,
   CANDIDATES_PATH,
   IGNORED_COMMON_NAMES_PATH,
+  SITELINKS_PATH,
   SUGGESTED_NAMES_PATH,
   TREE_PATCHES_PATH,
   VERDICTS_PATH,
+  WIKIDATA_NAMES_PATH,
+  WIKIDATA_TAXA_PATH,
   WIKIPEDIA_ARTICLES_PATH,
 } from './paths.ts'
 import { readTsv } from './tsv.ts'
@@ -121,4 +124,31 @@ export const readWikipediaArticles = (): Map<
           ],
         )
       : [],
+  )
+
+/** Each fetched Wikidata item with one of its English common names */
+export const readWikidataCommonNames = (): { item: string; name: string }[] =>
+  readTsv(WIKIDATA_NAMES_PATH).map(([item, , name]) => ({
+    item: item!,
+    name: name!,
+  }))
+
+/** Each fetched Wikidata item's details, a row for each OTT it has */
+export const readWikidataTaxa = (): WikidataTaxon[] =>
+  readTsv(WIKIDATA_TAXA_PATH).map(
+    ([item, ott, label, taxonName, rank, article, photo]) => ({
+      item: item!,
+      ott: Number(ott),
+      label: label!,
+      taxonName: taxonName!,
+      rank: rank!,
+      article: article!,
+      photo: photo!,
+    }),
+  )
+
+/** How many Wikimedia sites have a page on each Wikidata item, by item */
+export const readSitelinks = (): Map<string, number> =>
+  new Map(
+    readTsv(SITELINKS_PATH).map(([item, count]) => [item!, Number(count)]),
   )

@@ -18,6 +18,14 @@ export default [
     },
   },
   {
+    // These load data for routes, which throw a Response for React Router's
+    // error boundary, as route modules do
+    files: [`app/player/load-puzzle.ts`, `app/player/guess-names.ts`],
+    rules: {
+      '@typescript-eslint/only-throw-error': `off`,
+    },
+  },
+  {
     // The app's modules run in the browser, where localStorage and navigator
     // are standard
     files: [`app/**`],

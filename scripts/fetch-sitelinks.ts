@@ -7,10 +7,8 @@ import { existsSync } from 'node:fs'
 import { SITELINKS_PATH, WIKIDATA_TAXA_PATH } from '../pipeline/files/paths.ts'
 import { appendTsv, readTsv } from '../pipeline/files/tsv.ts'
 import { chunk } from '../pipeline/sources/chunk.ts'
-import {
-  MAX_VALUES_PER_QUERY,
-  querySparql,
-} from '../pipeline/sources/sparql.ts'
+import { MAX_VALUES_PER_QUERY } from '../pipeline/sources/sparql.ts'
+import { fetchSitelinks } from '../pipeline/sources/wikidata.ts'
 
 const fetched = new Set(
   existsSync(SITELINKS_PATH)
@@ -27,11 +25,6 @@ console.log(`Fetching sitelinks for ${pending.length} taxa`)
 for (const [index, batch] of chunk(pending, MAX_VALUES_PER_QUERY).entries()) {
   const start = index * MAX_VALUES_PER_QUERY
   console.log(`Taxa ${start + 1} to ${start + batch.length}`)
-  const rows = await querySparql(`
-    SELECT ?item ?sitelinks WHERE {
-      VALUES ?item { ${batch.map(item => `wd:${item}`).join(` `)} }
-      ?item wikibase:sitelinks ?sitelinks .
-    }`)
-  appendTsv(SITELINKS_PATH, [`item`, `sitelinks`], rows)
+  appendTsv(SITELINKS_PATH, [`item`, `sitelinks`], await fetchSitelinks(batch))
 }
 console.log(`Done`)

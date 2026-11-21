@@ -1,12 +1,14 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
+import { layOutHeader, layOutTicks } from './axis-labels.ts'
 import { layOutChronogram } from '~/components/chronogram/geological-zoom.ts'
-import type { Era, TimeScale } from '~/components/chronogram/geological-zoom.ts'
+import type { Era } from '~/components/chronogram/geological-zoom.ts'
 import { useSize } from '~/components/chronogram/use-size.ts'
 import type { Chronogram, ChronogramNode } from '~/game/chronogram.ts'
 import type { PuzzleView } from '~/game/game.ts'
 import { closenessOf } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
+import type { TimeScale } from '~/puzzle/time-scale.ts'
 
 /** The branches take this share of the width */
 const PLOT_SHARE = 0.58
@@ -19,21 +21,11 @@ const FILL_TIP_HEIGHT = 40
 const SCROLL_ROW_HEIGHT = 30
 const SCROLL_TIP_HEIGHT = 26
 const SCROLL_PADDING = 6
-/** Where the columns' shading starts, below the era brackets */
-const COLUMN_TOP = 20
-/** Estimates of the width of a 10px label's characters */
-const CHARACTER_WIDTH = 5.8
-/** The narrowest column that gets a vertical name */
-const MIN_NAMED_COLUMN_WIDTH = 12
-/** The narrowest gap between two tick labels */
-const MIN_TICK_GAP = 28
 /**
  * The tree's size on a phone, before the browser measures it. The rows share
  * its height, as they do until they no longer fit
  */
 const ESTIMATED_SIZE = { width: 340, height: Infinity }
-/** Era boundaries that get a tick, from the present back */
-const TICK_AGES = new Set([0, 66, 251.9, 539])
 
 /**
  * The Chronogram drawn over geological time. Era names stay put above the
@@ -90,7 +82,7 @@ export const ChronogramView = ({
           eras={eras}
           plotWidth={plotWidth}
           className='bottom-0'
-          style={{ top: COLUMN_TOP }}
+          style={{ top: header.columnTop }}
         />
         {header.brackets.map(({ x, width: bracketWidth, label }) => (
           <div
@@ -105,11 +97,11 @@ export const ChronogramView = ({
             ) : null}
           </div>
         ))}
-        {header.columnNames.map(({ x, name }) => (
+        {header.columnNames.map(({ x, y, name }) => (
           <span
             key={name}
             className='absolute text-3xs font-medium tracking-wide whitespace-nowrap text-ink'
-            style={{ left: x, top: COLUMN_TOP + 6, writingMode: `vertical-rl` }}
+            style={{ left: x, top: y, writingMode: `vertical-rl` }}
           >
             {name}
           </span>
@@ -191,50 +183,6 @@ export const ChronogramView = ({
       <p className='text-2xs text-muted'>Million years ago (Mya)</p>
     </div>
   )
-}
-
-/**
- * The era brackets and the vertical column names. Every era whose name fits
- * gets a bracket with its name. An era split into periods always gets one, so
- * its periods read as one group, and its periods get vertical names, as does
- * an era too narrow for its name. While the player types, only the brackets
- * stay, leaving room for the branches
- */
-const layOutHeader = (eras: Era[], plotWidth: number, isTyping: boolean) => {
-  const brackets: { x: number; width: number; label: string }[] = []
-  const columnNames: { x: number; name: string }[] = []
-  for (const era of eras) {
-    const width = era.width * plotWidth
-    const fits = era.name.length * CHARACTER_WIDTH <= width - 4
-    const isSplit = era.columns.length > 1
-    if (fits || isSplit) {
-      brackets.push({
-        x: era.x * plotWidth,
-        width,
-        label: fits ? era.name : ``,
-      })
-    }
-    if ((isSplit || !fits) && !isTyping) {
-      for (const column of era.columns) {
-        const columnWidth = column.width * plotWidth
-        if (columnWidth >= MIN_NAMED_COLUMN_WIDTH) {
-          columnNames.push({
-            x: (column.x + column.width / 2) * plotWidth - 6,
-            name: column.name,
-          })
-        }
-      }
-    }
-  }
-  const longestName = Math.max(0, ...columnNames.map(({ name }) => name.length))
-  return {
-    brackets,
-    columnNames,
-    height:
-      longestName === 0
-        ? COLUMN_TOP + 4
-        : COLUMN_TOP + 12 + Math.ceil(longestName * CHARACTER_WIDTH),
-  }
 }
 
 /**
@@ -339,38 +287,26 @@ const Branches = ({
   )
 }
 
-/** Labels era boundaries with their age, skipping any without room */
+/** Labels era boundaries with their age */
 const TickLabels = ({
   eras,
   plotWidth,
 }: {
   eras: Era[]
   plotWidth: number
-}) => {
-  const ticks: { age: number; x: number }[] = []
-  for (const era of eras.toReversed()) {
-    const x = (era.x + era.width) * plotWidth
-    if (
-      TICK_AGES.has(era.to) &&
-      (ticks.length === 0 || ticks.at(-1)!.x - x >= MIN_TICK_GAP)
-    ) {
-      ticks.push({ age: era.to, x })
-    }
-  }
-  return (
-    <div aria-hidden className='relative h-4 shrink-0'>
-      {ticks.map(({ age, x }) => (
-        <span
-          key={age}
-          className='absolute top-0.5 -translate-x-1/2 font-mono text-3xs text-muted'
-          style={{ left: x }}
-        >
-          {age === 0 ? `now` : formatMya(age)}
-        </span>
-      ))}
-    </div>
-  )
-}
+}) => (
+  <div aria-hidden className='relative h-4 shrink-0'>
+    {layOutTicks(eras, plotWidth).map(({ age, x }) => (
+      <span
+        key={age}
+        className='absolute top-0.5 -translate-x-1/2 font-mono text-3xs text-muted'
+        style={{ left: x }}
+      >
+        {age === 0 ? `now` : formatMya(age)}
+      </span>
+    ))}
+  </div>
+)
 
 const Tip = ({
   node,

@@ -1,9 +1,5 @@
 import type { Chronogram } from '../../game/chronogram.ts'
-
-export type TimeScale = `zoomed` | `true`
-
-export const isTimeScale = (value: unknown): value is TimeScale =>
-  value === `zoomed` || value === `true`
+import type { TimeScale } from '../../puzzle/time-scale.ts'
 
 type Interval = {
   name: string

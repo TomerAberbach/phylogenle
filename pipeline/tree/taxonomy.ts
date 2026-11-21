@@ -53,3 +53,19 @@ export const forEachSynonym = (
   forEachRow(path, ([name, ott]) => {
     visit({ name: name!, ott: Number(ott) })
   })
+
+/** The synonyms of the taxa with the OTTs, by OTT */
+export const readSynonyms = async (
+  path: string,
+  otts: ReadonlySet<number>,
+): Promise<Map<number, string[]>> => {
+  const synonyms = new Map<number, string[]>()
+  await forEachSynonym(path, ({ name, ott }) => {
+    if (otts.has(ott)) {
+      const names = synonyms.get(ott) ?? []
+      names.push(name)
+      synonyms.set(ott, names)
+    }
+  })
+  return synonyms
+}

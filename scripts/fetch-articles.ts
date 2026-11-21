@@ -13,35 +13,8 @@ import { WIKIPEDIA_ARTICLES_PATH } from '../pipeline/files/paths.ts'
 import { writeTsv } from '../pipeline/files/tsv.ts'
 import { isMadeUpName } from '../pipeline/names/gaps.ts'
 import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
-import { chunk } from '../pipeline/sources/chunk.ts'
-import {
-  MAX_VALUES_PER_QUERY,
-  querySparql,
-} from '../pipeline/sources/sparql.ts'
+import { findOrganismItems } from '../pipeline/sources/wikidata.ts'
 import { fetchArticles } from '../pipeline/sources/wikipedia.ts'
-
-/**
- * Wikidata classes of articles about organisms: a taxon, a fossil taxon, a
- * clade, and a group known by a common name. An article in none, such as
- * candy for "Mints", is about something else
- */
-const ORGANISM_CLASSES = [`Q16521`, `Q23038290`, `Q713623`, `Q55983715`]
-
-const findOrganismItems = async (items: string[]): Promise<Set<string>> => {
-  const found = new Set<string>()
-  for (const batch of chunk(items, MAX_VALUES_PER_QUERY)) {
-    const rows = await querySparql(`
-      SELECT DISTINCT ?item WHERE {
-        VALUES ?item { ${batch.map(item => `wd:${item}`).join(` `)} }
-        VALUES ?class { ${ORGANISM_CLASSES.map(item => `wd:${item}`).join(` `)} }
-        ?item wdt:P31 ?class .
-      }`)
-    for (const [item] of rows) {
-      found.add(item!)
-    }
-  }
-  return found
-}
 
 /** Separates the names tried in the file's column */
 const SEPARATOR = `|`

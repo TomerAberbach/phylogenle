@@ -10,9 +10,9 @@ import {
 import { Sheet } from '../ui/sheet.tsx'
 import { HowToPlay } from './how-to-play.tsx'
 import { SettingsPanel } from './settings-panel.tsx'
+import type { LoadedPuzzle } from '~/player/load-puzzle.ts'
 import { computeStats, loadSavedPuzzles } from '~/player/saved-puzzles.ts'
 import { localPuzzleNumber } from '~/puzzle/puzzles.ts'
-import type { clientLoader, loader } from '~/routes/home.tsx'
 
 const NAV_ITEM_CLASSES = `flex h-12 w-12.5 flex-col items-center justify-center gap-0.5 rounded-xl text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-hovered:bg-era aria-expanded:bg-era aria-[current=page]:bg-era`
 
@@ -26,9 +26,7 @@ const NavLabel = ({ children }: { children: string }) => (
  */
 export const SiteHeader = () => {
   const { pathname } = useLocation()
-  const home = useRouteLoaderData<typeof loader | typeof clientLoader>(
-    `routes/home`,
-  )
+  const home = useRouteLoaderData<LoadedPuzzle | null>(`routes/home`)
   const openPuzzle = home?.saved
   return (
     <header className='flex items-center justify-between'>

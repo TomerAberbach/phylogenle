@@ -42,3 +42,18 @@ const parseTsv = (tsv: string): string[][] =>
 
 export const readTsv = (path: string): string[][] =>
   parseTsv(readFileSync(path, `utf8`))
+
+/**
+ * Removes the rows below the header that `isRemoved` selects, by their values,
+ * leaving every other line as it was
+ */
+export const removeTsvRows = (
+  path: string,
+  isRemoved: (row: string[]) => boolean,
+): void => {
+  const [header, ...lines] = readFileSync(path, `utf8`).split(/(?<=\n)/u)
+  writeFileSync(
+    path,
+    [header, ...lines.filter(line => !isRemoved(line.split(`\t`)))].join(``),
+  )
+}

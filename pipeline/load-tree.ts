@@ -5,23 +5,23 @@ import {
   readSuggestedNames,
   readTreePatches,
   writeJson,
-} from '../files/data-files.ts'
+} from './files/data-files.ts'
 import {
   BROKEN_TAXA_PATH,
   BROKEN_TAXA_PLACEMENTS_PATH,
   DATED_TREE_PATH,
   SYNTHESIS_TREE_PATH,
   TAXONOMY_PATH,
-} from '../files/paths.ts'
-import { nameSuggestedClades } from '../names/gaps.ts'
-import { readBrokenTaxa } from './broken-taxa.ts'
-import { parseDatedTree } from './dated-tree.ts'
-import type { DatedTree } from './dated-tree.ts'
-import { placeBrokenTaxa } from './place-taxa.ts'
-import type { Placement } from './place-taxa.ts'
-import { nameSynthesisClades } from './synthesis-clades.ts'
-import { forEachTaxon } from './taxonomy.ts'
-import { patchTree } from './tree-patches.ts'
+} from './files/paths.ts'
+import { nameSuggestedClades } from './names/gaps.ts'
+import { readBrokenTaxa } from './tree/broken-taxa.ts'
+import type { DatedTree } from './tree/dated-tree.ts'
+import { parseDatedTree } from './tree/newick.ts'
+import { placeBrokenTaxa } from './tree/place-taxa.ts'
+import type { Placement } from './tree/place-taxa.ts'
+import { nameSynthesisClades } from './tree/synthesis-clades.ts'
+import { forEachTaxon } from './tree/taxonomy.ts'
+import { patchTree } from './tree/tree-patches.ts'
 
 type NamedPlacement = Placement & { name: string }
 

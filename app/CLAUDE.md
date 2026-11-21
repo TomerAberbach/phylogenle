@@ -7,13 +7,13 @@ app
 ├── entry.server.tsx  # Renders with the CSP nonce
 ├── routes/           # One module per route
 ├── game/             # The server's rules and data: the Game, the Chronogram, and the encrypted data file
-├── puzzle/           # Rules the browser and the server share: Puzzle numbers and dates, modes, Closeness, the Share text
-├── player/           # What the browser stores: Saved puzzles, settings, and the cookie the server renders from
+├── puzzle/           # Rules the browser and the server share: Puzzle numbers and dates, modes, Time scales, Closeness, the Share text
+├── player/           # The browser's side of play: Saved puzzles, settings, the cookie the server renders from, and loading Puzzles and Guess names
 └── components/       # UI built on React Aria Components
     ├── ui/           # Building blocks: the sheet, icons, shared classes
     ├── chronogram/   # The Chronogram's view, layout, and Time scale toggle
     ├── header/       # The site header and its sheets
-    └── play/         # The guess box and the solved card
+    └── play/         # The guess box, the cards of the player's progress, and the solved card
 ```
 
 `*.server.ts` files are kept out of the client bundle, such as the game data and

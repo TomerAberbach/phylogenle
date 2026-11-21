@@ -15,7 +15,7 @@ import {
 } from '../pipeline/files/data-files.ts'
 import { GAME_DATA_PATH } from '../pipeline/files/paths.ts'
 import { buildGameData } from '../pipeline/game-data.ts'
-import { loadDatedTree } from '../pipeline/tree/load-tree.ts'
+import { loadDatedTree } from '../pipeline/load-tree.ts'
 
 /**
  * Days within which to deploy the data. Until then the deployed data serves

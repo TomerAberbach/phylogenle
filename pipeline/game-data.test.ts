@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { buildGameData } from './game-data.ts'
 import type { AcceptedVerdict } from './names/verdicts.ts'
-import { parseDatedTree } from './tree/dated-tree.ts'
+import { parseDatedTree } from './tree/newick.ts'
 
 const TREE = parseDatedTree(
   `(((Bubo_ott1:20,Strix_ott2:20)Strigiformes_ott3:40,Aquila_ott4:60)Telluraves_ott5:40,Erithacus_ott6:100)Aves_ott7;`,
