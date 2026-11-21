@@ -47,8 +47,14 @@ export const GuessInput = ({
 
   const guess = ({ ott, name }: GuessNameOption) => {
     setInputValue(``)
-    // Closes a phone's keyboard, so the new Guess shows on the Chronogram
-    inputRef.current?.blur()
+    // On a touch screen, closes the keyboard so the new Guess shows on the
+    // Chronogram. Elsewhere, keeps the box ready for the next Guess, even
+    // after a click on a suggestion
+    if (matchMedia(`(pointer: coarse)`).matches) {
+      inputRef.current?.blur()
+    } else {
+      inputRef.current?.focus()
+    }
     onGuess(ott, name)
   }
   return (
