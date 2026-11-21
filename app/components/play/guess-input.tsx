@@ -9,6 +9,8 @@ import {
   TextField,
 } from 'react-aria-components'
 import { ArrowRightIcon } from '../ui/icons.tsx'
+import { findMatches, normalizeQuery, toSearchable } from './match-names.ts'
+import type { GuessNameOption } from './match-names.ts'
 import type { GuessName } from '~/game/game.ts'
 
 /**
@@ -34,11 +36,8 @@ export const GuessInput = ({
 }) => {
   const [inputValue, setInputValue] = useState(``)
   const inputRef = useRef<HTMLInputElement>(null)
-  const searchable = useMemo(
-    () => names.map(([name, ott]) => ({ name, ott, key: normalize(name) })),
-    [names],
-  )
-  const query = normalize(inputValue.trim())
+  const searchable = useMemo(() => toSearchable(names), [names])
+  const query = normalizeQuery(inputValue)
 
   const matches = useMemo(
     () => findMatches(searchable, query, guessedOtts),
@@ -74,11 +73,7 @@ export const GuessInput = ({
               guessedName={matches.guessedName}
             />
           ) : (
-            <MatchChips
-              matchingNames={matches.options}
-              query={query}
-              onGuess={guess}
-            />
+            <MatchChips matchingNames={matches.options} onGuess={guess} />
           )}
         </div>
         <div className='flex gap-2'>
@@ -106,55 +101,6 @@ export const GuessInput = ({
       </div>
     </Autocomplete>
   )
-}
-
-/**
- * The Guess names that match the query, those that start with it first and
- * then those that contain it, leaving out guessed Clades. Without any, it's
- * the first guessed Clade's name that matches
- */
-const findMatches = (
-  searchable: SearchableName[],
-  query: string,
-  guessedOtts: ReadonlySet<number>,
-): Matches => {
-  if (query === ``) {
-    return { kind: `blank` }
-  }
-  // One name per Clade, keyed by OTT. The names list Display names first, so
-  // a Clade shows its Display name when that matches
-  const prefixMatches = new Map<number, SearchableName>()
-  const otherMatches = new Map<number, SearchableName>()
-  let guessed: string | null = null
-  for (const entry of searchable) {
-    const isPrefix = entry.key.startsWith(query)
-    if (!isPrefix && !entry.key.includes(query)) {
-      continue
-    }
-    if (guessedOtts.has(entry.ott)) {
-      guessed ??= entry.name
-    } else if (isPrefix) {
-      if (!prefixMatches.has(entry.ott)) {
-        prefixMatches.set(entry.ott, entry)
-        otherMatches.delete(entry.ott)
-        if (prefixMatches.size === MAX_SUGGESTIONS) {
-          break
-        }
-      }
-    } else if (
-      otherMatches.size < MAX_SUGGESTIONS &&
-      !prefixMatches.has(entry.ott) &&
-      !otherMatches.has(entry.ott)
-    ) {
-      otherMatches.set(entry.ott, entry)
-    }
-  }
-  const [first, ...rest] = [...prefixMatches.values(), ...otherMatches.values()]
-    .slice(0, MAX_SUGGESTIONS)
-    .map(({ name, ott }) => ({ id: `${ott}:${name}`, name, ott }))
-  return first
-    ? { kind: `options`, options: [first, ...rest] }
-    : { kind: `none`, guessedName: guessed }
 }
 
 /** Why the typed text matches no Guess name the player can still pick */
@@ -191,11 +137,9 @@ const NoMatchMessage = ({
 /** The matching names as one row of chips, each of which makes a Guess */
 const MatchChips = ({
   matchingNames,
-  query,
   onGuess,
 }: {
   matchingNames: GuessNameOption[]
-  query: string
   onGuess: (option: GuessNameOption) => void
 }) => (
   <ListBox<GuessNameOption>
@@ -216,23 +160,24 @@ const MatchChips = ({
         textValue={option.name}
         className='flex h-11 shrink-0 cursor-pointer items-center rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink outline-none data-focused:border-2 data-focused:border-accent data-focused:bg-accent-soft'
       >
-        <MatchedName name={option.name} query={query} />
+        <MatchedName name={option.name} match={option.match} />
       </ListBoxItem>
     )}
   </ListBox>
 )
 
 /**
- * The name with the typed text in bold, where normalizing the name kept its
+ * The name with the matched text in bold, where normalizing the name kept its
  * length, so the match's position in it holds in the name too
  */
-const MatchedName = ({ name, query }: { name: string; query: string }) => {
-  const normalized = normalize(name)
-  const start = normalized.indexOf(query)
-  if (start === -1 || normalized.length !== name.length) {
+const MatchedName = ({
+  name,
+  match: { start, length },
+}: Pick<GuessNameOption, `name` | `match`>) => {
+  if (normalizeQuery(name).length !== name.length) {
     return <span>{name}</span>
   }
-  const end = start + query.length
+  const end = start + length
   return (
     <span>
       {name.slice(0, start)}
@@ -242,33 +187,8 @@ const MatchedName = ({ name, query }: { name: string; query: string }) => {
   )
 }
 
-/** Lowercased, without accents, so "é" matches "e" */
-const normalize = (text: string): string =>
-  text
-    .normalize(`NFD`)
-    .replaceAll(/\p{Mn}/gu, ``)
-    .toLowerCase()
-
-const MAX_SUGGESTIONS = 8
-
 /**
  * The most characters the guess box takes, past the longest Guess name, 46
  * characters in today's data
  */
 const MAX_TYPED_LENGTH = 60
-
-/** A searchable Guess name, with its normalized text */
-type SearchableName = { name: string; ott: number; key: string }
-
-/** What the typed text matches */
-type Matches =
-  | { kind: `blank` }
-  | { kind: `options`; options: [GuessNameOption, ...GuessNameOption[]] }
-  /** The text matches no Clade the player can still pick */
-  | {
-      kind: `none`
-      /** The guessed Clade the text matches, if any */
-      guessedName: string | null
-    }
-
-type GuessNameOption = { id: string; name: string; ott: number }
