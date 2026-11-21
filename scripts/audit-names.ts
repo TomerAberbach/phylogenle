@@ -2,9 +2,10 @@
 // checked since its review, and saves the corrections to data/verdicts.json.
 // With `--plurals`, it instead checks every accepted Verdict whose Display name
 // looks wrong in number: a group's that isn't plural and isn't its scientific
-// name, or a species' that ends in "s". Batches hold related Clades together,
-// so the audit can compare their names. Saves after every batch, so a rerun
-// audits only what's left
+// name, or a species' that ends in "s". With `--aliases`, it instead checks
+// every Answer for everyday names its aliases lack. Batches hold related Clades
+// together, so the audit can compare their names. Saves after every batch, so a
+// rerun without a flag audits only what's left
 import {
   readCandidates,
   readVerdicts,
@@ -26,6 +27,9 @@ const BATCH_SIZE = 100
 /** The rule the `--plurals` pass checks */
 const PLURALS_FOCUS = `a group's English displayName is plural ("Abalones", "Pumas"), and a species' is singular ("Puna ibis", whose "s" is part of the name). Leave a scientific name, an irregular plural ("Deer", "Sac fungi"), and a mass noun ("Cotton", "Rye") as they are. Correct aliases only where they're wrong for another reason`
 
+/** The rule the `--aliases` pass checks */
+const ALIASES_FOCUS = `aliases include every everyday English name for this clade that players would type, with its common spellings and its singular and plural forms ("Wild boar" and "Boar" for Sus scrofa). Add a missing name only when it means exactly this clade, and never a name for a broader, narrower, or different group. Keep displayName unless it's wrong. Reply only with the entries whose aliases change`
+
 /**
  * Whether a Display name may be singular for a group, or plural for a species,
  * leaving out a scientific name, which has no plural
@@ -42,6 +46,19 @@ const looksWrongInNumber = ({
         !isScientificDisplayName({ displayName: name, taxonName })
 }
 
+/**
+ * The passes a flag selects, each auditing the accepted Verdicts it selects
+ * with a rule to check closely. Without a flag, the audit checks every accepted
+ * Verdict no audit has checked
+ */
+const PASSES = {
+  '--plurals': { select: looksWrongInNumber, focus: PLURALS_FOCUS },
+  '--aliases': {
+    select: ({ answer }: AcceptedVerdict) => answer,
+    focus: ALIASES_FOCUS,
+  },
+}
+
 const candidates = new Map(
   readCandidates().map(candidate => [candidate.ott, candidate]),
 )
@@ -49,13 +66,16 @@ const verdicts = readVerdicts()
 /** Ordered by lineage from the root, so relatives share a batch */
 const lineageOf = ({ ott }: AcceptedVerdict) =>
   (candidates.get(ott)?.lineage ?? []).toReversed().join(` `)
-const checksPlurals = process.argv.includes(`--plurals`)
+const { select, focus } = Object.entries(PASSES).find(([flag]) =>
+  process.argv.includes(flag),
+)?.[1] ?? {
+  select: (verdict: AcceptedVerdict) => !verdict.audited,
+  focus: undefined,
+}
 const pending = verdicts
   .values()
   .filter(
-    (verdict): verdict is AcceptedVerdict =>
-      verdict.accept &&
-      (checksPlurals ? looksWrongInNumber(verdict) : !verdict.audited),
+    (verdict): verdict is AcceptedVerdict => verdict.accept && select(verdict),
   )
   .toArray()
   .sort((first, second) => lineageOf(first).localeCompare(lineageOf(second)))
@@ -66,12 +86,7 @@ let finished = 0
 let changed = 0
 await runConcurrently(batches, async batch => {
   const audited = await withRetries(() =>
-    auditVerdicts(
-      batch,
-      candidates,
-      askClaude,
-      checksPlurals ? PLURALS_FOCUS : undefined,
-    ),
+    auditVerdicts(batch, candidates, askClaude, focus),
   )
   for (const [index, verdict] of audited.entries()) {
     if (verdict.reason !== batch[index]!.reason) {

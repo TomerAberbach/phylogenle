@@ -231,7 +231,8 @@
   "displayName": "Coriander",
   "aliases": [
    "Coriandrum sativum",
-   "cilantro"
+   "cilantro",
+   "Chinese parsley"
   ],
   "audited": true
  },
@@ -275,7 +276,8 @@
   "accept": true,
   "displayName": "Parsley",
   "aliases": [
-   "Petroselinum crispum"
+   "Petroselinum crispum",
+   "Garden parsley"
   ],
   "audited": true
  },
@@ -1472,7 +1474,9 @@
   "displayName": "Turkey vulture",
   "aliases": [
    "Cathartes aura",
-   "Turkey buzzard"
+   "Turkey buzzard",
+   "turkey vultures",
+   "turkey buzzards"
   ],
   "audited": true
  },
@@ -1545,7 +1549,9 @@
   "aliases": [
    "red-eyed treefrog",
    "red-eyed leaf frog",
-   "Agalychnis callidryas"
+   "Agalychnis callidryas",
+   "red-eyed tree frogs",
+   "red-eyed treefrogs"
   ],
   "audited": true
  },
@@ -2341,7 +2347,8 @@
   "aliases": [
    "Venus fly trap",
    "Dionaea muscipula",
-   "Dionaea"
+   "Dionaea",
+   "Venus flytraps"
   ],
   "audited": true
  },
@@ -3074,7 +3081,9 @@
    "Simuliidae",
    "Black fly",
    "Blackflies",
-   "Buffalo gnats"
+   "Buffalo gnats",
+   "Blackfly",
+   "Buffalo gnat"
   ],
   "audited": true
  },
@@ -3430,7 +3439,9 @@
   "aliases": [
    "Olea europaea",
    "olive tree",
-   "olives"
+   "olives",
+   "European olive",
+   "common olive"
   ],
   "audited": true
  },
@@ -3910,7 +3921,9 @@
   "displayName": "Eastern diamondback rattlesnake",
   "aliases": [
    "Eastern diamond-backed rattlesnake",
-   "Crotalus adamanteus"
+   "Crotalus adamanteus",
+   "Eastern diamondback",
+   "Eastern diamondback rattler"
   ],
   "audited": true
  },
@@ -4025,7 +4038,9 @@
   "displayName": "Spearmint",
   "aliases": [
    "spear mint",
-   "Mentha spicata"
+   "Mentha spicata",
+   "Garden mint",
+   "Lamb mint"
   ],
   "audited": true
  },
@@ -4083,7 +4098,9 @@
   "displayName": "Clawed lobsters",
   "aliases": [
    "true lobsters",
-   "Nephropidae"
+   "Nephropidae",
+   "Clawed lobster",
+   "True lobster"
   ],
   "audited": true
  },
@@ -4115,7 +4132,8 @@
   "aliases": [
    "Homarus americanus",
    "Atlantic lobster",
-   "Maine lobster"
+   "Maine lobster",
+   "Northern lobster"
   ],
   "audited": true
  },
@@ -4545,7 +4563,8 @@
   "accept": true,
   "displayName": "Blue jay",
   "aliases": [
-   "Cyanocitta cristata"
+   "Cyanocitta cristata",
+   "Bluejay"
   ],
   "audited": true
  },
@@ -4730,7 +4749,8 @@
   "accept": true,
   "displayName": "Wheat",
   "aliases": [
-   "Triticum"
+   "Triticum",
+   "Wheats"
   ],
   "audited": true
  },
@@ -5296,7 +5316,9 @@
   "aliases": [
    "estuarine crocodile",
    "saltie",
-   "Crocodylus porosus"
+   "Crocodylus porosus",
+   "saltwater croc",
+   "Indo-Pacific crocodile"
   ],
   "audited": true
  },
@@ -5607,7 +5629,9 @@
    "mandarin",
    "tangerine",
    "mandarin orange",
-   "Citrus reticulata"
+   "Citrus reticulata",
+   "mandarins",
+   "tangerines"
   ],
   "audited": true
  },
@@ -5926,7 +5950,10 @@
   "aliases": [
    "Arachis hypogaea",
    "peanuts",
-   "groundnut"
+   "groundnut",
+   "groundnuts",
+   "goober",
+   "monkey nut"
   ],
   "audited": true
  },
@@ -6240,7 +6267,11 @@
   "aliases": [
    "puma",
    "mountain lion",
-   "Puma concolor"
+   "Puma concolor",
+   "Cougars",
+   "Pumas",
+   "Mountain lions",
+   "Catamount"
   ],
   "audited": true
  },
@@ -7221,7 +7252,8 @@
   "displayName": "American cockroach",
   "aliases": [
    "Periplaneta americana",
-   "ship cockroach"
+   "ship cockroach",
+   "Palmetto bug"
   ],
   "audited": true
  },
@@ -7264,7 +7296,9 @@
   "displayName": "Brown algae",
   "aliases": [
    "Phaeophyceae",
-   "brown seaweed"
+   "brown seaweed",
+   "Brown alga",
+   "Brown seaweeds"
   ],
   "audited": true
  },
@@ -7479,7 +7513,9 @@
   "aliases": [
    "Aye aye",
    "Daubentonia madagascariensis",
-   "Daubentoniidae"
+   "Daubentoniidae",
+   "Aye-ayes",
+   "Aye ayes"
   ],
   "audited": true
  },
@@ -8177,7 +8213,8 @@
   "aliases": [
    "embryophytes",
    "embryophyte",
-   "Embryophyta"
+   "Embryophyta",
+   "land plant"
   ],
   "audited": true
  },
@@ -9546,7 +9583,9 @@
    "Puffers",
    "Pufferfishes",
    "Blowfish",
-   "Tetraodontidae"
+   "Tetraodontidae",
+   "Puffer fish",
+   "Puffer"
   ],
   "audited": true
  },
@@ -9611,7 +9650,8 @@
   "displayName": "Oleander",
   "aliases": [
    "Nerium oleander",
-   "Nerium"
+   "Nerium",
+   "rosebay"
   ],
   "audited": true
  },
@@ -9674,6 +9714,7 @@
   "displayName": "Rhinoceros beetles",
   "aliases": [
    "rhinoceros beetle",
+   "rhino beetle",
    "rhino beetles",
    "Dynastinae"
   ],
@@ -10184,7 +10225,8 @@
   "displayName": "Numbat",
   "aliases": [
    "Banded anteater",
-   "Myrmecobius fasciatus"
+   "Myrmecobius fasciatus",
+   "numbats"
   ],
   "audited": true
  },
@@ -10325,7 +10367,8 @@
   "aliases": [
    "Diomedea exulans",
    "Snowy albatross",
-   "White-winged albatross"
+   "White-winged albatross",
+   "wandering albatrosses"
   ],
   "audited": true
  },
@@ -11275,7 +11318,8 @@
   "accept": true,
   "displayName": "Giant clam",
   "aliases": [
-   "Tridacna gigas"
+   "Tridacna gigas",
+   "giant clams"
   ],
   "audited": true
  },
@@ -11665,7 +11709,9 @@
   "displayName": "Common myna",
   "aliases": [
    "Indian myna",
-   "Acridotheres tristis"
+   "Acridotheres tristis",
+   "Common mynah",
+   "Indian mynah"
   ],
   "audited": true
  },
@@ -12240,7 +12286,9 @@
   "displayName": "Forget-me-nots",
   "aliases": [
    "forget-me-not",
-   "Myosotis"
+   "Myosotis",
+   "forget me not",
+   "forget me nots"
   ],
   "audited": true
  },
@@ -13867,6 +13915,8 @@
    "Malay tapir",
    "Asian tapir",
    "Asiatic tapir",
+   "Indian tapir",
+   "Piebald tapir",
    "Tapirus indicus"
   ],
   "audited": true
@@ -14074,7 +14124,8 @@
   "accept": true,
   "displayName": "California sea lion",
   "aliases": [
-   "Zalophus californianus"
+   "Zalophus californianus",
+   "California sea lions"
   ],
   "audited": true
  },
@@ -14308,6 +14359,7 @@
   "displayName": "Hollyhock",
   "aliases": [
    "Common hollyhock",
+   "Hollyhocks",
    "Alcea rosea"
   ],
   "audited": true
@@ -17316,7 +17368,9 @@
   "aliases": [
    "Moloch horridus",
    "Thorny dragon",
-   "Moloch"
+   "Moloch",
+   "Mountain devil",
+   "Thorny lizard"
   ],
   "audited": true
  },
@@ -18533,6 +18587,8 @@
   "aliases": [
    "Common bottlenose dolphin",
    "Bottlenosed dolphin",
+   "Bottle-nosed dolphin",
+   "Bottlenose dolphins",
    "Tursiops truncatus"
   ],
   "audited": true
@@ -18547,7 +18603,10 @@
   "displayName": "Bottlenose dolphins",
   "aliases": [
    "Bottlenose dolphin",
-   "Tursiops"
+   "Tursiops",
+   "bottlenosed dolphin",
+   "bottle-nosed dolphin",
+   "bottle-nosed dolphins"
   ],
   "audited": true
  },
@@ -20456,7 +20515,8 @@
   "accept": true,
   "displayName": "Black swan",
   "aliases": [
-   "Cygnus atratus"
+   "Cygnus atratus",
+   "Black swans"
   ],
   "audited": true
  },
@@ -20469,7 +20529,8 @@
   "accept": true,
   "displayName": "Mute swan",
   "aliases": [
-   "Cygnus olor"
+   "Cygnus olor",
+   "Mute swans"
   ],
   "audited": true
  },
@@ -20484,7 +20545,8 @@
   "displayName": "Common raven",
   "aliases": [
    "Corvus corax",
-   "northern raven"
+   "northern raven",
+   "Raven"
   ],
   "audited": true
  },
@@ -21786,7 +21848,8 @@
   "aliases": [
    "prickly pear",
    "pricklypear",
-   "Opuntia"
+   "Opuntia",
+   "Nopal"
   ],
   "audited": true
  },
@@ -22472,6 +22535,7 @@
   "aliases": [
    "Red raspberry",
    "European raspberry",
+   "Raspberries",
    "Rubus idaeus"
   ],
   "audited": true
@@ -22788,7 +22852,8 @@
   "displayName": "Silverfish",
   "aliases": [
    "Zygentoma",
-   "silverfish and firebrats"
+   "silverfish and firebrats",
+   "silverfishes"
   ],
   "audited": true
  },
@@ -23012,7 +23077,11 @@
   "aliases": [
    "horned lizard",
    "horny toads",
+   "horny toad",
    "horned toads",
+   "horned toad",
+   "horntoad",
+   "horntoads",
    "Phrynosoma"
   ],
   "audited": true
@@ -23226,7 +23295,9 @@
   "displayName": "Shiitake",
   "aliases": [
    "Lentinula edodes",
-   "Shiitake mushroom"
+   "Shiitake mushroom",
+   "shiitake mushrooms",
+   "Chinese black mushroom"
   ],
   "audited": true
  },
@@ -23327,6 +23398,7 @@
   "displayName": "Weeping willow",
   "aliases": [
    "Peking willow",
+   "Weeping willows",
    "Salix babylonica"
   ],
   "audited": true
@@ -23535,7 +23607,9 @@
   "aliases": [
    "Red salmon",
    "Kokanee",
-   "Oncorhynchus nerka"
+   "Oncorhynchus nerka",
+   "Sockeye",
+   "Blueback salmon"
   ],
   "audited": true
  },
@@ -24449,7 +24523,8 @@
   "displayName": "Chinchilla",
   "aliases": [
    "Chinchilla lanigera",
-   "long-tailed chinchilla"
+   "long-tailed chinchilla",
+   "Chinchillas"
   ],
   "audited": true
  },
@@ -25215,7 +25290,9 @@
   "displayName": "Wolverine",
   "aliases": [
    "Gulo gulo",
-   "glutton"
+   "glutton",
+   "Wolverines",
+   "Carcajou"
   ],
   "audited": true
  },
@@ -25713,7 +25790,8 @@
   "accept": true,
   "displayName": "Leopard seal",
   "aliases": [
-   "Hydrurga leptonyx"
+   "Hydrurga leptonyx",
+   "leopard seals"
   ],
   "audited": true
  },
@@ -25811,7 +25889,9 @@
   "accept": true,
   "displayName": "Luna moth",
   "aliases": [
-   "Actias luna"
+   "Actias luna",
+   "Luna moths",
+   "American moon moth"
   ],
   "audited": true
  },
@@ -25853,7 +25933,9 @@
   "displayName": "Sidewinder",
   "aliases": [
    "sidewinder rattlesnake",
-   "Crotalus cerastes"
+   "Crotalus cerastes",
+   "Sidewinders",
+   "Horned rattlesnake"
   ],
   "audited": true
  },
@@ -25893,7 +25975,8 @@
   "displayName": "Blue crab",
   "aliases": [
    "Callinectes sapidus",
-   "Atlantic blue crab"
+   "Atlantic blue crab",
+   "Blue crabs"
   ],
   "audited": true
  },
@@ -25989,7 +26072,8 @@
   "accept": true,
   "displayName": "Mourning dove",
   "aliases": [
-   "Zenaida macroura"
+   "Zenaida macroura",
+   "Rain dove"
   ],
   "audited": true
  },
@@ -26849,7 +26933,9 @@
   "aliases": [
    "Flammulina velutipes",
    "Enoki mushroom",
-   "Velvet shank"
+   "Velvet shank",
+   "enokitake",
+   "golden needle mushroom"
   ],
   "audited": true
  },
@@ -26950,7 +27036,8 @@
   "displayName": "Monarch butterfly",
   "aliases": [
    "Danaus plexippus",
-   "monarch"
+   "monarch",
+   "Monarch butterflies"
   ],
   "audited": true
  },
@@ -27944,7 +28031,9 @@
   "aliases": [
    "rays",
    "skates",
-   "Batomorphi"
+   "Batomorphi",
+   "batoids",
+   "batoid"
   ],
   "audited": true
  },
@@ -27972,7 +28061,8 @@
   "aliases": [
    "Macropodidae",
    "macropods",
-   "macropodids"
+   "macropodids",
+   "macropod"
   ],
   "audited": true
  },
@@ -28810,6 +28900,7 @@
   "displayName": "Mangoes",
   "aliases": [
    "mango",
+   "mangos",
    "Mangifera"
   ],
   "audited": true
@@ -29134,7 +29225,9 @@
   "accept": true,
   "displayName": "Okapi",
   "aliases": [
-   "Okapia johnstoni"
+   "Okapia johnstoni",
+   "okapis",
+   "forest giraffe"
   ],
   "audited": true
  },
@@ -29812,7 +29905,10 @@
   "accept": true,
   "displayName": "Greater roadrunner",
   "aliases": [
-   "Geococcyx californianus"
+   "Geococcyx californianus",
+   "roadrunner",
+   "roadrunners",
+   "greater roadrunners"
   ],
   "audited": true
  },
@@ -31394,7 +31490,8 @@
   "accept": true,
   "displayName": "Freshwater angelfish",
   "aliases": [
-   "Pterophyllum scalare"
+   "Pterophyllum scalare",
+   "Common angelfish"
   ],
   "audited": true
  },
@@ -31566,6 +31663,7 @@
   "displayName": "Moles",
   "aliases": [
    "mole",
+   "moles",
    "Talpidae"
   ],
   "audited": true
@@ -31698,6 +31796,7 @@
   "displayName": "Tobacco",
   "aliases": [
    "Cultivated tobacco",
+   "common tobacco",
    "Nicotiana tabacum"
   ],
   "audited": true
@@ -32016,7 +32115,10 @@
   "displayName": "Cyanobacteria",
   "aliases": [
    "Cyanophyceae",
-   "Blue-green algae"
+   "Blue-green algae",
+   "Cyanobacterium",
+   "Blue-green bacteria",
+   "Blue green algae"
   ],
   "audited": true
  },
@@ -32070,7 +32172,9 @@
   "displayName": "Rainbow lorikeet",
   "aliases": [
    "Coconut lorikeet",
-   "Trichoglossus haematodus"
+   "Trichoglossus haematodus",
+   "Rainbow lorikeets",
+   "Coconut lorikeets"
   ],
   "audited": true
  },
@@ -32229,7 +32333,8 @@
   "accept": true,
   "displayName": "Blue whale",
   "aliases": [
-   "Balaenoptera musculus"
+   "Balaenoptera musculus",
+   "blue whales"
   ],
   "audited": true
  },
@@ -32250,7 +32355,11 @@
   "aliases": [
    "finback",
    "finback whale",
-   "Balaenoptera physalus"
+   "Balaenoptera physalus",
+   "fin whales",
+   "finback whales",
+   "finner",
+   "razorback"
   ],
   "audited": true
  },
@@ -32335,7 +32444,9 @@
   "displayName": "Shrews",
   "aliases": [
    "shrew",
+   "shrews",
    "true shrews",
+   "true shrew",
    "Soricidae"
   ],
   "audited": true
@@ -32541,7 +32652,9 @@
   "aliases": [
    "Abalone",
    "Haliotis",
-   "Haliotidae"
+   "Haliotidae",
+   "ormer",
+   "ormers"
   ],
   "audited": true
  },
@@ -32874,7 +32987,9 @@
   "displayName": "Largemouth bass",
   "aliases": [
    "Micropterus salmoides",
-   "Large-mouth bass"
+   "Large-mouth bass",
+   "Largemouth black bass",
+   "Bigmouth bass"
   ],
   "audited": true
  },
@@ -32927,7 +33042,8 @@
   "accept": true,
   "displayName": "Striped skunk",
   "aliases": [
-   "Mephitis mephitis"
+   "Mephitis mephitis",
+   "striped skunks"
   ],
   "audited": true
  },
@@ -35197,6 +35313,8 @@
   "aliases": [
    "prairie wolf",
    "brush wolf",
+   "coyotes",
+   "American jackal",
    "Canis latrans"
   ],
   "audited": true
@@ -35216,6 +35334,7 @@
    "dog",
    "dogs",
    "domestic dog",
+   "domestic dogs",
    "Canis familiaris",
    "Canis lupus familiaris"
   ],
@@ -35236,6 +35355,9 @@
    "wolves",
    "grey wolf",
    "gray wolf",
+   "grey wolves",
+   "gray wolves",
+   "timber wolf",
    "Canis lupus"
   ],
   "audited": true
@@ -35262,7 +35384,9 @@
   "accept": true,
   "displayName": "Swiss cheese plant",
   "aliases": [
-   "Monstera deliciosa"
+   "Monstera deliciosa",
+   "split-leaf philodendron",
+   "Mexican breadfruit"
   ],
   "audited": true
  },
@@ -35655,7 +35779,8 @@
   "displayName": "Giant squid",
   "aliases": [
    "Architeuthis dux",
-   "Architeuthis"
+   "Architeuthis",
+   "giant squids"
   ],
   "audited": true
  },
@@ -36348,7 +36473,9 @@
   "aliases": [
    "Brittlestars",
    "Ophiuroidea",
-   "Ophiuridea"
+   "Ophiuridea",
+   "Brittle star",
+   "Brittlestar"
   ],
   "audited": true
  },
@@ -38000,7 +38127,9 @@
    "Norway rat",
    "common rat",
    "Rattus norvegicus",
-   "sewer rat"
+   "sewer rat",
+   "brown rats",
+   "Norway rats"
   ],
   "audited": true
  },
@@ -38015,7 +38144,10 @@
   "aliases": [
    "Rattus rattus",
    "Ship rat",
-   "Roof rat"
+   "Roof rat",
+   "black rats",
+   "ship rats",
+   "roof rats"
   ],
   "audited": true
  },
@@ -38359,7 +38491,9 @@
   "aliases": [
    "Common beet",
    "beetroot",
-   "Beta vulgaris"
+   "Beta vulgaris",
+   "Beets",
+   "Beetroots"
   ],
   "audited": true
  },
@@ -38610,7 +38744,9 @@
   "aliases": [
    "Oreamnos americanus",
    "Rocky Mountain goat",
-   "Oreamnos"
+   "Oreamnos",
+   "mountain goats",
+   "Rocky Mountain goats"
   ],
   "audited": true
  },
@@ -39023,6 +39159,7 @@
   "displayName": "Sperm whale",
   "aliases": [
    "cachalot",
+   "cachalots",
    "sperm whales",
    "Physeter macrocephalus"
   ],
@@ -39619,7 +39756,10 @@
   "aliases": [
    "kiwi fruit",
    "Chinese gooseberry",
-   "Actinidia chinensis"
+   "Actinidia chinensis",
+   "kiwifruits",
+   "kiwi fruits",
+   "Chinese kiwifruit"
   ],
   "audited": true
  },
@@ -40664,7 +40804,11 @@
    "Grey parrot",
    "African grey",
    "Gray parrot",
-   "Psittacus erithacus"
+   "Psittacus erithacus",
+   "African gray parrot",
+   "African gray",
+   "African grey parrots",
+   "Grey parrots"
   ],
   "audited": true
  },
@@ -41077,7 +41221,11 @@
   "accept": true,
   "displayName": "Sulphur-crested cockatoo",
   "aliases": [
-   "Cacatua galerita"
+   "Cacatua galerita",
+   "sulfur-crested cockatoo",
+   "sulphur-crested cockatoos",
+   "sulphur crested cockatoo",
+   "greater sulphur-crested cockatoo"
   ],
   "audited": true
  },
@@ -41646,6 +41794,9 @@
   "aliases": [
    "woodlouse",
    "sow bug",
+   "sow bugs",
+   "sowbug",
+   "sowbugs",
    "Oniscidea"
   ],
   "audited": true
@@ -42863,7 +43014,9 @@
   "aliases": [
    "Amorphophallus titanum",
    "titan arum",
-   "corpse plant"
+   "corpse plant",
+   "corpse flowers",
+   "titan arums"
   ],
   "audited": true
  },
@@ -42893,6 +43046,7 @@
   "aliases": [
    "basil",
    "sweet basil",
+   "common basil",
    "Ocimum basilicum"
   ],
   "audited": true
@@ -43081,7 +43235,8 @@
   "displayName": "Narwhal",
   "aliases": [
    "narwhals",
-   "Monodon monoceros"
+   "Monodon monoceros",
+   "narwhale"
   ],
   "audited": true
  },
@@ -43252,7 +43407,8 @@
   "displayName": "Northern cardinal",
   "aliases": [
    "Cardinalis cardinalis",
-   "Cardinal"
+   "Cardinal",
+   "northern cardinals"
   ],
   "audited": true
  },
@@ -43985,7 +44141,9 @@
   "accept": true,
   "displayName": "Guppy",
   "aliases": [
-   "Poecilia reticulata"
+   "Poecilia reticulata",
+   "guppies",
+   "millionfish"
   ],
   "audited": true
  },
@@ -44420,7 +44578,8 @@
   "displayName": "Fennec fox",
   "aliases": [
    "Vulpes zerda",
-   "fennec"
+   "fennec",
+   "fennec foxes"
   ],
   "audited": true
  },
@@ -46328,7 +46487,8 @@
   "displayName": "Koala",
   "aliases": [
    "koalas",
-   "Phascolarctos cinereus"
+   "Phascolarctos cinereus",
+   "koala bear"
   ],
   "audited": true
  },
@@ -47537,7 +47697,9 @@
    "pitahaya",
    "pitaya",
    "Selenicereus undatus",
-   "Hylocereus undatus"
+   "Hylocereus undatus",
+   "Dragon fruits",
+   "Dragonfruits"
   ],
   "audited": true
  },
@@ -48217,6 +48379,7 @@
   "displayName": "Rubber tree",
   "aliases": [
    "Para rubber tree",
+   "Rubber trees",
    "Hevea brasiliensis"
   ],
   "audited": true
@@ -48250,7 +48413,9 @@
   "displayName": "Cassava",
   "aliases": [
    "manioc",
-   "Manihot esculenta"
+   "Manihot esculenta",
+   "yuca",
+   "cassavas"
   ],
   "audited": true
  },
@@ -49076,6 +49241,7 @@
   "accept": true,
   "displayName": "Bull shark",
   "aliases": [
+   "Zambezi shark",
    "Carcharhinus leucas"
   ],
   "audited": true
@@ -49146,6 +49312,9 @@
   "displayName": "Lychee",
   "aliases": [
    "litchi",
+   "lychees",
+   "litchis",
+   "lichee",
    "Litchi chinensis"
   ],
   "audited": true
@@ -49713,6 +49882,8 @@
   "aliases": [
    "common raccoon",
    "northern raccoon",
+   "raccoons",
+   "racoon",
    "Procyon lotor"
   ],
   "audited": true
@@ -49864,7 +50035,8 @@
    "Common garden snail",
    "Brown garden snail",
    "Cornu aspersum",
-   "Helix aspersa"
+   "Helix aspersa",
+   "garden snails"
   ],
   "audited": true
  },
@@ -50618,6 +50790,8 @@
   "displayName": "Baker's yeast",
   "aliases": [
    "Brewer's yeast",
+   "Bakers yeast",
+   "Budding yeast",
    "Saccharomyces cerevisiae"
   ],
   "audited": true
@@ -50951,6 +51125,7 @@
   "aliases": [
    "Pisum sativum",
    "garden pea",
+   "green pea",
    "peas"
   ],
   "audited": true
@@ -51090,7 +51265,8 @@
   "displayName": "Dieffenbachia",
   "aliases": [
    "dumb cane",
-   "dumbcane"
+   "dumbcane",
+   "Dieffenbachias"
   ],
   "audited": true
  },
@@ -51153,7 +51329,9 @@
   "displayName": "Chameleons",
   "aliases": [
    "chameleon",
-   "Chamaeleonidae"
+   "chameleons",
+   "Chamaeleonidae",
+   "chameleon family"
   ],
   "audited": true
  },
@@ -51609,7 +51787,10 @@
   "aliases": [
    "coconut palm",
    "coconut tree",
-   "Cocos nucifera"
+   "Cocos nucifera",
+   "coconuts",
+   "coconut palms",
+   "coco palm"
   ],
   "audited": true
  },
@@ -52373,7 +52554,8 @@
   "accept": true,
   "displayName": "Joshua tree",
   "aliases": [
-   "Yucca brevifolia"
+   "Yucca brevifolia",
+   "Joshua trees"
   ],
   "audited": true
  },
@@ -55009,7 +55191,9 @@
   "displayName": "Golden hamster",
   "aliases": [
    "Syrian hamster",
-   "Mesocricetus auratus"
+   "Mesocricetus auratus",
+   "golden hamsters",
+   "Syrian hamsters"
   ],
   "audited": true
  },
@@ -55634,7 +55818,8 @@
   "aliases": [
    "Hyaenidae",
    "hyena",
-   "hyaenas"
+   "hyaenas",
+   "hyaena"
   ],
   "audited": true
  },
@@ -55692,7 +55877,11 @@
   "displayName": "Spotted hyena",
   "aliases": [
    "Crocuta crocuta",
-   "Laughing hyena"
+   "Laughing hyena",
+   "spotted hyenas",
+   "laughing hyenas",
+   "spotted hyaena",
+   "laughing hyaena"
   ],
   "audited": true
  },
@@ -57065,7 +57254,9 @@
   "displayName": "Flying fish",
   "aliases": [
    "Flying fishes",
-   "Exocoetidae"
+   "Exocoetidae",
+   "Flyingfish",
+   "Flyingfishes"
   ],
   "audited": true
  },
@@ -57560,7 +57751,9 @@
   "displayName": "White-tailed deer",
   "aliases": [
    "whitetail",
+   "whitetail deer",
    "white-tail deer",
+   "Virginia deer",
    "Odocoileus virginianus"
   ],
   "audited": true
@@ -57785,6 +57978,7 @@
   "aliases": [
    "Grey squirrel",
    "Gray squirrel",
+   "Eastern grey squirrel",
    "Sciurus carolinensis"
   ],
   "audited": true
@@ -58577,7 +58771,8 @@
   "aliases": [
    "Cyanopsitta spixii",
    "Cyanopsitta",
-   "Little blue macaw"
+   "Little blue macaw",
+   "Spix macaw"
   ],
   "audited": true
  },
@@ -58590,7 +58785,9 @@
   "accept": true,
   "displayName": "Hyacinth macaw",
   "aliases": [
-   "Anodorhynchus hyacinthinus"
+   "Anodorhynchus hyacinthinus",
+   "hyacinth macaws",
+   "hyacinthine macaw"
   ],
   "audited": true
  },
@@ -58820,6 +59017,7 @@
   "displayName": "Chimpanzees",
   "aliases": [
    "chimps",
+   "chimp",
    "chimpanzee",
    "Pan"
   ],
@@ -59615,7 +59813,11 @@
   "displayName": "Hazels",
   "aliases": [
    "Hazel",
-   "Corylus"
+   "Corylus",
+   "Filbert",
+   "Filberts",
+   "Hazelnut",
+   "Hazelnuts"
   ],
   "audited": true
  },
@@ -60362,7 +60564,8 @@
    "Bertholletia excelsa",
    "Brazil nut tree",
    "Brazilnut",
-   "Para nut"
+   "Para nut",
+   "Brazil nuts"
   ],
   "audited": true
  },
@@ -60387,7 +60590,10 @@
   "accept": true,
   "displayName": "Blue-footed booby",
   "aliases": [
-   "Sula nebouxii"
+   "Sula nebouxii",
+   "blue-footed boobies",
+   "blue footed booby",
+   "blue footed boobies"
   ],
   "audited": true
  },
@@ -60685,7 +60891,8 @@
   "accept": true,
   "displayName": "House centipede",
   "aliases": [
-   "Scutigera coleoptrata"
+   "Scutigera coleoptrata",
+   "house centipedes"
   ],
   "audited": true
  },
@@ -61788,7 +61995,9 @@
   "accept": true,
   "displayName": "California poppy",
   "aliases": [
-   "Eschscholzia californica"
+   "Eschscholzia californica",
+   "California poppies",
+   "golden poppy"
   ],
   "audited": true
  },
@@ -62272,8 +62481,10 @@
   "displayName": "Silkworm",
   "aliases": [
    "silkworm",
+   "silkworms",
    "silk moth",
    "domestic silkworm",
+   "mulberry silkworm",
    "Bombyx mori"
   ],
   "audited": true
@@ -62576,7 +62787,10 @@
   "accept": true,
   "displayName": "Iberian lynx",
   "aliases": [
-   "Lynx pardinus"
+   "Lynx pardinus",
+   "Spanish lynx",
+   "Pardel lynx",
+   "Iberian lynxes"
   ],
   "audited": true
  },
@@ -62589,7 +62803,8 @@
   "accept": true,
   "displayName": "Greenland shark",
   "aliases": [
-   "Somniosus microcephalus"
+   "Somniosus microcephalus",
+   "Gurry shark"
   ],
   "audited": true
  },
@@ -63157,7 +63372,8 @@
   "aliases": [
    "Wild turkey",
    "Turkeys",
-   "Meleagris gallopavo"
+   "Meleagris gallopavo",
+   "wild turkeys"
   ],
   "audited": true
  },
@@ -63512,7 +63728,8 @@
   "displayName": "Dandelion",
   "aliases": [
    "Common dandelion",
-   "Taraxacum officinale"
+   "Taraxacum officinale",
+   "Dandelions"
   ],
   "audited": true
  },
@@ -63942,7 +64159,9 @@
   "aliases": [
    "Peacock",
    "Blue peafowl",
-   "Pavo cristatus"
+   "Pavo cristatus",
+   "Indian peacock",
+   "Common peafowl"
   ],
   "audited": true
  },
@@ -63953,10 +64172,10 @@
   "accept": true,
   "displayName": "Peafowl",
   "aliases": [
-   "peafowl",
    "peacocks",
    "peacock",
-   "Pavo"
+   "Pavo",
+   "peafowls"
   ],
   "audited": true
  },
@@ -64123,7 +64342,8 @@
   "aliases": [
    "Pantherophis guttatus",
    "red rat snake",
-   "cornsnake"
+   "cornsnake",
+   "corn snakes"
   ],
   "audited": true
  },
@@ -64272,7 +64492,8 @@
   "accept": true,
   "displayName": "Ocean sunfish",
   "aliases": [
-   "Mola mola"
+   "Mola mola",
+   "Common mola"
   ],
   "audited": true
  },
@@ -65068,7 +65289,9 @@
   "displayName": "Western honey bee",
   "aliases": [
    "European honey bee",
-   "Apis mellifera"
+   "Apis mellifera",
+   "Western honeybee",
+   "European honeybee"
   ],
   "audited": true
  },
@@ -65598,7 +65821,10 @@
   "displayName": "Shoebill",
   "aliases": [
    "whale-headed stork",
-   "Balaeniceps rex"
+   "Balaeniceps rex",
+   "shoebills",
+   "shoebill stork",
+   "whalehead"
   ],
   "audited": true
  },
@@ -65689,7 +65915,10 @@
   "aliases": [
    "Domestic canary",
    "Atlantic canary",
-   "Serinus canaria"
+   "Serinus canaria",
+   "canaries",
+   "island canary",
+   "wild canary"
   ],
   "audited": true
  },
@@ -66083,7 +66312,9 @@
   "displayName": "Glass frogs",
   "aliases": [
    "Centrolenidae",
-   "glass frog"
+   "glass frog",
+   "Glassfrog",
+   "Glassfrogs"
   ],
   "audited": true
  },
@@ -66610,7 +66841,8 @@
   "displayName": "Flamingos",
   "aliases": [
    "flamingo",
-   "Phoenicopteridae"
+   "Phoenicopteridae",
+   "flamingoes"
   ],
   "audited": true
  },
@@ -66843,7 +67075,8 @@
   "displayName": "E. coli",
   "aliases": [
    "Escherichia coli",
-   "e coli"
+   "e coli",
+   "ecoli"
   ],
   "audited": true
  },
@@ -67023,7 +67256,8 @@
   "displayName": "Giant armadillo",
   "aliases": [
    "Priodontes maximus",
-   "Priodontes"
+   "Priodontes",
+   "Giant armadillos"
   ],
   "audited": true
  },
@@ -68625,6 +68859,7 @@
   "displayName": "Sweat bees",
   "aliases": [
    "sweat bee",
+   "halictid bees",
    "Halictidae"
   ],
   "audited": true
@@ -69276,7 +69511,9 @@
    "cow",
    "cows",
    "ox",
+   "oxen",
    "domestic cattle",
+   "domestic cow",
    "Bos taurus"
   ],
   "audited": true
@@ -69325,7 +69562,9 @@
   "displayName": "Giant anteater",
   "aliases": [
    "Myrmecophaga tridactyla",
-   "Myrmecophaga"
+   "Myrmecophaga",
+   "giant anteaters",
+   "ant bear"
   ],
   "audited": true
  },
@@ -69341,6 +69580,7 @@
   "aliases": [
    "Dipneusti",
    "Lungfish",
+   "lungfishes",
    "Ceratodontimorpha",
    "Dipnoi"
   ],
@@ -69851,6 +70091,9 @@
   "displayName": "Potato",
   "aliases": [
    "potatoes",
+   "common potato",
+   "white potato",
+   "Irish potato",
    "Solanum tuberosum"
   ],
   "audited": true
@@ -69866,6 +70109,8 @@
   "displayName": "Eggplant",
   "aliases": [
    "aubergine",
+   "aubergines",
+   "brinjal",
    "eggplants",
    "Solanum melongena"
   ],
@@ -70232,7 +70477,8 @@
   "aliases": [
    "Sansevieria trifasciata",
    "mother-in-law's tongue",
-   "viper's bowstring hemp"
+   "viper's bowstring hemp",
+   "snake plants"
   ],
   "audited": true
  },
@@ -70996,7 +71242,9 @@
   "displayName": "Sesame",
   "aliases": [
    "sesame seed",
-   "Sesamum indicum"
+   "Sesamum indicum",
+   "benne",
+   "gingelly"
   ],
   "audited": true
  },
@@ -71156,7 +71404,8 @@
   "accept": true,
   "displayName": "Passenger pigeon",
   "aliases": [
-   "Ectopistes migratorius"
+   "Ectopistes migratorius",
+   "passenger pigeons"
   ],
   "audited": true
  },
@@ -71315,7 +71564,9 @@
   "displayName": "European robin",
   "aliases": [
    "Erithacus rubecula",
-   "robin redbreast"
+   "robin redbreast",
+   "European robins",
+   "English robin"
   ],
   "audited": true
  },
@@ -71412,7 +71663,8 @@
   "displayName": "Bobcat",
   "aliases": [
    "bay lynx",
-   "Lynx rufus"
+   "Lynx rufus",
+   "Bobcats"
   ],
   "audited": true
  },
@@ -71488,7 +71740,10 @@
   "aliases": [
    "box jellyfishes",
    "Cubozoa",
-   "sea wasps"
+   "sea wasps",
+   "box jellies",
+   "box jelly",
+   "cubozoans"
   ],
   "audited": true
  },
@@ -71739,7 +71994,9 @@
   "displayName": "Osprey",
   "aliases": [
    "ospreys",
-   "Pandion haliaetus"
+   "Pandion haliaetus",
+   "fish hawk",
+   "sea hawk"
   ],
   "audited": true
  },
@@ -71811,7 +72068,8 @@
   "accept": true,
   "displayName": "Great horned owl",
   "aliases": [
-   "Bubo virginianus"
+   "Bubo virginianus",
+   "Tiger owl"
   ],
   "audited": true
  },
@@ -71902,7 +72160,9 @@
    "Dromedary camel",
    "One-humped camel",
    "Arabian camel",
-   "Camelus dromedarius"
+   "Camelus dromedarius",
+   "Dromedaries",
+   "Dromedary camels"
   ],
   "audited": true
  },
@@ -71945,7 +72205,9 @@
    "Hippopotamus amphibius",
    "hippo",
    "hippos",
-   "common hippopotamus"
+   "common hippopotamus",
+   "hippopotamuses",
+   "hippopotami"
   ],
   "audited": true
  },
@@ -71991,7 +72253,9 @@
   "accept": true,
   "displayName": "Bactrian camel",
   "aliases": [
-   "Camelus bactrianus"
+   "Camelus bactrianus",
+   "Bactrian camels",
+   "Two-humped camel"
   ],
   "audited": true
  },
@@ -72518,7 +72782,10 @@
   "displayName": "Snowy owl",
   "aliases": [
    "Bubo scandiacus",
-   "snow owl"
+   "snow owl",
+   "Arctic owl",
+   "Polar owl",
+   "Great white owl"
   ],
   "audited": true
  },
@@ -72768,7 +73035,8 @@
   "aliases": [
    "lettuce",
    "garden lettuce",
-   "Lactuca sativa"
+   "Lactuca sativa",
+   "lettuces"
   ],
   "audited": true
  },
@@ -73760,7 +74028,8 @@
   "aliases": [
    "gladioli",
    "gladiolus",
-   "Gladiolus"
+   "Gladiolus",
+   "Sword lily"
   ],
   "audited": true
  },
@@ -73948,6 +74217,7 @@
   "aliases": [
    "palm",
    "palm trees",
+   "palm tree",
    "Arecaceae"
   ],
   "audited": true
@@ -74107,7 +74377,8 @@
   "aliases": [
    "Two-toed sloth",
    "Choloepus",
-   "two toed sloths"
+   "two toed sloths",
+   "two toed sloth"
   ],
   "audited": true
  },
@@ -74335,7 +74606,8 @@
   "accept": true,
   "displayName": "Begonias",
   "aliases": [
-   "Begonia"
+   "Begonia",
+   "begonia"
   ],
   "audited": true
  },
@@ -74559,7 +74831,8 @@
   "displayName": "Goliath frog",
   "aliases": [
    "Conraua goliath",
-   "Giant slippery frog"
+   "Giant slippery frog",
+   "Goliath frogs"
   ],
   "audited": true
  },
@@ -74588,7 +74861,8 @@
   "aliases": [
    "snow leopards",
    "Panthera uncia",
-   "Uncia uncia"
+   "Uncia uncia",
+   "Ounce"
   ],
   "audited": true
  },
@@ -75205,7 +75479,8 @@
   "accept": true,
   "displayName": "Vampire squid",
   "aliases": [
-   "Vampyroteuthis infernalis"
+   "Vampyroteuthis infernalis",
+   "vampire squids"
   ],
   "audited": true
  },
@@ -75279,7 +75554,9 @@
   "aliases": [
    "Sequoia sempervirens",
    "redwood",
-   "California redwood"
+   "California redwood",
+   "coastal redwood",
+   "coast redwoods"
   ],
   "audited": true
  },
@@ -75462,7 +75739,10 @@
    "fava",
    "faba bean",
    "Vicia faba",
-   "horse bean"
+   "horse bean",
+   "broad beans",
+   "fava beans",
+   "faba beans"
   ],
   "audited": true
  },
@@ -75773,6 +76053,8 @@
   "displayName": "Asian elephant",
   "aliases": [
    "Indian elephant",
+   "Asiatic elephant",
+   "Asian elephants",
    "Elephas maximus"
   ],
   "audited": true
@@ -75802,7 +76084,9 @@
   "displayName": "African bush elephant",
   "aliases": [
    "Loxodonta africana",
-   "savanna elephant"
+   "savanna elephant",
+   "African savanna elephant",
+   "Bush elephant"
   ],
   "audited": true
  },
@@ -76074,7 +76358,8 @@
   "displayName": "Peyote",
   "aliases": [
    "Lophophora williamsii",
-   "peyote cactus"
+   "peyote cactus",
+   "Peyotes"
   ],
   "audited": true
  },
@@ -77716,7 +78001,9 @@
   "aliases": [
    "great white",
    "white shark",
-   "Carcharodon carcharias"
+   "Carcharodon carcharias",
+   "White pointer",
+   "Great white sharks"
   ],
   "audited": true
  },
@@ -77963,7 +78250,8 @@
   "displayName": "Watercresses",
   "aliases": [
    "Nasturtium",
-   "watercress"
+   "watercress",
+   "water cress"
   ],
   "audited": true
  },
@@ -77979,7 +78267,8 @@
   "displayName": "Watercress",
   "aliases": [
    "Nasturtium officinale",
-   "Water-cress"
+   "Water-cress",
+   "Water cress"
   ],
   "audited": true
  },
@@ -78044,7 +78333,8 @@
   "aliases": [
    "Porcupinefishes",
    "Burrfish",
-   "Diodontidae"
+   "Diodontidae",
+   "Porcupine fish"
   ],
   "audited": true
  },
@@ -78394,7 +78684,9 @@
    "legume",
    "Fabaceae",
    "pea family",
-   "bean family"
+   "bean family",
+   "Leguminosae",
+   "legume family"
   ],
   "audited": true
  },
@@ -78442,7 +78734,8 @@
   "accept": true,
   "displayName": "Guinea worm",
   "aliases": [
-   "Dracunculus medinensis"
+   "Dracunculus medinensis",
+   "guinea worms"
   ],
   "audited": true
  },
@@ -78494,7 +78787,8 @@
    "hyrax",
    "Hyracoidea",
    "Procaviidae",
-   "dassies"
+   "dassies",
+   "dassie"
   ],
   "audited": true
  },
@@ -78758,7 +79052,9 @@
    "Felidae",
    "cat",
    "felids",
-   "felid"
+   "felid",
+   "felines",
+   "feline"
   ],
   "audited": true
  },
@@ -78815,7 +79111,10 @@
    "domestic cat",
    "house cat",
    "pet cat",
-   "Felis catus"
+   "Felis catus",
+   "Cats",
+   "Domestic cats",
+   "House cats"
   ],
   "audited": true
  },
@@ -78946,7 +79245,13 @@
    "Agaricus bisporus",
    "White mushroom",
    "Champignon",
-   "Portobello"
+   "Portobello",
+   "Button mushrooms",
+   "White button mushroom",
+   "Common mushroom",
+   "Cultivated mushroom",
+   "Cremini",
+   "Portobello mushroom"
   ],
   "audited": true
  },
@@ -79139,7 +79444,9 @@
   "aliases": [
    "European starling",
    "starling",
-   "Sturnus vulgaris"
+   "Sturnus vulgaris",
+   "common starlings",
+   "European starlings"
   ],
   "audited": true
  },
@@ -80038,7 +80345,8 @@
   "displayName": "Northern mockingbird",
   "aliases": [
    "Mockingbird",
-   "Mimus polyglottos"
+   "Mimus polyglottos",
+   "northern mockingbirds"
   ],
   "audited": true
  },
@@ -80359,7 +80667,9 @@
   "displayName": "Asian giant hornet",
   "aliases": [
    "Vespa mandarinia",
-   "murder hornet"
+   "murder hornet",
+   "Japanese giant hornet",
+   "Asian giant hornets"
   ],
   "audited": true
  },
@@ -80518,7 +80828,10 @@
    "megabat",
    "megabats",
    "Pteropodidae",
-   "Megachiroptera"
+   "Megachiroptera",
+   "fruit bat",
+   "Old World fruit bats",
+   "Old World fruit bat"
   ],
   "audited": true
  },
@@ -81526,7 +81839,10 @@
    "poison dart frog",
    "poison arrow frog",
    "Dendrobatidae",
-   "dart frogs"
+   "dart frogs",
+   "poison dart frogs",
+   "poison arrow frogs",
+   "dendrobatids"
   ],
   "audited": true
  },
@@ -82140,7 +82456,8 @@
   "displayName": "Fiddle-leaf fig",
   "aliases": [
    "Ficus lyrata",
-   "fiddleleaf fig"
+   "fiddleleaf fig",
+   "Fiddle leaf fig"
   ],
   "audited": true
  },
@@ -82625,7 +82942,10 @@
   "aliases": [
    "Ilex paraguariensis",
    "mate",
-   "Paraguay tea"
+   "Paraguay tea",
+   "yerba maté",
+   "maté",
+   "yerba"
   ],
   "audited": true
  },
@@ -85293,7 +85613,9 @@
   "aliases": [
    "Citrus latifolia",
    "Tahiti lime",
-   "Bearss lime"
+   "Bearss lime",
+   "Persian limes",
+   "Tahiti limes"
   ],
   "audited": true
  },
@@ -85334,7 +85656,10 @@
   "displayName": "Green iguana",
   "aliases": [
    "Iguana iguana",
-   "Iguana loca"
+   "Iguana loca",
+   "Common iguana",
+   "American iguana",
+   "Common green iguana"
   ],
   "audited": true
  },
@@ -85827,7 +86152,10 @@
    "chickpea",
    "chick pea",
    "garbanzo",
-   "Cicer arietinum"
+   "Cicer arietinum",
+   "chickpeas",
+   "garbanzo bean",
+   "garbanzo beans"
   ],
   "audited": true
  },
@@ -86379,7 +86707,8 @@
   "aliases": [
    "Nautilus",
    "Nautilidae",
-   "Nautilid"
+   "Nautilid",
+   "Nautili"
   ],
   "audited": true
  },
@@ -86501,7 +86830,8 @@
   "displayName": "Oarfishes",
   "aliases": [
    "Regalecidae",
-   "oarfish"
+   "oarfish",
+   "oar fish"
   ],
   "audited": true
  },
@@ -86651,7 +86981,9 @@
   "aliases": [
    "St. John's wort",
    "Hypericum perforatum",
-   "common St. Johnswort"
+   "common St. Johnswort",
+   "St Johns wort",
+   "Saint John's wort"
   ],
   "audited": true
  },
@@ -88358,7 +88690,9 @@
   "displayName": "Cobras",
   "aliases": [
    "Cobra",
+   "cobras",
    "True cobras",
+   "True cobra",
    "Naja"
   ],
   "audited": true
@@ -88996,7 +89330,8 @@
   "accept": true,
   "displayName": "Haddock",
   "aliases": [
-   "Melanogrammus aeglefinus"
+   "Melanogrammus aeglefinus",
+   "haddocks"
   ],
   "audited": true
  },
@@ -89437,7 +89772,8 @@
   "aliases": [
    "turtle",
    "Testudines",
-   "chelonians"
+   "chelonians",
+   "turtles and tortoises"
   ],
   "audited": true
  },
@@ -89548,7 +89884,10 @@
   "accept": true,
   "displayName": "Toco toucan",
   "aliases": [
-   "Ramphastos toco"
+   "Ramphastos toco",
+   "toco toucans",
+   "common toucan",
+   "giant toucan"
   ],
   "audited": true
  },
@@ -89769,7 +90108,9 @@
   "aliases": [
    "ctenophores",
    "Ctenophora",
-   "comb jelly"
+   "comb jelly",
+   "Ctenophore",
+   "Comb jellyfish"
   ],
   "audited": true
  },
@@ -89844,7 +90185,10 @@
   "accept": true,
   "displayName": "Brain-eating amoeba",
   "aliases": [
-   "Naegleria fowleri"
+   "Naegleria fowleri",
+   "Brain eating amoeba",
+   "Brain-eating amoebas",
+   "Brain-eating amoebae"
   ],
   "audited": true
  },
@@ -90131,8 +90475,10 @@
   "displayName": "Pangolins",
   "aliases": [
    "pangolin",
+   "pangolins",
    "Pholidota",
-   "scaly anteater"
+   "scaly anteater",
+   "scaly anteaters"
   ],
   "audited": true
  },
@@ -90147,7 +90493,10 @@
   "displayName": "African buffalo",
   "aliases": [
    "Cape buffalo",
-   "Syncerus caffer"
+   "Syncerus caffer",
+   "African buffaloes",
+   "African buffalos",
+   "Cape buffaloes"
   ],
   "audited": true
  },
@@ -91265,7 +91614,9 @@
   "displayName": "Cottonmouth",
   "aliases": [
    "Agkistrodon piscivorus",
-   "Water moccasin"
+   "Water moccasin",
+   "cotton mouth",
+   "cottonmouths"
   ],
   "audited": true
  },
@@ -91835,6 +92186,7 @@
   "displayName": "Mantises",
   "aliases": [
    "mantis",
+   "mantid",
    "mantids",
    "praying mantis",
    "praying mantises",
@@ -92132,7 +92484,9 @@
   "aliases": [
    "Eyelash gecko",
    "Correlophus ciliatus",
-   "Rhacodactylus ciliatus"
+   "Rhacodactylus ciliatus",
+   "Crested geckos",
+   "Eyelash geckos"
   ],
   "audited": true
  },
@@ -93987,7 +94341,8 @@
   "aliases": [
    "Ash",
    "Ashes",
-   "Fraxinus"
+   "Fraxinus",
+   "Ash tree"
   ],
   "audited": true
  },
@@ -94161,7 +94516,8 @@
   "aliases": [
    "Brown recluse spider",
    "Loxosceles reclusa",
-   "Fiddleback spider"
+   "Fiddleback spider",
+   "violin spider"
   ],
   "audited": true
  },
@@ -95408,7 +95764,9 @@
    "Glycine max",
    "soybeans",
    "soya bean",
-   "soy"
+   "soy",
+   "soya beans",
+   "soya"
   ],
   "audited": true
  },
@@ -95623,7 +95981,9 @@
    "Placentals",
    "Placental",
    "Eutheria",
-   "Eutherians"
+   "Eutherians",
+   "Placental mammal",
+   "Eutherian"
   ],
   "audited": true
  },
@@ -95698,7 +96058,9 @@
   "displayName": "Guineafowl",
   "aliases": [
    "guinea fowl",
-   "Numididae"
+   "Numididae",
+   "Guinea fowls",
+   "Guineafowls"
   ],
   "audited": true
  },
@@ -96279,6 +96641,8 @@
   "displayName": "Rhesus macaque",
   "aliases": [
    "rhesus monkey",
+   "rhesus macaques",
+   "rhesus monkeys",
    "Macaca mulatta"
   ],
   "audited": true
@@ -96313,7 +96677,8 @@
   "aliases": [
    "Macaca fuscata",
    "Snow monkey",
-   "Japanese macaques"
+   "Japanese macaques",
+   "snow monkeys"
   ],
   "audited": true
  },
@@ -96375,7 +96740,8 @@
   "accept": true,
   "displayName": "Scarlet ibis",
   "aliases": [
-   "Eudocimus ruber"
+   "Eudocimus ruber",
+   "scarlet ibises"
   ],
   "audited": true
  },
@@ -96571,7 +96937,9 @@
   "aliases": [
    "animal",
    "Animalia",
-   "Metazoa"
+   "Metazoa",
+   "Metazoans",
+   "Metazoan"
   ],
   "audited": true
  },
@@ -98093,6 +98461,8 @@
   "displayName": "Portuguese man o' war",
   "aliases": [
    "Portuguese man-of-war",
+   "Portuguese man of war",
+   "Portuguese men o' war",
    "Physalia physalis",
    "Physalia"
   ],
@@ -98913,7 +99283,8 @@
   "accept": true,
   "displayName": "Zebra finch",
   "aliases": [
-   "Taeniopygia guttata"
+   "Taeniopygia guttata",
+   "zebra finches"
   ],
   "audited": true
  },
@@ -99064,7 +99435,10 @@
   "displayName": "Rice",
   "aliases": [
    "Asian rice",
-   "Oryza sativa"
+   "Oryza sativa",
+   "Common rice",
+   "Rice plant",
+   "Paddy rice"
   ],
   "audited": true
  },
@@ -99637,7 +100011,9 @@
   "displayName": "Monitor lizards",
   "aliases": [
    "Monitors",
-   "Varanidae"
+   "Varanidae",
+   "Monitor lizard",
+   "Monitor"
   ],
   "audited": true
  },
@@ -99722,7 +100098,9 @@
   "accept": true,
   "displayName": "Canada goose",
   "aliases": [
-   "Branta canadensis"
+   "Branta canadensis",
+   "Canada geese",
+   "Canadian goose"
   ],
   "audited": true
  },
@@ -100071,7 +100449,8 @@
   "accept": true,
   "displayName": "Marigolds",
   "aliases": [
-   "Tagetes"
+   "Tagetes",
+   "marigold"
   ],
   "audited": true
  },
@@ -100633,6 +101012,8 @@
   "displayName": "Razor clams",
   "aliases": [
    "Razor clam",
+   "razor shell",
+   "razor shells",
    "Solenidae"
   ],
   "audited": true
@@ -101369,8 +101750,14 @@
   "aliases": [
    "pigs",
    "domestic pig",
+   "domestic pigs",
    "hog",
-   "swine"
+   "hogs",
+   "swine",
+   "domestic swine",
+   "wild boar",
+   "boar",
+   "Eurasian wild boar"
   ],
   "audited": true
  },
@@ -101736,7 +102123,8 @@
   "displayName": "Quokka",
   "aliases": [
    "Setonix brachyurus",
-   "short-tailed wallaby"
+   "short-tailed wallaby",
+   "quokkas"
   ],
   "audited": true
  },
@@ -101899,7 +102287,9 @@
   "aliases": [
    "budgie",
    "budgerigars",
-   "Melopsittacus undulatus"
+   "Melopsittacus undulatus",
+   "Budgies",
+   "Shell parakeet"
   ],
   "audited": true
  },
@@ -102539,7 +102929,8 @@
   "displayName": "Papyrus",
   "aliases": [
    "Papyrus sedge",
-   "Cyperus papyrus"
+   "Cyperus papyrus",
+   "Paper reed"
   ],
   "audited": true
  },
@@ -102570,7 +102961,9 @@
   "aliases": [
    "Peat moss",
    "Sphagnopsida",
-   "Sphagnales"
+   "Sphagnales",
+   "sphagnum moss",
+   "bog moss"
   ],
   "audited": true
  },
@@ -102942,7 +103335,8 @@
   "accept": true,
   "displayName": "Mandrill",
   "aliases": [
-   "Mandrillus sphinx"
+   "Mandrillus sphinx",
+   "mandrills"
   ],
   "audited": true
  },
@@ -103417,7 +103811,8 @@
   "accept": true,
   "displayName": "Capybara",
   "aliases": [
-   "Hydrochoerus hydrochaeris"
+   "Hydrochoerus hydrochaeris",
+   "Capybaras"
   ],
   "audited": true
  },
@@ -103538,7 +103933,8 @@
   "accept": true,
   "displayName": "Great blue heron",
   "aliases": [
-   "Ardea herodias"
+   "Ardea herodias",
+   "great blue herons"
   ],
   "audited": true
  },
@@ -103675,7 +104071,8 @@
   "accept": true,
   "displayName": "House sparrow",
   "aliases": [
-   "Passer domesticus"
+   "Passer domesticus",
+   "English sparrow"
   ],
   "audited": true
  },
@@ -104095,7 +104492,8 @@
   "displayName": "Leek",
   "aliases": [
    "Allium ampeloprasum",
-   "garden leek"
+   "garden leek",
+   "Leeks"
   ],
   "audited": true
  },
@@ -104635,7 +105033,9 @@
   "accept": true,
   "displayName": "Ocelot",
   "aliases": [
-   "Leopardus pardalis"
+   "Leopardus pardalis",
+   "Ocelots",
+   "Dwarf leopard"
   ],
   "audited": true
  },
@@ -105222,7 +105622,8 @@
   "accept": true,
   "displayName": "Poinsettia",
   "aliases": [
-   "Euphorbia pulcherrima"
+   "Euphorbia pulcherrima",
+   "Poinsettias"
   ],
   "audited": true
  },
@@ -106590,7 +106991,8 @@
   "displayName": "Mallard",
   "aliases": [
    "Anas platyrhynchos",
-   "mallards"
+   "mallards",
+   "mallard duck"
   ],
   "audited": true
  },
@@ -106663,7 +107065,8 @@
   "accept": true,
   "displayName": "Mandarin duck",
   "aliases": [
-   "Aix galericulata"
+   "Aix galericulata",
+   "mandarin ducks"
   ],
   "audited": true
  },
@@ -106857,7 +107260,8 @@
   "displayName": "Mangosteen",
   "aliases": [
    "Garcinia mangostana",
-   "mangostan"
+   "mangostan",
+   "Purple mangosteen"
   ],
   "audited": true
  },
@@ -107261,7 +107665,10 @@
   "displayName": "Pot marigolds",
   "aliases": [
    "Calendula",
-   "pot-marigolds"
+   "pot-marigolds",
+   "Pot marigold",
+   "Pot-marigold",
+   "Calendulas"
   ],
   "audited": true
  },
@@ -107419,7 +107826,8 @@
   "accept": true,
   "displayName": "Impala",
   "aliases": [
-   "Aepyceros melampus"
+   "Aepyceros melampus",
+   "impalas"
   ],
   "audited": true
  },
@@ -107438,7 +107846,9 @@
   "aliases": [
    "Antilocapra americana",
    "American pronghorn",
-   "Antilocapridae"
+   "Antilocapridae",
+   "Pronghorns",
+   "Pronghorn antelope"
   ],
   "audited": true
  },
@@ -107679,7 +108089,9 @@
   "aliases": [
    "human",
    "Homo",
-   "Homo sapiens"
+   "Homo sapiens",
+   "human beings",
+   "human being"
   ],
   "audited": true
  },
@@ -107712,6 +108124,7 @@
   "aliases": [
    "stink bug",
    "stinkbugs",
+   "stinkbug",
    "shield bugs",
    "Pentatomidae"
   ],
@@ -108157,7 +108570,9 @@
   "aliases": [
    "Regal tang",
    "Palette surgeonfish",
-   "Paracanthurus hepatus"
+   "Paracanthurus hepatus",
+   "Hippo tang",
+   "Royal blue tang"
   ],
   "audited": true
  },
@@ -108552,7 +108967,10 @@
   "displayName": "Arctic fox",
   "aliases": [
    "Vulpes lagopus",
-   "polar fox"
+   "polar fox",
+   "Arctic foxes",
+   "white fox",
+   "snow fox"
   ],
   "audited": true
  },
@@ -108852,7 +109270,8 @@
   "aliases": [
    "spiderplant",
    "ribbon plant",
-   "Chlorophytum comosum"
+   "Chlorophytum comosum",
+   "spider plants"
   ],
   "audited": true
  },
@@ -109398,7 +109817,8 @@
   "displayName": "Snowdrop",
   "aliases": [
    "common snowdrop",
-   "Galanthus nivalis"
+   "Galanthus nivalis",
+   "Snowdrops"
   ],
   "audited": true
  },
@@ -110148,7 +110568,8 @@
   "displayName": "Peregrine falcon",
   "aliases": [
    "peregrine",
-   "Falco peregrinus"
+   "Falco peregrinus",
+   "Duck hawk"
   ],
   "audited": true
  },
@@ -110434,7 +110855,8 @@
   "displayName": "Tomatillo",
   "aliases": [
    "Physalis philadelphica",
-   "Mexican groundcherry"
+   "Mexican groundcherry",
+   "Husk tomato"
   ],
   "audited": true
  },
@@ -110814,6 +111236,7 @@
   "aliases": [
    "oats",
    "common oat",
+   "common oats",
    "Avena sativa"
   ],
   "audited": true
@@ -111247,7 +111670,9 @@
   "displayName": "Cardamom",
   "aliases": [
    "Green cardamom",
-   "Elettaria cardamomum"
+   "Elettaria cardamomum",
+   "True cardamom",
+   "Cardamon"
   ],
   "audited": true
  },
@@ -111307,7 +111732,8 @@
    "common daisy",
    "lawn daisy",
    "English daisy",
-   "Bellis perennis"
+   "Bellis perennis",
+   "Daisies"
   ],
   "audited": true
  },
@@ -111428,7 +111854,8 @@
   "displayName": "Asian tiger mosquito",
   "aliases": [
    "Aedes albopictus",
-   "tiger mosquito"
+   "tiger mosquito",
+   "Forest day mosquito"
   ],
   "audited": true
  },
@@ -111775,7 +112202,9 @@
    "Ficus elastica",
    "Indian rubberplant",
    "Rubber bush",
-   "Rubber fig"
+   "Rubber fig",
+   "India rubber plant",
+   "India rubber tree"
   ],
   "audited": true
  },
@@ -111994,6 +112423,7 @@
   "displayName": "Tobacco",
   "aliases": [
    "Tobacco plants",
+   "Tobacco plant",
    "Nicotiana"
   ],
   "audited": true
@@ -112466,7 +112896,9 @@
    "Grey whale",
    "Eschrichtius robustus",
    "Eschrichtius",
-   "Eschrichtiidae"
+   "Eschrichtiidae",
+   "gray whales",
+   "grey whales"
   ],
   "audited": true
  },
@@ -113027,7 +113459,9 @@
   "displayName": "Meerkat",
   "aliases": [
    "meerkats",
-   "Suricata suricatta"
+   "Suricata suricatta",
+   "Suricate",
+   "Suricates"
   ],
   "audited": true
  },
@@ -114181,7 +114615,9 @@
   "accept": true,
   "displayName": "Tamarind",
   "aliases": [
-   "Tamarindus indica"
+   "Tamarindus indica",
+   "Tamarind tree",
+   "Tamarinds"
   ],
   "audited": true
  },
@@ -114995,8 +115431,12 @@
   "aliases": [
    "Syrphidae",
    "hoverfly",
+   "hover fly",
+   "hover flies",
    "flower flies",
-   "syrphid flies"
+   "flower fly",
+   "syrphid flies",
+   "syrphid fly"
   ],
   "audited": true
  },
@@ -115660,6 +116100,7 @@
   "aliases": [
    "common sage",
    "kitchen sage",
+   "garden sage",
    "Salvia officinalis"
   ],
   "audited": true
@@ -115841,6 +116282,9 @@
    "African hunting dog",
    "painted dog",
    "Cape hunting dog",
+   "African wild dogs",
+   "African painted dog",
+   "painted wolf",
    "Lycaon pictus"
   ],
   "audited": true
@@ -115873,7 +116317,8 @@
   "accept": true,
   "displayName": "Red fox",
   "aliases": [
-   "Vulpes vulpes"
+   "Vulpes vulpes",
+   "red foxes"
   ],
   "audited": true
  },
@@ -115922,7 +116367,9 @@
   "accept": true,
   "displayName": "Bat-eared fox",
   "aliases": [
-   "Otocyon megalotis"
+   "Otocyon megalotis",
+   "bat-eared foxes",
+   "bat eared fox"
   ],
   "audited": true
  },
@@ -118148,7 +118595,9 @@
   "aliases": [
    "shaddock",
    "Citrus maxima",
-   "pummelo"
+   "pummelo",
+   "pomelos",
+   "pummelos"
   ],
   "audited": true
  },
@@ -118567,7 +119016,8 @@
   "displayName": "Carnation",
   "aliases": [
    "clove pink",
-   "Dianthus caryophyllus"
+   "Dianthus caryophyllus",
+   "Carnations"
   ],
   "audited": true
  },
@@ -119063,7 +119513,9 @@
   "displayName": "Silverfish",
   "aliases": [
    "Lepisma saccharina",
-   "common silverfish"
+   "common silverfish",
+   "silverfishes",
+   "fish moth"
   ],
   "audited": true
  },
@@ -119764,7 +120216,8 @@
   "accept": true,
   "displayName": "Scarlet macaw",
   "aliases": [
-   "Ara macao"
+   "Ara macao",
+   "scarlet macaws"
   ],
   "audited": true
  },
@@ -119880,7 +120333,11 @@
   "aliases": [
    "beluga whale",
    "white whale",
-   "Delphinapterus leucas"
+   "Delphinapterus leucas",
+   "belugas",
+   "beluga whales",
+   "white whales",
+   "belukha"
   ],
   "audited": true
  },
@@ -120079,7 +120536,9 @@
   "displayName": "Hagfishes",
   "aliases": [
    "hagfish",
-   "Myxinidae"
+   "Myxinidae",
+   "Slime eels",
+   "Slime eel"
   ],
   "audited": true
  },
@@ -120338,7 +120797,8 @@
   "displayName": "Atlantic tarpon",
   "aliases": [
    "Tarpon",
-   "Megalops atlanticus"
+   "Megalops atlanticus",
+   "Silver king"
   ],
   "audited": true
  },
@@ -121849,7 +122309,9 @@
    "rabbits",
    "European rabbit",
    "domestic rabbit",
-   "Oryctolagus cuniculus"
+   "Oryctolagus cuniculus",
+   "European rabbits",
+   "Common rabbit"
   ],
   "audited": true
  },
@@ -121923,7 +122385,9 @@
   "displayName": "Atlantic puffin",
   "aliases": [
    "common puffin",
-   "Fratercula arctica"
+   "Fratercula arctica",
+   "Atlantic puffins",
+   "common puffins"
   ],
   "audited": true
  },
@@ -121986,6 +122450,7 @@
   "displayName": "Fireflies",
   "aliases": [
    "firefly",
+   "lightning bug",
    "lightning bugs",
    "Lampyridae"
   ],
@@ -122843,7 +123308,8 @@
   "displayName": "Red panda",
   "aliases": [
    "lesser panda",
-   "Ailurus fulgens"
+   "Ailurus fulgens",
+   "Red pandas"
   ],
   "audited": true
  },
@@ -122888,7 +123354,8 @@
   "displayName": "Raccoons and relatives",
   "aliases": [
    "Procyonidae",
-   "procyonids"
+   "procyonids",
+   "procyonid"
   ],
   "audited": true
  },
@@ -122904,7 +123371,8 @@
   "aliases": [
    "panda",
    "giant pandas",
-   "Ailuropoda melanoleuca"
+   "Ailuropoda melanoleuca",
+   "Panda bear"
   ],
   "audited": true
  },
@@ -122918,7 +123386,9 @@
   "displayName": "American black bear",
   "aliases": [
    "black bear",
-   "Ursus americanus"
+   "Ursus americanus",
+   "American black bears",
+   "black bears"
   ],
   "audited": true
  },
@@ -123927,7 +124397,9 @@
   "displayName": "Daylilies",
   "aliases": [
    "daylily",
-   "Hemerocallis"
+   "Hemerocallis",
+   "day lily",
+   "day lilies"
   ],
   "audited": true
  },
@@ -124352,7 +124824,10 @@
   "accept": true,
   "displayName": "Eurasian lynx",
   "aliases": [
-   "Lynx lynx"
+   "Lynx lynx",
+   "European lynx",
+   "Common lynx",
+   "Eurasian lynxes"
   ],
   "audited": true
  },
@@ -124635,7 +125110,9 @@
   "aliases": [
    "Bufo marinus",
    "Rhinella marina",
-   "Giant toad"
+   "Giant toad",
+   "marine toad",
+   "cane toads"
   ],
   "audited": true
  },
@@ -124663,7 +125140,8 @@
   "displayName": "True toads",
   "aliases": [
    "true toad",
-   "Bufonidae"
+   "Bufonidae",
+   "bufonids"
   ],
   "audited": true
  },
@@ -125831,7 +126309,8 @@
   "accept": true,
   "displayName": "Great auk",
   "aliases": [
-   "Pinguinus impennis"
+   "Pinguinus impennis",
+   "Garefowl"
   ],
   "audited": true
  },
@@ -125927,6 +126406,8 @@
   "aliases": [
    "frangipani",
    "plumeria",
+   "plumerias",
+   "temple tree",
    "Plumeria"
   ],
   "audited": true
@@ -127633,7 +128114,10 @@
   "displayName": "Frilled lizard",
   "aliases": [
    "frill-necked lizard",
-   "Chlamydosaurus kingii"
+   "Chlamydosaurus kingii",
+   "Frilled dragon",
+   "Frilled-neck lizard",
+   "Frill-necked dragon"
   ],
   "audited": true
  },
@@ -127673,7 +128157,9 @@
   "accept": true,
   "displayName": "Ring-tailed lemur",
   "aliases": [
-   "Lemur catta"
+   "Lemur catta",
+   "Ringtailed lemur",
+   "Ring tailed lemur"
   ],
   "audited": true
  },
@@ -128248,7 +128734,8 @@
   "accept": true,
   "displayName": "Ayahuasca",
   "aliases": [
-   "Banisteriopsis caapi"
+   "Banisteriopsis caapi",
+   "Ayahuasca vine"
   ],
   "audited": true
  },
@@ -129015,6 +129502,7 @@
   "displayName": "Honey badger",
   "aliases": [
    "ratel",
+   "honey badgers",
    "Mellivora capensis"
   ],
   "audited": true
@@ -129573,7 +130061,10 @@
   "aliases": [
    "Jewelweeds",
    "Jewelweed",
-   "Touch-me-nots"
+   "Touch-me-nots",
+   "Touch-me-not",
+   "Busy Lizzie",
+   "Busy Lizzies"
   ],
   "audited": true
  },
@@ -129703,6 +130194,8 @@
   "displayName": "Citrus",
   "aliases": [
    "citrus fruits",
+   "citrus fruit",
+   "citrus trees",
    "Citrus"
   ],
   "audited": true
@@ -130625,7 +131118,8 @@
   "accept": true,
   "displayName": "Laughing kookaburra",
   "aliases": [
-   "Dacelo novaeguineae"
+   "Dacelo novaeguineae",
+   "laughing kookaburras"
   ],
   "audited": true
  },
@@ -131664,7 +132158,8 @@
   "displayName": "Tasmanian devil",
   "aliases": [
    "Tasmanian Devil",
-   "Sarcophilus harrisii"
+   "Sarcophilus harrisii",
+   "Tasmanian devils"
   ],
   "audited": true
  },
@@ -131925,7 +132420,8 @@
   "accept": true,
   "displayName": "Sea otter",
   "aliases": [
-   "Enhydra lutris"
+   "Enhydra lutris",
+   "sea otters"
   ],
   "audited": true
  },
@@ -132058,7 +132554,10 @@
   "displayName": "Ginkgo",
   "aliases": [
    "Ginkgo",
-   "maidenhair tree"
+   "maidenhair tree",
+   "Ginkgos",
+   "Maidenhair trees",
+   "Ginkgo tree"
   ],
   "audited": true
  },
@@ -132129,7 +132628,8 @@
   "displayName": "Roseate spoonbill",
   "aliases": [
    "Platalea ajaja",
-   "Ajaia ajaja"
+   "Ajaia ajaja",
+   "roseate spoonbills"
   ],
   "audited": true
  },
@@ -132184,7 +132684,8 @@
   "accept": true,
   "displayName": "Sea lettuces",
   "aliases": [
-   "Ulva"
+   "Ulva",
+   "Sea lettuce"
   ],
   "audited": true
  },
@@ -133003,7 +133504,8 @@
   "displayName": "Common nightingale",
   "aliases": [
    "Nightingale",
-   "Luscinia megarhynchos"
+   "Luscinia megarhynchos",
+   "common nightingales"
   ],
   "audited": true
  },
@@ -133164,7 +133666,8 @@
   "displayName": "Platypus",
   "aliases": [
    "duck-billed platypus",
-   "Ornithorhynchus anatinus"
+   "Ornithorhynchus anatinus",
+   "Duckbill"
   ],
   "audited": true
  },
@@ -133288,7 +133791,9 @@
    "monkey-puzzle",
    "monkey puzzle",
    "Araucaria araucana",
-   "Chilean pine"
+   "Chilean pine",
+   "monkey-puzzle tree",
+   "monkey puzzle trees"
   ],
   "audited": true
  },
@@ -133684,6 +134189,9 @@
    "ladybird",
    "ladybirds",
    "lady beetles",
+   "lady beetle",
+   "ladybeetle",
+   "ladybeetles",
    "Coccinellidae"
   ],
   "audited": true
@@ -133730,7 +134238,8 @@
   "aliases": [
    "lepidopterans",
    "lepidopteran",
-   "Lepidoptera"
+   "Lepidoptera",
+   "Butterfly and moth"
   ],
   "audited": true
  },
@@ -135538,7 +136047,9 @@
   "accept": true,
   "displayName": "Axolotl",
   "aliases": [
-   "Ambystoma mexicanum"
+   "Ambystoma mexicanum",
+   "axolotls",
+   "Mexican walking fish"
   ],
   "audited": true
  },
@@ -136236,7 +136747,11 @@
   "aliases": [
    "sieva bean",
    "butter bean",
-   "Phaseolus lunatus"
+   "Phaseolus lunatus",
+   "Lima beans",
+   "Butter beans",
+   "Butterbean",
+   "Madagascar bean"
   ],
   "audited": true
  },
@@ -136607,7 +137122,8 @@
   "accept": true,
   "displayName": "Emperor scorpion",
   "aliases": [
-   "Pandinus imperator"
+   "Pandinus imperator",
+   "emperor scorpions"
   ],
   "audited": true
  },
@@ -137498,7 +138014,9 @@
   "displayName": "Henna",
   "aliases": [
    "Lawsonia inermis",
-   "Mignonette tree"
+   "Mignonette tree",
+   "Henna tree",
+   "Egyptian privet"
   ],
   "audited": true
  },
@@ -138445,7 +138963,8 @@
   "displayName": "Zebrafish",
   "aliases": [
    "Zebra danio",
-   "Danio rerio"
+   "Danio rerio",
+   "Zebra fish"
   ],
   "audited": true
  },
@@ -138898,7 +139417,9 @@
   "aliases": [
    "coco yam",
    "cocoyam",
-   "Colocasia esculenta"
+   "Colocasia esculenta",
+   "dasheen",
+   "taro root"
   ],
   "audited": true
  },
@@ -139292,7 +139813,9 @@
   "aliases": [
    "house fly",
    "common housefly",
-   "Musca domestica"
+   "Musca domestica",
+   "houseflies",
+   "house flies"
   ],
   "audited": true
  },
@@ -139464,7 +139987,8 @@
   "accept": true,
   "displayName": "Bald eagle",
   "aliases": [
-   "Haliaeetus leucocephalus"
+   "Haliaeetus leucocephalus",
+   "bald eagles"
   ],
   "audited": true
  },
@@ -140582,7 +141106,10 @@
   "displayName": "Blue-and-yellow macaw",
   "aliases": [
    "blue and yellow macaw",
-   "Ara ararauna"
+   "Ara ararauna",
+   "blue-and-gold macaw",
+   "blue and gold macaw",
+   "blue-and-yellow macaws"
   ],
   "audited": true
  },
@@ -142605,7 +143132,9 @@
   "displayName": "Siamese fighting fish",
   "aliases": [
    "Betta splendens",
-   "Betta fish"
+   "Betta fish",
+   "fighting fish",
+   "Siamese fighter"
   ],
   "audited": true
  },
@@ -142617,7 +143146,8 @@
   "displayName": "Bettas",
   "aliases": [
    "Betta",
-   "Betta fish"
+   "Betta fish",
+   "betta"
   ],
   "audited": true
  },
@@ -142759,6 +143289,8 @@
   "aliases": [
    "white rhino",
    "square-lipped rhinoceros",
+   "square-lipped rhino",
+   "white rhinos",
    "Ceratotherium simum"
   ],
   "audited": true
@@ -142778,6 +143310,8 @@
   "aliases": [
    "black rhino",
    "hook-lipped rhinoceros",
+   "hook-lipped rhino",
+   "black rhinos",
    "Diceros bicornis"
   ],
   "audited": true
@@ -143236,7 +143770,10 @@
   "accept": true,
   "displayName": "Common warthog",
   "aliases": [
-   "Phacochoerus africanus"
+   "Phacochoerus africanus",
+   "warthog",
+   "warthogs",
+   "common warthogs"
   ],
   "audited": true
  },
@@ -143276,7 +143813,10 @@
   "displayName": "Bullet ant",
   "aliases": [
    "Paraponera clavata",
-   "Paraponera"
+   "Paraponera",
+   "bullet ants",
+   "conga ant",
+   "24-hour ant"
   ],
   "audited": true
  },
@@ -143504,6 +144044,7 @@
   "displayName": "Red maple",
   "aliases": [
    "swamp maple",
+   "Scarlet maple",
    "Acer rubrum"
   ],
   "audited": true
@@ -144008,7 +144549,9 @@
   "accept": true,
   "displayName": "Human flea",
   "aliases": [
-   "Pulex irritans"
+   "Pulex irritans",
+   "human fleas",
+   "house flea"
   ],
   "audited": true
  },
@@ -144341,7 +144884,9 @@
   "aliases": [
    "Naked mole rat",
    "Heterocephalus glaber",
-   "Sand puppy"
+   "Sand puppy",
+   "Naked mole-rats",
+   "Naked mole rats"
   ],
   "audited": true
  },
@@ -146596,7 +147141,11 @@
   "aliases": [
    "Equus asinus",
    "Ass",
-   "Burro"
+   "Burro",
+   "Donkeys",
+   "Domestic donkey",
+   "Asses",
+   "Burros"
   ],
   "audited": true
  },
@@ -146642,6 +147191,7 @@
   "displayName": "Tapirs",
   "aliases": [
    "Tapir",
+   "tapirs",
    "Tapiridae"
   ],
   "audited": true
@@ -146912,7 +147462,8 @@
   "accept": true,
   "displayName": "Tarragon",
   "aliases": [
-   "Artemisia dracunculus"
+   "Artemisia dracunculus",
+   "Estragon"
   ],
   "audited": true
  },
@@ -146975,7 +147526,9 @@
   "displayName": "Sweet potato",
   "aliases": [
    "Ipomoea batatas",
-   "sweet potatoes"
+   "sweet potatoes",
+   "sweetpotato",
+   "kumara"
   ],
   "audited": true
  },
@@ -147088,7 +147641,9 @@
   "accept": true,
   "displayName": "Green anaconda",
   "aliases": [
-   "Eunectes murinus"
+   "Eunectes murinus",
+   "common anaconda",
+   "giant anaconda"
   ],
   "audited": true
  },
@@ -148929,7 +149484,9 @@
   "aliases": [
    "Duckweed",
    "Lemnoideae",
-   "Lemnaceae"
+   "Lemnaceae",
+   "water lentil",
+   "water lentils"
   ],
   "audited": true
  },
@@ -149374,7 +149931,9 @@
   "displayName": "Lily of the valley",
   "aliases": [
    "Lily-of-the-valley",
-   "Convallaria majalis"
+   "Convallaria majalis",
+   "lilies of the valley",
+   "lily of the valleys"
   ],
   "audited": true
  },
@@ -149454,7 +150013,9 @@
   "displayName": "Vaquita",
   "aliases": [
    "Phocoena sinus",
-   "Gulf of California porpoise"
+   "Gulf of California porpoise",
+   "Cochito",
+   "Gulf porpoise"
   ],
   "audited": true
  },
@@ -149468,7 +150029,8 @@
   "displayName": "Archerfish",
   "aliases": [
    "archerfishes",
-   "Toxotidae"
+   "Toxotidae",
+   "Archer fish"
   ],
   "audited": true
  },
@@ -150237,7 +150799,8 @@
   "aliases": [
    "antlion",
    "Myrmeleontidae",
-   "ant lion"
+   "ant lion",
+   "ant lions"
   ],
   "audited": true
  },
@@ -150524,6 +151087,8 @@
    "Rocket",
    "Salad rocket",
    "Rocketsalad",
+   "Roquette",
+   "Rucola",
    "Eruca vesicaria"
   ],
   "audited": true
@@ -150815,7 +151380,9 @@
   "aliases": [
    "Latrodectus hasselti",
    "Redback",
-   "Jockey spider"
+   "Jockey spider",
+   "red-back spider",
+   "redback spiders"
   ],
   "audited": true
  },
@@ -155586,7 +156153,8 @@
   "accept": true,
   "displayName": "Bee hummingbird",
   "aliases": [
-   "Mellisuga helenae"
+   "Mellisuga helenae",
+   "bee hummingbirds"
   ],
   "audited": true
  },
@@ -158528,7 +159096,8 @@
   "aliases": [
    "Crassula ovata",
    "Money plant",
-   "Lucky plant"
+   "Lucky plant",
+   "Jade tree"
   ],
   "audited": true
  },
@@ -158707,7 +159276,8 @@
   "aliases": [
    "Strigops",
    "Strigops habroptilus",
-   "owl parrot"
+   "owl parrot",
+   "kakapos"
   ],
   "audited": true
  },
@@ -159412,7 +159982,13 @@
    "blue-tongued skink",
    "blue tongue skinks",
    "bluetongue lizards",
-   "Tiliqua"
+   "Tiliqua",
+   "Blue-tongued lizards",
+   "Blue-tongued lizard",
+   "Blue tongue skink",
+   "Bluetongue skinks",
+   "Bluetongue skink",
+   "Blue-tongue skinks"
   ],
   "audited": true
  },
@@ -159554,6 +160130,14 @@
    "chili pepper",
    "chilli peppers",
    "chile peppers",
+   "chilli pepper",
+   "chile pepper",
+   "chilies",
+   "chillies",
+   "chiles",
+   "chili",
+   "chilli",
+   "chile",
    "Capsicum"
   ],
   "audited": true
@@ -159936,6 +160520,8 @@
   "displayName": "Clawed lobsters",
   "aliases": [
    "true lobsters",
+   "true lobster",
+   "clawed lobster",
    "Nephropidae",
    "Nephropoidea"
   ],
