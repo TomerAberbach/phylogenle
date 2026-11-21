@@ -192,7 +192,13 @@ const Examples = ({
       {LIST_FORMAT.formatToParts(examples.map((_, index) => String(index))).map(
         (part, index) =>
           part.type === `element` ? (
-            <NameText key={index} name={examples[Number(part.value)]!} />
+            <LinkedName
+              key={index}
+              name={examples[Number(part.value)]!}
+              // Lighter than the group's link, so the list doesn't read as a
+              // row of links
+              linkClassName='decoration-current/40 decoration-1'
+            />
           ) : (
             part.value
           ),
@@ -237,22 +243,34 @@ const AncestorAge = ({ splitAge }: { splitAge: number }) => (
  * A Clade's name in a sentence, in italics when it's a scientific name, and
  * linking to its Wikipedia article when it has one
  */
-const SentenceName = ({ name }: { name: NameInSentence }) => {
+const SentenceName = ({ name }: { name: NameInSentence }) => (
+  <strong>
+    <LinkedName name={name} />
+  </strong>
+)
+
+/**
+ * A name in a sentence, linking to its Wikipedia article when it has one and
+ * `LinksNames` allows, with `linkClassName` added to the link's classes
+ */
+const LinkedName = ({
+  name,
+  linkClassName = ``,
+}: {
+  name: NameInSentence
+  linkClassName?: string
+}) => {
   const text = <NameText name={name} />
   const linksNames = use(LinksNames)
-  return (
-    <strong>
-      {name.article && linksNames ? (
-        <a
-          href={writeWikipediaUrl(name.article)}
-          className='rounded-sm text-inherit focus-ring'
-        >
-          {text}
-        </a>
-      ) : (
-        text
-      )}
-    </strong>
+  return name.article && linksNames ? (
+    <a
+      href={writeWikipediaUrl(name.article)}
+      className={`rounded-sm text-inherit focus-ring ${linkClassName}`}
+    >
+      {text}
+    </a>
+  ) : (
+    text
   )
 }
 
