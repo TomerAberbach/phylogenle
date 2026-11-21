@@ -67,7 +67,8 @@ export const buildCandidates = ({
       items,
       namesByItem,
       suggestedByOtt.get(taxon.ott) ?? [],
-      taxonName,
+      // With Wikidata's scientific name, which a reviewed one may replace
+      [taxonName, taxon.taxonName],
     )
     const speciesCount = speciesCounts[node]!
     // A tip with no common name has nothing a player would type
@@ -163,7 +164,7 @@ const collectNames = (
   items: WikidataTaxon[],
   namesByItem: ReadonlyMap<string, { item: string; name: string }[]>,
   suggestedNames: { name: string }[],
-  taxonName: string,
+  taxonNames: string[],
 ): string[] =>
   distinctNames(
     [
@@ -174,7 +175,7 @@ const collectNames = (
       ]),
       ...suggestedNames.map(({ name }) => name),
     ],
-    taxonName,
+    taxonNames,
   )
 
 /**
@@ -188,11 +189,11 @@ const readArticleName = (article: string): string =>
     .trim()
 
 /**
- * Drops blanks, the scientific name, and repeats that differ only in case,
+ * Drops blanks, the scientific names, and repeats that differ only in case,
  * keeping the first spelling
  */
-const distinctNames = (names: string[], taxonName: string): string[] => {
-  const seen = new Set([taxonName.toLowerCase(), ``])
+const distinctNames = (names: string[], taxonNames: string[]): string[] => {
+  const seen = new Set([...taxonNames.map(name => name.toLowerCase()), ``])
   const distinct: string[] = []
   for (const name of names) {
     const trimmed = name.trim()

@@ -7,6 +7,7 @@ import type { Candidate, WikidataTaxon } from '../names/candidates.ts'
 import type { SuggestedName } from '../names/gaps.ts'
 import type { NameForm } from '../names/name-forms.ts'
 import type { ReviewedTaxonName } from '../names/reviewed-taxon-names.ts'
+import { applyReviewedTaxonNames } from '../names/reviewed-taxon-names.ts'
 import { applyVerdictOverrides } from '../names/verdict-overrides.ts'
 import type { VerdictOverride } from '../names/verdict-overrides.ts'
 import type { AcceptedVerdict, Verdict } from '../names/verdicts.ts'
@@ -38,8 +39,9 @@ export const writeCandidates = (candidates: Candidate[]): void => {
 }
 
 /**
- * By OTT, with the overrides in data/verdict-overrides.json applied. Throws
- * when the encrypted file lacks an accepted Verdict's `answer` and `reason`
+ * The Verdicts the game uses, by OTT: the stored ones with the overrides in
+ * data/verdict-overrides.json applied. A step that writes Verdicts reads
+ * `readStoredVerdicts` instead, so no override gets stored
  */
 export const readVerdicts = (): Map<number, Verdict> =>
   applyVerdictOverrides(
@@ -47,9 +49,14 @@ export const readVerdicts = (): Map<number, Verdict> =>
     readJson<VerdictOverride[]>(VERDICT_OVERRIDES_PATH, []),
   )
 
-const readStoredVerdicts = (): Map<number, Verdict> => {
+/**
+ * The Verdicts that review and audit wrote, by OTT, with the reviewed
+ * scientific names in data/reviewed-taxon-names.json. Throws when the
+ * encrypted file lacks an accepted Verdict's `answer` and `reason`
+ */
+export const readStoredVerdicts = (): Map<number, Verdict> => {
   const judgments = readAnswerJudgments()
-  return new Map(
+  const verdicts = new Map(
     readJson<ShownVerdict[]>(VERDICTS_PATH, []).map(
       (verdict): [number, Verdict] => {
         if (!verdict.accept) {
@@ -65,6 +72,7 @@ const readStoredVerdicts = (): Map<number, Verdict> => {
       },
     ),
   )
+  return applyReviewedTaxonNames(verdicts, readReviewedTaxonNames())
 }
 
 /**

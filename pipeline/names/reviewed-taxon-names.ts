@@ -27,14 +27,16 @@ export type ReviewedTaxonName = {
  * which may predate the reviewed one
  */
 export const applyReviewedTaxonNames = (
-  verdicts: Verdict[],
+  verdicts: Map<number, Verdict>,
   reviewed: ReviewedTaxonName[],
-): Verdict[] => {
-  const reviewedByOtt = new Map(reviewed.map(name => [name.ott, name]))
-  return verdicts.map(verdict => {
-    const name = reviewedByOtt.get(verdict.ott)
-    return name ? { ...verdict, taxonName: name.taxonName } : verdict
-  })
+): Map<number, Verdict> => {
+  for (const { ott, taxonName } of reviewed) {
+    const verdict = verdicts.get(ott)
+    if (verdict) {
+      verdicts.set(ott, { ...verdict, taxonName })
+    }
+  }
+  return verdicts
 }
 
 /**

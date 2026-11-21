@@ -7,14 +7,12 @@
 import {
   readCasing,
   readNameForms,
-  readReviewedTaxonNames,
   readVerdicts,
   writeCasing,
   writeNameForms,
 } from '../pipeline/files/data-files.ts'
 import { judgeCasing, listUnjudgedNames } from '../pipeline/names/casing.ts'
 import { judgeNameForms } from '../pipeline/names/name-forms.ts'
-import { applyReviewedTaxonNames } from '../pipeline/names/reviewed-taxon-names.ts'
 import { chunk } from '../pipeline/sources/chunk.ts'
 import {
   askClaude,
@@ -24,11 +22,7 @@ import {
 
 const BATCH_SIZE = 300
 
-// With reviewed scientific names, which decide whether a Display name is one
-const verdicts = applyReviewedTaxonNames(
-  readVerdicts().values().toArray(),
-  readReviewedTaxonNames(),
-)
+const verdicts = readVerdicts().values().toArray()
 
 const casing = readCasing()
 const pendingCasing = chunk(listUnjudgedNames(verdicts, casing), BATCH_SIZE)

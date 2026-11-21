@@ -1698,7 +1698,7 @@
  },
  {
   "ott": 10210,
-  "taxonName": "Tracheophytes",
+  "taxonName": "Tracheophyta",
   "names": [
    "higher plants",
    "vascular plant",
@@ -8560,7 +8560,7 @@
  },
  {
   "ott": 56610,
-  "taxonName": "Embryophytes",
+  "taxonName": "Embryophyta",
   "names": [
    "Embryophyte"
   ],
@@ -36618,11 +36618,10 @@
  },
  {
   "ott": 247333,
-  "taxonName": "Canis familiarus domesticus",
+  "taxonName": "Canis familiaris",
   "names": [
    "dog",
    "Domestic Dog",
-   "Canis familiaris",
    "Canis lupus familiaris"
   ],
   "accept": true,
@@ -36631,7 +36630,6 @@
    "dog",
    "dogs",
    "domestic dog",
-   "domestic dogs",
    "Canis familiaris",
    "Canis lupus familiaris"
   ],
@@ -45494,7 +45492,7 @@
  },
  {
   "ott": 311203,
-  "taxonName": "Protopithecus",
+  "taxonName": "Propithecus",
   "names": [
    "Sifakas"
   ],
@@ -67450,19 +67448,19 @@
  },
  {
   "ott": 461645,
-  "taxonName": "Spoderman",
+  "taxonName": "Apis mellifera",
   "names": [
    "Honey bee",
-   "Apis mellifera",
    "Western honey bee"
   ],
   "accept": true,
-  "displayName": "Western honey bee",
+  "displayName": "Honey bee",
   "aliases": [
-   "European honey bee",
-   "Apis mellifera",
-   "Western honeybee",
-   "European honeybee"
+   "honey bee",
+   "honeybee",
+   "western honey bee",
+   "european honey bee",
+   "Apis mellifera"
   ],
   "audited": true
  },
@@ -81992,15 +81990,13 @@
   "taxonName": "Felidae",
   "names": [],
   "accept": true,
-  "displayName": "Cat family",
+  "displayName": "Cats",
   "aliases": [
-   "Cats",
-   "Felidae",
    "cat",
+   "cats",
    "felids",
    "felid",
-   "felines",
-   "feline"
+   "Felidae"
   ],
   "audited": true
  },
@@ -88735,7 +88731,7 @@
  },
  {
   "ott": 608972,
-  "taxonName": "Iguana loca",
+  "taxonName": "Iguana iguana",
   "names": [
    "Green iguana"
   ],
@@ -96832,18 +96828,18 @@
  },
  {
   "ott": 662806,
-  "taxonName": "Hexaprotodon",
+  "taxonName": "Choeropsis liberiensis",
   "names": [
    "Pygmy Hippopotamus",
    "Hexaprotodon liberiensis"
   ],
   "accept": true,
-  "displayName": "Pygmy hippopotamus",
+  "displayName": "Pygmy hippo",
   "aliases": [
-   "Pygmy hippo",
-   "Hexaprotodon",
-   "Hexaprotodon liberiensis",
-   "pygmy hippopotamuses"
+   "pygmy hippopotamus",
+   "pygmy hippos",
+   "Choeropsis liberiensis",
+   "Hexaprotodon liberiensis"
   ],
   "audited": true
  },
@@ -101261,7 +101257,7 @@
  },
  {
   "ott": 698443,
-  "taxonName": "Globicephala melas",
+  "taxonName": "Globicephala",
   "names": [
    "pilot whale"
   ],
@@ -105459,13 +105455,7 @@
    "pigs",
    "domestic pig",
    "domestic pigs",
-   "hog",
-   "hogs",
-   "swine",
-   "domestic swine",
-   "wild boar",
-   "boar",
-   "Eurasian wild boar"
+   "Sus scrofa domesticus"
   ],
   "audited": true
  },
@@ -108562,6 +108552,8 @@
   "displayName": "Flatfishes",
   "aliases": [
    "flatfish",
+   "flatfishes",
+   "flat fish",
    "Pleuronectoidei"
   ],
   "audited": true
@@ -112038,20 +112030,17 @@
  },
  {
   "ott": 770315,
-  "taxonName": "Homo",
+  "taxonName": "Homo sapiens",
   "names": [
    "human",
-   "Homo sapiens",
    "Homo floresiensis"
   ],
   "accept": true,
-  "displayName": "Humans",
+  "displayName": "Human",
   "aliases": [
-   "human",
-   "Homo",
+   "humans",
    "Homo sapiens",
-   "human beings",
-   "human being"
+   "modern human"
   ],
   "audited": true
  },
@@ -120583,20 +120572,18 @@
  },
  {
   "ott": 821970,
-  "taxonName": "Alopex",
+  "taxonName": "Vulpes",
   "names": [
    "Vulpes Frisch, 1775",
    "True foxes",
    "Foxes"
   ],
   "accept": true,
-  "displayName": "True foxes",
+  "displayName": "Foxes",
   "aliases": [
-   "Foxes",
    "fox",
-   "Vulpes",
-   "Alopex",
-   "true fox"
+   "true foxes",
+   "Vulpes"
   ],
   "audited": true
  },
@@ -165199,17 +165186,15 @@
  },
  {
   "ott": 6520246,
-  "taxonName": "Strigops",
+  "taxonName": "Strigops habroptila",
   "names": [
    "Kakapo"
   ],
   "accept": true,
   "displayName": "Kakapo",
   "aliases": [
-   "Strigops",
-   "Strigops habroptilus",
-   "owl parrot",
-   "kakapos"
+   "Strigops habroptila",
+   "owl parrot"
   ],
   "audited": true
  },
@@ -166195,23 +166180,8 @@
   "names": [
    "Chili peppers"
   ],
-  "accept": true,
-  "displayName": "Chili peppers",
-  "aliases": [
-   "chili pepper",
-   "chilli peppers",
-   "chile peppers",
-   "chilli pepper",
-   "chile pepper",
-   "chilies",
-   "chillies",
-   "chiles",
-   "chili",
-   "chilli",
-   "chile",
-   "Capsicum"
-  ],
-  "audited": true
+  "reason": "A 19-species subclade of Capsicum has no exact name; 'Chili peppers' means the whole genus.",
+  "accept": false
  },
  {
   "ott": 100000041,

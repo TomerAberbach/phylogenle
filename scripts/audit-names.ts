@@ -11,7 +11,7 @@
 import {
   readCandidates,
   readNameForms,
-  readVerdicts,
+  readStoredVerdicts,
   writeVerdicts,
 } from '../pipeline/files/data-files.ts'
 import { auditVerdicts } from '../pipeline/names/audit.ts'
@@ -70,7 +70,7 @@ const candidates = new Map(
   readCandidates().map(candidate => [candidate.ott, candidate]),
 )
 const nameForms = readNameForms()
-const verdicts = readVerdicts()
+const verdicts = readStoredVerdicts()
 /** Ordered by lineage from the root, so relatives share a batch */
 const lineageOf = ({ ott }: AcceptedVerdict) =>
   (candidates.get(ott)?.lineage ?? []).toReversed().join(` `)

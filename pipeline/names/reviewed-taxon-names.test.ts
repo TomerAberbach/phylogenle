@@ -21,11 +21,12 @@ test(`a reviewed name replaces a verdict's scientific name`, () => {
     { ott: 2, taxonName: `Homo sapiens`, names: [], accept: false, reason: `` },
   ]
 
-  const reviewed = applyReviewedTaxonNames(verdicts, [
-    review(1, `Apis mellifera`, `species`),
-  ])
+  const reviewed = applyReviewedTaxonNames(
+    new Map(verdicts.map(verdict => [verdict.ott, verdict])),
+    [review(1, `Apis mellifera`, `species`)],
+  )
 
-  expect(reviewed).toMatchObject([
+  expect(reviewed.values().toArray()).toMatchObject([
     { ott: 1, taxonName: `Apis mellifera` },
     { ott: 2, taxonName: `Homo sapiens` },
   ])

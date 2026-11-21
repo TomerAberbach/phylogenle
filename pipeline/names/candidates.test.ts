@@ -197,7 +197,7 @@ test(`candidates are ordered by sitelinks, best known first`, () => {
   ])
 })
 
-test(`a reviewed scientific name, rank, and article replace Wikidata's`, () => {
+test(`a reviewed scientific name, rank, and article replace Wikidata's, whose scientific name isn't a common name`, () => {
   const [bubo] = buildCandidates({
     tree: TREE,
     commonNames: [{ item: `Q1`, name: `Eagle-owls` }],
@@ -206,6 +206,7 @@ test(`a reviewed scientific name, rank, and article replace Wikidata's`, () => {
         item: `Q1`,
         ott: 1,
         taxonName: `Spoderman`,
+        label: `Spoderman`,
         rank: `species`,
         article: `Spoderman`,
       }),
@@ -223,6 +224,7 @@ test(`a reviewed scientific name, rank, and article replace Wikidata's`, () => {
   })
 
   expect(bubo).toMatchObject({
+    names: [`Eagle-owls`],
     taxonName: `Bubo`,
     rank: `genus`,
     article: `Eagle-owl`,

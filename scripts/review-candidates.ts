@@ -7,8 +7,8 @@
 import { isDeepStrictEqual } from 'node:util'
 import {
   readCandidates,
+  readStoredVerdicts,
   readSuggestedNames,
-  readVerdicts,
   writeVerdicts,
 } from '../pipeline/files/data-files.ts'
 import { reviewCandidates } from '../pipeline/names/verdicts.ts'
@@ -31,7 +31,7 @@ const suggested = new Set(readSuggestedNames().map(({ ott }) => ott))
 const candidates = readCandidates().filter(
   ({ ott }, index) => index < reviewCount || suggested.has(ott),
 )
-const verdicts = readVerdicts()
+const verdicts = readStoredVerdicts()
 const pending = candidates.filter(({ ott, names }) => {
   const verdict = verdicts.get(ott)
   return (

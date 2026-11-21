@@ -20,10 +20,7 @@ import { GAME_DATA_PATH } from '../pipeline/files/paths.ts'
 import { buildGameData, listDroppedAliases } from '../pipeline/game-data.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
 import { listUnjudgedNames } from '../pipeline/names/casing.ts'
-import {
-  applyReviewedTaxonNames,
-  listUnreviewedTaxonNames,
-} from '../pipeline/names/reviewed-taxon-names.ts'
+import { listUnreviewedTaxonNames } from '../pipeline/names/reviewed-taxon-names.ts'
 
 /**
  * Days within which to deploy the data. Until then the deployed data serves
@@ -34,12 +31,7 @@ const DEPLOY_MARGIN = 30
 /** How many names without casing the error lists */
 const LISTED_UNJUDGED_NAMES = 5
 
-const reviewedTaxonNames = readReviewedTaxonNames()
-// With reviewed scientific names, which decide whether a Display name is one
-const verdicts = applyReviewedTaxonNames(
-  readVerdicts().values().toArray(),
-  reviewedTaxonNames,
-)
+const verdicts = readVerdicts().values().toArray()
 const casing = readCasing()
 const nameForms = readNameForms()
 for (const [path, judgments] of [
@@ -92,7 +84,7 @@ if (droppedAliases.length > 0) {
 const unreviewed = listUnreviewedTaxonNames(
   tree,
   data.answers,
-  reviewedTaxonNames,
+  readReviewedTaxonNames(),
 )
 if (unreviewed.length > 0) {
   console.log(
