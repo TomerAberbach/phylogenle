@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Button, DialogTrigger, Link } from 'react-aria-components'
 import { href, useFetcher, useRevalidator } from 'react-router'
 import type { Route } from './+types/home.ts'
@@ -74,21 +74,13 @@ export const headers: Route.HeadersFunction = () => ({
 
 /**
  * Places the player's Guesses from the browser's storage. `?puzzle=` picks a
- * past Puzzle from the Archive
+ * past Puzzle from the Archive. It also runs once the server's render
+ * hydrates, so a render from a stale or missing cookie corrects itself, and it
+ * writes the cookie for the next render
  */
-export const clientLoader = ({ request }: Route.ClientLoaderArgs) => {
-  hasLoadedInBrowser = true
-  return loadPuzzle(
-    parsePuzzleNumber(new URL(request.url).searchParams.get(`puzzle`)),
-  )
-}
-
-/**
- * Whether the browser's loader has run since the page loaded. Until it does,
- * the page shows the server's render, which a stale cookie or a guessed time
- * zone can make wrong
- */
-let hasLoadedInBrowser = false
+export const clientLoader = ({ request }: Route.ClientLoaderArgs) =>
+  loadPuzzle(parsePuzzleNumber(new URL(request.url).searchParams.get(`puzzle`)))
+clientLoader.hydrate = true as const
 
 /** Saves a Guess in the browser, after which the `clientLoader` places it */
 export const clientAction = async ({ request }: Route.ClientActionArgs) => {
@@ -101,8 +93,11 @@ export const clientAction = async ({ request }: Route.ClientActionArgs) => {
   return null
 }
 
-/** Shapes where the date, the closest relative, and the tree will be */
-export const HydrateFallback = () => (
+/**
+ * Shapes where the date, the closest relative, and the tree will be. Not
+ * exported as `HydrateFallback`, which would replace the server's render
+ */
+const LoadingPuzzle = () => (
   <div aria-busy className='flex flex-col gap-3 pt-1.5'>
     <div className='h-4.5 w-44 rounded-md bg-era-alt' />
     <div className='h-23 rounded-2xl bg-era' />
@@ -140,31 +135,14 @@ export const ErrorBoundary = () => {
 /** The page fills the screen, so the tree takes the room the rest leaves */
 export const handle = { fillsScreen: true }
 
-const Home = ({ loaderData }: Route.ComponentProps) => {
-  useLoadInBrowser()
+const Home = ({ loaderData }: Route.ComponentProps) =>
   // The server rendered nothing for a Puzzle only the browser's storage has
-  return loaderData === null ? (
-    <HydrateFallback />
+  loaderData === null ? (
+    <LoadingPuzzle />
   ) : (
     <Puzzle key={loaderData.puzzle} data={loaderData} />
   )
-}
 export default Home
-
-/**
- * Runs the browser's loader once after the server's render. It reads the
- * player's Guesses and time zone, so a render from a stale or missing cookie
- * corrects itself, and it writes the cookie for the next render
- */
-const useLoadInBrowser = () => {
-  const revalidator = useRevalidator()
-  useEffect(() => {
-    if (!hasLoadedInBrowser) {
-      hasLoadedInBrowser = true
-      void revalidator.revalidate()
-    }
-  }, [revalidator])
-}
 
 const Puzzle = ({
   data: { puzzle, isToday, view, timeScale, clock },
