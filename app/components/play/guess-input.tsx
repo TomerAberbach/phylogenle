@@ -87,7 +87,7 @@ export const GuessInput = ({
               ref={inputRef}
               maxLength={MAX_TYPED_LENGTH}
               placeholder='Guess a clade, like “sharks”'
-              className='h-12.5 w-full rounded-full border border-muted bg-white px-4.5 text-base text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent'
+              className='h-12.5 w-full scroll-mb-2.5 rounded-full border border-muted bg-white px-4.5 text-base text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent'
             />
           </TextField>
           <Button

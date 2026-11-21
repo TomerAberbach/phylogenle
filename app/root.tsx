@@ -49,7 +49,9 @@ export const Layout = ({ children }: { children: ReactNode }) => {
             See https://github.com/remix-run/react-router/issues/15603 */}
         <Links nonce='' />
       </head>
-      <body className={`flex flex-col ${fillsScreen ? `h-dvh` : `min-h-dvh`}`}>
+      {/* At least the screen's height, and taller when the content is, such as
+          above a phone's keyboard, so the bottom padding stays below it */}
+      <body className='flex min-h-dvh flex-col'>
         {/* React Aria links navigate through the router */}
         <RouterProvider
           navigate={(href, options) => void navigate(href, options)}
