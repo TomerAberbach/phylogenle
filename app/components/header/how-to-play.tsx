@@ -1,9 +1,6 @@
 import { Link } from 'react-aria-components'
 import { href } from 'react-router'
-import { CLOSENESS_BACKGROUNDS } from '../ui/closeness-classes.ts'
-import { CLOSENESS_FLOORS } from '~/puzzle/closeness.ts'
-import type { Closeness } from '~/puzzle/closeness.ts'
-import { formatMya } from '~/puzzle/format.ts'
+import { CLOSENESS_LEGEND, ClosenessScale } from '../ui/closeness-scale.tsx'
 
 export const HowToPlay = () => (
   <div className='flex flex-col gap-3.5'>
@@ -110,24 +107,3 @@ const AncestorDiagram = () => (
     />
   </svg>
 )
-
-/** Each Closeness's color, from distant to close */
-export const ClosenessScale = () => (
-  <div aria-hidden className='flex gap-1'>
-    {CLOSENESS_LEGEND.map(({ label, className }) => (
-      <span key={label} className={`h-5.5 flex-1 rounded-md ${className}`} />
-    ))}
-  </div>
-)
-
-/** Each Closeness's color and the youngest Split age in it, from distant to close */
-const CLOSENESS_LEGEND = [
-  ...CLOSENESS_FLOORS.map((floor, level) => ({
-    label: level === 0 ? `${formatMya(floor)}+` : formatMya(floor),
-    className: CLOSENESS_BACKGROUNDS[level as Closeness],
-  })),
-  {
-    label: `<${formatMya(CLOSENESS_FLOORS.at(-1)!)} Mya`,
-    className: CLOSENESS_BACKGROUNDS[CLOSENESS_FLOORS.length as Closeness],
-  },
-]

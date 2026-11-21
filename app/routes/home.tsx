@@ -4,7 +4,7 @@ import { href, useFetcher, useRevalidator } from 'react-router'
 import type { Route } from './+types/home.ts'
 import { ChronogramView } from '~/components/chronogram/chronogram-view.tsx'
 import { TimeScaleToggle } from '~/components/chronogram/time-scale-toggle.tsx'
-import { ClosenessScale, HowToPlay } from '~/components/header/how-to-play.tsx'
+import { HowToPlay } from '~/components/header/how-to-play.tsx'
 import { GuessInput } from '~/components/play/guess-input.tsx'
 import {
   ClosestCard,
@@ -13,6 +13,7 @@ import {
 } from '~/components/play/progress.tsx'
 import { SolvedCard } from '~/components/play/solved-card.tsx'
 import { PRIMARY_BUTTON_CLASSES } from '~/components/ui/button-classes.ts'
+import { ClosenessScale } from '~/components/ui/closeness-scale.tsx'
 import { AlertIcon, ArrowRightIcon } from '~/components/ui/icons.tsx'
 import { PageTitle } from '~/components/ui/page-title.tsx'
 import { Sheet } from '~/components/ui/sheet.tsx'
