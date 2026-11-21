@@ -181,6 +181,13 @@ const Puzzle = ({
       : null
   const names = useGuessNames()
   const [scale, setScale] = useState<TimeScale>(timeScale)
+  // Follows the setting when a load brings a new one, such as the browser's
+  // after a first render without the cookie
+  const [loadedScale, setLoadedScale] = useState(timeScale)
+  if (timeScale !== loadedScale) {
+    setLoadedScale(timeScale)
+    setScale(timeScale)
+  }
   const guessedOtts = useMemo(
     () => new Set(view.misses.map(({ ott }) => ott)),
     [view],
