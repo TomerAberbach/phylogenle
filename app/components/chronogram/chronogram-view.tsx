@@ -302,21 +302,21 @@ const Tip = ({
   const style = {
     top,
     left: `${TIP_SHARE * 100}%`,
-    height: `min(${MAX_TIP_HEIGHT}px, var(--row) - ${TIP_GAP}px)`,
+    height: `min(${MAX_TIP_HEIGHT_REM}rem, var(--row) - ${TIP_GAP}px)`,
   }
   const box = `chronogram-tip absolute right-0 -translate-y-1/2 rounded-lg px-2`
-  const layout = `flex size-full short-tip:flex-row short-tip:items-center short-tip:justify-between short-tip:gap-1`
+  const layout = `flex size-full flex-col justify-center gap-0.5 short-tip:flex-row short-tip:items-center short-tip:justify-between short-tip:gap-1`
   if (node.kind === `answer`) {
     return view.status === `solved` ? (
       <div className={`${box} bg-ink text-white`} style={style}>
-        <div className={`${layout} flex-col justify-center`}>
+        <div className={layout}>
           <span
-            className='truncate leading-tight font-semibold'
+            className='truncate leading-none font-semibold'
             style={fitToCard(view.answer.name)}
           >
             {view.answer.name}
           </span>
-          <span className='text-2xs text-line short-tip:hidden'>
+          <span className='text-2xs leading-none text-line short-tip:hidden'>
             The answer
           </span>
         </div>
@@ -341,14 +341,14 @@ const Tip = ({
       }`}
       style={style}
     >
-      <div className={`${layout} flex-col justify-center`}>
+      <div className={layout}>
         <span
-          className='truncate leading-tight font-semibold'
+          className='truncate leading-none font-semibold'
           style={fitToCard(miss.name)}
         >
           {miss.name}
         </span>
-        <span className='shrink-0 font-mono text-2xs'>
+        <span className='shrink-0 font-mono text-2xs leading-none'>
           {formatMya(miss.splitAge)}
           <span className='short-tip:hidden'> Mya</span>
         </span>
@@ -419,8 +419,11 @@ const PLOT_SHARE = 0.58
 const TIP_SHARE = 0.6
 /** The shortest row, below which the branches scroll */
 const MIN_ROW_HEIGHT = 30
-/** The tallest tip card, which tall rows leave room around */
-const MAX_TIP_HEIGHT = 40
+/**
+ * The tallest tip card, in rems, so it grows with the phone's text size. Tall
+ * rows leave room around it
+ */
+const MAX_TIP_HEIGHT_REM = 2.5
 /** The least room between two tip cards */
 const TIP_GAP = 4
 /**
