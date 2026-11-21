@@ -1,3 +1,5 @@
+import { PLURAL_ENDINGS, toPluralStem } from '~/puzzle/spellings.ts'
+
 /**
  * Indexes the Guess names for `findMatches`, each with its text lowercased and
  * without accents, so "é" matches "e"
@@ -30,21 +32,27 @@ export const findMatches = (
   if (query === ``) {
     return { kind: `blank` }
   }
+  // The query, and the start of its plural, so "fly" matches "flies"
+  const variants = [...new Set([query, toPluralStem(query)])]
   // Each Clade's best match, by OTT, in the order of `searchable`
   const best = new Map<number, Ranked & { index: number }>()
   let guessed: string | null = null
   for (const [index, { name, ott, key }] of searchable.entries()) {
     const current = best.get(ott)
-    if (current?.rank === 0 || !key.includes(query)) {
+    const matching = variants.filter(variant => key.includes(variant))
+    if (current?.rank === 0 || matching.length === 0) {
       continue
     }
     if (guessedOtts.has(ott)) {
       guessed ??= name
       continue
     }
-    const ranked = rankMatch(key, query)
-    if (!current || ranked.rank < current.rank) {
-      best.set(ott, { ...ranked, index })
+    for (const variant of matching) {
+      const ranked = rankMatch(key, variant)
+      const kept = best.get(ott)
+      if (!kept || ranked.rank < kept.rank) {
+        best.set(ott, { ...ranked, index })
+      }
     }
   }
   // Grouped by rank instead of sorted, since the ranks are few
@@ -55,13 +63,13 @@ export const findMatches = (
   const [first, ...rest] = byRank
     .flat()
     .slice(0, MAX_SUGGESTIONS)
-    .map(({ index, start }): GuessNameOption => {
+    .map(({ index, start, length }): GuessNameOption => {
       const { name, ott } = searchable[index]!
       return {
         id: `${ott}:${name}`,
         name,
         ott,
-        match: { start, length: query.length },
+        match: { start, length },
       }
     })
   return first
@@ -76,7 +84,7 @@ const MAX_SUGGESTIONS = 8
  * there, lower first
  */
 const rankMatch = (key: string, query: string): Ranked => {
-  let best: Ranked = { rank: Infinity, start: -1 }
+  let best: Ranked = { rank: Infinity, start: -1, length: query.length }
   for (
     let start = key.indexOf(query);
     start !== -1;
@@ -92,7 +100,7 @@ const rankMatch = (key: string, query: string): Ranked => {
         ? (isWholeWord ? 1 : 3) + (start === 0 ? 0 : 1)
         : 5
     if (rank < best.rank) {
-      best = { rank, start }
+      best = { rank, start, length: query.length }
     }
   }
   return best
@@ -104,8 +112,6 @@ const endsWord = (key: string, end: number): boolean =>
     ending =>
       key.startsWith(ending, end) && !isWordCharacter(key[end + ending.length]),
   )
-
-const PLURAL_ENDINGS = [``, `s`, `es`]
 
 const isWordCharacter = (character: string | undefined): boolean =>
   character !== undefined && /[\p{L}\p{N}]/u.test(character)
@@ -141,5 +147,8 @@ export type GuessNameOption = {
   match: { start: number; length: number }
 }
 
-/** Where the query matched in a name's key, and its rank there, lower first */
-type Ranked = { rank: number; start: number }
+/**
+ * Where the query or its plural's start matched in a name's key, its length,
+ * and its rank there, lower first
+ */
+type Ranked = { rank: number; start: number; length: number }

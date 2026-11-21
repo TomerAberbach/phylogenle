@@ -37,6 +37,15 @@ describe(`findMatches`, () => {
       expected: [`Ants`, `Antelopes`],
     },
     {
+      scenario: `a plural ending in "ies" as a whole word of a singular ending in "y"`,
+      names: [
+        [`Fruit flies`, 1],
+        [`Butterfly bush`, 2],
+      ],
+      typed: `fruit fly`,
+      expected: [`Fruit flies`],
+    },
+    {
       scenario: `the whole name before a whole word`,
       names: [
         [`Ant lion`, 1],

@@ -1,4 +1,5 @@
 import { computeDepths, findCommonAncestor } from '../../app/game/tree.ts'
+import { spellings } from '../../app/puzzle/spellings.ts'
 import { isAncestor } from '../tree/dated-tree.ts'
 import type { DatedTree } from '../tree/dated-tree.ts'
 import type { WellKnownGroup } from './well-known-groups.ts'
@@ -139,20 +140,6 @@ export const nameSuggestedClades = (
  * Suggested name and no name in the taxonomy
  */
 const MADE_UP_NAME_PREFIX = `Clade of `
-
-/** The spellings of a name in the singular and the plural, lowercased */
-export const spellings = (name: string): string[] => {
-  const lower = name.trim().toLowerCase()
-  return [
-    lower,
-    `${lower}s`,
-    `${lower}es`,
-    lower.replace(/s$/u, ``),
-    lower.replace(/es$/u, ``),
-    lower.replace(/ies$/u, `y`),
-    lower.replace(/y$/u, `ies`),
-  ]
-}
 
 /**
  * The nodes of each of `names`, lowercased, by the node's name or, from
