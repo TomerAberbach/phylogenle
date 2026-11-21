@@ -86,7 +86,7 @@ pnpm data:articles    # Wikipedia articles, by name, for accepted Candidates who
 pnpm data:casing      # Whether each Display name keeps its capital mid-sentence, through `claude -p`
 pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for Well-known groups the game lacks, and for groups near its well-known Clades
-pnpm data:audit       # Corrections to accepted names
+pnpm data:audit       # Corrections to accepted names. `--members` rejects groups placed by members whose node holds outsiders
 pnpm data:answers     # The game data's Answers, relatives together, to read with `less`
 ```
 

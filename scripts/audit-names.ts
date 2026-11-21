@@ -3,7 +3,9 @@
 // With `--plurals`, it instead checks every accepted Verdict whose Display name
 // looks wrong in number: a group's that isn't plural and isn't its scientific
 // name, or a species' that ends in "s". With `--aliases`, it instead checks
-// every Answer for everyday names its aliases lack. Batches hold related Clades
+// every Answer for everyday names its aliases lack. With `--members`, it instead
+// checks that every Clade placed by its members holds only members of the group
+// its name means. Batches hold related Clades
 // together, so the audit can compare their names. Saves after every batch, so a
 // rerun without a flag audits only what's left
 import {
@@ -13,6 +15,7 @@ import {
 } from '../pipeline/files/data-files.ts'
 import { auditVerdicts } from '../pipeline/names/audit.ts'
 import { SPECIES_RANKS } from '../pipeline/names/candidates.ts'
+import { isMadeUpName } from '../pipeline/names/gaps.ts'
 import { isScientificDisplayName } from '../pipeline/names/verdicts.ts'
 import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
 import { chunk } from '../pipeline/sources/chunk.ts'
@@ -29,6 +32,14 @@ const PLURALS_FOCUS = `a group's English displayName is plural ("Abalones", "Pum
 
 /** The rule the `--aliases` pass checks */
 const ALIASES_FOCUS = `aliases include every everyday English name for this clade that players would type, with its common spellings and its singular and plural forms ("Wild boar" and "Boar" for Sus scrofa). Add a missing name only when it means exactly this clade, and never a name for a broader, narrower, or different group. Keep displayName unless it's wrong. Reply only with the entries whose aliases change`
+
+/**
+ * The rule the `--members` pass checks. A Suggested name placed by its members
+ * names their most recent common ancestor, which in the Dated tree can hold
+ * groups outside the one the name means, such as the roses under
+ * "Superasterids"
+ */
+const MEMBERS_FOCUS = `the clade was placed at the most recent common ancestor of a few members, and this tree's topology can make that ancestor hold groups outside the one the name means. Check every example against displayName. If any example falls outside the group the name means, such as a rose under "Superasterids" or a lemon under "Fabids", set accept to false. Reply only with those entries`
 
 /**
  * Whether a Display name may be singular for a group, or plural for a species,
@@ -56,6 +67,10 @@ const PASSES = {
   '--aliases': {
     select: ({ answer }: AcceptedVerdict) => answer,
     focus: ALIASES_FOCUS,
+  },
+  '--members': {
+    select: ({ taxonName }: AcceptedVerdict) => isMadeUpName(taxonName),
+    focus: MEMBERS_FOCUS,
   },
 }
 

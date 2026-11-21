@@ -108553,6 +108553,20 @@
   "audited": true
  },
  {
+  "ott": 749769,
+  "taxonName": "Pleuronectoidei",
+  "names": [
+   "Flatfishes"
+  ],
+  "accept": true,
+  "displayName": "Flatfishes",
+  "aliases": [
+   "flatfish",
+   "Pleuronectoidei"
+  ],
+  "audited": true
+ },
+ {
   "ott": 749770,
   "taxonName": "Cynoglossidae",
   "names": [
@@ -165846,13 +165860,8 @@
   "names": [
    "Assassin bugs"
   ],
-  "accept": true,
-  "displayName": "Assassin bugs",
-  "aliases": [
-   "assassin bug",
-   "Reduviidae"
-  ],
-  "audited": true
+  "reason": "Audit: Examples Shore Bugs and Dipsocoridae are not assassin bugs.",
+  "accept": false
  },
  {
   "ott": 100000014,
@@ -166608,13 +166617,8 @@
   "names": [
    "Fig wasps"
   ],
-  "accept": true,
-  "displayName": "Fig wasps",
-  "aliases": [
-   "fig wasp",
-   "Agaonidae"
-  ],
-  "audited": true
+  "reason": "Audit: Example Dryinids are not chalcidoid fig wasps.",
+  "accept": false
  },
  {
   "ott": 100000076,
@@ -166623,12 +166627,8 @@
    "Boletes and allies",
    "Boletes"
   ],
-  "accept": true,
-  "displayName": "Boletales",
-  "aliases": [
-   "Boletes and allies"
-  ],
-  "audited": true
+  "reason": "Audit: Examples lacquered bracket, chicken of the woods and turkey tail are Polyporales, not Boletales.",
+  "accept": false
  },
  {
   "ott": 100000077,
@@ -166645,16 +166645,8 @@
   "names": [
    "Slime molds"
   ],
-  "accept": true,
-  "displayName": "Slime molds",
-  "aliases": [
-   "slime mold",
-   "slime moulds",
-   "slime mould",
-   "Eumycetozoa",
-   "Eumycetozoans"
-  ],
-  "audited": true
+  "reason": "Audit: Examples Acanthamoeba, Giant amoeba and Entamoeba are amoebozoans outside the slime molds.",
+  "accept": false
  },
  {
   "ott": 100000079,
@@ -167130,14 +167122,8 @@
   "names": [
    "Fabids"
   ],
-  "accept": true,
-  "displayName": "Fabids",
-  "aliases": [
-   "Fabidae",
-   "eurosids I",
-   "fabid"
-  ],
-  "audited": true
+  "reason": "Audit: Examples lemon and papaya are malvids, not fabids.",
+  "accept": false
  },
  {
   "ott": 100000119,
@@ -167357,13 +167343,8 @@
   "names": [
    "Metalmarks"
   ],
-  "accept": true,
-  "displayName": "Metalmarks",
-  "aliases": [
-   "Riodinidae",
-   "metalmark"
-  ],
-  "audited": true
+  "reason": "Audit: Examples include unrelated moths (Argyresthia, Taleporia, head-standing moths) that are not metalmarks.",
+  "accept": false
  },
  {
   "ott": 100000137,
@@ -167507,13 +167488,8 @@
   "names": [
    "Avens"
   ],
-  "accept": true,
-  "displayName": "Avens",
-  "aliases": [
-   "Geum",
-   "avens"
-  ],
-  "audited": true
+  "reason": "Audit: Example barren strawberry (Waldsteinia) is outside genus Geum.",
+  "accept": false
  },
  {
   "ott": 100000150,
@@ -167558,13 +167534,8 @@
   "names": [
    "Nilgai and four-horned antelope"
   ],
-  "accept": true,
-  "displayName": "Nilgai and four-horned antelope",
-  "aliases": [
-   "Boselaphini",
-   "Boselaphines"
-  ],
-  "audited": true
+  "reason": "Audit: Example 'Bluebuck' is a Hippotragus antelope, outside Boselaphini.",
+  "accept": false
  },
  {
   "ott": 100000154,
@@ -167757,13 +167728,8 @@
   "names": [
    "Red bugs"
   ],
-  "accept": true,
-  "displayName": "Red bugs",
-  "aliases": [
-   "Pyrrhocoridae",
-   "red bug"
-  ],
-  "audited": true
+  "reason": "Audit: Example Alberprosenia is an assassin bug, outside Pyrrhocoridae.",
+  "accept": false
  },
  {
   "ott": 100000171,
@@ -167785,13 +167751,8 @@
   "names": [
    "Treehoppers"
   ],
-  "accept": true,
-  "displayName": "Treehoppers",
-  "aliases": [
-   "treehopper",
-   "Membracidae"
-  ],
-  "audited": true
+  "reason": "Audit: Example Macropsis is a leafhopper, outside treehoppers.",
+  "accept": false
  },
  {
   "ott": 100000173,
@@ -167813,13 +167774,8 @@
   "names": [
    "Little bitterns"
   ],
-  "accept": true,
-  "displayName": "Little bitterns",
-  "aliases": [
-   "little bittern",
-   "Ixobrychus"
-  ],
-  "audited": true
+  "reason": "Audit: Examples Eurasian Bittern, American Bittern and Botaurus are outside Ixobrychus.",
+  "accept": false
  },
  {
   "ott": 100000175,
@@ -168076,13 +168032,8 @@
   "names": [
    "Pothos"
   ],
-  "accept": true,
-  "displayName": "Epipremnum",
-  "aliases": [
-   "tongavines",
-   "Epipremnum"
-  ],
-  "audited": true
+  "reason": "Audit: Example Amydrium is a different genus outside Epipremnum.",
+  "accept": false
  },
  {
   "ott": 100000197,
@@ -168261,13 +168212,8 @@
   "names": [
    "Angel's trumpets"
   ],
-  "accept": true,
-  "displayName": "Angel's trumpets",
-  "aliases": [
-   "Brugmansia",
-   "angel's trumpet"
-  ],
-  "audited": true
+  "reason": "Audit: Examples thorn-apples are Datura, outside Brugmansia.",
+  "accept": false
  },
  {
   "ott": 100000212,
@@ -168489,13 +168435,8 @@
   "names": [
    "Needlegrass tribe"
   ],
-  "accept": true,
-  "displayName": "Needlegrasses",
-  "aliases": [
-   "Stipeae",
-   "needlegrass tribe"
-  ],
-  "audited": true
+  "reason": "Audit: Examples quackgrass and brome are outside the needlegrass tribe.",
+  "accept": false
  },
  {
   "ott": 100000233,
@@ -168567,13 +168508,8 @@
   "names": [
    "Jirds"
   ],
-  "accept": true,
-  "displayName": "Jirds",
-  "aliases": [
-   "jird",
-   "Meriones"
-  ],
-  "audited": true
+  "reason": "Audit: Examples Great Gerbil and Fat sand rat are not Meriones jirds.",
+  "accept": false
  },
  {
   "ott": 100000239,
@@ -168581,14 +168517,8 @@
   "names": [
    "Red-backed voles"
   ],
-  "accept": true,
-  "displayName": "Red-backed voles",
-  "aliases": [
-   "red-backed vole",
-   "Myodes",
-   "Clethrionomys"
-  ],
-  "audited": true
+  "reason": "Audit: Example Large-eared Mountain Vole is Alticola, outside red-backed voles.",
+  "accept": false
  },
  {
   "ott": 100000240,
@@ -169408,13 +169338,8 @@
   "names": [
    "Sculpins"
   ],
-  "accept": true,
-  "displayName": "Sculpins",
-  "aliases": [
-   "Cottoidei",
-   "sculpin"
-  ],
-  "audited": true
+  "reason": "Audit: Example 'toadfishes' are Batrachoidiformes, outside sculpins.",
+  "accept": false
  },
  {
   "ott": 100000306,
@@ -169422,12 +169347,8 @@
   "names": [
    "Bullheads"
   ],
-  "accept": true,
-  "displayName": "Cottus",
-  "aliases": [
-   "freshwater sculpins"
-  ],
-  "audited": true
+  "reason": "Audit: Example Comephorus is a different genus outside Cottus.",
+  "accept": false
  },
  {
   "ott": 100000307,
@@ -169568,13 +169489,8 @@
   "names": [
    "Sun-roses"
   ],
-  "accept": true,
-  "displayName": "Sun-roses",
-  "aliases": [
-   "Helianthemum",
-   "sunroses"
-  ],
-  "audited": true
+  "reason": "Audit: Examples labdanum and salvia cistus are Cistus, outside Helianthemum.",
+  "accept": false
  },
  {
   "ott": 100000320,
@@ -169609,12 +169525,8 @@
   "names": [
    "Superasterids"
   ],
-  "accept": true,
-  "displayName": "Superasterids",
-  "aliases": [
-   "superasterid"
-  ],
-  "audited": true
+  "reason": "Audit: Examples lemon, rose and cucumber are rosids, outside Superasterids.",
+  "accept": false
  },
  {
   "ott": 100000324,
@@ -169921,12 +169833,8 @@
   "names": [
    "Lings, burbot and rocklings"
   ],
-  "accept": true,
-  "displayName": "Lings, burbot and rocklings",
-  "aliases": [
-   "Lotidae"
-  ],
-  "audited": true
+  "reason": "Audit: Examples Atlantic cod, haddock and whiting are Gadidae, outside Lotidae.",
+  "accept": false
  },
  {
   "ott": 100000353,
@@ -169934,13 +169842,8 @@
   "names": [
    "Cod genus"
   ],
-  "accept": true,
-  "displayName": "Gadus",
-  "aliases": [
-   "Cod genus",
-   "Gadus"
-  ],
-  "audited": true
+  "reason": "Audit: Example Saffron cod is Eleginus, outside Gadus.",
+  "accept": false
  },
  {
   "ott": 100000354,
@@ -170036,13 +169939,8 @@
   "names": [
    "Banded knifefishes and electric eels"
   ],
-  "accept": true,
-  "displayName": "Banded knifefishes and electric eels",
-  "aliases": [
-   "Gymnotidae",
-   "Gymnotoidei"
-  ],
-  "audited": true
+  "reason": "Audit: Examples Hypopomidae and Rhamphichthyidae are outside Gymnotoidei.",
+  "accept": false
  },
  {
   "ott": 100000362,
@@ -170237,12 +170135,8 @@
   "names": [
    "Metamonads"
   ],
-  "accept": true,
-  "displayName": "Metamonads",
-  "aliases": [
-   "Metamonada"
-  ],
-  "audited": true
+  "reason": "Audit: Examples Euglena, Trypanosomes and Brain-eating amoeba are Discoba, outside Metamonada.",
+  "accept": false
  },
  {
   "ott": 100000379,
