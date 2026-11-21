@@ -1,4 +1,4 @@
-import type { Era } from './geological-zoom.ts'
+import type { Era } from './layout.ts'
 
 /**
  * Places the era brackets and the vertical column names, each with the plot

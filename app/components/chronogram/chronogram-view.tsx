@@ -2,11 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { layOutHeader, layOutTicks } from './axis-labels.ts'
-import { layOutChronogram } from '~/components/chronogram/geological-zoom.ts'
-import type {
-  Era,
-  PlacedNode,
-} from '~/components/chronogram/geological-zoom.ts'
+import { layOutChronogram } from './layout.ts'
+import type { Era, PlacedNode } from './layout.ts'
 import { useKeyboardInset } from '~/components/chronogram/use-keyboard-inset.ts'
 import type { ChronogramNode } from '~/game/chronogram.ts'
 import type { PuzzleView } from '~/game/game.ts'

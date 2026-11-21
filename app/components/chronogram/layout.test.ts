@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Chronogram } from '../../game/chronogram.ts'
-import { layOutChronogram } from './geological-zoom.ts'
+import { layOutChronogram } from './layout.ts'
 
 /**
  * Guesses that split from the Answer 1500, 64, and 62 Mya, listed depth first

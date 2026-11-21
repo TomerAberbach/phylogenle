@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { layOutHeader, layOutTicks } from './axis-labels.ts'
-import type { Era } from './geological-zoom.ts'
+import type { Era } from './layout.ts'
 
 /** The Jurassic and Cretaceous, then a narrow Cenozoic without splits */
 const ERAS: Era[] = [
