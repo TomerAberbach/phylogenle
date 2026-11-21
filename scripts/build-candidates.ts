@@ -1,9 +1,11 @@
 // Joins the Dated tree, the Wikidata taxa, their sitelinks, and the Suggested
-// names into data/work/candidates.json, best known first
+// names into data/work/candidates.json, best known first. Names each example by
+// its accepted Display name, so build again after a review
 import { mkdir } from 'node:fs/promises'
 import {
   readSitelinks,
   readSuggestedNames,
+  readVerdicts,
   readWikidataCommonNames,
   readWikidataTaxa,
   writeCandidates,
@@ -19,6 +21,12 @@ const candidates = buildCandidates({
   taxa: readWikidataTaxa(),
   sitelinks: readSitelinks(),
   suggestedNames: readSuggestedNames(),
+  displayNames: new Map(
+    readVerdicts()
+      .values()
+      .filter(verdict => verdict.accept)
+      .map(({ ott, displayName }) => [ott, displayName]),
+  ),
 })
 
 await mkdir(WORK_DIRECTORY, { recursive: true })

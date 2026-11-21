@@ -89,12 +89,12 @@ test(`a suggested name follows Wikidata's, or makes a candidate of a node withou
   ])
 })
 
-test(`a candidate lists the best-known candidates inside it as examples`, () => {
+test(`a candidate lists the best-known candidates inside it as examples, by their Display names or else their scientific names`, () => {
   const [, owls] = buildCandidates({
     tree: TREE,
     commonNames: [
       { item: `Q2`, name: `Wood owls` },
-      { item: `Q3`, name: `Eagle-owls` },
+      { item: `Q3`, name: `Vandalized name` },
     ],
     taxa: [
       taxon({ item: `Q1`, ott: 3, taxonName: `Strigiformes` }),
@@ -106,11 +106,12 @@ test(`a candidate lists the best-known candidates inside it as examples`, () => 
       [`Q2`, 9],
       [`Q3`, 1],
     ]),
+    displayNames: new Map([[2, `Wood owls`]]),
   })
 
   expect(owls).toMatchObject({
     taxonName: `Strigiformes`,
-    examples: [`Wood owls`, `Eagle-owls`],
+    examples: [`Wood owls`, `Bubo`],
   })
 })
 

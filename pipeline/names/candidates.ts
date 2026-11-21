@@ -11,6 +11,7 @@ export const buildCandidates = ({
   taxa,
   sitelinks,
   suggestedNames = [],
+  displayNames = new Map(),
 }: {
   tree: DatedTree
   /** Each row is an item and one of its English common names */
@@ -23,6 +24,12 @@ export const buildCandidates = ({
    * one and no Wikidata item is a Candidate without an item
    */
   suggestedNames?: { ott: number; name: string }[]
+  /**
+   * The Display names of accepted Verdicts, by OTT, which name the examples.
+   * Other examples go by their scientific names, so a Wikidata name no review
+   * has checked, which may be vandalized, never reaches a prompt
+   */
+  displayNames?: ReadonlyMap<number, string>
 }): Candidate[] => {
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const speciesCounts = countTips(tree)
@@ -76,7 +83,7 @@ export const buildCandidates = ({
     (first, second) =>
       second.sitelinks - first.sitelinks || first.ott - second.ott,
   )
-  listExamples(tree, nodesByOtt, candidates)
+  listExamples(tree, nodesByOtt, candidates, displayNames)
   return candidates
 }
 
@@ -229,13 +236,15 @@ const findSharedNames = (candidates: Candidate[]): void => {
 }
 
 /**
- * Lists, on each Candidate, the best-known Candidates inside it. Expects the
- * Candidates best known first
+ * Lists, on each Candidate, the best-known Candidates inside it, by their
+ * `displayNames` or else their scientific names. Expects the Candidates best
+ * known first
  */
 const listExamples = (
   tree: DatedTree,
   nodesByOtt: ReadonlyMap<number, number>,
   candidates: Candidate[],
+  displayNames: ReadonlyMap<number, string>,
 ): void => {
   const byNode = new Map<number, Candidate>()
   for (const candidate of candidates) {
@@ -243,7 +252,7 @@ const listExamples = (
   }
   for (const candidate of candidates) {
     const candidateNode = nodesByOtt.get(candidate.ott)!
-    const example = candidate.names[0] ?? candidate.taxonName
+    const example = displayNames.get(candidate.ott) ?? candidate.taxonName
     for (
       let node = tree.parents[candidateNode]!;
       node !== -1;
@@ -288,8 +297,8 @@ export type Candidate = {
   /** The scientific names of other Candidates that share one of its names */
   sharedNames: string[]
   /**
-   * The best-known Candidates inside it, by a common name or else the
-   * scientific name, which show what it holds
+   * The best-known Candidates inside it, by an accepted Display name or else
+   * the scientific name, which show what it holds
    */
   examples: string[]
 }
