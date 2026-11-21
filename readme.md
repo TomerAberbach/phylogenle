@@ -24,15 +24,15 @@
 
 ## Features
 
-- **Daily:** each day there's a mystery clade, like owls, roses, or mushrooms,
-  and a new puzzle starts at midnight in your time zone
+- **Daily:** each day has a mystery clade, like owls, roses, or mushrooms. A new
+  puzzle starts at midnight in your time zone
 - **Dated:** each guess joins a phylogenetic tree at the most recent common
   ancestor it shares with the mystery clade, dated in millions of years
 - **Zoomed:** the tree widens the stretches of time where your guesses’
-  ancestors lived, so ancestors that lived close together stay apart. To scale
-  draws every million years the same width
-- **Forgiving:** only a closer relative than your best so far counts, unless you
-  turn on Hard mode, where every guess counts
+  ancestors lived, so ancestors that lived close together stay apart. Switch to
+  To scale to draw every million years the same width
+- **Two modes:** by default, only a closer relative than your best so far
+  counts. In Hard mode, every guess counts
 - **Past puzzles:** play any puzzle you missed. Past puzzles don’t count toward
   your streak
 
@@ -55,8 +55,8 @@ $ pnpm dev
 $ pnpm check
 ```
 
-The game's data is built from the dated tree and Wikidata by the steps in
-`scripts/`, which run as `pnpm data:*`.
+The steps in `scripts/`, run as `pnpm data:*`, build the game's data from the
+dated tree and Wikidata.
 
 ## Where the data comes from
 
