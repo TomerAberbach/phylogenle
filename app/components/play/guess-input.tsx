@@ -158,7 +158,7 @@ const MatchChips = ({
       <ListBoxItem
         id={option.id}
         textValue={option.name}
-        className='flex h-11 shrink-0 cursor-pointer items-center rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink outline-none data-focused:border-2 data-focused:border-accent data-focused:bg-accent-soft'
+        className='flex h-11 shrink-0 cursor-pointer items-center rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink outline-none data-focused:border-accent data-focused:bg-accent-soft data-focused:ring-1 data-focused:ring-accent data-focused:ring-inset'
       >
         <MatchedName name={option.name} match={option.match} />
       </ListBoxItem>
