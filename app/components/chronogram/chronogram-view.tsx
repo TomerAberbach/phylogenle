@@ -6,6 +6,7 @@ import type {
   Era,
   PlacedNode,
 } from '~/components/chronogram/geological-zoom.ts'
+import { useKeyboardInset } from '~/components/chronogram/use-keyboard-inset.ts'
 import { useSize } from '~/components/chronogram/use-size.ts'
 import type { ChronogramNode } from '~/game/chronogram.ts'
 import type { PuzzleView } from '~/game/game.ts'
@@ -15,29 +16,35 @@ import type { TimeScale } from '~/puzzle/time-scale.ts'
 
 /**
  * The Chronogram drawn over geological time. Era names stay put above the
- * branches. The rows share the tree's height until the tips no longer fit, or
- * while the player types, and then the branches scroll, starting at the most
- * recent
+ * branches. The rows share the visible height until the tips no longer fit,
+ * such as when a phone's keyboard covers part of the tree, and then the
+ * branches scroll, starting at the most recent. Without room for them, the
+ * vertical column names give way too
  */
 export const ChronogramView = ({
   view,
   scale,
-  isTyping,
 }: {
   view: PuzzleView
   scale: TimeScale
-  /** Whether the guess box has focus, which leaves less room on a phone */
-  isTyping: boolean
 }) => {
   const { chronogram } = view
   const { eras, nodes, rows } = useMemo(
     () => layOutChronogram(chronogram, scale),
     [chronogram, scale],
   )
+  const rootRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
-  const { width, height } = useSize(frameRef, ESTIMATED_SIZE)
-  const scrolls = isTyping || rows * FILL_ROW_HEIGHT > height
+  const keyboardInset = useKeyboardInset()
+  // The whole view's height sets the header, so hiding the column names, which
+  // gives the branches more room, can't bring them back
+  const showsColumnNames =
+    useSize(rootRef, ESTIMATED_SIZE).height - keyboardInset >=
+    MIN_HEIGHT_WITH_COLUMN_NAMES
+  const { width, height: frameHeight } = useSize(frameRef, ESTIMATED_SIZE)
+  const height = frameHeight - keyboardInset
+  const scrolls = rows * FILL_ROW_HEIGHT > height
   // Bottom-anchored, so any scroll offset leaves clades above the view
   const [hasCladesAbove, setHasCladesAbove] = useState(false)
 
@@ -57,8 +64,12 @@ export const ChronogramView = ({
       : `${(y / rows) * 100}%`
 
   return (
-    <div className='flex min-h-0 flex-1 flex-col'>
-      <EraHeader eras={eras} plotWidth={plotWidth} isTyping={isTyping} />
+    <div ref={rootRef} className='flex min-h-0 flex-1 flex-col'>
+      <EraHeader
+        eras={eras}
+        plotWidth={plotWidth}
+        showsColumnNames={showsColumnNames}
+      />
       <div ref={frameRef} className='relative min-h-0 flex-1'>
         {/* Behind the rows, so it spans the frame however few rows there are */}
         <ColumnShading
@@ -120,13 +131,13 @@ export const ChronogramView = ({
 const EraHeader = ({
   eras,
   plotWidth,
-  isTyping,
+  showsColumnNames,
 }: {
   eras: Era[]
   plotWidth: number
-  isTyping: boolean
+  showsColumnNames: boolean
 }) => {
-  const header = layOutHeader(eras, plotWidth, isTyping)
+  const header = layOutHeader(eras, plotWidth, showsColumnNames)
   return (
     <div
       aria-hidden
@@ -294,7 +305,8 @@ const Tip = ({
     height,
     marginTop: -height / 2,
   }
-  const box = `absolute right-0 flex rounded-lg px-2`
+  // Inset by the latest tip's ring, which the scrolling frame would clip
+  const box = `absolute right-0.5 flex rounded-lg px-2`
   if (node.kind === `answer`) {
     return view.status === `solved` ? (
       <div
@@ -408,3 +420,8 @@ const SCROLL_PADDING = 6
  * its height, as they do until they no longer fit
  */
 const ESTIMATED_SIZE = { width: 340, height: Infinity }
+/**
+ * The shortest view that keeps the vertical column names, which take about
+ * 90px, and still has room for a few rows
+ */
+const MIN_HEIGHT_WITH_COLUMN_NAMES = 260

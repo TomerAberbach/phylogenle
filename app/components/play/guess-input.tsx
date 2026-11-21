@@ -24,7 +24,6 @@ export const GuessInput = ({
   guessedOtts,
   status,
   onGuess,
-  onTypingChange,
 }: {
   names: GuessName[]
   guessedOtts: ReadonlySet<number>
@@ -32,11 +31,8 @@ export const GuessInput = ({
   status: ReactNode
   /** Receives the Clade's OTT and the name the player picked */
   onGuess: (ott: number, name: string) => void
-  /** Whether the box has focus or text, which a phone's keyboard follows */
-  onTypingChange: (isTyping: boolean) => void
 }) => {
   const [inputValue, setInputValue] = useState(``)
-  const [isFocused, setIsFocused] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const searchable = useMemo(
     () => names.map(([name, ott]) => ({ name, ott, key: normalize(name) })),
@@ -49,25 +45,14 @@ export const GuessInput = ({
     [searchable, query, guessedOtts],
   )
 
-  const setTyping = (focused: boolean, value: string) => {
-    onTypingChange(focused || value.trim() !== ``)
-  }
   const guess = ({ ott, name }: GuessNameOption) => {
     setInputValue(``)
-    // The blur closes a phone's keyboard. Its handler reads the text from
-    // before the box emptied, so the end of typing is reported here
+    // Closes a phone's keyboard, so the new Guess shows on the Chronogram
     inputRef.current?.blur()
-    onTypingChange(false)
     onGuess(ott, name)
   }
   return (
-    <Autocomplete
-      inputValue={inputValue}
-      onInputChange={value => {
-        setInputValue(value)
-        setTyping(isFocused, value)
-      }}
-    >
+    <Autocomplete inputValue={inputValue} onInputChange={setInputValue}>
       <div className='flex flex-col gap-2'>
         {/* A column, so the chips' negative margins reach the screen's edges */}
         <div className='flex h-11 flex-col justify-center'>
@@ -91,14 +76,6 @@ export const GuessInput = ({
             <Input
               ref={inputRef}
               placeholder='Guess a clade, like “sharks”'
-              onFocus={() => {
-                setIsFocused(true)
-                setTyping(true, inputValue)
-              }}
-              onBlur={() => {
-                setIsFocused(false)
-                setTyping(false, inputValue)
-              }}
               className='h-12.5 w-full rounded-full border border-muted bg-white px-4.5 text-base text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent'
             />
           </TextField>
@@ -209,7 +186,7 @@ const MatchChips = ({
       <ListBoxItem
         id={option.id}
         textValue={option.name}
-        className='flex h-11 shrink-0 cursor-default items-center rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink outline-none data-focused:border-2 data-focused:border-accent data-focused:bg-accent-soft'
+        className='flex h-11 shrink-0 cursor-pointer items-center rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink outline-none data-focused:border-2 data-focused:border-accent data-focused:bg-accent-soft'
       >
         <MatchedName name={option.name} query={query} />
       </ListBoxItem>

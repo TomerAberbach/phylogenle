@@ -159,7 +159,6 @@ const Puzzle = ({
   const fetcher = useFetcher()
   const names = useGuessNames()
   const [scale, setScale] = useState<TimeScale>(timeScale)
-  const [isTyping, setIsTyping] = useState(false)
   const guessedOtts = useMemo(
     () => new Set(view.misses.map(({ ott }) => ott)),
     [view],
@@ -176,12 +175,7 @@ const Puzzle = ({
       {view.status === `new` ? (
         <IntroCard />
       ) : (
-        <ChronogramCard
-          view={view}
-          scale={scale}
-          onScaleChange={setScale}
-          isTyping={isTyping}
-        />
+        <ChronogramCard view={view} scale={scale} onScaleChange={setScale} />
       )}
       {view.status === `solved` ? null : (
         <div className='mt-auto bg-paper pt-1'>
@@ -195,7 +189,6 @@ const Puzzle = ({
                 { method: `post`, action: `${href(`/`)}?index` },
               )
             }}
-            onTypingChange={setIsTyping}
           />
         </div>
       )}
@@ -238,12 +231,10 @@ const ChronogramCard = ({
   view,
   scale,
   onScaleChange,
-  isTyping,
 }: {
   view: PuzzleView
   scale: TimeScale
   onScaleChange: (scale: TimeScale) => void
-  isTyping: boolean
 }) => (
   <section
     aria-labelledby='tree-heading'
@@ -259,7 +250,7 @@ const ChronogramCard = ({
         onChange={onScaleChange}
       />
     </div>
-    <ChronogramView view={view} scale={scale} isTyping={isTyping} />
+    <ChronogramView view={view} scale={scale} />
   </section>
 )
 

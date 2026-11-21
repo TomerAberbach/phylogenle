@@ -4,13 +4,13 @@ import type { Era } from './geological-zoom.ts'
  * Places the era brackets and the vertical column names. Every era whose name
  * fits gets a bracket with its name. An era split into periods always gets
  * one, so its periods read as one group, and its periods get vertical names,
- * as does an era too narrow for its name. While the player types, only the
- * brackets stay, leaving room for the branches
+ * as does an era too narrow for its name. Without room for the names, only the
+ * brackets stay, leaving the room to the branches
  */
 export const layOutHeader = (
   eras: Era[],
   plotWidth: number,
-  isTyping: boolean,
+  showsColumnNames: boolean,
 ): Header => {
   const brackets: Header[`brackets`] = []
   const columnNames: Header[`columnNames`] = []
@@ -25,7 +25,7 @@ export const layOutHeader = (
         label: fits ? era.name : ``,
       })
     }
-    if ((isSplit || !fits) && !isTyping) {
+    if ((isSplit || !fits) && showsColumnNames) {
       for (const column of era.columns) {
         const columnWidth = column.width * plotWidth
         if (columnWidth >= MIN_NAMED_COLUMN_WIDTH) {
