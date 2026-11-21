@@ -1,3 +1,4 @@
+import type { AskClaude } from '../sources/claude.ts'
 import type { Candidate } from './candidates.ts'
 
 /**
@@ -7,7 +8,7 @@ import type { Candidate } from './candidates.ts'
  */
 export const reviewCandidates = async (
   candidates: Candidate[],
-  review: Reviewer,
+  review: AskClaude,
 ): Promise<Verdict[]> => {
   const prompt = `${VERDICT_INSTRUCTIONS}\n\nEntries:\n${JSON.stringify(candidates.map(describeCandidate), null, 1)}`
   const reply = (await review(prompt, replySchema(`verdicts`))) as {
@@ -123,9 +124,6 @@ const describeCandidate = (candidate: Candidate) => ({
   wikipedia: candidate.article,
   wikimediaSites: candidate.sitelinks,
 })
-
-/** Sends a prompt with a JSON schema for the reply, and returns the reply */
-export type Reviewer = (prompt: string, schema: object) => Promise<unknown>
 
 /**
  * A Verdict as the reviewer replies with it, with every field whether or not

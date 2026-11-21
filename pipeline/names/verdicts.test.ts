@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
 import { candidate } from '../../test/candidate.ts'
+import type { AskClaude } from '../sources/claude.ts'
 import { reviewCandidates } from './verdicts.ts'
-import type { Reviewer } from './verdicts.ts'
 
 const replyWith =
-  (verdicts: object[]): Reviewer =>
+  (verdicts: object[]): AskClaude =>
   () =>
     Promise.resolve({ verdicts })
 

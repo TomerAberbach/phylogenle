@@ -1,5 +1,6 @@
+import type { AskClaude } from '../sources/claude.ts'
 import { isScientificDisplayName } from './verdicts.ts'
-import type { AcceptedVerdict, Reviewer, Verdict } from './verdicts.ts'
+import type { AcceptedVerdict, Verdict } from './verdicts.ts'
 
 /**
  * The English Display names of the accepted Verdicts that the judgments lack,
@@ -28,7 +29,7 @@ export const listUnjudgedNames = (
  */
 export const judgeCasing = async (
   names: string[],
-  ask: Reviewer,
+  ask: AskClaude,
 ): Promise<Map<string, boolean>> => {
   const reply = (await ask(
     `${CASING_INSTRUCTIONS}\n\nNames:\n${JSON.stringify(names, null, 1)}`,

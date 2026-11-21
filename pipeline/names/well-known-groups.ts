@@ -1,13 +1,13 @@
 import { chunk } from '../sources/chunk.ts'
+import type { AskClaude } from '../sources/claude.ts'
 import { runConcurrently, withRetries } from '../sources/claude.ts'
-import type { Reviewer } from './verdicts.ts'
 
 /**
  * Asks Claude, through `ask`, for the groups and organisms players would guess
  * in each category
  */
 export const askForWellKnownGroups = async (
-  ask: Reviewer,
+  ask: AskClaude,
 ): Promise<WellKnownGroup[]> => {
   const groups: WellKnownGroup[] = []
   await runConcurrently(CATEGORIES, async category => {
@@ -25,7 +25,7 @@ export const askForWellKnownGroups = async (
  */
 export const askForNearbyGroups = async (
   clades: NearbyQuery[],
-  ask: Reviewer,
+  ask: AskClaude,
   onBatch: (otts: number[], groups: WellKnownGroup[]) => void,
 ): Promise<void> => {
   const batches = chunk(clades, NEARBY_BATCH_SIZE)
@@ -46,7 +46,7 @@ export type NearbyQuery = { ott: number; name: string; taxonName: string }
 
 const askForNearby = async (
   clades: NearbyQuery[],
-  ask: Reviewer,
+  ask: AskClaude,
 ): Promise<WellKnownGroup[]> => {
   const reply = (await ask(
     `Players of a daily guessing game about the tree of life close in on a hidden clade by typing the English names of its relatives. For each clade below, list the groups and organisms a typical adult might type while closing in on it: its closest relatives, such as its sister groups and other well-known members of its family or order, and the named groups that hold it, up to its class. Include groups a curious adult may know though most don't, such as orchid bees beside stingless bees. List about 5 to 10 for each clade, and leave out any whose English name you'd have to make up. Only list groups that are clades: every descendant of one ancestor, such as "owls" or "flowering plants", not "fish", "lizards", or "monkeys".
@@ -80,7 +80,7 @@ const CATEGORIES = [
 
 const askForGroups = async (
   category: string,
-  ask: Reviewer,
+  ask: AskClaude,
 ): Promise<WellKnownGroup[]> => {
   const reply = (await ask(
     `Players of a daily guessing game about the tree of life type the English names of groups of living things and of familiar organisms. List about 120 of ${category} that a typical adult would think to type, at every level from large groups to familiar species and domesticated forms. Only list groups that are clades: every descendant of one ancestor, such as "owls" or "flowering plants", not "fish", "lizards", or "monkeys".

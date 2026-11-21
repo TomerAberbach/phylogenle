@@ -1,4 +1,4 @@
-import type { Reviewer } from './verdicts.ts'
+import type { AskClaude } from '../sources/claude.ts'
 
 /**
  * Asks the reviewer how each English name reads as a noun, and returns each
@@ -6,7 +6,7 @@ import type { Reviewer } from './verdicts.ts'
  */
 export const judgeNameForms = async (
   names: string[],
-  ask: Reviewer,
+  ask: AskClaude,
 ): Promise<Map<string, NameForm>> => {
   const reply = (await ask(
     `${FORM_INSTRUCTIONS}\n\nNames:\n${JSON.stringify(names, null, 1)}`,

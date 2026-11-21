@@ -6,10 +6,7 @@ import { promisify } from 'node:util'
  * Sends a prompt to Claude through `claude -p` on the user's subscription,
  * with no tools, and returns its reply, which matches the JSON schema
  */
-export const askClaude = async (
-  prompt: string,
-  schema: object,
-): Promise<unknown> => {
+export const askClaude: AskClaude = async (prompt, schema) => {
   // Without an API key in the environment, Claude Code uses the subscription
   const { ANTHROPIC_API_KEY: _apiKey, ...env } = process.env
   const { stdout } = await runFile(
@@ -80,3 +77,9 @@ const CONCURRENCY = 4
 const runFile = promisify(execFile)
 
 const ATTEMPTS = 3
+
+/**
+ * Sends a prompt with a JSON schema for the reply, and returns the reply. Steps
+ * take one, so tests can pass a fake
+ */
+export type AskClaude = (prompt: string, schema: object) => Promise<unknown>

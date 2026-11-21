@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
+import type { AskClaude } from '../sources/claude.ts'
 import { auditVerdicts } from './audit.ts'
-import type { AcceptedVerdict, Reviewer } from './verdicts.ts'
+import type { AcceptedVerdict } from './verdicts.ts'
 
 const accepted = (
   ott: number,
@@ -19,7 +20,7 @@ const accepted = (
 })
 
 const replyWith =
-  (corrections: object[]): Reviewer =>
+  (corrections: object[]): AskClaude =>
   () =>
     Promise.resolve({ corrections })
 

@@ -1,11 +1,7 @@
+import type { AskClaude } from '../sources/claude.ts'
 import type { Candidate } from './candidates.ts'
 import { replySchema, toVerdict } from './verdicts.ts'
-import type {
-  AcceptedVerdict,
-  ReplyVerdict,
-  Reviewer,
-  Verdict,
-} from './verdicts.ts'
+import type { AcceptedVerdict, ReplyVerdict, Verdict } from './verdicts.ts'
 
 /**
  * Asks the reviewer to check a batch of accepted Verdicts' names, and returns
@@ -18,7 +14,7 @@ import type {
 export const auditVerdicts = async (
   verdicts: AcceptedVerdict[],
   candidates: ReadonlyMap<number, Candidate>,
-  review: Reviewer,
+  review: AskClaude,
   focus?: string,
 ): Promise<Verdict[]> => {
   const entries = verdicts.map(
