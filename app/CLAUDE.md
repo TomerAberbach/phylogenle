@@ -49,4 +49,5 @@ app
 - After hydration, the home page runs its `clientLoader` once, which corrects a
   render from a stale cookie or the wrong time zone and writes the cookie
 - Keep `app/game/` out of the browser bundle, since it imports `node:crypto`.
-  Import only its types from routes and components
+  Import only its types from routes and components. `commons.server.ts` makes
+  the build fail when browser code imports more

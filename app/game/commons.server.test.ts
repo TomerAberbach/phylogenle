@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { writeThumbnailUrl } from './commons.ts'
+import { writeThumbnailUrl } from './commons.server.ts'
 
 test(`a file's thumbnail is under the MD5 hash of its name`, () => {
   expect(writeThumbnailUrl(`Female Dolphin Fish.jpg`)).toBe(

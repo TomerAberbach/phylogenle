@@ -3,7 +3,7 @@ import type { Mode } from '../puzzle/mode.ts'
 import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
-import { writeThumbnailUrl } from './commons.ts'
+import { writeThumbnailUrl } from './commons.server.ts'
 import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
