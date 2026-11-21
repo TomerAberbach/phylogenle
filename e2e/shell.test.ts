@@ -57,12 +57,3 @@ test(`every script on the page has the policy's nonce`, async ({ page }) => {
     .filter(text => text.includes(`Content Security Policy`))
   expect(violations).toStrictEqual([])
 })
-
-test(`a post from another site is rejected`, async ({ request }) => {
-  const response = await request.post(`/`, {
-    headers: { origin: `https://evil.example`, 'sec-fetch-site': `cross-site` },
-  })
-
-  expect(response.status()).toBe(403)
-  expect(await response.text()).toBe(`Cross-origin request rejected`)
-})

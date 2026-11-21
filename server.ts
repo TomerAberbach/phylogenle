@@ -5,7 +5,6 @@ import { IS_DEVELOPMENT, IS_SERVED_OVER_HTTPS } from './server/env.ts'
 import { logRequests } from './server/logging.ts'
 import { limitRequestsPerIp } from './server/rate-limit.ts'
 import {
-  rejectCrossOriginRequests,
   setContentSecurityPolicy,
   setSecurityHeaders,
 } from './server/security.ts'
@@ -69,7 +68,7 @@ server.use(
 // Fly.io's health checks skip logging and rate limits
 server.get(`/healthz`, app)
 server.use(logRequests)
-server.use(rejectCrossOriginRequests, limitRequestsPerIp(), app)
+server.use(limitRequestsPerIp(), app)
 server.listen(PORT, () => {
   console.log(`Listening on http://localhost:${PORT}`)
 })

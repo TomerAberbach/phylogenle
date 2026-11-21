@@ -15,7 +15,7 @@ answer, so the player closes in by guessing closer relatives.
 ```
 phylogenle
 ├── server.ts   # Express entry point: middleware order, then Vite in development or the build in production
-├── server/     # Express middleware: security headers, cross-origin checks, a site-wide rate limit, request logs. Has its own CLAUDE.md
+├── server/     # Express middleware: security headers, a site-wide rate limit, request logs. Has its own CLAUDE.md
 ├── app/        # The React Router app. Has its own CLAUDE.md
 ├── scripts/    # The data pipeline's steps, one runnable file each. Keep only runnable files here
 ├── pipeline/   # The modules the steps share, which turn the Dated tree and Wikidata names into the game's data. Has its own CLAUDE.md
