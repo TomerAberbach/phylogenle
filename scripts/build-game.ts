@@ -11,6 +11,7 @@ import { newestPuzzleNumber } from '../app/puzzle/puzzles.ts'
 import {
   readCandidates,
   readCasing,
+  readNameForms,
   readReviewedTaxonNames,
   readVerdicts,
   readWikipediaArticles,
@@ -40,11 +41,17 @@ const verdicts = applyReviewedTaxonNames(
   reviewedTaxonNames,
 )
 const casing = readCasing()
-const unjudged = listUnjudgedNames(verdicts, casing)
-if (unjudged.length > 0) {
-  throw new Error(
-    `${unjudged.length} English Display names have no entry in data/casing.json, such as ${unjudged.slice(0, LISTED_UNJUDGED_NAMES).join(`, `)}. Run \`pnpm data:casing\``,
-  )
+const nameForms = readNameForms()
+for (const [path, judgments] of [
+  [`data/casing.json`, casing],
+  [`data/name-forms.json`, nameForms],
+] as const) {
+  const unjudged = listUnjudgedNames(verdicts, judgments)
+  if (unjudged.length > 0) {
+    throw new Error(
+      `${unjudged.length} English Display names have no entry in ${path}, such as ${unjudged.slice(0, LISTED_UNJUDGED_NAMES).join(`, `)}. Run \`pnpm data:casing\``,
+    )
+  }
 }
 
 const tree = await loadDatedTree()
@@ -53,6 +60,7 @@ const data = buildGameData({
   candidates: readCandidates(),
   verdicts,
   casing,
+  nameForms,
   articles: new Map(
     readWikipediaArticles()
       .entries()

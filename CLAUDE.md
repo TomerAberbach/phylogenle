@@ -83,7 +83,7 @@ pnpm data:sitelinks   # How many Wikimedia sites cover each taxon
 pnpm data:candidates  # Candidates, best known first
 pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes a count, and `--rejected` to review rejected Candidates again
 pnpm data:articles    # Wikipedia articles, by name, for accepted Candidates whose items have none
-pnpm data:casing      # Whether each Display name keeps its capital mid-sentence, through `claude -p`
+pnpm data:casing      # How each Display name reads mid-sentence: its capital, and whether it's plural, collective, or singular, through `claude -p`
 pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for Well-known groups the game lacks, and for groups near its well-known Clades
 pnpm data:audit       # Corrections to accepted names. `--members` rejects groups placed by members whose node holds outsiders
@@ -98,9 +98,9 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
   Credit it on the about page
 - Names come from Wikidata, which anyone can edit, and from Claude. Read the
-  diffs of `data/verdicts.json`, `data/suggested-names.json`, and
-  `data/casing.json` before building the game, and read the Answers with
-  `pnpm -s data:answers | less` before a deploy
+  diffs of `data/verdicts.json`, `data/suggested-names.json`,
+  `data/casing.json`, and `data/name-forms.json` before building the game, and
+  read the Answers with `pnpm -s data:answers | less` before a deploy
 - `pnpm data:game` lists the aliases it drops because another Clade has the same
   Display name or alias, and the Answers whose scientific name differs from the
   Dated tree's. Give each such Answer an entry in

@@ -6,6 +6,7 @@ import { listGroupExamples } from './group-examples.ts'
 import { isSpecies } from './names/candidates.ts'
 import type { Candidate } from './names/candidates.ts'
 import { isMadeUpName, spellings } from './names/gaps.ts'
+import type { NameForm } from './names/name-forms.ts'
 import { isScientificDisplayName } from './names/verdicts.ts'
 import type { AcceptedVerdict, Verdict } from './names/verdicts.ts'
 import { induceSubtree } from './tree/dated-tree.ts'
@@ -22,6 +23,7 @@ export const buildGameData = ({
   verdicts,
   articles = new Map(),
   casing = new Map(),
+  nameForms = new Map(),
   previous,
   keepThrough,
   randomInt,
@@ -39,6 +41,8 @@ export const buildGameData = ({
    * a sentence, by name
    */
   casing?: ReadonlyMap<string, boolean>
+  /** How each English Display name reads as a noun, by name */
+  nameForms?: ReadonlyMap<string, NameForm>
   previous?: Pick<GameData, `schedule`>
   /** The last Puzzle whose Answer the previous schedule keeps */
   keepThrough: number
@@ -89,6 +93,13 @@ export const buildGameData = ({
       .map(({ ott }) => ott),
     scientificNames: guessPool
       .filter(isScientificDisplayName)
+      .map(({ ott }) => ott),
+    collectiveNames: guessPool
+      .filter(
+        verdict =>
+          !isScientificDisplayName(verdict) &&
+          nameForms.get(verdict.displayName) === `collective`,
+      )
       .map(({ ott }) => ott),
     species: guessPool
       .filter(({ ott }) => isSpecies(candidatesByOtt.get(ott)))

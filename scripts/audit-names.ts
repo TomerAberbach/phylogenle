@@ -1,8 +1,8 @@
 // Asks Claude to check the names of every accepted Verdict that no audit has
 // checked since its review, and saves the corrections to data/verdicts.json.
 // With `--plurals`, it instead checks every accepted Verdict whose Display name
-// looks wrong in number: a group's that isn't plural and isn't its scientific
-// name, or a species' that ends in "s". With `--aliases`, it instead checks
+// data/name-forms.json judged wrong in number: a group's singular, or a
+// species' plural. With `--aliases`, it instead checks
 // every Answer for everyday names its aliases lack. With `--members`, it instead
 // checks that every Clade placed by its members holds only members of the group
 // its name means. Batches hold related Clades
@@ -10,13 +10,13 @@
 // rerun without a flag audits only what's left
 import {
   readCandidates,
+  readNameForms,
   readVerdicts,
   writeVerdicts,
 } from '../pipeline/files/data-files.ts'
 import { auditVerdicts } from '../pipeline/names/audit.ts'
 import { isSpecies } from '../pipeline/names/candidates.ts'
 import { isMadeUpName } from '../pipeline/names/gaps.ts'
-import { isScientificDisplayName } from '../pipeline/names/verdicts.ts'
 import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
 import { chunk } from '../pipeline/sources/chunk.ts'
 import {
@@ -42,20 +42,12 @@ const ALIASES_FOCUS = `aliases include every everyday English name for this clad
 const MEMBERS_FOCUS = `the clade was placed at the most recent common ancestor of a few members, and this tree's topology can make that ancestor hold groups outside the one the name means. Check every example against displayName. If any example falls outside the group the name means, such as a rose under "Superasterids" or a lemon under "Fabids", set accept to false. Reply only with those entries`
 
 /**
- * Whether a Display name may be singular for a group, or plural for a species,
- * leaving out a scientific name, which has no plural
+ * Whether data/name-forms.json judged a Display name singular for a group, or
+ * plural for a species. A scientific name has no form
  */
-const looksWrongInNumber = ({
-  ott,
-  displayName,
-  taxonName,
-}: AcceptedVerdict) => {
-  const name = displayName.replace(/ \(.*\)$/u, ``)
-  return isSpecies(candidates.get(ott))
-    ? name.endsWith(`s`)
-    : !name.endsWith(`s`) &&
-        !isScientificDisplayName({ displayName: name, taxonName })
-}
+const looksWrongInNumber = ({ ott, displayName }: AcceptedVerdict) =>
+  nameForms.get(displayName) ===
+  (isSpecies(candidates.get(ott)) ? `plural` : `singular`)
 
 /**
  * The passes a flag selects, each auditing the accepted Verdicts it selects
@@ -77,6 +69,7 @@ const PASSES = {
 const candidates = new Map(
   readCandidates().map(candidate => [candidate.ott, candidate]),
 )
+const nameForms = readNameForms()
 const verdicts = readVerdicts()
 /** Ordered by lineage from the root, so relatives share a batch */
 const lineageOf = ({ ott }: AcceptedVerdict) =>

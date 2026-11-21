@@ -5,6 +5,7 @@ import {
 } from '../../app/game/game-data-file.server.ts'
 import type { Candidate, WikidataTaxon } from '../names/candidates.ts'
 import type { SuggestedName } from '../names/gaps.ts'
+import type { NameForm } from '../names/name-forms.ts'
 import type { ReviewedTaxonName } from '../names/reviewed-taxon-names.ts'
 import { applyVerdictOverrides } from '../names/verdict-overrides.ts'
 import type { VerdictOverride } from '../names/verdict-overrides.ts'
@@ -15,6 +16,7 @@ import {
   CANDIDATES_PATH,
   CASING_PATH,
   IGNORED_COMMON_NAMES_PATH,
+  NAME_FORMS_PATH,
   REVIEWED_TAXON_NAMES_PATH,
   SITELINKS_PATH,
   SUGGESTED_NAMES_PATH,
@@ -109,6 +111,22 @@ export const writeCasing = (casing: ReadonlyMap<string, boolean>): void => {
     CASING_PATH,
     Object.fromEntries(
       [...casing].sort(([first], [second]) => first.localeCompare(second)),
+    ),
+  )
+}
+
+/** How each judged Display name reads as a noun, by name */
+export const readNameForms = (): Map<string, NameForm> =>
+  new Map(
+    Object.entries(readJson<Record<string, NameForm>>(NAME_FORMS_PATH, {})),
+  )
+
+/** Sorted by name, so a change shows up as a small diff */
+export const writeNameForms = (forms: ReadonlyMap<string, NameForm>): void => {
+  writeJson(
+    NAME_FORMS_PATH,
+    Object.fromEntries(
+      [...forms].sort(([first], [second]) => first.localeCompare(second)),
     ),
   )
 }

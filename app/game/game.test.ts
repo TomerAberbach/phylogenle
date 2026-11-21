@@ -15,6 +15,7 @@ const DATA: GameData = {
   capitalizedNames: [],
   scientificNames: [],
   species: [],
+  collectiveNames: [],
   articles: [],
   examples: [],
   answers: [
@@ -315,6 +316,16 @@ test(`a branch with only relatives of the answer gives its example's place to an
       kind: `shared`,
       examples: [{ text: `eagles` }, { text: `crocodiles` }],
     },
+  })
+})
+
+test(`a clue marks a group named with a singular noun as collective`, () => {
+  const { viewPuzzle } = createGame({ ...DATA, collectiveNames: [5] })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({
+    clue: { kind: `shared`, clade: { text: `land birds`, isCollective: true } },
   })
 })
 

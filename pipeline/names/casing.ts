@@ -2,12 +2,13 @@ import { isScientificDisplayName } from './verdicts.ts'
 import type { AcceptedVerdict, Reviewer, Verdict } from './verdicts.ts'
 
 /**
- * The English Display names of the accepted Verdicts that casing lacks, each
- * once. Scientific names always keep their capital, so they're left out
+ * The English Display names of the accepted Verdicts that the judgments lack,
+ * each once. Scientific names always keep their capital and have no plural,
+ * so they're left out
  */
 export const listUnjudgedNames = (
   verdicts: Iterable<Verdict>,
-  casing: ReadonlyMap<string, boolean>,
+  judgments: ReadonlyMap<string, unknown>,
 ): string[] => [
   ...new Set(
     Iterator.from(verdicts)
@@ -16,7 +17,7 @@ export const listUnjudgedNames = (
           verdict.accept && !isScientificDisplayName(verdict),
       )
       .map(({ displayName }) => displayName)
-      .filter(name => !casing.has(name)),
+      .filter(name => !judgments.has(name)),
   ),
 ]
 

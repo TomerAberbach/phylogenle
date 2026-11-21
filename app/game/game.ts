@@ -169,10 +169,17 @@ export const createGame = (data: GameData): Game => {
  * `withThe`, a species' singular name starts with "the"
  */
 const createSentenceNamer = (
-  { tree, capitalizedNames, scientificNames, articles }: GameData,
+  {
+    tree,
+    capitalizedNames,
+    scientificNames,
+    collectiveNames,
+    articles,
+  }: GameData,
   species: ReadonlySet<number>,
 ): ((node: number, options?: { withThe?: boolean }) => NameInSentence) => {
   const capitalized = new Set(capitalizedNames)
+  const collective = new Set(collectiveNames)
   const scientific = new Set(scientificNames)
   const articlesByOtt = new Map(articles)
   return (node, { withThe = false } = {}) => {
@@ -186,14 +193,11 @@ const createSentenceNamer = (
     return {
       text: withThe && !isScientific && species.has(ott) ? `the ${text}` : text,
       isScientific,
-      isCollective: !isScientific && COLLECTIVE_NAME.test(name),
+      isCollective: collective.has(ott),
       article: articlesByOtt.get(ott) ?? ``,
     }
   }
 }
-
-/** A Display name that names a group with a singular noun, such as "Beech family" */
-const COLLECTIVE_NAME = / (?:family|subfamily|order|tribe)$/iu
 
 /**
  * Each scheduled Answer's node and details, checked once so a bad data file
@@ -408,6 +412,11 @@ export type GameData = {
   capitalizedNames: number[]
   /** The Clades whose Display names are scientific names */
   scientificNames: number[]
+  /**
+   * The Clades whose English Display names are singular nouns for the group,
+   * such as Beech family, which a sentence puts after "in the"
+   */
+  collectiveNames: number[]
   /**
    * The Clades that are species, whose English Display names are singular,
    * such as Common raven, so a sentence gives them an article

@@ -80,6 +80,12 @@ export const ANSWER_JUDGMENTS_PATH = join(
  */
 export const CASING_PATH = join(DATA_DIRECTORY, `casing.json`)
 
+/**
+ * How each English Display name reads as a noun: plural, collective, or
+ * singular. Committed, so Claude's judgments show up in review
+ */
+export const NAME_FORMS_PATH = join(DATA_DIRECTORY, `name-forms.json`)
+
 /** Committed, so the names Claude suggested show up in review */
 export const SUGGESTED_NAMES_PATH = join(DATA_DIRECTORY, `suggested-names.json`)
 
