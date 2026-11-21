@@ -20,14 +20,6 @@ export const computeDepths = (tree: Tree): Int32Array => {
   return depths
 }
 
-/** Whether `ancestor` is `node` or contains it */
-export const isAncestor = (
-  tree: Tree,
-  depths: Int32Array,
-  ancestor: number,
-  node: number,
-): boolean => findCommonAncestor(tree, depths, ancestor, node) === ancestor
-
 /**
  * The most recent common ancestor of two nodes, which is one of them when it
  * contains the other
@@ -48,28 +40,6 @@ export const findCommonAncestor = (
     shallow = tree.parents[shallow]!
   }
   return deep
-}
-
-export const markParents = (tree: Tree): Uint8Array => {
-  const hasChildren = new Uint8Array(tree.parents.length)
-  for (let node = 1; node < tree.parents.length; node++) {
-    hasChildren[tree.parents[node]!] = 1
-  }
-  return hasChildren
-}
-
-/** How many tips each node has at or below it */
-export const countTips = (tree: Tree): Uint32Array => {
-  const counts = new Uint32Array(tree.parents.length)
-  for (let node = tree.parents.length - 1; node >= 0; node--) {
-    if (counts[node] === 0) {
-      counts[node] = 1
-    }
-    if (node > 0) {
-      counts[tree.parents[node]!]! += counts[node]!
-    }
-  }
-  return counts
 }
 
 /** Each OTT's node, for the nodes that have one */

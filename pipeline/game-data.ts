@@ -1,5 +1,5 @@
 import type { GameData, Photo } from '../app/game/game.ts'
-import { computeDepths, indexNodesByOtt, isAncestor } from '../app/game/tree.ts'
+import { computeDepths, indexNodesByOtt } from '../app/game/tree.ts'
 import type { GameTree } from '../app/game/tree.ts'
 import { scheduleAnswers } from './answer-schedule.ts'
 import { listGroupExamples } from './group-examples.ts'
@@ -9,7 +9,7 @@ import { isMadeUpName, spellings } from './names/gaps.ts'
 import type { NameGrammar } from './names/name-grammar.ts'
 import { isScientificDisplayName } from './names/verdicts.ts'
 import type { AcceptedVerdict, Verdict } from './names/verdicts.ts'
-import { induceSubtree } from './tree/dated-tree.ts'
+import { induceSubtree, isAncestor } from './tree/dated-tree.ts'
 import type { DatedTree } from './tree/dated-tree.ts'
 
 /**

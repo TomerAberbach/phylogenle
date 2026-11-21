@@ -10,7 +10,6 @@
 import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
-import { markParents } from '../app/game/tree.ts'
 import {
   appendFetchedOtts,
   appendWikidataCommonNames,
@@ -35,6 +34,7 @@ import {
   fetchTaxonDetails,
   findItemsWithArticles,
 } from '../pipeline/sources/wikidata.ts'
+import { markParents } from '../pipeline/tree/dated-tree.ts'
 import type { DatedTree } from '../pipeline/tree/dated-tree.ts'
 
 const main = async (): Promise<void> => {

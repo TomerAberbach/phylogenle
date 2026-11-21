@@ -48,5 +48,6 @@ way.
   node's age. Keep them with `induceSubtree` in `dated-tree.ts`
 - Where Open Tree has a polytomy, the Dated tree resolved it at random, and the
   resolving nodes' ages are interpolated
-- Shared tree helpers, such as `findCommonAncestor` and `countTips`, are in
-  `app/game/tree.ts`, since the game needs them too
+- Tree helpers the game also needs, such as `findCommonAncestor`, are in
+  `app/game/tree.ts`. The pipeline's own, such as `countTips`, are in
+  `tree/dated-tree.ts`

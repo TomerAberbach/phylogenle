@@ -83,6 +83,37 @@ export const findTipAncestors = (
   return { tipCounts, ancestors }
 }
 
+/** Whether `ancestor` is `node` or contains it */
+export const isAncestor = (
+  tree: DatedTree,
+  depths: Int32Array,
+  ancestor: number,
+  node: number,
+): boolean => findCommonAncestor(tree, depths, ancestor, node) === ancestor
+
+/** Whether each node has children, by node */
+export const markParents = (tree: DatedTree): Uint8Array => {
+  const hasChildren = new Uint8Array(tree.parents.length)
+  for (let node = 1; node < tree.parents.length; node++) {
+    hasChildren[tree.parents[node]!] = 1
+  }
+  return hasChildren
+}
+
+/** How many tips each node has at or below it */
+export const countTips = (tree: DatedTree): Uint32Array => {
+  const counts = new Uint32Array(tree.parents.length)
+  for (let node = tree.parents.length - 1; node >= 0; node--) {
+    if (counts[node] === 0) {
+      counts[node] = 1
+    }
+    if (node > 0) {
+      counts[tree.parents[node]!]! += counts[node]!
+    }
+  }
+  return counts
+}
+
 /**
  * A tree whose nodes are stored in arrays indexed by node, with every parent
  * before its children. The root's parent is -1

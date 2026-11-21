@@ -1,8 +1,5 @@
-import {
-  computeDepths,
-  findCommonAncestor,
-  isAncestor,
-} from '../../app/game/tree.ts'
+import { computeDepths, findCommonAncestor } from '../../app/game/tree.ts'
+import { isAncestor } from '../tree/dated-tree.ts'
 import type { DatedTree } from '../tree/dated-tree.ts'
 import type { WellKnownGroup } from './well-known-groups.ts'
 

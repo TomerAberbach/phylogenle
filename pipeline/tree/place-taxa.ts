@@ -1,5 +1,5 @@
-import { countTips, indexNodesByOtt, markParents } from '../../app/game/tree.ts'
-import { findTipAncestors } from './dated-tree.ts'
+import { indexNodesByOtt } from '../../app/game/tree.ts'
+import { countTips, findTipAncestors, markParents } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 
 /**

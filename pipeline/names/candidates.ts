@@ -1,5 +1,6 @@
-import { countTips, indexNodesByOtt } from '../../app/game/tree.ts'
+import { indexNodesByOtt } from '../../app/game/tree.ts'
 import type { WikidataTaxon } from '../sources/wikidata.ts'
+import { countTips } from '../tree/dated-tree.ts'
 import type { DatedTree } from '../tree/dated-tree.ts'
 import type { ReviewedTaxonName } from './reviewed-taxon-names.ts'
 
