@@ -341,13 +341,8 @@ const Tip = ({
       }`}
       style={style}
     >
-      <span className='flex min-w-0 items-center justify-between gap-1 text-sm leading-tight font-semibold'>
-        <span className='truncate'>{miss.name}</span>
-        {isLatest && !isCompact ? (
-          <span className='text-3xs font-bold tracking-wider uppercase'>
-            Latest
-          </span>
-        ) : null}
+      <span className='truncate text-sm leading-tight font-semibold'>
+        {miss.name}
       </span>
       <span className='shrink-0 font-mono text-2xs'>
         {formatMya(miss.splitAge)}
