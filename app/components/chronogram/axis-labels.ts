@@ -51,25 +51,40 @@ export const layOutHeader = (
 }
 
 /**
- * Places a tick at each era boundary that gets one, skipping any without room
- * beside the tick to its right
+ * Places a tick at each column boundary that has room, from left to right.
+ * The era boundaries go first, then the present, then the period boundaries,
+ * newest first within each, so a crowded axis keeps the boundaries that say
+ * the most
  */
 export const layOutTicks = (
   eras: Era[],
   plotWidth: number,
 ): { age: number; x: number }[] => {
+  const boundaries = eras
+    .flatMap(era => era.columns)
+    .map(column => ({ age: column.to, x: column.x + column.width }))
   const ticks: { age: number; x: number }[] = []
-  for (const era of eras.toReversed()) {
-    const x = era.x + era.width
+  for (const boundary of boundaries.toSorted(
+    (first, second) =>
+      rankTick(first.age) - rankTick(second.age) || first.age - second.age,
+  )) {
     if (
-      TICK_AGES.has(era.to) &&
-      (ticks.length === 0 || (ticks.at(-1)!.x - x) * plotWidth >= MIN_TICK_GAP)
+      ticks.every(
+        tick => Math.abs(tick.x - boundary.x) * plotWidth >= MIN_TICK_GAP,
+      )
     ) {
-      ticks.push({ age: era.to, x })
+      ticks.push(boundary)
     }
   }
-  return ticks
+  return ticks.toSorted((first, second) => first.x - second.x)
 }
+
+/**
+ * A tick's place in line for room on the axis: an era boundary, then the
+ * present, then a period boundary
+ */
+const rankTick = (age: number): number =>
+  ERA_BOUNDARY_AGES.has(age) ? 0 : age === 0 ? 1 : 2
 
 /**
  * The labels above the branches. Across, in shares of the plot's width, so
@@ -93,5 +108,5 @@ const CHARACTER_WIDTH = 5.8
 const MIN_NAMED_COLUMN_WIDTH = 12
 /** The narrowest gap between two tick labels */
 const MIN_TICK_GAP = 28
-/** Era boundaries that get a tick, from the present back */
-const TICK_AGES = new Set([0, 66, 251.9, 539])
+/** The boundaries between eras, whose ticks take room first */
+const ERA_BOUNDARY_AGES: ReadonlySet<number> = new Set([66, 251.9, 539])
