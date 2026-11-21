@@ -344,15 +344,15 @@ const Tip = ({
   }
   const miss = view.misses[node.miss]!
   const closeness = CLOSENESS_CLASSES[closenessOf(miss.splitAge)]
-  // An Uncounted guess is outlined, with its Closeness as a bar on the left
+  // An Uncounted guess is outlined, with its Closeness as a bar on the left.
+  // Its outline darkens when it's the latest, where a counted card gets a ring
   const fill = miss.counts
-    ? `px-2 ${closeness}`
-    : `border-2 border-dashed border-muted bg-white pr-2 pl-3 text-ink`
+    ? `px-2 ${closeness} ${isLatest ? `ring-2 ring-ink ring-inset` : ``}`
+    : `border-2 border-dashed bg-white pr-2 pl-3 text-ink ${
+        isLatest ? `border-ink` : `border-muted`
+      }`
   return (
-    <div
-      className={`${box} ${fill} ${isLatest ? `ring-2 ring-ink ring-inset` : ``}`}
-      style={style}
-    >
+    <div className={`${box} ${fill}`} style={style}>
       {miss.counts ? null : (
         <span
           aria-hidden

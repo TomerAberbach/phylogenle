@@ -49,8 +49,7 @@ const UncountedGuessClue = ({ guess }: { guess: UncountedGuess }) => {
     case `shared`:
       return guess.rulesOut ? (
         <>
-          Both are <InGroup name={guess.clade} />, but the mystery clade isn’t
-          {` `}
+          The mystery clade is <MemberOf name={guess.clade} />, but not{` `}
           <MemberOf name={guess.rulesOut} />.
         </>
       ) : (

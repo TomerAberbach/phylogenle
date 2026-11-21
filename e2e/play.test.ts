@@ -109,7 +109,7 @@ test(`a guess no closer than an earlier miss joins the tree but doesn't count`, 
 
   await expect(page.getByRole(`status`)).toHaveText(
     `Crocodiles isn’t closer than Parrots, so it’s free.` +
-      `Both are archosaurs, but the mystery clade isn’t one of the crocodiles.`,
+      `The mystery clade is one of the archosaurs, but not one of the crocodiles.`,
   )
   await expect(page.getByText(`250 Mya`).first()).toBeVisible()
   await expect(
