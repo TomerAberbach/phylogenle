@@ -1,5 +1,5 @@
 import type { Route } from './+types/api.names.ts'
-import { loadGuessNamesJson } from '~/game.server.ts'
+import { loadGuessNamesJson } from '~/game/game.server.ts'
 
 /**
  * Cacheable, since the names change only with the game's data. Sent gzipped

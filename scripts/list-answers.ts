@@ -1,9 +1,9 @@
 // Prints the game data's Answers, with what each holds, for a person to read
 // through. Relatives are printed together, since the Game tree's nodes are in
 // depth-first order
-import { readGameData } from '../app/game-data-file.server.ts'
-import { readCandidates, readVerdicts } from './data-files.ts'
-import { GAME_DATA_PATH } from './paths.ts'
+import { readGameData } from '../app/game/game-data-file.server.ts'
+import { readCandidates, readVerdicts } from '../pipeline/files/data-files.ts'
+import { GAME_DATA_PATH } from '../pipeline/files/paths.ts'
 
 const { tree, answers, aliases } = readGameData(GAME_DATA_PATH)
 const details = new Map(answers.map(answer => [answer.ott, answer]))

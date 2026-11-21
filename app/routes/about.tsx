@@ -1,6 +1,6 @@
 import { Link } from 'react-aria-components'
 import { href } from 'react-router'
-import { PageTitle } from '~/components/page-title.tsx'
+import { PageTitle } from '~/components/ui/page-title.tsx'
 
 const SOURCES = [
   {

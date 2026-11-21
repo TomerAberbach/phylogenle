@@ -2,11 +2,19 @@
 // checked since its review, and saves the corrections to data/verdicts.json.
 // Batches hold related Clades together, so the audit can compare their names.
 // Saves after every batch, so a rerun audits only what's left
-import { auditVerdicts } from './audit.ts'
-import { chunk } from './chunk.ts'
-import { askClaude, runConcurrently, withRetries } from './claude.ts'
-import { readCandidates, readVerdicts, writeVerdicts } from './data-files.ts'
-import type { AcceptedVerdict } from './verdicts.ts'
+import {
+  readCandidates,
+  readVerdicts,
+  writeVerdicts,
+} from '../pipeline/files/data-files.ts'
+import { auditVerdicts } from '../pipeline/names/audit.ts'
+import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
+import { chunk } from '../pipeline/sources/chunk.ts'
+import {
+  askClaude,
+  runConcurrently,
+  withRetries,
+} from '../pipeline/sources/claude.ts'
 
 const BATCH_SIZE = 100
 const CONCURRENCY = 4

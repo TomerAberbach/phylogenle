@@ -4,15 +4,19 @@
 // Verdict for their current names. Pass a number to review that many of the
 // best-known Candidates, and `--rejected` to review rejected Candidates again,
 // as after the rules for accepting change
-import { chunk } from './chunk.ts'
-import { askClaude, runConcurrently, withRetries } from './claude.ts'
 import {
   readCandidates,
   readSuggestedNames,
   readVerdicts,
   writeVerdicts,
-} from './data-files.ts'
-import { reviewCandidates } from './verdicts.ts'
+} from '../pipeline/files/data-files.ts'
+import { reviewCandidates } from '../pipeline/names/verdicts.ts'
+import { chunk } from '../pipeline/sources/chunk.ts'
+import {
+  askClaude,
+  runConcurrently,
+  withRetries,
+} from '../pipeline/sources/claude.ts'
 
 const DEFAULT_REVIEW_COUNT = 10_000
 const BATCH_SIZE = 50

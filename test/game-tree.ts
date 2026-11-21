@@ -1,5 +1,5 @@
-import type { GameTree } from '../app/tree.ts'
-import { parseDatedTree } from '../scripts/dated-tree.ts'
+import type { GameTree } from '../app/game/tree.ts'
+import { parseDatedTree } from '../pipeline/tree/dated-tree.ts'
 
 export const parseGameTree = (newick: string): GameTree => {
   const tree = parseDatedTree(newick)

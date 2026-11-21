@@ -15,9 +15,9 @@ import {
 } from 'react-router'
 import type { Route } from './+types/root.ts'
 import stylesheet from './app.css?url'
-import { PRIMARY_BUTTON_CLASSES } from './components/button-classes.ts'
-import { PageTitle } from './components/page-title.tsx'
-import { SiteHeader } from './components/site-header.tsx'
+import { SiteHeader } from './components/header/site-header.tsx'
+import { PRIMARY_BUTTON_CLASSES } from './components/ui/button-classes.ts'
+import { PageTitle } from './components/ui/page-title.tsx'
 
 export const links: Route.LinksFunction = () => [
   { rel: `stylesheet`, href: stylesheet },

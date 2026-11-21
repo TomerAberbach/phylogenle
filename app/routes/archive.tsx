@@ -1,12 +1,12 @@
 import { Link } from 'react-aria-components'
 import { href } from 'react-router'
 import type { Route } from './+types/archive.ts'
-import { ChevronRightIcon } from '~/components/icons.tsx'
-import { PageTitle } from '~/components/page-title.tsx'
-import { formatPuzzleDate, localPuzzleNumber } from '~/puzzles.ts'
-import { loadSavedPuzzles } from '~/saved-puzzles.ts'
-import type { SavedPuzzle } from '~/saved-puzzles.ts'
-import { formatGuessCount } from '~/share.ts'
+import { ChevronRightIcon } from '~/components/ui/icons.tsx'
+import { PageTitle } from '~/components/ui/page-title.tsx'
+import { loadSavedPuzzles } from '~/player/saved-puzzles.ts'
+import type { SavedPuzzle } from '~/player/saved-puzzles.ts'
+import { formatPuzzleDate, localPuzzleNumber } from '~/puzzle/puzzles.ts'
+import { formatGuessCount } from '~/puzzle/share.ts'
 
 export const clientLoader = () => ({
   today: localPuzzleNumber(new Date()),

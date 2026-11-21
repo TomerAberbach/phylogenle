@@ -5,25 +5,29 @@
 // Keeps Claude's groups in data/work/well-known-groups.json, so a rerun matches
 // the same groups. Delete it to ask again
 import { existsSync, writeFileSync } from 'node:fs'
-import { readGameData } from '../app/game-data-file.server.ts'
-import { askClaude, runConcurrently, withRetries } from './claude.ts'
+import { readGameData } from '../app/game/game-data-file.server.ts'
 import {
   readJson,
   readSuggestedNames,
   writeJson,
   writeSuggestedNames,
-} from './data-files.ts'
-import type { DatedTree } from './dated-tree.ts'
-import { findMissingGroups, suggestNames } from './gaps.ts'
-import type { SuggestedName, WellKnownGroup } from './gaps.ts'
-import { loadDatedTree } from './load-tree.ts'
+} from '../pipeline/files/data-files.ts'
 import {
   GAME_DATA_PATH,
   GAPS_PATH,
   SYNONYMS_PATH,
   WELL_KNOWN_GROUPS_PATH,
-} from './paths.ts'
-import { forEachSynonym } from './taxonomy.ts'
+} from '../pipeline/files/paths.ts'
+import { findMissingGroups, suggestNames } from '../pipeline/names/gaps.ts'
+import type { SuggestedName, WellKnownGroup } from '../pipeline/names/gaps.ts'
+import {
+  askClaude,
+  runConcurrently,
+  withRetries,
+} from '../pipeline/sources/claude.ts'
+import type { DatedTree } from '../pipeline/tree/dated-tree.ts'
+import { loadDatedTree } from '../pipeline/tree/load-tree.ts'
+import { forEachSynonym } from '../pipeline/tree/taxonomy.ts'
 
 const CATEGORIES = [
   `mammals`,

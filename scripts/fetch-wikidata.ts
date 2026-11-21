@@ -14,11 +14,8 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
-import { markParents } from '../app/tree.ts'
-import { chunk } from './chunk.ts'
-import { readIgnoredCommonNames } from './data-files.ts'
-import type { DatedTree } from './dated-tree.ts'
-import { loadDatedTree } from './load-tree.ts'
+import { markParents } from '../app/game/tree.ts'
+import { readIgnoredCommonNames } from '../pipeline/files/data-files.ts'
 import {
   RAW_DIRECTORY,
   SYNONYMS_PATH,
@@ -28,18 +25,24 @@ import {
   WIKIDATA_LINKS_PATH,
   WIKIDATA_NAMES_PATH,
   WIKIDATA_TAXA_PATH,
-} from './paths.ts'
-import { matchSameNodeTaxa } from './place-taxa.ts'
-import { MAX_VALUES_PER_QUERY, querySparql } from './sparql.ts'
-import { forEachSynonym, forEachTaxon } from './taxonomy.ts'
-import { appendTsv, readTsv, writeTsv } from './tsv.ts'
+} from '../pipeline/files/paths.ts'
+import { appendTsv, readTsv, writeTsv } from '../pipeline/files/tsv.ts'
 import {
   keepLinksWithTaxonNames,
   parseSourceIds,
   resolveLinks,
   SOURCE_PROPERTIES,
-} from './wikidata-links.ts'
-import type { Link } from './wikidata-links.ts'
+} from '../pipeline/names/wikidata-links.ts'
+import type { Link } from '../pipeline/names/wikidata-links.ts'
+import { chunk } from '../pipeline/sources/chunk.ts'
+import {
+  MAX_VALUES_PER_QUERY,
+  querySparql,
+} from '../pipeline/sources/sparql.ts'
+import type { DatedTree } from '../pipeline/tree/dated-tree.ts'
+import { loadDatedTree } from '../pipeline/tree/load-tree.ts'
+import { matchSameNodeTaxa } from '../pipeline/tree/place-taxa.ts'
+import { forEachSynonym, forEachTaxon } from '../pipeline/tree/taxonomy.ts'
 
 const main = async (): Promise<void> => {
   await mkdir(RAW_DIRECTORY, { recursive: true })

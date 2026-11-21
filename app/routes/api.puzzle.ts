@@ -1,10 +1,10 @@
 import type { Route } from './+types/api.puzzle.ts'
-import { loadGame } from '~/game.server.ts'
+import { loadGame } from '~/game/game.server.ts'
 import {
   MAX_GUESSES,
   newestPuzzleNumber,
   parsePuzzleNumber,
-} from '~/puzzles.ts'
+} from '~/puzzle/puzzles.ts'
 
 /**
  * Places a Puzzle's Guesses, listed by OTT in `?guesses=1,2,3`, in Hard mode

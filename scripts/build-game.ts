@@ -3,16 +3,19 @@
 import { randomInt } from 'node:crypto'
 import { existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { readGameData, writeGameData } from '../app/game-data-file.server.ts'
-import { newestPuzzleNumber } from '../app/puzzles.ts'
+import {
+  readGameData,
+  writeGameData,
+} from '../app/game/game-data-file.server.ts'
+import { newestPuzzleNumber } from '../app/puzzle/puzzles.ts'
 import {
   readCandidates,
   readVerdicts,
   readWikipediaArticles,
-} from './data-files.ts'
-import { buildGameData } from './game-data.ts'
-import { loadDatedTree } from './load-tree.ts'
-import { GAME_DATA_PATH } from './paths.ts'
+} from '../pipeline/files/data-files.ts'
+import { GAME_DATA_PATH } from '../pipeline/files/paths.ts'
+import { buildGameData } from '../pipeline/game-data.ts'
+import { loadDatedTree } from '../pipeline/tree/load-tree.ts'
 
 /**
  * Days within which to deploy the data. Until then the deployed data serves

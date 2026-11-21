@@ -2,22 +2,29 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, DialogTrigger, Link } from 'react-aria-components'
 import { href, useFetcher, useRevalidator } from 'react-router'
 import type { Route } from './+types/home.ts'
-import { closenessOf } from '~/closeness.ts'
-import { PRIMARY_BUTTON_CLASSES } from '~/components/button-classes.ts'
-import { ChronogramView } from '~/components/chronogram.tsx'
-import { CLOSENESS_CLASSES } from '~/components/closeness-classes.ts'
-import { GuessInput } from '~/components/guess-input.tsx'
-import { ClosenessScale, HowToPlay } from '~/components/how-to-play.tsx'
-import { AlertIcon, ArrowRightIcon } from '~/components/icons.tsx'
-import { PageTitle } from '~/components/page-title.tsx'
-import { Sheet } from '~/components/sheet.tsx'
-import { SolvedCard } from '~/components/solved-card.tsx'
-import { TimeScaleToggle } from '~/components/time-scale-toggle.tsx'
-import { formatMya } from '~/format.ts'
-import { loadGame } from '~/game.server.ts'
-import type { GuessName, PuzzleView } from '~/game.ts'
-import type { TimeScale } from '~/geological-zoom.ts'
-import { parsePuzzleCookie, updatePuzzleCookie } from '~/puzzle-cookie.ts'
+import { ChronogramView } from '~/components/chronogram/chronogram-view.tsx'
+import type { TimeScale } from '~/components/chronogram/geological-zoom.ts'
+import { TimeScaleToggle } from '~/components/chronogram/time-scale-toggle.tsx'
+import { ClosenessScale, HowToPlay } from '~/components/header/how-to-play.tsx'
+import { GuessInput } from '~/components/play/guess-input.tsx'
+import { SolvedCard } from '~/components/play/solved-card.tsx'
+import { PRIMARY_BUTTON_CLASSES } from '~/components/ui/button-classes.ts'
+import { CLOSENESS_CLASSES } from '~/components/ui/closeness-classes.ts'
+import { AlertIcon, ArrowRightIcon } from '~/components/ui/icons.tsx'
+import { PageTitle } from '~/components/ui/page-title.tsx'
+import { Sheet } from '~/components/ui/sheet.tsx'
+import { loadGame } from '~/game/game.server.ts'
+import type { GuessName, PuzzleView } from '~/game/game.ts'
+import {
+  parsePuzzleCookie,
+  updatePuzzleCookie,
+} from '~/player/puzzle-cookie.ts'
+import { loadSavedPuzzles, storeSavedPuzzles } from '~/player/saved-puzzles.ts'
+import type { SavedPuzzle, SavedPuzzles } from '~/player/saved-puzzles.ts'
+import { loadSettings, modeOf } from '~/player/settings.ts'
+import type { Settings } from '~/player/settings.ts'
+import { closenessOf } from '~/puzzle/closeness.ts'
+import { formatMya } from '~/puzzle/format.ts'
 import {
   formatPuzzleDate,
   localPuzzleNumber,
@@ -25,11 +32,7 @@ import {
   newestPuzzleNumber,
   parsePuzzleNumber,
   puzzleNumberInTimeZone,
-} from '~/puzzles.ts'
-import { loadSavedPuzzles, storeSavedPuzzles } from '~/saved-puzzles.ts'
-import type { SavedPuzzle, SavedPuzzles } from '~/saved-puzzles.ts'
-import { loadSettings, modeOf } from '~/settings.ts'
-import type { Settings } from '~/settings.ts'
+} from '~/puzzle/puzzles.ts'
 
 /**
  * Renders the Puzzle the cookie holds, when it's the one requested: `?puzzle=`

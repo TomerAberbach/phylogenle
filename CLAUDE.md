@@ -17,7 +17,8 @@ phylogenle
 ├── server.ts   # Express entry point: middleware order, then Vite in development or the build in production
 ├── server/     # Express middleware: security headers, cross-origin checks, rate limits, request logs. Has its own CLAUDE.md
 ├── app/        # The React Router app. Has its own CLAUDE.md
-├── scripts/    # The data pipeline, which turns the Dated tree and Wikidata names into the game's data. Has its own CLAUDE.md
+├── scripts/    # The data pipeline's steps, one runnable file each. Keep only runnable files here
+├── pipeline/   # The modules the steps share, which turn the Dated tree and Wikidata names into the game's data. Has its own CLAUDE.md
 ├── data/       # Pipeline output. Only its files at the top level and game/game.json.enc are committed
 ├── test/       # Shared test helpers
 └── e2e/        # Playwright tests against the production build, which serves e2e/fixtures/game.json. Its only Answer is owls

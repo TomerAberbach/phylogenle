@@ -4,10 +4,13 @@
 // account to a pace that would take hours. Fetches only taxa it hasn't
 // fetched before
 import { existsSync } from 'node:fs'
-import { chunk } from './chunk.ts'
-import { SITELINKS_PATH, WIKIDATA_TAXA_PATH } from './paths.ts'
-import { MAX_VALUES_PER_QUERY, querySparql } from './sparql.ts'
-import { appendTsv, readTsv } from './tsv.ts'
+import { SITELINKS_PATH, WIKIDATA_TAXA_PATH } from '../pipeline/files/paths.ts'
+import { appendTsv, readTsv } from '../pipeline/files/tsv.ts'
+import { chunk } from '../pipeline/sources/chunk.ts'
+import {
+  MAX_VALUES_PER_QUERY,
+  querySparql,
+} from '../pipeline/sources/sparql.ts'
 
 const fetched = new Set(
   existsSync(SITELINKS_PATH)

@@ -4,10 +4,20 @@
 app
 ├── root.tsx          # Document layout and error boundary
 ├── app.css           # Fonts and theme colors
-├── components/       # Shared UI built on React Aria Components
 ├── entry.server.tsx  # Renders with the CSP nonce
-└── *.server.ts       # Kept out of the client bundle, such as the game data and its key
+├── routes/           # One module per route
+├── game/             # The server's rules and data: the Game, the Chronogram, and the encrypted data file
+├── puzzle/           # Rules the browser and the server share: Puzzle numbers and dates, modes, Closeness, the Share text
+├── player/           # What the browser stores: Saved puzzles, settings, and the cookie the server renders from
+└── components/       # UI built on React Aria Components
+    ├── ui/           # Building blocks: the sheet, icons, shared classes
+    ├── chronogram/   # The Chronogram's view, layout, and Time scale toggle
+    ├── header/       # The site header and its sheets
+    └── play/         # The guess box and the solved card
 ```
+
+`*.server.ts` files are kept out of the client bundle, such as the game data and
+its key.
 
 ## UI
 
@@ -31,5 +41,5 @@ app
   `phylogenle` cookie, and the home page's server `loader` renders from it.
   Without the cookie, or for another Puzzle, the `loader` returns null and the
   page loads in the browser
-- Keep `app/game.ts` out of the browser bundle, since it imports `node:crypto`.
-  Import only its types from shared modules
+- Keep `app/game/` out of the browser bundle, since it imports `node:crypto`.
+  Import only its types from routes and components

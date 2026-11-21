@@ -2,17 +2,17 @@
 // names into data/work/candidates.json, best known first
 import { writeFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
-import { buildCandidates } from './candidates.ts'
-import { readSuggestedNames } from './data-files.ts'
-import { loadDatedTree } from './load-tree.ts'
+import { readSuggestedNames } from '../pipeline/files/data-files.ts'
 import {
   CANDIDATES_PATH,
   SITELINKS_PATH,
   WIKIDATA_NAMES_PATH,
   WIKIDATA_TAXA_PATH,
   WORK_DIRECTORY,
-} from './paths.ts'
-import { readTsv } from './tsv.ts'
+} from '../pipeline/files/paths.ts'
+import { readTsv } from '../pipeline/files/tsv.ts'
+import { buildCandidates } from '../pipeline/names/candidates.ts'
+import { loadDatedTree } from '../pipeline/tree/load-tree.ts'
 
 const { tree, intruders } = await loadDatedTree()
 const candidates = buildCandidates({

@@ -1,0 +1,138 @@
+import { expect, test } from 'vitest'
+import { parseGameTree } from '../../test/game-tree.ts'
+import { createGame } from './game.ts'
+import type { GameData } from './game.ts'
+
+/** One Answer, so every Puzzle's Answer is owls */
+const DATA: GameData = {
+  tree: parseGameTree(
+    `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,Parrots_ott4:64)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
+  ),
+  aliases: [[1, [`owl`, `Strigiformes`]]],
+  answers: [
+    {
+      ott: 1,
+      photo: { file: `Owl.jpg`, member: null },
+      article: `Owl`,
+      taxonName: `Strigiformes`,
+      rank: `order`,
+    },
+  ],
+  schedule: [1],
+}
+
+test(`each miss shows when it split from the answer`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(1, [6, 4, 2], `default`)
+
+  expect(view.misses).toStrictEqual([
+    { ott: 6, name: `Crocodiles`, splitAge: 250 },
+    { ott: 4, name: `Parrots`, splitAge: 64 },
+    { ott: 2, name: `Eagles`, splitAge: 62 },
+  ])
+  expect(view.status).toBe(`playing`)
+})
+
+test(`a guess that contains the answer splits at its own age`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(1, [5], `default`)
+
+  expect(view.misses).toStrictEqual([
+    { ott: 5, name: `Land birds`, splitAge: 64 },
+  ])
+})
+
+test(`guessing the answer reveals it and ends the guesses`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(1, [2, 1, 6], `default`)
+
+  expect(view).toMatchObject({
+    status: `solved`,
+    misses: [{ name: `Eagles` }],
+    answer: {
+      ott: 1,
+      name: `Owls`,
+      photo: { file: `Owl.jpg`, member: null },
+      article: `Owl`,
+      taxonName: `Strigiformes`,
+      rank: `order`,
+    },
+  })
+})
+
+test(`repeated and unknown guesses are skipped`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(1, [6, 6, 999], `hard`)
+
+  expect(view.misses.map(({ ott }) => ott)).toStrictEqual([6])
+})
+
+test.each([
+  { mode: `default`, misses: [`Crocodiles`, `Eagles`] },
+  { mode: `hard`, misses: [`Crocodiles`, `Eagles`, `Parrots`] },
+] as const)(`in $mode mode, the misses are $misses`, ({ mode, misses }) => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(1, [6, 2, 4], mode)
+
+  expect(view.misses.map(({ name }) => name)).toStrictEqual(misses)
+})
+
+test(`in default mode, a guess at the closest miss's split age doesn't count`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(1, [4, 5], `default`)
+
+  expect(view.misses.map(({ name }) => name)).toStrictEqual([`Parrots`])
+})
+
+test(`each Puzzle's answer is its entry in the schedule, wrapping around`, () => {
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    answers: [1, 2, 4].map(ott => ({ ...DATA.answers[0]!, ott })),
+    schedule: [2, 4, 1],
+  })
+  const answerOf = (puzzle: number) => {
+    const view = viewPuzzle(puzzle, [1, 2, 4], `hard`)
+    return view.status === `solved` ? view.answer.name : null
+  }
+
+  const answers = [1, 2, 3, 4].map(answerOf)
+
+  expect(answers).toStrictEqual([`Eagles`, `Parrots`, `Owls`, `Eagles`])
+})
+
+test.each([
+  {
+    case: `an Answer the tree lacks`,
+    answers: [99],
+    schedule: [99],
+    error: `lacks the Answer`,
+  },
+  {
+    case: `a scheduled Answer with no entry`,
+    answers: [1],
+    schedule: [2],
+    error: `has no entry`,
+  },
+  { case: `an empty schedule`, answers: [1], schedule: [], error: `is empty` },
+])(`game data with $case fails to load`, ({ answers, schedule, error }) => {
+  const data = {
+    ...DATA,
+    answers: answers.map(ott => ({ ...DATA.answers[0]!, ott })),
+    schedule,
+  }
+
+  expect(() => createGame(data)).toThrow(error)
+})
+
+test(`players can type a clade's name or any of its aliases`, () => {
+  const { guessNames } = createGame(DATA)
+
+  expect(guessNames).toContainEqual([`Strigiformes`, 1])
+  expect(guessNames).toContainEqual([`Owls`, 1])
+})

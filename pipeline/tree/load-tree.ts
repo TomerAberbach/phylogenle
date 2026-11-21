@@ -1,0 +1,105 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import {
+  readJson,
+  readSuggestedNames,
+  readTreePatches,
+  writeJson,
+} from '../files/data-files.ts'
+import {
+  BROKEN_TAXA_PATH,
+  BROKEN_TAXA_PLACEMENTS_PATH,
+  DATED_TREE_PATH,
+  SYNTHESIS_TREE_PATH,
+  TAXONOMY_PATH,
+} from '../files/paths.ts'
+import { nameSuggestedClades } from '../names/gaps.ts'
+import { readBrokenTaxa } from './broken-taxa.ts'
+import { parseDatedTree } from './dated-tree.ts'
+import type { DatedTree } from './dated-tree.ts'
+import { placeBrokenTaxa } from './place-taxa.ts'
+import type { Placement } from './place-taxa.ts'
+import { nameSynthesisClades } from './synthesis-clades.ts'
+import { forEachTaxon } from './taxonomy.ts'
+import { patchTree } from './tree-patches.ts'
+
+type NamedPlacement = Placement & { name: string }
+
+/** Identifies the tree's shape and labels, which placements depend on */
+const fingerprint = (tree: DatedTree): string =>
+  createHash(`sha256`)
+    .update(tree.parents)
+    .update(tree.otts)
+    .digest(`hex`)
+    .slice(0, 16)
+
+/**
+ * Places the Broken taxa, saving the result, since placing them reads the
+ * whole taxonomy. Places them again when the tree differs from the one saved
+ * with the result. Delete the file after `placeBrokenTaxa` changes
+ */
+const loadBrokenTaxonPlacements = async (
+  tree: DatedTree,
+): Promise<NamedPlacement[]> => {
+  const treeId = fingerprint(tree)
+  const saved = readJson<{ tree: string; placements: NamedPlacement[] }>(
+    BROKEN_TAXA_PLACEMENTS_PATH,
+    { tree: ``, placements: [] },
+  )
+  if (saved.tree === treeId) {
+    return saved.placements
+  }
+  const placements = await placeBrokenTaxaByName(tree)
+  writeJson(BROKEN_TAXA_PLACEMENTS_PATH, { tree: treeId, placements })
+  return placements
+}
+
+const placeBrokenTaxaByName = async (
+  tree: DatedTree,
+): Promise<NamedPlacement[]> => {
+  const broken = new Set(await readBrokenTaxa(BROKEN_TAXA_PATH))
+  const taxonParents = new Int32Array(1 << 23)
+  const names = new Map<number, string>()
+  await forEachTaxon(TAXONOMY_PATH, ({ ott, parent, name }) => {
+    taxonParents[ott] = parent
+    if (broken.has(ott)) {
+      names.set(ott, name)
+    }
+  })
+  return placeBrokenTaxa(tree, taxonParents, broken).map(placement => ({
+    ...placement,
+    name: names.get(placement.ott)!,
+  }))
+}
+
+/**
+ * The Dated tree with the patches in data/tree-patches.json applied, the
+ * synthesis clades whose labels it lost named again, each Broken taxon at its
+ * placement, and the clades of Suggested names the taxonomy lacks. Also
+ * returns how many Intruders each lost clade and Broken taxon holds
+ */
+export const loadDatedTree = async (): Promise<{
+  tree: DatedTree
+  intruders: Map<number, number>
+}> => {
+  const tree = patchTree(
+    parseDatedTree(readFileSync(DATED_TREE_PATH, `utf8`)),
+    readTreePatches(),
+  )
+  const intruders = nameSynthesisClades(
+    tree,
+    parseDatedTree(readFileSync(SYNTHESIS_TREE_PATH, `utf8`)),
+  )
+  for (const {
+    ott,
+    node,
+    name,
+    intruders: count,
+  } of await loadBrokenTaxonPlacements(tree)) {
+    tree.otts[node] = ott
+    tree.names[node] = name
+    intruders.set(ott, count)
+  }
+  nameSuggestedClades(tree, readSuggestedNames())
+  return { tree, intruders }
+}

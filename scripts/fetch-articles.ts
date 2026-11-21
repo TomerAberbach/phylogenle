@@ -4,18 +4,21 @@
 // items for synonyms, such as Bufo marinus for cane toads. Takes only an
 // article about organisms. Looks up only Candidates it hasn't, or whose names
 // changed since
-import { chunk } from './chunk.ts'
 import {
   readCandidates,
   readVerdicts,
   readWikipediaArticles,
-} from './data-files.ts'
-import { isMadeUpName } from './gaps.ts'
-import { WIKIPEDIA_ARTICLES_PATH } from './paths.ts'
-import { MAX_VALUES_PER_QUERY, querySparql } from './sparql.ts'
-import { writeTsv } from './tsv.ts'
-import type { AcceptedVerdict } from './verdicts.ts'
-import { fetchArticles } from './wikipedia.ts'
+} from '../pipeline/files/data-files.ts'
+import { WIKIPEDIA_ARTICLES_PATH } from '../pipeline/files/paths.ts'
+import { writeTsv } from '../pipeline/files/tsv.ts'
+import { isMadeUpName } from '../pipeline/names/gaps.ts'
+import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
+import { chunk } from '../pipeline/sources/chunk.ts'
+import {
+  MAX_VALUES_PER_QUERY,
+  querySparql,
+} from '../pipeline/sources/sparql.ts'
+import { fetchArticles } from '../pipeline/sources/wikipedia.ts'
 
 /**
  * Wikidata classes of articles about organisms: a taxon, a fossil taxon, a

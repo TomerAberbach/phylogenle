@@ -15,7 +15,7 @@ import {
   SYNTHESIS_TREE_PATH,
   TAXONOMY_ARCHIVE_PATH,
   TAXONOMY_PATH,
-} from './paths.ts'
+} from '../pipeline/files/paths.ts'
 
 const SOURCES = [
   {
