@@ -54,6 +54,10 @@ export const encrypt = (plaintext: string, key: string): Buffer => {
   return Buffer.concat([iv, cipher.getAuthTag(), ciphertext])
 }
 
+/**
+ * Decrypts what `encrypt` sealed, throwing the same error, whatever the Node
+ * version, when the key is wrong or the sealed bytes changed
+ */
 export const decrypt = (sealed: Buffer, key: string): string => {
   const decipher = createDecipheriv(
     `aes-256-gcm`,
@@ -61,10 +65,15 @@ export const decrypt = (sealed: Buffer, key: string): string => {
     sealed.subarray(0, IV_LENGTH),
   )
   decipher.setAuthTag(sealed.subarray(IV_LENGTH, IV_LENGTH + TAG_LENGTH))
-  return Buffer.concat([
-    decipher.update(sealed.subarray(IV_LENGTH + TAG_LENGTH)),
-    decipher.final(),
-  ]).toString(`utf8`)
+  const plaintext = decipher.update(sealed.subarray(IV_LENGTH + TAG_LENGTH))
+  try {
+    return Buffer.concat([plaintext, decipher.final()]).toString(`utf8`)
+  } catch {
+    // Node words this failure differently from one version to the next
+    throw new Error(
+      `The game data can't be decrypted: GAME_DATA_KEY is wrong, or the file changed`,
+    )
+  }
 }
 
 const readKey = (key: string): Buffer => {

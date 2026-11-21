@@ -34,7 +34,7 @@ test.each([
 ])(`decrypting with $case fails`, ({ key, change }) => {
   const sealed = change(encrypt(`Owls`, KEY))
 
-  expect(() => decrypt(sealed, key)).toThrow(`bad decrypt`)
+  expect(() => decrypt(sealed, key)).toThrow(`can't be decrypted`)
 })
 
 test(`a key that isn't 32 bytes is refused`, () => {
