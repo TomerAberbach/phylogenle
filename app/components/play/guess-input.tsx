@@ -75,6 +75,7 @@ export const GuessInput = ({
           <TextField aria-label='Guess a clade' className='min-w-0 flex-1'>
             <Input
               ref={inputRef}
+              maxLength={MAX_TYPED_LENGTH}
               placeholder='Guess a clade, like “sharks”'
               className='h-12.5 w-full rounded-full border border-muted bg-white px-4.5 text-base text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent'
             />
@@ -149,17 +150,25 @@ const NoMatchMessage = ({
   text: string
   guessedName: string | null
 }) => (
-  <output className='px-1 text-sm text-muted'>
+  <output className='flex min-w-0 flex-col px-1 text-sm text-muted'>
     {guessedName === null ? (
       <>
-        No clade called <strong>“{text}”</strong>.
-        <br />
-        Try a common name, like <strong>owls</strong>, or a scientific one.
+        {/* The typed text truncates, keeping the row one line tall */}
+        <span className='flex min-w-0 whitespace-nowrap'>
+          No clade called&nbsp;
+          <strong className='flex min-w-0'>
+            “<span className='truncate'>{text}</span>”
+          </strong>
+          .
+        </span>
+        <span>
+          Try a common name, like <strong>owls</strong>, or a scientific one.
+        </span>
       </>
     ) : (
-      <>
+      <span className='truncate'>
         You’ve already guessed <strong>{guessedName}</strong>.
-      </>
+      </span>
     )}
   </output>
 )
@@ -226,6 +235,12 @@ const normalize = (text: string): string =>
     .toLowerCase()
 
 const MAX_SUGGESTIONS = 8
+
+/**
+ * The most characters the guess box takes, past the longest Guess name, 46
+ * characters in today's data
+ */
+const MAX_TYPED_LENGTH = 60
 
 /** A searchable Guess name, with its normalized text */
 type SearchableName = { name: string; ott: number; key: string }
