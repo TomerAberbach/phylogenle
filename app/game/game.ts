@@ -136,7 +136,6 @@ export const createGame = (data: GameData): Game => {
       }),
     )
     const view = {
-      puzzle,
       chronogram: buildChronogram({
         tree,
         missNodes: misses.map(({ node }) => node),
@@ -333,7 +332,6 @@ export type Game = {
 
 /** A Puzzle with the player's Guesses placed */
 export type PuzzleView = {
-  puzzle: PuzzleNumber
   chronogram: Chronogram
 } & (
   | {

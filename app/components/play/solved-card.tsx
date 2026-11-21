@@ -6,6 +6,7 @@ import { writeWikipediaUrl } from '../ui/wikipedia.ts'
 import type { AnswerView, PuzzleView } from '~/game/game.ts'
 import type { Clock } from '~/player/load-puzzle.ts'
 import { minutesUntilNextPuzzle, toMinute } from '~/puzzle/puzzles.ts'
+import type { PuzzleNumber } from '~/puzzle/puzzles.ts'
 import { formatGuessCount, writeShareText } from '~/puzzle/share.ts'
 
 /**
@@ -13,17 +14,19 @@ import { formatGuessCount, writeShareText } from '~/puzzle/share.ts'
  * until the next Puzzle on today's
  */
 export const SolvedCard = ({
+  puzzle,
   view,
   isToday,
   clock,
 }: {
+  puzzle: PuzzleNumber
   view: Extract<PuzzleView, { status: `solved` }>
   isToday: boolean
   clock: Clock
 }) => {
   const { answer } = view
   const shareText = writeShareText({
-    puzzle: view.puzzle,
+    puzzle,
     missAges: view.misses.map(({ splitAge }) => splitAge),
     mode: view.mode,
   })

@@ -177,7 +177,12 @@ const Puzzle = ({
     <div className='flex min-h-0 flex-1 flex-col gap-2.5'>
       <PuzzleHeading puzzle={puzzle} isToday={isToday} />
       {view.status === `solved` ? (
-        <SolvedCard view={view} isToday={isToday} clock={clock} />
+        <SolvedCard
+          puzzle={puzzle}
+          view={view}
+          isToday={isToday}
+          clock={clock}
+        />
       ) : view.status === `new` ? null : (
         <ClosestCard view={view} />
       )}
