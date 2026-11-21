@@ -36,9 +36,12 @@ app
 ## Rendering
 
 - Saved puzzles and settings are stored in the browser. The browser copies the
-  open Puzzle's Saved puzzle, the time zone, and the Time scale into the
-  `phylogenle` cookie, and the home page's server `loader` renders from it.
-  Without the cookie, or for another Puzzle, the `loader` returns null and the
-  page loads in the browser
+  time zone, the Time scale, and the Saved puzzles of the Puzzle last opened and
+  the newest one opened into the `phylogenle` cookie, and the home page's server
+  `loader` renders from it. A Puzzle newer than both has no Guesses, and without
+  the cookie the `loader` renders UTC's today with none. For an older Puzzle the
+  cookie lacks, the `loader` returns null and the page loads in the browser
+- After hydration, the home page runs its `clientLoader` once, which corrects a
+  render from a stale cookie or the wrong time zone and writes the cookie
 - Keep `app/game/` out of the browser bundle, since it imports `node:crypto`.
   Import only its types from routes and components

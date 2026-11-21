@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button, DialogTrigger, Link } from 'react-aria-components'
 import { href, useFetcher, useRevalidator } from 'react-router'
 import type { Route } from './+types/home.ts'
@@ -21,7 +21,8 @@ import type { PuzzleView } from '~/game/game.ts'
 import { useGuessNames } from '~/player/guess-names.ts'
 import { loadPuzzle, saveGuess } from '~/player/load-puzzle.ts'
 import type { LoadedPuzzle } from '~/player/load-puzzle.ts'
-import { parsePuzzleCookie } from '~/player/puzzle-cookie.ts'
+import { findSavedPuzzle, parsePuzzleCookie } from '~/player/puzzle-cookie.ts'
+import { DEFAULT_SETTINGS } from '~/player/settings.ts'
 import {
   choosePuzzle,
   formatPuzzleDate,
@@ -33,29 +34,30 @@ import type { PuzzleNumber } from '~/puzzle/puzzles.ts'
 import type { TimeScale } from '~/puzzle/time-scale.ts'
 
 /**
- * Renders the Puzzle the cookie holds, when it's the one requested: `?puzzle=`
- * or the player's today. Otherwise it returns null, and the browser loads the
- * Puzzle from its storage
+ * Renders the requested Puzzle, `?puzzle=` or the player's today, with the
+ * Guesses the cookie holds. Without the cookie, today is UTC's and has no
+ * Guesses. Returns null for a Puzzle only the browser's storage has, and the
+ * browser loads it
  */
 export const loader = async ({
   request,
 }: Route.LoaderArgs): Promise<LoadedPuzzle | null> => {
   const cookie = await parsePuzzleCookie(request.headers.get(`cookie`))
-  if (!cookie) {
+  const requested = requestedPuzzle(request, cookie?.timeZone ?? `UTC`)
+  if (!requested) {
     return null
   }
-  const requested = requestedPuzzle(request, cookie.timeZone)
-  if (cookie.puzzle !== requested?.puzzle) {
+  const saved = findSavedPuzzle(cookie, requested.puzzle)
+  if (!saved) {
     return null
   }
-  const { saved } = cookie
   // A Puzzle with no Guess places none in either mode
   const mode = `mode` in saved ? saved.mode : `default`
   return {
     ...requested,
     view: loadGame().viewPuzzle(requested.puzzle, saved.guesses, mode),
     saved,
-    timeScale: cookie.timeScale,
+    timeScale: cookie?.timeScale ?? DEFAULT_SETTINGS.timeScale,
   }
 }
 
@@ -71,8 +73,19 @@ export const headers: Route.HeadersFunction = () => ({
  * Places the player's Guesses from the browser's storage. `?puzzle=` picks a
  * past Puzzle from the Archive
  */
-export const clientLoader = ({ request }: Route.ClientLoaderArgs) =>
-  loadPuzzle(parsePuzzleNumber(new URL(request.url).searchParams.get(`puzzle`)))
+export const clientLoader = ({ request }: Route.ClientLoaderArgs) => {
+  hasLoadedInBrowser = true
+  return loadPuzzle(
+    parsePuzzleNumber(new URL(request.url).searchParams.get(`puzzle`)),
+  )
+}
+
+/**
+ * Whether the browser's loader has run since the page loaded. Until it does,
+ * the page shows the server's render, which a stale cookie or a guessed time
+ * zone can make wrong
+ */
+let hasLoadedInBrowser = false
 
 /** Saves a Guess in the browser, after which the `clientLoader` places it */
 export const clientAction = async ({ request }: Route.ClientActionArgs) => {
@@ -124,27 +137,30 @@ export const ErrorBoundary = () => {
 /** The page fills the screen, so the tree takes the room the rest leaves */
 export const handle = { fillsScreen: true }
 
-const Home = ({ loaderData }: Route.ComponentProps) =>
-  // Without the cookie, the server rendered nothing to show yet
-  loaderData === null ? (
-    <LoadInBrowser />
+const Home = ({ loaderData }: Route.ComponentProps) => {
+  useLoadInBrowser()
+  // The server rendered nothing for a Puzzle only the browser's storage has
+  return loaderData === null ? (
+    <HydrateFallback />
   ) : (
     <Puzzle key={loaderData.puzzle} data={loaderData} />
   )
+}
 export default Home
 
-/** Runs the browser's loader, which reads the player's Guesses */
-const LoadInBrowser = () => {
+/**
+ * Runs the browser's loader once after the server's render. It reads the
+ * player's Guesses and time zone, so a render from a stale or missing cookie
+ * corrects itself, and it writes the cookie for the next render
+ */
+const useLoadInBrowser = () => {
   const revalidator = useRevalidator()
-  // The revalidator changes as its state does, so this runs it only once
-  const hasStarted = useRef(false)
   useEffect(() => {
-    if (!hasStarted.current) {
-      hasStarted.current = true
+    if (!hasLoadedInBrowser) {
+      hasLoadedInBrowser = true
       void revalidator.revalidate()
     }
   }, [revalidator])
-  return <HydrateFallback />
 }
 
 const Puzzle = ({

@@ -42,7 +42,10 @@ export const modeOf = (
 ): Mode => (saved !== undefined && `mode` in saved ? saved.mode : settings.mode)
 
 const STORAGE_KEY = `phylogenle:settings`
-const DEFAULT_SETTINGS: Settings = { mode: `default`, timeScale: `zoomed` }
+export const DEFAULT_SETTINGS: Settings = {
+  mode: `default`,
+  timeScale: `zoomed`,
+}
 
 /** The player's choices, which the browser keeps */
 export type Settings = {
