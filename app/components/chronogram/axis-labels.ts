@@ -20,8 +20,8 @@ export const layOutHeader = (
     const isSplit = era.columns.length > 1
     if (fits || isSplit) {
       brackets.push({
-        x: era.x * plotWidth,
-        width,
+        x: era.x,
+        width: era.width,
         label: fits ? era.name : ``,
       })
     }
@@ -30,7 +30,7 @@ export const layOutHeader = (
         const columnWidth = column.width * plotWidth
         if (columnWidth >= MIN_NAMED_COLUMN_WIDTH) {
           columnNames.push({
-            x: (column.x + column.width / 2) * plotWidth - 6,
+            x: column.x + column.width / 2,
             y: COLUMN_TOP + 6,
             name: column.name,
           })
@@ -60,10 +60,10 @@ export const layOutTicks = (
 ): { age: number; x: number }[] => {
   const ticks: { age: number; x: number }[] = []
   for (const era of eras.toReversed()) {
-    const x = (era.x + era.width) * plotWidth
+    const x = era.x + era.width
     if (
       TICK_AGES.has(era.to) &&
-      (ticks.length === 0 || ticks.at(-1)!.x - x >= MIN_TICK_GAP)
+      (ticks.length === 0 || (ticks.at(-1)!.x - x) * plotWidth >= MIN_TICK_GAP)
     ) {
       ticks.push({ age: era.to, x })
     }
@@ -71,11 +71,14 @@ export const layOutTicks = (
   return ticks
 }
 
-/** The labels above the branches, in pixels from the plot's top left */
+/**
+ * The labels above the branches. Across, in shares of the plot's width, so
+ * they stay in place at any width. Down, in pixels from the plot's top
+ */
 type Header = {
   /** An era's bracket, labeled with its name when the name fits */
   brackets: { x: number; width: number; label: string }[]
-  /** A column's name, written vertically */
+  /** A column's name, written vertically, centered on `x` */
   columnNames: { x: number; y: number; name: string }[]
   /** Where the columns' shading starts */
   columnTop: number

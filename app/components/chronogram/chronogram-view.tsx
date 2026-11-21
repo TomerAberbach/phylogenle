@@ -73,11 +73,7 @@ export const ChronogramView = ({
       />
       <div ref={frameRef} className='relative min-h-0 flex-1'>
         {/* Behind the rows, so it spans the frame however few rows there are */}
-        <ColumnShading
-          eras={eras}
-          plotWidth={plotWidth}
-          className='inset-y-0'
-        />
+        <ColumnShading eras={eras} className='inset-y-0' />
         <div
           ref={scrollerRef}
           onScroll={event => {
@@ -97,14 +93,13 @@ export const ChronogramView = ({
             <Branches
               nodes={nodes}
               rows={rows}
-              plotWidth={plotWidth}
               padding={scrolls ? SCROLL_PADDING : 0}
             />
             {nodes.map((node, index) =>
               node.kind === `split` ? (
                 <SplitDot
                   key={index}
-                  left={node.x * plotWidth}
+                  left={toPlotPercent(node.x)}
                   top={rowY(node.y)}
                 />
               ) : (
@@ -147,7 +142,6 @@ const EraHeader = ({
     >
       <ColumnShading
         eras={eras}
-        plotWidth={plotWidth}
         className='bottom-0'
         style={{ top: header.columnTop }}
       />
@@ -155,7 +149,10 @@ const EraHeader = ({
         <div
           key={x}
           className='absolute top-1 flex h-3 justify-center rounded-t-sm border border-b-0 border-muted'
-          style={{ left: x + 1, width: bracketWidth - 2 }}
+          style={{
+            left: `calc(${toPlotPercent(x)} + 1px)`,
+            width: `calc(${toPlotPercent(bracketWidth)} - 2px)`,
+          }}
         >
           {label ? (
             <span className='-mt-2 bg-white px-1 text-3xs font-bold whitespace-nowrap text-ink'>
@@ -168,7 +165,11 @@ const EraHeader = ({
         <span
           key={name}
           className='absolute text-3xs font-medium tracking-wide whitespace-nowrap text-ink'
-          style={{ left: x, top: y, writingMode: `vertical-rl` }}
+          style={{
+            left: `calc(${toPlotPercent(x)} - 6px)`,
+            top: y,
+            writingMode: `vertical-rl`,
+          }}
         >
           {name}
         </span>
@@ -179,12 +180,10 @@ const EraHeader = ({
 
 const ColumnShading = ({
   eras,
-  plotWidth,
   className,
   style,
 }: {
   eras: Era[]
-  plotWidth: number
   className: string
   style?: React.CSSProperties
 }) =>
@@ -196,8 +195,8 @@ const ColumnShading = ({
         className={`absolute ${className} ${COLUMN_FILLS[(eraIndex + columnIndex + 1) % 2]}`}
         style={{
           ...style,
-          left: column.x * plotWidth,
-          width: column.width * plotWidth,
+          left: toPlotPercent(column.x),
+          width: toPlotPercent(column.width),
         }}
       />
     )),
@@ -211,12 +210,10 @@ const ColumnShading = ({
 const Branches = ({
   nodes,
   rows,
-  plotWidth,
   padding,
 }: {
   nodes: PlacedNode[]
   rows: number
-  plotWidth: number
   padding: number
 }) => {
   const lineage = answerLineage(nodes)
@@ -231,7 +228,7 @@ const Branches = ({
       className='absolute left-0'
       style={{
         top: padding,
-        width: plotWidth,
+        width: toPlotPercent(1),
         height: `calc(100% - ${padding * 2}px)`,
       }}
       viewBox={`0 0 1000 ${rows}`}
@@ -277,7 +274,7 @@ const answerLineage = (nodes: ChronogramNode[]): Set<number> => {
 }
 
 /** A Split, drawn where its branches fork */
-const SplitDot = ({ left, top }: { left: number; top: string }) => (
+const SplitDot = ({ left, top }: { left: string; top: string }) => (
   <span
     aria-hidden
     className='absolute size-1.75 -translate-1/2 rounded-full bg-ink'
@@ -395,7 +392,7 @@ const TickLabels = ({
       <span
         key={age}
         className='absolute top-0.5 -translate-x-1/2 font-mono text-3xs text-muted'
-        style={{ left: x }}
+        style={{ left: toPlotPercent(x) }}
       >
         {age === 0 ? `now` : formatMya(age)}
       </span>
@@ -409,6 +406,12 @@ const TickLabels = ({
  */
 const COLUMN_FILLS = [`bg-era`, `bg-era-alt`] as const
 
+/**
+ * A share of the plot's width as a CSS percentage of the view's, so the server
+ * renders the tree at its final width without measuring it
+ */
+const toPlotPercent = (share: number): string => `${share * PLOT_SHARE * 100}%`
+
 /** The branches take this share of the width */
 const PLOT_SHARE = 0.58
 /** The tips start at this share of the width, after a gap from the branches */
@@ -421,8 +424,9 @@ const SCROLL_ROW_HEIGHT = 30
 const SCROLL_TIP_HEIGHT = 26
 const SCROLL_PADDING = 6
 /**
- * The tree's size on a phone, before the browser measures it. The rows share
- * its height, as they do until they no longer fit
+ * The tree's size on a phone, before the browser measures it, which decides
+ * which labels have room. The rows share its height, as they do until they no
+ * longer fit
  */
 const ESTIMATED_SIZE = { width: 340, height: Infinity }
 /**
