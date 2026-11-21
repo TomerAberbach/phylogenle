@@ -2,48 +2,85 @@ import { Link } from 'react-aria-components'
 import { href } from 'react-router'
 import { PageTitle } from '~/components/page-title.tsx'
 
-const About = () => (
-  <div className='flex flex-col gap-4 leading-relaxed'>
-    <PageTitle>About phylogenle</PageTitle>
-    <p>
-      Each day’s puzzle hides a clade of living things. Each guess shows how
-      many millions of years ago it split from the hidden clade, by finding
-      their most recent common ancestor on a dated tree of life.
-    </p>
-    <h2 className='text-lg font-bold'>Data</h2>
-    <ul className='flex list-disc flex-col gap-2 pl-5'>
-      <li>
-        The tree and its dates are OneZoom’s fully dated tree of life, built
-        from the Open Tree of Life: Duke et al., “Assembling a fully-dated
-        complete tree of life”,{` `}
+const SOURCES = [
+  {
+    term: `The tree and its dates`,
+    description: (
+      <>
+        OneZoom’s fully dated tree of life, built from the Open Tree of Life
+        {` `}(
         <a href='https://doi.org/10.5281/zenodo.19049120'>
-          doi.org/10.5281/zenodo.19049120
+          doi:10.5281/zenodo.19049120
         </a>
-        , licensed under{` `}
+        ),{` `}
         <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>.
-        Many dates are estimates, so treat them as approximate
-      </li>
-      <li>
-        Groups the tree splits up, such as conifers, are placed using the{` `}
+        Many dates are estimates.
+      </>
+    ),
+  },
+  {
+    term: `Groups that aren’t clades, like conifers`,
+    description: (
+      <>
+        Placed where their members best match, using the{` `}
         <a href='https://tree.opentreeoflife.org/about/taxonomy-version/ott3.7.3'>
           Open Tree Taxonomy
         </a>
-        , under CC0
-      </li>
-      <li>
-        Common names, scientific names, and the choice of photos come from{` `}
-        <a href='https://www.wikidata.org/'>Wikidata</a>, under CC0, and how
-        well known each is from how many Wikipedias cover it. Claude checked
-        which names fit each group and suggested names Wikidata lacks
-      </li>
-      <li>
-        Photos come from{` `}
-        <a href='https://commons.wikimedia.org/'>Wikimedia Commons</a>. Each
-        photo links to its page there, which credits its author and license
-      </li>
-    </ul>
-    <Link href={href(`/`)} className='font-medium'>
-      Back to today’s puzzle
+        , CC0.
+      </>
+    ),
+  },
+  {
+    term: `Names`,
+    description: (
+      <>
+        Common and scientific names from{` `}
+        <a href='https://www.wikidata.org/'>Wikidata</a>, CC0, ranked by how
+        many Wikipedias cover each. Claude checked which names fit each clade.
+      </>
+    ),
+  },
+  {
+    term: `Photos`,
+    description: (
+      <>
+        From <a href='https://commons.wikimedia.org/'>Wikimedia Commons</a>.
+        Each photo links to its page, which credits its author and license.
+      </>
+    ),
+  },
+]
+
+const About = () => (
+  <div className='flex flex-col gap-3.5 pt-4.5'>
+    <PageTitle>About</PageTitle>
+    <p>
+      A daily puzzle on the tree of life. Each guess joins a{` `}
+      <a href='https://en.wikipedia.org/wiki/Phylogenetic_tree'>
+        phylogenetic tree
+      </a>
+      {` `}at the{` `}
+      <a href='https://en.wikipedia.org/wiki/Most_recent_common_ancestor'>
+        most recent common ancestor
+      </a>
+      {` `}it shares with the mystery{` `}
+      <a href='https://en.wikipedia.org/wiki/Clade'>clade</a>. The tree is dated
+      in millions of years.
+    </p>
+    <h2 className='mt-1 font-bold'>Where the data comes from</h2>
+    <dl className='flex flex-col gap-3 text-sm'>
+      {SOURCES.map(({ term, description }) => (
+        <div key={term}>
+          <dt className='font-semibold'>{term}</dt>
+          <dd className='mt-0.5 text-muted'>{description}</dd>
+        </div>
+      ))}
+    </dl>
+    <Link
+      href={href(`/`)}
+      className='mt-1 flex h-12 items-center self-start rounded-full bg-ink px-5 font-semibold text-white no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-offset-2'
+    >
+      Play today’s puzzle
     </Link>
   </div>
 )

@@ -39,7 +39,7 @@ test(`an unknown path shows the not-found page`, async ({ page }) => {
 
   expect(response?.status()).toBe(404)
   await expect(
-    page.getByRole(`heading`, { name: `Page not found` }),
+    page.getByRole(`heading`, { name: `This branch leads nowhere` }),
   ).toBeVisible()
 })
 

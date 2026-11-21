@@ -1,9 +1,11 @@
 import { Link } from 'react-aria-components'
 import { href } from 'react-router'
 import type { Route } from './+types/archive.ts'
+import { ChevronRightIcon } from '~/components/icons.tsx'
 import { PageTitle } from '~/components/page-title.tsx'
-import { localPuzzleNumber } from '~/puzzles.ts'
+import { localPuzzleNumber, puzzleDate } from '~/puzzles.ts'
 import { loadSavedPuzzles } from '~/saved-puzzles.ts'
+import type { SavedPuzzle } from '~/saved-puzzles.ts'
 import { formatGuessCount } from '~/share.ts'
 
 export const clientLoader = () => ({
@@ -15,37 +17,114 @@ export const HydrateFallback = () => (
   <p className='py-10 text-center text-muted'>Loading past puzzles…</p>
 )
 
-/** Every Puzzle up to today's, newest first, with how far the player got */
+const formatDate = (puzzle: number, options: Intl.DateTimeFormatOptions) =>
+  puzzleDate(puzzle).toLocaleDateString(`en-US`, {
+    ...options,
+    timeZone: `UTC`,
+  })
+
+/** Every Puzzle up to today's, newest first and by month, with its progress */
 const Archive = ({ loaderData }: Route.ComponentProps) => {
   const { today, savedPuzzles } = loaderData
   const puzzles = Array.from({ length: today }, (_, index) => today - index)
+  const months = Map.groupBy(puzzles, puzzle =>
+    formatDate(puzzle, { month: `long`, year: `numeric` }),
+  )
   return (
-    <div className='flex flex-col gap-4'>
-      <PageTitle>Past puzzles</PageTitle>
-      <ol className='flex flex-col gap-2'>
-        {puzzles.map(puzzle => {
-          const saved = savedPuzzles[puzzle]
-          const status = saved
-            ? saved.status === `playing`
-              ? `${formatGuessCount(saved.guesses.length)} so far`
-              : `Solved in ${formatGuessCount(saved.guesses.length)}`
-            : `Not played`
-          return (
-            <li key={puzzle}>
-              <Link
-                href={`${href(`/`)}?puzzle=${puzzle}`}
-                className='flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-hovered:border-muted'
-              >
-                <span className='font-mono'>#{puzzle}</span>
-                <span className='text-sm text-muted'>
-                  {puzzle === today ? `Today · ${status}` : status}
-                </span>
-              </Link>
-            </li>
-          )
+    <div className='flex flex-col gap-3 pt-4.5'>
+      <div className='flex flex-col gap-1 px-1'>
+        <PageTitle>Past puzzles</PageTitle>
+        <p className='text-sm text-muted'>
+          Play any puzzle you missed. Past puzzles don’t count toward your
+          streak.
+        </p>
+      </div>
+      {[...months].map(([month, monthPuzzles]) => (
+        <section key={month} className='flex flex-col gap-2'>
+          <h2 className='mx-1 mt-1.5 text-sm font-semibold tracking-wider text-muted uppercase'>
+            {month}
+          </h2>
+          <ul className='divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white'>
+            {monthPuzzles.map(puzzle => (
+              <li key={puzzle}>
+                <PuzzleRow
+                  puzzle={puzzle}
+                  isToday={puzzle === today}
+                  saved={savedPuzzles[puzzle]}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p className='mx-1 text-sm text-muted'>
+        The first puzzle, Clade&nbsp;#1, was on{` `}
+        {formatDate(1, {
+          weekday: `long`,
+          month: `long`,
+          day: `numeric`,
+          year: `numeric`,
         })}
-      </ol>
+        .
+      </p>
     </div>
   )
 }
 export default Archive
+
+const PuzzleRow = ({
+  puzzle,
+  isToday,
+  saved,
+}: {
+  puzzle: number
+  isToday: boolean
+  saved: SavedPuzzle | undefined
+}) => {
+  const status = saved
+    ? saved.status === `playing`
+      ? {
+          label: `In progress · ${formatGuessCount(saved.guesses.length)}`,
+          dot: `bg-closeness-2`,
+        }
+      : {
+          label: `Solved in ${formatGuessCount(saved.guesses.length)}`,
+          dot: `bg-accent`,
+        }
+    : { label: `Not played`, dot: `border border-muted` }
+  return (
+    <Link
+      href={isToday ? href(`/`) : `${href(`/`)}?puzzle=${puzzle}`}
+      className='flex min-h-16 items-center gap-3 px-3 py-2.5 text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-inset data-hovered:bg-paper'
+    >
+      <span
+        aria-hidden
+        className='flex w-11 shrink-0 flex-col items-center rounded-lg bg-era py-1'
+      >
+        <span className='text-3xs font-semibold tracking-wider text-muted uppercase'>
+          {formatDate(puzzle, { weekday: `short` })}
+        </span>
+        <span className='text-lg leading-tight font-bold'>
+          {formatDate(puzzle, { day: `numeric` })}
+        </span>
+      </span>
+      <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
+        <span className='font-semibold'>
+          Clade&nbsp;#{puzzle}
+          {isToday ? (
+            <span className='font-medium text-muted'>{` · Today`}</span>
+          ) : null}
+        </span>
+        <span
+          className={`flex items-center gap-1.5 text-sm ${saved ? `text-ink` : `text-muted`}`}
+        >
+          <span aria-hidden className={`size-2 rounded-full ${status.dot}`} />
+          {status.label}
+        </span>
+      </span>
+      <span className='text-muted'>
+        <ChevronRightIcon />
+      </span>
+    </Link>
+  )
+}

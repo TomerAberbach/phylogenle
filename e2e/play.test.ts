@@ -110,3 +110,18 @@ test(`a puzzle after anyone's today isn't served`, async ({ request }) => {
 
   expect(response.status()).toBe(404)
 })
+
+test(`a puzzle that fails to load can be tried again`, async ({ page }) => {
+  await page.route(`**/api/puzzles/**`, route => route.abort())
+  await page.goto(`/`)
+  await expect(
+    page.getByRole(`heading`, { name: `Today’s puzzle is a missing link` }),
+  ).toBeVisible()
+
+  await page.unroute(`**/api/puzzles/**`)
+  await page.getByRole(`button`, { name: `Try again` }).click()
+
+  await expect(
+    page.getByRole(`heading`, { name: /^Clade #\d+/u }),
+  ).toBeVisible()
+})

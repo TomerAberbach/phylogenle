@@ -91,3 +91,16 @@ export const CheckIcon = () => (
     <path d='M5 12.5l4.5 4.5L19 7.5' />
   </Icon>
 )
+
+export const ChevronRightIcon = () => (
+  <Icon size={18} strokeWidth={2}>
+    <path d='M9 6l6 6-6 6' />
+  </Icon>
+)
+
+export const AlertIcon = () => (
+  <Icon size={28}>
+    <circle cx='12' cy='12' r='9' />
+    <path d='M12 8v5M12 16.5h.01' />
+  </Icon>
+)

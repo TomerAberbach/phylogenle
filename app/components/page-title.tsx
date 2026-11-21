@@ -2,6 +2,6 @@
 export const PageTitle = ({ children }: { children: string }) => (
   <>
     <title>{children}</title>
-    <h1 className='text-2xl font-bold tracking-tight'>{children}</h1>
+    <h1 className='text-xl font-bold'>{children}</h1>
   </>
 )

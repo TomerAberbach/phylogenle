@@ -6,14 +6,15 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from 'react-aria-components'
-import { href, useFetcher } from 'react-router'
+import { href, useFetcher, useRevalidator } from 'react-router'
 import type { Route } from './+types/home.ts'
 import { closenessOf } from '~/closeness.ts'
 import { ChronogramView } from '~/components/chronogram.tsx'
 import { CLOSENESS_CLASSES } from '~/components/closeness-classes.ts'
 import { GuessInput } from '~/components/guess-input.tsx'
 import { ClosenessScale, HowToPlay } from '~/components/how-to-play.tsx'
-import { ArrowRightIcon } from '~/components/icons.tsx'
+import { AlertIcon, ArrowRightIcon } from '~/components/icons.tsx'
+import { PageTitle } from '~/components/page-title.tsx'
 import { Sheet } from '~/components/sheet.tsx'
 import { SolvedCard } from '~/components/solved-card.tsx'
 import { formatMya } from '~/format.ts'
@@ -180,9 +181,41 @@ export const clientAction = async ({ request }: Route.ClientActionArgs) => {
   return null
 }
 
+/** Shapes where the date, the closest relative, and the tree will be */
 export const HydrateFallback = () => (
-  <p className='py-10 text-center text-muted'>Loading today’s puzzle…</p>
+  <div aria-busy className='flex flex-col gap-3 pt-1.5'>
+    <div className='h-4.5 w-44 rounded-md bg-era-alt' />
+    <div className='h-23 rounded-2xl bg-era' />
+    <div className='h-75 rounded-2xl bg-era' />
+    <p className='mt-1 text-center text-sm text-muted'>Growing today’s tree…</p>
+  </div>
 )
+
+/** The Puzzle couldn't load, though the Guesses are safe in the browser */
+export const ErrorBoundary = () => {
+  const revalidator = useRevalidator()
+  return (
+    <div className='mt-2 flex flex-col gap-2.5 rounded-2xl border border-line bg-white px-4.5 py-5'>
+      <span className='text-accent'>
+        <AlertIcon />
+      </span>
+      <PageTitle>Today’s puzzle is a missing link</PageTitle>
+      <p className='text-muted'>
+        The game’s server didn’t answer. Your guesses so far are saved on this
+        device.
+      </p>
+      <Button
+        onPress={() => {
+          void revalidator.revalidate()
+        }}
+        isPending={revalidator.state === `loading`}
+        className='mt-1 h-12 self-start rounded-full bg-accent px-5.5 font-semibold text-white outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent data-focus-visible:ring-offset-2 data-pending:opacity-70'
+      >
+        Try again
+      </Button>
+    </div>
+  )
+}
 
 /** The page fills the screen, so the tree takes the room the rest leaves */
 export const handle = { fillsScreen: true }

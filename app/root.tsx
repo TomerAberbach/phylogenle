@@ -79,17 +79,22 @@ export const Layout = ({ children }: { children: ReactNode }) => {
 const App = () => <Outlet />
 export default App
 
-export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) => {
-  const heading =
-    isRouteErrorResponse(error) && error.status === 404
-      ? `Page not found`
-      : `Something went wrong`
-  return (
-    <div className='flex flex-col gap-4'>
-      <PageTitle>{heading}</PageTitle>
-      <Link to={href(`/`)} className='font-medium'>
-        Go to today’s puzzle
-      </Link>
+export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) =>
+  isRouteErrorResponse(error) && error.status === 404 ? (
+    <div className='flex flex-col gap-3 pt-10'>
+      <title>Page not found</title>
+      <span className='font-mono text-sm text-muted'>404</span>
+      <h1 className='text-2xl font-bold'>This branch leads nowhere</h1>
+      <p className='text-muted'>
+        This page is like “fish”: everyone talks about it, but{` `}
+        <a href='https://en.wikipedia.org/wiki/Paraphyly'>it isn’t a clade</a>.
+      </p>
+      <PlayTodayLink />
+    </div>
+  ) : (
+    <div className='flex flex-col gap-3 pt-10'>
+      <PageTitle>Something went wrong</PageTitle>
+      <PlayTodayLink />
       {import.meta.env.DEV && error instanceof Error ? (
         <pre className='overflow-x-auto'>
           <code>{error.stack}</code>
@@ -97,4 +102,12 @@ export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) => {
       ) : null}
     </div>
   )
-}
+
+const PlayTodayLink = () => (
+  <Link
+    to={href(`/`)}
+    className='mt-1.5 flex h-12 items-center self-start rounded-full bg-accent px-5 font-semibold text-white no-underline'
+  >
+    Play today’s puzzle
+  </Link>
+)

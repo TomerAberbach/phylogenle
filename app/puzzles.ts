@@ -14,9 +14,13 @@ export const puzzleNumberForDate = ({
 }): number =>
   Math.floor((Date.UTC(year, month - 1, day) - FIRST_PUZZLE_DATE) / DAY) + 1
 
+/** A Puzzle's date, at midnight UTC */
+export const puzzleDate = (puzzle: number): Date =>
+  new Date(FIRST_PUZZLE_DATE + (puzzle - 1) * DAY)
+
 /** A Puzzle's date, such as "Friday, Nov 20" */
 export const formatPuzzleDate = (puzzle: number): string =>
-  new Date(FIRST_PUZZLE_DATE + (puzzle - 1) * DAY).toLocaleDateString(`en-US`, {
+  puzzleDate(puzzle).toLocaleDateString(`en-US`, {
     weekday: `long`,
     month: `short`,
     day: `numeric`,
