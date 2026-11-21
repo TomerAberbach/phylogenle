@@ -6,27 +6,29 @@ for the **Answer**. "Game" alone means the whole app and its data.
 
 ## Game
 
-| Term             | Definition                                                                                                           | Aliases to avoid                              |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Clade**        | A node of the tree of life together with all of its descendants                                                      | Group (for a Clade), node (outside tree code) |
-| **Puzzle**       | One day's challenge, numbered from the first day, with one **Answer**                                                | Game, round, daily                            |
-| **Answer**       | The **Clade** a **Puzzle** asks for                                                                                  | Secret, target, mystery clade, solution       |
-| **Guess**        | A **Clade** a player submits for a **Puzzle**                                                                        | Attempt, try                                  |
-| **Miss**         | A **Guess** that isn't the **Answer**                                                                                | Wrong guess                                   |
-| **Solve**        | To guess the **Answer**                                                                                              | Win, finish                                   |
-| **Split age**    | The age, in **Mya**, of the most recent common ancestor of a **Guess** and the **Answer**                            | Score, distance, MRCA age, divergence time    |
-| **Closeness**    | One of five levels of **Split age**, from 0 (distant) to 4 (close), which colors a **Miss**                          | Heat, temperature                             |
-| **Mya**          | Millions of years ago                                                                                                | Ma, MYA, million years                        |
-| **Saved puzzle** | A player's **Guesses** on a **Puzzle** and whether they solved it on its own day, kept in their browser              | Saved game, progress                          |
-| **Streak**       | A run of consecutive daily **Puzzles** solved on their own day                                                       | Run, chain                                    |
-| **Archive**      | Past **Puzzles**, which a player can play without changing their **Stats**                                           | History, practice mode                        |
-| **Stats**        | The counts of daily **Puzzles** solved on their own day: the number solved, **Streaks**, and the average guess count | Statistics (in code)                          |
-| **Solved late**  | Solved from the **Archive** after its day, which leaves **Stats** unchanged                                          | Late solve                                    |
-| **Share text**   | The summary a player copies after solving: the **Puzzle** number, the guess count, and each closer **Split age**     | Results, emoji grid                           |
-| **Display name** | The name players see for a **Clade**                                                                                 | Label, title                                  |
-| **Guess name**   | A name a player can type for a **Clade**: its **Display name** or an **Alias**                                       | Option, suggestion                            |
-| **Alias**        | A name players may type for a **Clade** other than its **Display name**                                              | Synonym (outside the taxonomy)                |
-| **Photo**        | A Wikimedia Commons file that shows a **Clade** or one of its members, from its Wikidata item                        | Image, picture                                |
+| Term              | Definition                                                                                                                                 | Aliases to avoid                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| **Clade**         | A node of the tree of life together with all of its descendants                                                                            | Group (for a Clade), node (outside tree code) |
+| **Puzzle**        | One day's challenge, numbered from the first day, with one **Answer**                                                                      | Game, round, daily                            |
+| **Answer**        | The **Clade** a **Puzzle** asks for                                                                                                        | Secret, target, mystery clade, solution       |
+| **Guess**         | A **Clade** a player submits for a **Puzzle**                                                                                              | Attempt, try                                  |
+| **Miss**          | A **Guess** that isn't the **Answer**                                                                                                      | Wrong guess                                   |
+| **Solve**         | To guess the **Answer**                                                                                                                    | Win, finish                                   |
+| **Refused guess** | A **Guess** outside **Hard mode** that isn't closer than every earlier **Miss**, which doesn't count and isn't placed                      | Rejected guess, invalid guess                 |
+| **Hard mode**     | The mode under which every **Guess** counts. A player turns it on before a **Puzzle**'s first **Guess**, which locks the **Puzzle**'s mode | Expert mode, free guessing                    |
+| **Split age**     | The age, in **Mya**, of the most recent common ancestor of a **Guess** and the **Answer**                                                  | Score, distance, MRCA age, divergence time    |
+| **Closeness**     | One of five levels of **Split age**, from 0 (distant) to 4 (close), which colors a **Miss**                                                | Heat, temperature                             |
+| **Mya**           | Millions of years ago                                                                                                                      | Ma, MYA, million years                        |
+| **Saved puzzle**  | A player's **Guesses** on a **Puzzle** and whether they solved it on its own day, kept in their browser                                    | Saved game, progress                          |
+| **Streak**        | A run of consecutive daily **Puzzles** solved on their own day                                                                             | Run, chain                                    |
+| **Archive**       | Past **Puzzles**, which a player can play without changing their **Stats**                                                                 | History, practice mode                        |
+| **Stats**         | The counts of daily **Puzzles** solved on their own day: the number solved, **Streaks**, and the average guess count                       | Statistics (in code)                          |
+| **Solved late**   | Solved from the **Archive** after its day, which leaves **Stats** unchanged                                                                | Late solve                                    |
+| **Share text**    | The summary a player copies after solving: the **Puzzle** number, the guess count, **Hard mode** if on, and each closer **Split age**      | Results, emoji grid                           |
+| **Display name**  | The name players see for a **Clade**                                                                                                       | Label, title                                  |
+| **Guess name**    | A name a player can type for a **Clade**: its **Display name** or an **Alias**                                                             | Option, suggestion                            |
+| **Alias**         | A name players may type for a **Clade** other than its **Display name**                                                                    | Synonym (outside the taxonomy)                |
+| **Photo**         | A Wikimedia Commons file that shows a **Clade** or one of its members, from its Wikidata item                                              | Image, picture                                |
 
 ## Chronogram
 
@@ -74,6 +76,8 @@ for the **Answer**. "Game" alone means the whole app and its data.
   **Guesses** on it
 - A **Guess** is either the **Answer** or a **Miss**, and each **Miss** has
   exactly one **Split age**
+- A **Puzzle** is played in **Hard mode** or not, and only outside it can a
+  **Guess** be a **Refused guess**
 - A **Chronogram** has one **Tip** for each **Miss** and one for the **Answer**
 - The **Answer schedule** lists exactly one **Answer** for each **Puzzle**, from
   the **Answer pool**

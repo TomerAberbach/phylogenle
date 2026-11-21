@@ -32,7 +32,8 @@ export const GuessInput = ({
 }: {
   names: GuessName[]
   guessedOtts: ReadonlySet<number>
-  onGuess: (ott: number) => void
+  /** Receives the Clade's OTT and the name the player picked */
+  onGuess: (ott: number, name: string) => void
 }) => {
   const [inputValue, setInputValue] = useState(``)
   const searchable = useMemo(
@@ -87,7 +88,7 @@ export const GuessInput = ({
             onAction={key => {
               const option = matchingNames.find(({ id }) => id === key)
               if (option) {
-                onGuess(option.ott)
+                onGuess(option.ott, option.name)
               }
             }}
             renderEmptyState={() => (

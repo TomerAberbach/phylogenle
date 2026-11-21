@@ -42,8 +42,14 @@ export type PuzzleView = {
 /** A name a player can type, and the Clade it means */
 export type GuessName = [name: string, ott: number]
 
+/**
+ * Whether Hard mode is on for a Puzzle. Without it, a Guess counts only when
+ * it's closer than every earlier Miss
+ */
+export type Mode = `default` | `hard`
+
 export type Game = {
-  viewPuzzle: (puzzle: number, guessOtts: number[]) => PuzzleView
+  viewPuzzle: (puzzle: number, guessOtts: number[], mode: Mode) => PuzzleView
   /** Every name players can type, sorted alphabetically */
   guessNames: GuessName[]
 }
@@ -55,23 +61,31 @@ export const createGame = (data: GameData): Game => {
   const schedule = resolveSchedule(data, nodesByOtt)
 
   /**
-   * Places the Guesses that name a Clade in the pool, in order, skipping
-   * repeats and anything after the Guess that solves the Puzzle
+   * Places the Guesses that name a Clade in the pool, in order. It skips
+   * repeats, Refused guesses, and anything after the Guess that solves the
+   * Puzzle
    */
-  const viewPuzzle = (puzzle: number, guessOtts: number[]): PuzzleView => {
+  const viewPuzzle = (
+    puzzle: number,
+    guessOtts: number[],
+    mode: Mode,
+  ): PuzzleView => {
     const answer = schedule[(puzzle - 1) % schedule.length]!
-    const { missNodes, isSolved } = placeGuesses(
+    const splitAgeOf = (node: number): number =>
+      tree.ages[findCommonAncestor(tree, depths, node, answer.node)]!
+    const { missNodes, isSolved } = placeGuesses({
       guessOtts,
       nodesByOtt,
-      answer.node,
-    )
+      answerNode: answer.node,
+      splitAgeOf,
+      mode,
+    })
     const view = {
       puzzle,
       misses: missNodes.map(node => ({
         ott: tree.otts[node]!,
         name: tree.names[node]!,
-        splitAge:
-          tree.ages[findCommonAncestor(tree, depths, node, answer.node)]!,
+        splitAge: splitAgeOf(node),
       })),
       chronogram: buildChronogram({ tree, missNodes, answerNode: answer.node }),
     }
@@ -133,19 +147,33 @@ const resolveSchedule = (
   })
 }
 
-const placeGuesses = (
-  guessOtts: number[],
-  nodesByOtt: ReadonlyMap<number, number>,
-  answerNode: number,
-): { missNodes: number[]; isSolved: boolean } => {
+const placeGuesses = ({
+  guessOtts,
+  nodesByOtt,
+  answerNode,
+  splitAgeOf,
+  mode,
+}: {
+  guessOtts: number[]
+  nodesByOtt: ReadonlyMap<number, number>
+  answerNode: number
+  splitAgeOf: (node: number) => number
+  mode: Mode
+}): { missNodes: number[]; isSolved: boolean } => {
   const missNodes: number[] = []
+  let closestAge = Infinity
   for (const ott of new Set(guessOtts)) {
     const node = nodesByOtt.get(ott)
     if (node === answerNode) {
       return { missNodes, isSolved: true }
     }
-    if (node !== undefined) {
+    if (node === undefined) {
+      continue
+    }
+    const splitAge = splitAgeOf(node)
+    if (mode === `hard` || splitAge < closestAge) {
       missNodes.push(node)
+      closestAge = Math.min(closestAge, splitAge)
     }
   }
   return { missNodes, isSolved: false }

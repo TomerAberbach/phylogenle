@@ -8,8 +8,13 @@ const solved = (
 ): SavedPuzzle => ({
   guesses: Array.from({ length: guessCount }, (_, index) => index),
   status,
+  mode: `default`,
 })
-const playing: SavedPuzzle = { guesses: [1], status: `playing` }
+const playing: SavedPuzzle = {
+  guesses: [1],
+  status: `playing`,
+  mode: `default`,
+}
 
 test(`the current streak counts back from today's solved puzzle`, () => {
   const puzzles: SavedPuzzles = {

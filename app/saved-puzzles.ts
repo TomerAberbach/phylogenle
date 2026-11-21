@@ -1,19 +1,22 @@
+import type { Mode } from './game.ts'
 import { parsePuzzleNumber } from './puzzles.ts'
 
 /**
  * A player's Guesses on one Puzzle, which the browser keeps. A Puzzle solved
  * on its own day counts toward stats. One solved later, from the Archive,
- * doesn't
+ * doesn't. The mode is the player's setting at the Puzzle's first Guess
  */
 export type SavedPuzzle = {
   guesses: number[]
   status: `playing` | `solved` | `solved-late`
+  mode: Mode
 }
 
 export type SavedPuzzles = Record<number, SavedPuzzle>
 
 const STORAGE_KEY = `phylogenle:puzzles`
 const STATUSES = new Set([`playing`, `solved`, `solved-late`])
+const MODES = new Set([`default`, `hard`])
 
 /**
  * Reads the browser's saved puzzles, dropping any entry it can't read. A
@@ -46,7 +49,9 @@ const isSavedPuzzle = (value: unknown): value is SavedPuzzle =>
   Array.isArray(value.guesses) &&
   value.guesses.every(ott => Number.isSafeInteger(ott)) &&
   `status` in value &&
-  STATUSES.has(value.status as string)
+  STATUSES.has(value.status as string) &&
+  `mode` in value &&
+  MODES.has(value.mode as string)
 
 export const storeSavedPuzzles = (puzzles: SavedPuzzles): void => {
   try {

@@ -16,7 +16,7 @@ const DATA: GameData = {
 test(`each miss shows when it split from the answer`, () => {
   const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(1, [6, 4, 2])
+  const view = viewPuzzle(1, [6, 4, 2], `default`)
 
   expect(view.misses).toStrictEqual([
     { ott: 6, name: `Crocodiles`, splitAge: 250 },
@@ -29,7 +29,7 @@ test(`each miss shows when it split from the answer`, () => {
 test(`a guess that contains the answer splits at its own age`, () => {
   const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(1, [5])
+  const view = viewPuzzle(1, [5], `default`)
 
   expect(view.misses).toStrictEqual([
     { ott: 5, name: `Land birds`, splitAge: 64 },
@@ -39,7 +39,7 @@ test(`a guess that contains the answer splits at its own age`, () => {
 test(`guessing the answer reveals it and ends the guesses`, () => {
   const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(1, [2, 1, 6])
+  const view = viewPuzzle(1, [2, 1, 6], `default`)
 
   expect(view).toMatchObject({
     status: `solved`,
@@ -55,9 +55,28 @@ test(`guessing the answer reveals it and ends the guesses`, () => {
 test(`repeated and unknown guesses are skipped`, () => {
   const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(1, [6, 6, 999])
+  const view = viewPuzzle(1, [6, 6, 999], `hard`)
 
   expect(view.misses.map(({ ott }) => ott)).toStrictEqual([6])
+})
+
+test.each([
+  { mode: `default`, misses: [`Crocodiles`, `Eagles`] },
+  { mode: `hard`, misses: [`Crocodiles`, `Eagles`, `Parrots`] },
+] as const)(`in $mode mode, the misses are $misses`, ({ mode, misses }) => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(1, [6, 2, 4], mode)
+
+  expect(view.misses.map(({ name }) => name)).toStrictEqual(misses)
+})
+
+test(`in default mode, a guess at the closest miss's split age doesn't count`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(1, [4, 5], `default`)
+
+  expect(view.misses.map(({ name }) => name)).toStrictEqual([`Parrots`])
 })
 
 test(`each Puzzle's answer is its entry in the schedule, wrapping around`, () => {
@@ -67,7 +86,7 @@ test(`each Puzzle's answer is its entry in the schedule, wrapping around`, () =>
     schedule: [2, 4, 1],
   })
   const answerOf = (puzzle: number) => {
-    const view = viewPuzzle(puzzle, [1, 2, 4])
+    const view = viewPuzzle(puzzle, [1, 2, 4], `hard`)
     return view.status === `solved` ? view.answer.name : null
   }
 

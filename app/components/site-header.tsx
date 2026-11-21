@@ -1,7 +1,8 @@
 import { Button, DialogTrigger, Link } from 'react-aria-components'
 import { href } from 'react-router'
-import { CalendarIcon, HelpIcon, StatsIcon } from './icons.tsx'
+import { CalendarIcon, HelpIcon, SettingsIcon, StatsIcon } from './icons.tsx'
 import { ModalDialog } from './modal.tsx'
+import { SettingsPanel } from './settings-panel.tsx'
 import { computeStats } from '~/saved-puzzles.ts'
 import type { SavedPuzzles } from '~/saved-puzzles.ts'
 
@@ -15,46 +16,61 @@ export const SiteHeader = ({
   puzzle: number
   savedPuzzles: SavedPuzzles
   today: number
-}) => (
-  <header className='flex items-center justify-between'>
-    <div className='flex items-baseline gap-2'>
-      <h1 className='text-2xl font-bold tracking-tight'>
+}) => {
+  const saved = savedPuzzles[puzzle]
+  return (
+    <header className='flex items-center justify-between'>
+      <div className='flex items-baseline gap-2'>
+        <h1 className='text-2xl font-bold tracking-tight'>
+          <Link
+            href={href(`/`)}
+            className='text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent'
+          >
+            phylogenle
+          </Link>
+        </h1>
+        <span className='font-mono text-sm text-muted'>#{puzzle}</span>
+      </div>
+      <nav aria-label='Game menu' className='flex'>
         <Link
-          href={href(`/`)}
-          className='text-ink no-underline outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent'
+          href={href(`/archive`)}
+          aria-label='Past puzzles'
+          className={ICON_BUTTON_CLASSES}
         >
-          phylogenle
+          <CalendarIcon />
         </Link>
-      </h1>
-      <span className='font-mono text-sm text-muted'>#{puzzle}</span>
-    </div>
-    <nav aria-label='Game menu' className='flex'>
-      <Link
-        href={href(`/archive`)}
-        aria-label='Past puzzles'
-        className={ICON_BUTTON_CLASSES}
-      >
-        <CalendarIcon />
-      </Link>
-      <DialogTrigger>
-        <Button aria-label='Statistics' className={ICON_BUTTON_CLASSES}>
-          <StatsIcon />
-        </Button>
-        <ModalDialog title='Statistics'>
-          <StatsSummary savedPuzzles={savedPuzzles} today={today} />
-        </ModalDialog>
-      </DialogTrigger>
-      <DialogTrigger>
-        <Button aria-label='How to play' className={ICON_BUTTON_CLASSES}>
-          <HelpIcon />
-        </Button>
-        <ModalDialog title='How to play'>
-          <HowToPlay />
-        </ModalDialog>
-      </DialogTrigger>
-    </nav>
-  </header>
-)
+        <DialogTrigger>
+          <Button aria-label='Statistics' className={ICON_BUTTON_CLASSES}>
+            <StatsIcon />
+          </Button>
+          <ModalDialog title='Statistics'>
+            <StatsSummary savedPuzzles={savedPuzzles} today={today} />
+          </ModalDialog>
+        </DialogTrigger>
+        <DialogTrigger>
+          <Button aria-label='How to play' className={ICON_BUTTON_CLASSES}>
+            <HelpIcon />
+          </Button>
+          <ModalDialog title='How to play'>
+            <HowToPlay />
+          </ModalDialog>
+        </DialogTrigger>
+        <DialogTrigger>
+          <Button aria-label='Settings' className={ICON_BUTTON_CLASSES}>
+            <SettingsIcon />
+          </Button>
+          <ModalDialog title='Settings'>
+            <SettingsPanel
+              lockedHardMode={
+                saved && saved.guesses.length > 0 ? saved.mode === `hard` : null
+              }
+            />
+          </ModalDialog>
+        </DialogTrigger>
+      </nav>
+    </header>
+  )
+}
 
 const StatsSummary = ({
   savedPuzzles,
@@ -96,6 +112,10 @@ const HowToPlay = () => (
       Each guess joins the tree at the time it split from today’s clade, in
       millions of years ago (mya). The darker its color, the closer you are.
       Guess closer relatives to close in.
+    </p>
+    <p>
+      Only a closer relative than your best so far counts, unless you turn on
+      Hard mode in Settings.
     </p>
     <p>
       The tree’s columns are geological time. The zoomed scale widens the

@@ -6,15 +6,16 @@ test(`the share text counts down the closest split after each closer guess`, () 
   const text = writeShareText({
     puzzle: 214,
     missAges: [1500, 465, 350, 350, 280, 250, 64, 62],
+    mode: `hard`,
   })
 
   expect(text).toBe(
-    `Phylogenle #214 · 9 guesses\n1,500 → 465 → 350 → 280 → 250 → 64 → 62 → ✅`,
+    `Phylogenle #214 · 9 guesses · hard mode\n1,500 → 465 → 350 → 280 → 250 → 64 → 62 → ✅`,
   )
 })
 
 test(`a first-guess solve says one guess`, () => {
-  const text = writeShareText({ puzzle: 5, missAges: [] })
+  const text = writeShareText({ puzzle: 5, missAges: [], mode: `default` })
 
   expect(text).toBe(`Phylogenle #5 · 1 guess\n✅`)
 })
