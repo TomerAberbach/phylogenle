@@ -37,3 +37,14 @@ test(`each branch gives its best-known group before a better-known species`, () 
   expect(examples).toContain(3)
   expect(examples).not.toContain(1)
 })
+
+test(`a branch gives a name that reads well in a list before a better-known one`, () => {
+  const examples = examplesOf(
+    `((Hedgehogs_ott1:5,Gymnures_ott2:5)Hedgehogs_and_gymnures_ott3:10,Shrews_ott4:15)Eulipotyphlans_ott5;`,
+    5,
+    { sitelinks: { 1: 50, 2: 10, 3: 100, 4: 50 } },
+  )
+
+  expect(examples).toContain(1)
+  expect(examples).not.toContain(3)
+})

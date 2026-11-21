@@ -70,26 +70,34 @@ const splitIntoBranches = (
 
 /**
  * The best-known named Clade at or below each node, preferring a group to a
- * species, or -1 for a node with none
+ * species, and either to a name that reads badly in a list, or -1 for a node
+ * with none
  */
 const findBestKnownMembers = (
   tree: GameTree,
   { sitelinksOf, isSpecies }: Fame,
 ): Int32Array => {
-  const rank = (node: number): [number, number] => [
-    isSpecies(tree.otts[node]!) ? 0 : 1,
-    sitelinksOf(tree.otts[node]!),
-  ]
   const isBetter = (node: number, other: number): boolean => {
     if (other === -1) {
       return true
     }
-    const [group, sitelinks] = rank(node)
-    const [otherGroup, otherSitelinks] = rank(other)
-    return group === otherGroup
-      ? sitelinks > otherSitelinks
-      : group > otherGroup
+    const tier = tierOf(node)
+    const otherTier = tierOf(other)
+    return tier === otherTier
+      ? sitelinksOf(tree.otts[node]!) > sitelinksOf(tree.otts[other]!)
+      : tier > otherTier
   }
+  /**
+   * A group reads best in a list of examples, then a species, then a name
+   * that is itself a list or holds a scientific name, such as "Hedgehogs and
+   * gymnures" or "Robin (Erithacus)"
+   */
+  const tierOf = (node: number): number =>
+    /\band\b|\(/u.test(tree.names[node]!)
+      ? 0
+      : isSpecies(tree.otts[node]!)
+        ? 1
+        : 2
   const best = new Int32Array(tree.parents.length).fill(-1)
   // Children come after their parents, so each node sees its children's best
   for (let node = tree.parents.length - 1; node >= 0; node--) {
