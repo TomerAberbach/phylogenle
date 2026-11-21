@@ -9,7 +9,6 @@ const candidate = (
   names: string[] = [],
 ): Candidate => ({
   ott,
-  item: `Q${ott}`,
   names,
   taxonName,
   rank: ``,
@@ -20,7 +19,6 @@ const candidate = (
   species: 1,
   lineage: [],
   sharedNames: [],
-  intruders: 0,
   examples: [],
 })
 

@@ -24,7 +24,7 @@ import { loadDatedTree } from '../pipeline/load-tree.ts'
 const DEPLOY_MARGIN = 30
 
 const data = buildGameData({
-  tree: (await loadDatedTree()).tree,
+  tree: await loadDatedTree(),
   candidates: readCandidates(),
   verdicts: readVerdicts().values().toArray(),
   articles: new Map(

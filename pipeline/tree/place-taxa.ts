@@ -38,7 +38,7 @@ export const placeBrokenTaxa = (
   }
   return best
     .values()
-    .map(({ ott, node, intruders }) => ({ ott, node, intruders }))
+    .map(({ ott, node }) => ({ ott, node }))
     .toArray()
 }
 
@@ -133,7 +133,7 @@ const findBestNode = (
   for (const [node, count] of inside) {
     const error = members.length + tipCounts[node]! - 2 * count
     if (!best || error < best.error) {
-      best = { ott, node, intruders: tipCounts[node]! - count, error }
+      best = { ott, node, error }
     }
   }
   return best
@@ -166,7 +166,7 @@ const findTaxonTipAncestors = (
 
 type ScoredPlacement = Placement & { error: number }
 
-export type Placement = { ott: number; node: number; intruders: number }
+export type Placement = { ott: number; node: number }
 
 /** The taxonomy's taxa in order, with each parent before its children */
 export type TaxonomyOrder = { otts: Int32Array; parents: Int32Array }

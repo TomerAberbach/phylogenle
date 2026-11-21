@@ -14,8 +14,7 @@ Keep every SPARQL query in `sources/wikidata.ts`.
   Carnivora, and has none for **Broken taxa** or for groups the taxonomy lacks,
   such as pinnipeds. The loader names Lost clades at the common ancestor of
   their tips in the synthesis, places each Broken taxon at the node that best
-  matches its members in the taxonomy, and names the clades of Suggested names.
-  It reports how many **Intruders** each Lost clade and Broken taxon holds
+  matches its members in the taxonomy, and names the clades of Suggested names
 - Many Wikidata items lack an OTT the tree has. Sharks' item has none, and
   penguins' has Spheniscidae's, though the tree names the node Sphenisciformes.
   `findLinks` in `names/link-items.ts` links items to nodes through the IDs the

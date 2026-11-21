@@ -33,7 +33,7 @@ const main = async (): Promise<void> => {
     ...game.tree.names,
     ...game.aliases.flatMap(([, aliases]) => aliases),
   ])
-  const { tree } = await loadDatedTree()
+  const tree = await loadDatedTree()
   const previous = readSuggestedNames()
   const { suggestedNames, unmatched } = suggestNames(
     tree,

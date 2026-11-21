@@ -15,9 +15,8 @@ test(`an unlabeled node with a lost clade's tips takes its name`, () => {
     `((((Cat_ott1:30,Dog_ott2:30)mrcapoly:10,Seal_ott5:40)mrcapoly:10,Bear_ott3:50)mrcaott1ott3:30,Horse_ott4:80)Laurasiatheria_ott20;`,
   )
 
-  const intruders = nameSynthesisClades(dated, SYNTHESIS)
+  nameSynthesisClades(dated, SYNTHESIS)
 
-  expect(intruders).toStrictEqual(new Map([[10, 0]]))
   expect([dated.names[1], dated.otts[1], dated.ages[1]]).toStrictEqual([
     `Carnivora`,
     10,
@@ -33,9 +32,9 @@ test(`a lost clade's node may hold a few intruders`, () => {
     `((((A_ott1:1,B_ott2:1)mrcapoly:1,(C_ott3:1,E_ott5:1)mrcapoly:1)mrcapoly:1,D_ott4:3)mrcapoly:1,F_ott6:4)Root_ott20;`,
   )
 
-  const intruders = nameSynthesisClades(dated, synthesis)
+  nameSynthesisClades(dated, synthesis)
 
-  expect(intruders).toStrictEqual(new Map([[10, 1]]))
+  expect([dated.names[1], dated.otts[1]]).toStrictEqual([`Group`, 10])
 })
 
 test(`a lost clade whose node holds too many intruders stays unnamed`, () => {
@@ -43,9 +42,9 @@ test(`a lost clade whose node holds too many intruders stays unnamed`, () => {
     `(((Cat_ott1:30,Horse_ott4:30)mrcapoly:20,(Bear_ott3:40,Seal_ott5:40)mrcapoly:10)mrcaott1ott3:30,Dog_ott2:80)Laurasiatheria_ott20;`,
   )
 
-  const intruders = nameSynthesisClades(dated, SYNTHESIS)
+  nameSynthesisClades(dated, SYNTHESIS)
 
-  expect(intruders).toStrictEqual(new Map())
+  expect(dated.otts).not.toContain(10)
 })
 
 test(`a clade with one tip in the dated tree leaves the tip's name`, () => {

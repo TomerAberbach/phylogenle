@@ -12,10 +12,9 @@ import { CANDIDATES_PATH, WORK_DIRECTORY } from '../pipeline/files/paths.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
 import { buildCandidates } from '../pipeline/names/candidates.ts'
 
-const { tree, intruders } = await loadDatedTree()
+const tree = await loadDatedTree()
 const candidates = buildCandidates({
   tree,
-  intruders,
   commonNames: readWikidataCommonNames(),
   taxa: readWikidataTaxa(),
   sitelinks: readSitelinks(),

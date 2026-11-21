@@ -96,7 +96,6 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
     candidates: [
       {
         ott: 3,
-        item: `Q1`,
         names: [],
         taxonName: `Strigiformes`,
         rank: `order`,
@@ -107,7 +106,6 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
         species: 2,
         lineage: [],
         sharedNames: [],
-        intruders: 0,
         examples: [],
       },
     ],
@@ -128,7 +126,6 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
 test(`an answer without a photo shows its best-known member's`, () => {
   const photographed = (ott: number, photo: string, sitelinks: number) => ({
     ott,
-    item: `Q${ott}`,
     names: [],
     taxonName: `Taxon ${ott}`,
     rank: ``,
@@ -139,7 +136,6 @@ test(`an answer without a photo shows its best-known member's`, () => {
     species: 1,
     lineage: [],
     sharedNames: [],
-    intruders: 0,
     examples: [],
   })
 
@@ -169,7 +165,6 @@ test(`an answer whose pooled members lack photos shows another member's`, () => 
     candidates: [
       {
         ott: 1,
-        item: `Q1`,
         names: [`Eagle-owls`],
         taxonName: `Bubo`,
         rank: ``,
@@ -180,7 +175,6 @@ test(`an answer whose pooled members lack photos shows another member's`, () => 
         species: 1,
         lineage: [],
         sharedNames: [],
-        intruders: 0,
         examples: [],
       },
     ],
@@ -258,7 +252,6 @@ test(`a played answer that left the guess pool stops the build`, () => {
 test(`of namesakes where one contains the other, only the best known stays`, () => {
   const candidate = (ott: number, sitelinks: number) => ({
     ott,
-    item: `Q${ott}`,
     names: [],
     taxonName: `Taxon ${ott}`,
     rank: ``,
@@ -269,7 +262,6 @@ test(`of namesakes where one contains the other, only the best known stays`, () 
     species: 1,
     lineage: [],
     sharedNames: [],
-    intruders: 0,
     examples: [],
   })
 

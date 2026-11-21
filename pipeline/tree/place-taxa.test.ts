@@ -32,7 +32,7 @@ test(`a broken taxon goes to the node holding most of its members`, () => {
   const placements = placeBrokenTaxa(tree, TAXONOMY, [10])
 
   expect(placements).toStrictEqual([
-    { ott: 10, node: tree.parents[tree.otts.indexOf(4)]!, intruders: 0 },
+    { ott: 10, node: tree.parents[tree.otts.indexOf(4)]! },
   ])
 })
 
@@ -77,7 +77,7 @@ test(`taxa that match the same node leave it to the closer match`, () => {
 
   const placements = placeBrokenTaxa(tree, taxonParents, [10, 11])
 
-  expect(placements).toStrictEqual([{ ott: 11, node: 1, intruders: 0 }])
+  expect(placements).toStrictEqual([{ ott: 11, node: 1 }])
 })
 
 test(`a taxon the tree lacks matches the named node holding exactly its members`, () => {

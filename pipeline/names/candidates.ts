@@ -7,14 +7,12 @@ import type { DatedTree } from '../tree/dated-tree.ts'
  */
 export const buildCandidates = ({
   tree,
-  intruders,
   commonNames,
   taxa,
   sitelinks,
   suggestedNames = [],
 }: {
   tree: DatedTree
-  intruders: ReadonlyMap<number, number>
   /** Each row is an item and one of its English common names */
   commonNames: { item: string; name: string }[]
   taxa: WikidataTaxon[]
@@ -59,7 +57,6 @@ export const buildCandidates = ({
     }
     candidates.push({
       ott: taxon.ott,
-      item: taxon.item,
       names,
       taxonName,
       rank: taxon.rank,
@@ -71,7 +68,6 @@ export const buildCandidates = ({
       lineage: readLineage(tree, node),
       sharedNames: [],
       examples: [],
-      intruders: intruders.get(taxon.ott) ?? 0,
     })
   }
 
@@ -243,16 +239,10 @@ const listExamples = (
 ): void => {
   const byNode = new Map<number, Candidate>()
   for (const candidate of candidates) {
-    const node = nodesByOtt.get(candidate.ott)
-    if (node !== undefined) {
-      byNode.set(node, candidate)
-    }
+    byNode.set(nodesByOtt.get(candidate.ott)!, candidate)
   }
   for (const candidate of candidates) {
-    const candidateNode = nodesByOtt.get(candidate.ott)
-    if (candidateNode === undefined) {
-      continue
-    }
+    const candidateNode = nodesByOtt.get(candidate.ott)!
     const example = candidate.names[0] ?? candidate.taxonName
     for (
       let node = tree.parents[candidateNode]!;
@@ -275,11 +265,6 @@ const EXAMPLE_COUNT = 5
  */
 export type Candidate = {
   ott: number
-  /**
-   * The Wikidata item, such as `Q140`, or an empty string for a node with only
-   * a Suggested name
-   */
-  item: string
   /**
    * English common names, from Wikidata's common names, its label, and the
    * English Wikipedia article's title, without the scientific name
@@ -307,11 +292,6 @@ export type Candidate = {
    * scientific name, which show what it holds
    */
   examples: string[]
-  /**
-   * How many Intruders its node holds, for a Broken taxon or one whose label
-   * the Dated tree lost
-   */
-  intruders: number
 }
 
 /** A row of Wikidata's details of a taxon, one item's for one OTT */

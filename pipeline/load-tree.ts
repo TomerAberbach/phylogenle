@@ -26,41 +26,25 @@ import { patchTree } from './tree/tree-patches.ts'
 /**
  * The Dated tree with the patches in data/tree-patches.json applied, the
  * synthesis clades whose labels it lost named again, each Broken taxon at its
- * placement, and the clades of Suggested names the taxonomy lacks. Also
- * returns how many Intruders each lost clade and Broken taxon holds
+ * placement, and the clades of Suggested names the taxonomy lacks
  */
-export const loadDatedTree = async (): Promise<{
-  tree: DatedTree
-  intruders: Map<number, number>
-}> => {
+export const loadDatedTree = async (): Promise<DatedTree> => {
   const tree = patchTree(readTree(DATED_TREE_PATH), readTreePatches())
-  const intruders = nameSynthesisClades(tree, readTree(SYNTHESIS_TREE_PATH))
-  await nameBrokenTaxa(tree, intruders)
+  nameSynthesisClades(tree, readTree(SYNTHESIS_TREE_PATH))
+  await nameBrokenTaxa(tree)
   nameSuggestedClades(tree, readSuggestedNames())
-  return { tree, intruders }
+  return tree
 }
 
 /** Parses the Newick file at the path */
 const readTree = (path: string): DatedTree =>
   parseDatedTree(readFileSync(path, `utf8`))
 
-/**
- * Labels each Broken taxon's node with the taxon, adding its count of
- * Intruders to `intruders`
- */
-const nameBrokenTaxa = async (
-  tree: DatedTree,
-  intruders: Map<number, number>,
-): Promise<void> => {
-  for (const {
-    ott,
-    node,
-    name,
-    intruders: count,
-  } of await loadBrokenTaxonPlacements(tree)) {
+/** Labels each Broken taxon's node with the taxon */
+const nameBrokenTaxa = async (tree: DatedTree): Promise<void> => {
+  for (const { ott, node, name } of await loadBrokenTaxonPlacements(tree)) {
     tree.otts[node] = ott
     tree.names[node] = name
-    intruders.set(ott, count)
   }
 }
 

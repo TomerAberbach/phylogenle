@@ -30,6 +30,7 @@ import {
   writeTsv,
 } from '../pipeline/files/tsv.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
+import { FIRST_SUGGESTED_OTT } from '../pipeline/names/gaps.ts'
 import { findLinks } from '../pipeline/names/link-items.ts'
 import { chunk } from '../pipeline/sources/chunk.ts'
 import { MAX_VALUES_PER_QUERY } from '../pipeline/sources/sparql.ts'
@@ -44,7 +45,7 @@ import type { DatedTree } from '../pipeline/tree/dated-tree.ts'
 const main = async (): Promise<void> => {
   await mkdir(RAW_DIRECTORY, { recursive: true })
   await fetchCommonNames()
-  const { tree } = await loadDatedTree()
+  const tree = await loadDatedTree()
   const hasChildren = markParents(tree)
   // The tips and the nodes to link depend on the tree, so linking again finds
   // them again
@@ -69,8 +70,8 @@ const fetchCommonNames = async (): Promise<void> => {
 
 /**
  * The OTTs whose details haven't been fetched, among the taxa with a common
- * name, the named internal nodes, and the tips with an English Wikipedia
- * article
+ * name, the named internal nodes but those of Suggested names, which have no
+ * item, and the tips with an English Wikipedia article
  */
 const listOttsToFetch = async (
   tree: DatedTree,
@@ -79,7 +80,7 @@ const listOttsToFetch = async (
 ): Promise<string[]> => {
   const otts = new Set(readTsv(WIKIDATA_NAMES_PATH).map(row => row[1]!))
   for (const [node, ott] of tree.otts.entries()) {
-    if (ott && hasChildren[node]) {
+    if (ott && ott < FIRST_SUGGESTED_OTT && hasChildren[node]) {
       otts.add(String(ott))
     }
   }

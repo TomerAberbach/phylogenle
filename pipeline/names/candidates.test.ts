@@ -24,7 +24,6 @@ const taxon = (
 test(`a candidate gathers its names from common names, label, and article`, () => {
   const [owls] = buildCandidates({
     tree: TREE,
-    intruders: new Map(),
     commonNames: [{ item: `Q1`, name: `owls` }],
     taxa: [
       taxon({
@@ -44,7 +43,6 @@ test(`a candidate gathers its names from common names, label, and article`, () =
 test(`items sharing an OTT pool their names under the best-known item`, () => {
   const [owls] = buildCandidates({
     tree: TREE,
-    intruders: new Map(),
     commonNames: [
       { item: `Q1`, name: `Strigiformes owls` },
       { item: `Q2`, name: `owls` },
@@ -60,7 +58,6 @@ test(`items sharing an OTT pool their names under the best-known item`, () => {
   })
 
   expect(owls).toMatchObject({
-    item: `Q2`,
     names: [`owls`, `owl`, `Strigiformes owls`],
     taxonName: `Strigiformes`,
     article: `Owl`,
@@ -71,7 +68,6 @@ test(`items sharing an OTT pool their names under the best-known item`, () => {
 test(`a suggested name follows Wikidata's, or makes a candidate of a node without an item`, () => {
   const candidates = buildCandidates({
     tree: TREE,
-    intruders: new Map(),
     commonNames: [],
     taxa: [taxon({ item: `Q1`, ott: 3, label: `Owl` })],
     sitelinks: new Map(),
@@ -82,21 +78,20 @@ test(`a suggested name follows Wikidata's, or makes a candidate of a node withou
   })
 
   expect(
-    candidates.map(({ item, taxonName, names }) => ({
-      item,
+    candidates.map(({ ott, taxonName, names }) => ({
+      ott,
       taxonName,
       names,
     })),
   ).toStrictEqual([
-    { item: `Q1`, taxonName: `Strigiformes`, names: [`Owl`, `Owls`] },
-    { item: ``, taxonName: `Telluraves`, names: [`Land birds`] },
+    { ott: 3, taxonName: `Strigiformes`, names: [`Owl`, `Owls`] },
+    { ott: 5, taxonName: `Telluraves`, names: [`Land birds`] },
   ])
 })
 
 test(`a candidate lists the best-known candidates inside it as examples`, () => {
   const [, owls] = buildCandidates({
     tree: TREE,
-    intruders: new Map(),
     commonNames: [
       { item: `Q2`, name: `Wood owls` },
       { item: `Q3`, name: `Eagle-owls` },
@@ -122,7 +117,6 @@ test(`a candidate lists the best-known candidates inside it as examples`, () => 
 test(`a candidate records its clade's age, size, and named ancestors`, () => {
   const [owls] = buildCandidates({
     tree: TREE,
-    intruders: new Map(),
     commonNames: [],
     taxa: [taxon({ item: `Q1`, ott: 3, taxonName: `Strigiformes` })],
     sitelinks: new Map(),
@@ -138,7 +132,6 @@ test(`a candidate records its clade's age, size, and named ancestors`, () => {
 test(`candidates sharing a name each list the other`, () => {
   const candidates = buildCandidates({
     tree: TREE,
-    intruders: new Map(),
     commonNames: [
       { item: `Q2`, name: `Robin` },
       { item: `Q3`, name: `robin` },
@@ -161,7 +154,6 @@ test(`candidates sharing a name each list the other`, () => {
 test(`a species with no common name isn't a candidate`, () => {
   const candidates = buildCandidates({
     tree: TREE,
-    intruders: new Map(),
     commonNames: [],
     taxa: [taxon({ item: `Q4`, ott: 1, taxonName: `Bubo` })],
     sitelinks: new Map(),
@@ -173,7 +165,6 @@ test(`a species with no common name isn't a candidate`, () => {
 test(`an OTT no node of the tree has isn't a candidate`, () => {
   const candidates = buildCandidates({
     tree: TREE,
-    intruders: new Map(),
     commonNames: [{ item: `Q5`, name: `dodo` }],
     taxa: [taxon({ item: `Q5`, ott: 99 })],
     sitelinks: new Map(),
@@ -185,7 +176,6 @@ test(`an OTT no node of the tree has isn't a candidate`, () => {
 test(`candidates are ordered by sitelinks, best known first`, () => {
   const candidates = buildCandidates({
     tree: TREE,
-    intruders: new Map(),
     commonNames: [
       { item: `Q1`, name: `owls` },
       { item: `Q6`, name: `birds` },

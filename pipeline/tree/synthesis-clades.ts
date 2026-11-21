@@ -8,13 +8,12 @@ import type { DatedTree } from './dated-tree.ts'
  * clade goes to the most recent common ancestor of its tips in the Dated tree.
  * That node can also hold Intruders: tips the Dated tree placed there that the
  * synthesis places outside the clade. A clade with too many Intruders, or with
- * fewer than two tips in the Dated tree, stays unnamed. Returns each named
- * clade's OTT with its count of Intruders
+ * fewer than two tips in the Dated tree, stays unnamed
  */
 export const nameSynthesisClades = (
   dated: DatedTree,
   synthesis: DatedTree,
-): Map<number, number> => {
+): void => {
   const size = synthesis.parents.length
   const synthesisHasChildren = markParents(synthesis)
   const { tipCounts: presentTips, ancestors } = findTipAncestors(
@@ -25,7 +24,6 @@ export const nameSynthesisClades = (
   const datedTipCounts = countTips(dated)
 
   const namedOtts = new Set(dated.otts)
-  const intruders = new Map<number, number>()
   for (let node = 0; node < size; node++) {
     const ott = synthesis.otts[node]!
     const tips = presentTips[node]!
@@ -38,10 +36,8 @@ export const nameSynthesisClades = (
       dated.otts[clade] = ott
       dated.names[clade] = synthesis.names[node]!
       namedOtts.add(ott)
-      intruders.set(ott, extraTips)
     }
   }
-  return intruders
 }
 
 /**
