@@ -8,11 +8,12 @@ import {
 } from '../puzzle/puzzles.ts'
 import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import type { TimeScale } from '../puzzle/time-scale.ts'
-import { updatePuzzleCookie } from './puzzle-cookie.ts'
+import { encodeProgress, updatePuzzleCookie } from './puzzle-cookie.ts'
 import {
   hasGuesses,
   loadSavedPuzzles,
   storeSavedPuzzles,
+  summarizeProgress,
 } from './saved-puzzles.ts'
 import type { SavedPuzzle, SavedPuzzles } from './saved-puzzles.ts'
 import { loadSettings, modeOf } from './settings.ts'
@@ -70,6 +71,7 @@ export const loadPuzzle = async (
     timeZone,
     timeScale,
     opened: { puzzle, saved: placed },
+    progress: encodeProgress(summarizeProgress(savedPuzzles)),
   })
   return {
     puzzle,

@@ -1,7 +1,12 @@
 import { createCookie } from 'react-router'
 import { expect, test } from 'vitest'
 import { toPuzzleNumber } from '../puzzle/puzzles.ts'
-import { findSavedPuzzle, parsePuzzleCookie } from './puzzle-cookie.ts'
+import {
+  decodeProgress,
+  encodeProgress,
+  findSavedPuzzle,
+  parsePuzzleCookie,
+} from './puzzle-cookie.ts'
 import type { PuzzleCookie } from './puzzle-cookie.ts'
 import type { SavedPuzzle } from './saved-puzzles.ts'
 
@@ -93,4 +98,35 @@ test.each([
   expect(findSavedPuzzle(cookie, toPuzzleNumber(requested)!)).toStrictEqual(
     saved,
   )
+})
+
+test(`each puzzle's progress survives the cookie's encoding`, () => {
+  const progress = new Map([
+    [3, { isSolved: true, guessCount: 5 }],
+    [5, { isSolved: false, guessCount: 2 }],
+  ])
+
+  const encoded = encodeProgress(progress)
+
+  expect(encoded).toBe(`3:s5..p2`)
+  expect(decodeProgress(encoded)).toStrictEqual(progress)
+})
+
+test(`the cookie's progress keeps only the newest thousand puzzles`, () => {
+  const progress = new Map([
+    [1, { isSolved: true, guessCount: 4 }],
+    [1500, { isSolved: true, guessCount: 6 }],
+  ])
+
+  const decoded = decodeProgress(encodeProgress(progress))
+
+  expect(decoded.keys().toArray()).toStrictEqual([1500])
+})
+
+test(`a malformed progress leaves the rest of the cookie`, async () => {
+  const cookie = await parsePuzzleCookie(
+    await header({ ...COOKIE, progress: `3:x5` }),
+  )
+
+  expect(cookie).toStrictEqual(COOKIE)
 })

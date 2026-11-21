@@ -27,6 +27,23 @@ export const storeSavedPuzzles = (puzzles: SavedPuzzles): void => {
   storeJson(STORAGE_KEY, puzzles)
 }
 
+/** Each Puzzle's progress, as the Past page shows it, by Puzzle */
+export const summarizeProgress = (
+  puzzles: SavedPuzzles,
+): Map<number, Progress> =>
+  new Map(
+    Object.entries(puzzles).map(([puzzle, saved]) => [
+      Number(puzzle),
+      {
+        isSolved: saved.status !== `playing`,
+        guessCount: saved.guesses.length,
+      },
+    ]),
+  )
+
+/** Whether a Puzzle is solved, and how many Guesses it took or has so far */
+export type Progress = { isSolved: boolean; guessCount: number }
+
 /**
  * Counts the daily Puzzles solved on their own day. A streak is a run of
  * consecutive such Puzzles, and the current one ends at today's Puzzle or,

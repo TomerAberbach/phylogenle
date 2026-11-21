@@ -41,6 +41,11 @@ app
   `loader` renders from it. A Puzzle newer than both has no Guesses, and without
   the cookie the `loader` renders UTC's today with none. For an older Puzzle the
   cookie lacks, the `loader` returns null and the page loads in the browser
+- The cookie also holds each Puzzle's progress, so the Past page renders on the
+  server, and its `clientLoader` runs after hydration to correct it
+- Render nothing on load that depends on the browser alone. Size and show things
+  with CSS, such as container queries and scroll timelines, or pass what the
+  server needs through the cookie, such as the time zone the countdown uses
 - After hydration, the home page runs its `clientLoader` once, which corrects a
   render from a stale cookie or the wrong time zone and writes the cookie
 - Keep `app/game/` out of the browser bundle, since it imports `node:crypto`.

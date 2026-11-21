@@ -3,23 +3,46 @@ import { href } from 'react-router'
 import type { Route } from './+types/archive.ts'
 import { ChevronRightIcon } from '~/components/ui/icons.tsx'
 import { PageTitle } from '~/components/ui/page-title.tsx'
-import { loadSavedPuzzles } from '~/player/saved-puzzles.ts'
-import type { SavedPuzzle } from '~/player/saved-puzzles.ts'
-import { formatPuzzleDate, localPuzzleNumber } from '~/puzzle/puzzles.ts'
+import { decodeProgress, parsePuzzleCookie } from '~/player/puzzle-cookie.ts'
+import { loadSavedPuzzles, summarizeProgress } from '~/player/saved-puzzles.ts'
+import type { Progress } from '~/player/saved-puzzles.ts'
+import {
+  formatPuzzleDate,
+  localPuzzleNumber,
+  puzzleNumberInTimeZone,
+} from '~/puzzle/puzzles.ts'
 import { formatGuessCount } from '~/puzzle/share.ts'
 
+/**
+ * Lists the Puzzles up to the player's today with the progress the cookie
+ * holds, so the page renders in full on the server. Without the cookie,
+ * today is UTC's and nothing is played
+ */
+export const loader = async ({ request }: Route.LoaderArgs) => {
+  const cookie = await parsePuzzleCookie(request.headers.get(`cookie`))
+  const now = new Date()
+  return {
+    today:
+      puzzleNumberInTimeZone(now, cookie?.timeZone ?? `UTC`) ??
+      puzzleNumberInTimeZone(now, `UTC`)!,
+    progress: [...decodeProgress(cookie?.progress)],
+  }
+}
+
+/**
+ * Reads the progress from the browser's storage, after hydration too, so a
+ * stale cookie corrects itself
+ */
 export const clientLoader = () => ({
   today: localPuzzleNumber(new Date()),
-  savedPuzzles: loadSavedPuzzles(),
+  progress: [...summarizeProgress(loadSavedPuzzles())],
 })
-
-export const HydrateFallback = () => (
-  <p className='py-10 text-center text-muted'>Loading past puzzles…</p>
-)
+clientLoader.hydrate = true as const
 
 /** Every Puzzle up to today's, newest first and by month, with its progress */
 const Archive = ({ loaderData }: Route.ComponentProps) => {
-  const { today, savedPuzzles } = loaderData
+  const { today } = loaderData
+  const progressByPuzzle = new Map(loaderData.progress)
   const puzzles = Array.from({ length: today }, (_, index) => today - index)
   const months = Map.groupBy(puzzles, puzzle =>
     formatPuzzleDate(puzzle, { month: `long`, year: `numeric` }),
@@ -44,7 +67,7 @@ const Archive = ({ loaderData }: Route.ComponentProps) => {
                 <PuzzleRow
                   puzzle={puzzle}
                   isToday={puzzle === today}
-                  saved={savedPuzzles[puzzle]}
+                  progress={progressByPuzzle.get(puzzle)}
                 />
               </li>
             ))}
@@ -69,13 +92,13 @@ export default Archive
 const PuzzleRow = ({
   puzzle,
   isToday,
-  saved,
+  progress,
 }: {
   puzzle: number
   isToday: boolean
-  saved: SavedPuzzle | undefined
+  progress: Progress | undefined
 }) => {
-  const status = progressStatus(saved)
+  const status = progressStatus(progress)
   return (
     <Link
       href={isToday ? href(`/`) : `${href(`/`)}?puzzle=${puzzle}`}
@@ -100,7 +123,7 @@ const PuzzleRow = ({
           ) : null}
         </span>
         <span
-          className={`flex items-center gap-1.5 text-sm ${saved ? `text-ink` : `text-muted`}`}
+          className={`flex items-center gap-1.5 text-sm ${progress ? `text-ink` : `text-muted`}`}
         >
           <span aria-hidden className={`size-2 rounded-full ${status.dot}`} />
           {status.label}
@@ -115,18 +138,18 @@ const PuzzleRow = ({
 
 /** A Puzzle's progress as a label and the classes of the dot beside it */
 const progressStatus = (
-  saved: SavedPuzzle | undefined,
+  progress: Progress | undefined,
 ): { label: string; dot: string } => {
-  if (!saved) {
+  if (!progress) {
     return { label: `Not played`, dot: `border border-muted` }
   }
-  return saved.status === `playing`
+  return progress.isSolved
     ? {
-        label: `In progress · ${formatGuessCount(saved.guesses.length)}`,
-        dot: `bg-closeness-2`,
+        label: `Solved in ${formatGuessCount(progress.guessCount)}`,
+        dot: `bg-accent`,
       }
     : {
-        label: `Solved in ${formatGuessCount(saved.guesses.length)}`,
-        dot: `bg-accent`,
+        label: `In progress · ${formatGuessCount(progress.guessCount)}`,
+        dot: `bg-closeness-2`,
       }
 }

@@ -4,7 +4,7 @@ import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { isTimeScale } from '../puzzle/time-scale.ts'
 import type { TimeScale } from '../puzzle/time-scale.ts'
 import { parseSavedPuzzle } from './saved-puzzles.ts'
-import type { SavedPuzzle } from './saved-puzzles.ts'
+import type { Progress, SavedPuzzle } from './saved-puzzles.ts'
 
 /**
  * Changes the browser's cookie, keeping the fields left out. An opened Puzzle
@@ -13,7 +13,7 @@ import type { SavedPuzzle } from './saved-puzzles.ts'
 export const updatePuzzleCookie = async ({
   opened,
   ...changes
-}: Partial<Pick<PuzzleCookie, `timeZone` | `timeScale`>> & {
+}: Partial<Pick<PuzzleCookie, `timeZone` | `timeScale` | `progress`>> & {
   opened?: CookiePuzzle
 }): Promise<void> => {
   const current = await parsePuzzleCookie(document.cookie)
@@ -84,10 +84,76 @@ const readPuzzleCookie = (value: unknown): PuzzleCookie | null => {
     return null
   }
   const puzzles = (value.puzzles as unknown[]).map(readCookiePuzzle)
-  return puzzles.every(puzzle => puzzle !== null)
-    ? { timeZone: value.timeZone, timeScale: value.timeScale, puzzles }
-    : null
+  if (!puzzles.every(puzzle => puzzle !== null)) {
+    return null
+  }
+  const progress =
+    `progress` in value &&
+    typeof value.progress === `string` &&
+    PROGRESS_PATTERN.test(value.progress)
+      ? value.progress
+      : undefined
+  return {
+    timeZone: value.timeZone,
+    timeScale: value.timeScale,
+    puzzles,
+    ...(progress !== undefined && { progress }),
+  }
 }
+
+/**
+ * Writes each Puzzle's progress compactly, such as `3:s5..p2` for Puzzle 3
+ * solved in 5 Guesses, Puzzle 4 not played, and Puzzle 5 in progress with 2.
+ * Only the newest `MAX_PROGRESS_PUZZLES` fit, so the cookie stays small
+ */
+export const encodeProgress = (
+  progress: ReadonlyMap<number, Progress>,
+): string => {
+  const last = Math.max(0, ...progress.keys())
+  if (last === 0) {
+    return ``
+  }
+  const first = Math.max(
+    1,
+    last - MAX_PROGRESS_PUZZLES + 1,
+    Math.min(...progress.keys()),
+  )
+  const tokens = Array.from({ length: last - first + 1 }, (_, index) => {
+    const puzzleProgress = progress.get(first + index)
+    return puzzleProgress
+      ? `${puzzleProgress.isSolved ? `s` : `p`}${puzzleProgress.guessCount}`
+      : ``
+  })
+  return `${first}:${tokens.join(`.`)}`
+}
+
+/** Reads the progress `encodeProgress` wrote, by Puzzle */
+export const decodeProgress = (
+  encoded: string | undefined,
+): Map<number, Progress> => {
+  const progress = new Map<number, Progress>()
+  if (!encoded) {
+    return progress
+  }
+  const [first, tokens] = encoded.split(`:`) as [string, string]
+  for (const [index, token] of tokens.split(`.`).entries()) {
+    if (token) {
+      progress.set(Number(first) + index, {
+        isSolved: token.startsWith(`s`),
+        guessCount: Number(token.slice(1)),
+      })
+    }
+  }
+  return progress
+}
+
+/**
+ * The most Puzzles the progress holds. About three characters each, they
+ * keep the cookie under browsers' 4 KB limit
+ */
+const MAX_PROGRESS_PUZZLES = 1000
+
+const PROGRESS_PATTERN = /^(?:\d+:(?:[ps]\d+)?(?:\.(?:[ps]\d+)?)*)?$/u
 
 const readCookiePuzzle = (value: unknown): CookiePuzzle | null => {
   if (
@@ -123,6 +189,8 @@ export type PuzzleCookie = {
   timeScale: TimeScale
   /** The Puzzle last opened, then the newest one opened when that's another */
   puzzles: CookiePuzzle[]
+  /** Every Puzzle's progress, from `encodeProgress`, for the Past page */
+  progress?: string
 }
 
 /** A Puzzle the player opened, with their Guesses */
