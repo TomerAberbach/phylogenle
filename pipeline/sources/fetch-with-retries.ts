@@ -2,8 +2,10 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 /**
  * Fetches a URL and reads its body with `read`, retrying with backoff when the
- * service is busy or cuts its response short. `read` returns undefined for a
- * body cut short. The service's name goes in the errors
+ * service is busy or cuts its response short, and waiting as long as a busy
+ * service asks. Requests to one service go at most one a second. `read`
+ * returns undefined for a body cut short. The service's name goes in the
+ * errors
  */
 export const fetchWithRetries = async <T>(
   url: string,
@@ -14,6 +16,7 @@ export const fetchWithRetries = async <T>(
   const headers = new Headers(init.headers)
   headers.set(`user-agent`, `phylogenle-data-pipeline`)
   for (let attempt = 1; ; attempt++) {
+    await waitForTurn(serviceName)
     const response = await fetch(url, { ...init, headers })
     // Rejects when the connection closes before the body ends
     const body = await response.text().catch(() => undefined)
@@ -31,8 +34,39 @@ export const fetchWithRetries = async <T>(
       throw new Error(message)
     }
     console.warn(`${message}. Retrying`)
-    await sleep(10_000 * attempt)
+    await sleep(waitBeforeRetry(response, attempt))
   }
 }
 
-const ATTEMPTS = 3
+/**
+ * Waits until `MIN_REQUEST_INTERVAL` has passed since the last request to the
+ * service, so the pipeline stays within the rate limits of Wikimedia's APIs
+ */
+const waitForTurn = async (serviceName: string): Promise<void> => {
+  const last = lastRequestTimes.get(serviceName) ?? 0
+  const wait = last + MIN_REQUEST_INTERVAL - performance.now()
+  // Claimed before the wait, so concurrent callers queue one interval apart
+  lastRequestTimes.set(serviceName, performance.now() + Math.max(0, wait))
+  if (wait > 0) {
+    await sleep(wait)
+  }
+}
+
+/** When each service last received a request, by `performance.now()` */
+const lastRequestTimes = new Map<string, number>()
+
+/** The least time between two requests to one service, in milliseconds */
+const MIN_REQUEST_INTERVAL = 1000
+
+/**
+ * How long to wait before the next attempt: as long as the service's
+ * `Retry-After` header asks, in seconds, or else longer after each attempt
+ */
+const waitBeforeRetry = (response: Response, attempt: number): number => {
+  const seconds = Number(response.headers.get(`retry-after`))
+  return Number.isFinite(seconds) && seconds > 0
+    ? seconds * 1000
+    : 10_000 * attempt
+}
+
+const ATTEMPTS = 6
