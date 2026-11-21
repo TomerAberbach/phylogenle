@@ -61,6 +61,28 @@ test(`a clade matching by its name and an alias shows up once`, async ({
   await expect(page.getByRole(`option`)).toHaveText([`Owls`])
 })
 
+test(`while a guess is placed, the row above the box names it`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+  await guess(page, `Parr`, `Parrots`)
+  await expect(page.getByText(`64 Mya`).first()).toBeVisible()
+  const { promise: released, resolve: release } =
+    Promise.withResolvers<undefined>()
+  await page.route(`**/api/puzzles/**`, async route => {
+    await released
+    await route.continue()
+  })
+
+  await guess(page, `Croc`, `Crocodiles`)
+
+  await expect(page.getByRole(`status`)).toHaveText(`Placing Crocodiles…`)
+  release(undefined)
+  await expect(page.getByRole(`status`)).toContainText(
+    `Crocodiles isn’t closer than Parrots`,
+  )
+})
+
 test(`a guessed clade drops out of the matching names`, async ({ page }) => {
   await page.goto(`/`)
   const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })

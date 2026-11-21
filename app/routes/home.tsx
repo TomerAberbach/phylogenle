@@ -160,6 +160,13 @@ const Puzzle = ({
   data: LoadedPuzzle
 }) => {
   const fetcher = useFetcher()
+  // The Guess on its way to the server, which the last load's status would
+  // otherwise stand in for
+  const submittedName = fetcher.formData?.get(`name`)
+  const pendingName =
+    fetcher.state !== `idle` && typeof submittedName === `string`
+      ? submittedName
+      : null
   const names = useGuessNames()
   const [scale, setScale] = useState<TimeScale>(timeScale)
   const guessedOtts = useMemo(
@@ -185,7 +192,13 @@ const Puzzle = ({
           <GuessInput
             names={names}
             guessedOtts={guessedOtts}
-            status={<GuessStatus view={view} refusedName={refusedName} />}
+            status={
+              pendingName === null ? (
+                <GuessStatus view={view} refusedName={refusedName} />
+              ) : (
+                <PendingGuess name={pendingName} />
+              )
+            }
             onGuess={(ott, name) => {
               void fetcher.submit(
                 { puzzle, ott, name, isToday },
@@ -261,6 +274,13 @@ const ChronogramCard = ({
  * The line under the guess box: a hint before the first Guess, the Refused
  * guess, or the last Guess
  */
+/** The Guess being placed, until the server answers */
+const PendingGuess = ({ name }: { name: string }) => (
+  <output className='px-1 text-sm text-muted'>
+    Placing <strong className='text-ink'>{name}</strong>…
+  </output>
+)
+
 const GuessStatus = ({
   view,
   refusedName,
