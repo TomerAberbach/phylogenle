@@ -278,6 +278,36 @@ test(`of namesakes where one contains the other, only the best known stays`, () 
   ])
 })
 
+test(`of namesakes apart in the tree with one scientific name, only the best known stays`, () => {
+  const candidate = (ott: number, sitelinks: number) => ({
+    ott,
+    names: [],
+    taxonName: `Strix`,
+    rank: ``,
+    article: ``,
+    photo: ``,
+    sitelinks,
+    age: 0,
+    species: 1,
+    lineage: [],
+    sharedNames: [],
+    examples: [],
+  })
+
+  const { tree } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [candidate(2, 5), candidate(6, 20)],
+    verdicts: [
+      accept(2, `Owls`, { taxonName: `Strix` }),
+      accept(6, `Owls`, { taxonName: `Strix` }),
+    ],
+  })
+
+  expect(tree.names.filter(Boolean)).toStrictEqual([`Owls`])
+  expect(tree.otts.filter(Boolean)).toStrictEqual([6])
+})
+
 test(`an answer whose candidate lacks an article gets the one its names lead to`, () => {
   const { answers } = buildGameData({
     ...SCHEDULING,

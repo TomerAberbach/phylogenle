@@ -39,7 +39,7 @@ export const buildGameData = ({
    */
   randomInt: (max: number) => number
 }): GameData => {
-  const accepted = dropNestedNamesakes(
+  const accepted = dropRedundantNamesakes(
     tree,
     verdicts.filter((verdict): verdict is AcceptedVerdict => verdict.accept),
     new Map(candidates.map(({ ott, sitelinks }) => [ott, sitelinks])),
@@ -88,11 +88,13 @@ const toGameTree = (
 }
 
 /**
- * Keeps one of each set of Clades that share a Display name where one contains
- * another, such as Celery for both the species and its genus: the best known.
- * Namesakes apart in the tree, such as two unrelated robins, stay
+ * Keeps the best known of each set of Clades that share a Display name where
+ * one contains another, such as Celery for both the species and its genus, or
+ * where they share a scientific name, such as a species the Dated tree holds
+ * under two spellings. Namesakes that are different taxa apart in the tree,
+ * such as two unrelated robins, stay
  */
-const dropNestedNamesakes = (
+const dropRedundantNamesakes = (
   tree: DatedTree,
   verdicts: AcceptedVerdict[],
   sitelinks: ReadonlyMap<number, number>,
@@ -117,15 +119,16 @@ const dropNestedNamesakes = (
         (sitelinks.get(second.ott) ?? 0) - (sitelinks.get(first.ott) ?? 0),
     )
     for (const [index, verdict] of ranked.entries()) {
-      const isNestedInKept = ranked
+      const repeatsKept = ranked
         .slice(0, index)
         .some(
           kept =>
             !dropped.has(kept.ott) &&
-            (contains(kept.ott, verdict.ott) ||
+            (kept.taxonName === verdict.taxonName ||
+              contains(kept.ott, verdict.ott) ||
               contains(verdict.ott, kept.ott)),
         )
-      if (isNestedInKept) {
+      if (repeatsKept) {
         dropped.add(verdict.ott)
       }
     }
