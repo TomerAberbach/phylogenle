@@ -138,7 +138,7 @@ test(`an answer without a photo shows its best-known member's`, () => {
   ])
 })
 
-test(`an answer whose pooled members lack photos shows another member's`, () => {
+test(`an answer whose pooled members lack photos shows another member's, by its scientific name`, () => {
   const { answers } = buildGameData({
     ...SCHEDULING,
     tree: TREE,
@@ -153,7 +153,7 @@ test(`an answer whose pooled members lack photos shows another member's`, () => 
   })
 
   expect(answers).toMatchObject([
-    { ott: 3, photo: { file: `Eagle-owl.jpg`, member: `Eagle-owls` } },
+    { ott: 3, photo: { file: `Eagle-owl.jpg`, member: `Bubo` } },
   ])
 })
 

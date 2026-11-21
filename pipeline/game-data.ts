@@ -380,7 +380,7 @@ const choosePhotos = (
           Number(displayNames.has(first.ott)) ||
         second.sitelinks - first.sitelinks,
     )
-  for (const { ott, photo, names, taxonName } of members) {
+  for (const { ott, photo, taxonName } of members) {
     const memberNode = nodesByOtt.get(ott)
     if (memberNode === undefined) {
       continue
@@ -395,7 +395,8 @@ const choosePhotos = (
         lacking.delete(ancestor)
         photos.set(ancestor, {
           file: photo,
-          member: displayNames.get(ott) ?? names[0] ?? taxonName,
+          // A member outside the Guess pool has no reviewed common name
+          member: displayNames.get(ott) ?? taxonName,
         })
       }
     }
