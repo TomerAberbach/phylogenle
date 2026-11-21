@@ -1,16 +1,27 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import {
   readJsonFile,
   writeJsonFile,
 } from '../../app/game/game-data-file.server.ts'
-import type { Candidate, WikidataTaxon } from '../names/candidates.ts'
+import type { Candidate } from '../names/candidates.ts'
 import type { SuggestedName } from '../names/gaps.ts'
+import type { Link } from '../names/link-items.ts'
 import type { NameGrammar } from '../names/name-grammar.ts'
 import type { ReviewedTaxonName } from '../names/reviewed-taxon-names.ts'
 import { applyReviewedTaxonNames } from '../names/reviewed-taxon-names.ts'
 import { applyVerdictOverrides } from '../names/verdict-overrides.ts'
 import type { VerdictOverride } from '../names/verdict-overrides.ts'
 import type { AcceptedVerdict, Verdict } from '../names/verdicts.ts'
+import type {
+  ItemOtt,
+  WikidataCommonName,
+  WikidataTaxon,
+} from '../sources/wikidata.ts'
 import type { TreePatch } from '../tree/tree-patches.ts'
 import {
   ANSWER_JUDGMENTS_PATH,
@@ -23,11 +34,14 @@ import {
   TREE_PATCHES_PATH,
   VERDICT_OVERRIDES_PATH,
   VERDICTS_PATH,
+  WIKIDATA_ARTICLE_OTTS_PATH,
+  WIKIDATA_FETCHED_OTTS_PATH,
+  WIKIDATA_LINKS_PATH,
   WIKIDATA_NAMES_PATH,
   WIKIDATA_TAXA_PATH,
   WIKIPEDIA_ARTICLES_PATH,
 } from './paths.ts'
-import { readTsv } from './tsv.ts'
+import { appendTsv, readTsv, removeTsvRows, writeTsv } from './tsv.ts'
 
 export const readCandidates = (): Candidate[] =>
   readJson<Candidate[]>(CANDIDATES_PATH)
@@ -167,31 +181,136 @@ export const readWikipediaArticles = (): Map<
   )
 
 /** Each fetched Wikidata item with one of its English common names */
-export const readWikidataCommonNames = (): { item: string; name: string }[] =>
-  readTsv(WIKIDATA_NAMES_PATH).map(([item, , name]) => ({
-    item: item!,
-    name: name!,
-  }))
+export const readWikidataCommonNames = (): WikidataCommonName[] =>
+  existsSync(WIKIDATA_NAMES_PATH)
+    ? readTsv(WIKIDATA_NAMES_PATH).map(([item, ott, name]) => ({
+        item: item!,
+        ott: Number(ott),
+        name: name!,
+      }))
+    : []
+
+/** Adds common names to data/raw/wikidata-names.tsv */
+export const appendWikidataCommonNames = (
+  names: readonly WikidataCommonName[],
+): void => {
+  appendTsv(
+    WIKIDATA_NAMES_PATH,
+    [`item`, `ott`, `name`],
+    names.map(({ item, ott, name }) => [item, String(ott), name]),
+  )
+}
 
 /** Each fetched Wikidata item's details, a row for each OTT it has */
 export const readWikidataTaxa = (): WikidataTaxon[] =>
-  readTsv(WIKIDATA_TAXA_PATH).map(
-    ([item, ott, label, taxonName, rank, article, photo]) => ({
-      item: item!,
-      ott: Number(ott),
-      label: label!,
-      taxonName: taxonName!,
-      rank: rank!,
-      article: article!,
-      photo: photo!,
-    }),
+  existsSync(WIKIDATA_TAXA_PATH)
+    ? readTsv(WIKIDATA_TAXA_PATH).map(
+        ([item, ott, label, taxonName, rank, article, photo]) => ({
+          item: item!,
+          ott: Number(ott),
+          label: label!,
+          taxonName: taxonName!,
+          rank: rank!,
+          article: article!,
+          photo: photo!,
+        }),
+      )
+    : []
+
+/** Adds taxa to data/raw/wikidata-taxa.tsv */
+export const appendWikidataTaxa = (taxa: readonly WikidataTaxon[]): void => {
+  appendTsv(
+    WIKIDATA_TAXA_PATH,
+    [`item`, `ott`, `label`, `taxonName`, `rank`, `article`, `photo`],
+    taxa.map(({ item, ott, label, taxonName, rank, article, photo }) => [
+      item,
+      String(ott),
+      label,
+      taxonName,
+      rank,
+      article,
+      photo,
+    ]),
   )
+}
+
+/**
+ * Removes the common names and taxa fetched for the links, so their nodes
+ * count as unlinked again
+ */
+export const removeLinkedRows = (links: readonly ItemOtt[]): void => {
+  const linked = new Set(links.map(({ item, ott }) => `${item} ${ott}`))
+  for (const path of [WIKIDATA_TAXA_PATH, WIKIDATA_NAMES_PATH]) {
+    removeTsvRows(path, ([item, ott]) => linked.has(`${item} ${ott}`))
+  }
+}
+
+/** The items linked to nodes no item has the OTT of, or none before linking */
+export const readWikidataLinks = (): Link[] | null =>
+  existsSync(WIKIDATA_LINKS_PATH)
+    ? readTsv(WIKIDATA_LINKS_PATH).map(([item, ott, via]) => ({
+        item: item!,
+        ott: Number(ott),
+        via: via as Link[`via`],
+      }))
+    : null
+
+export const writeWikidataLinks = (links: readonly Link[]): void => {
+  writeTsv(
+    WIKIDATA_LINKS_PATH,
+    [`item`, `ott`, `via`],
+    links.map(({ item, ott, via }) => [item, String(ott), via]),
+  )
+}
+
+/** The OTTs whose details have been fetched */
+export const readFetchedOtts = (): Set<number> =>
+  new Set(readOtts(WIKIDATA_FETCHED_OTTS_PATH))
+
+export const appendFetchedOtts = (otts: readonly number[]): void => {
+  appendFileSync(WIKIDATA_FETCHED_OTTS_PATH, `${otts.join(`\n`)}\n`)
+}
+
+/**
+ * The OTTs of tips whose items have an English Wikipedia article, or null
+ * before they're found
+ */
+export const readArticleOtts = (): number[] | null =>
+  existsSync(WIKIDATA_ARTICLE_OTTS_PATH)
+    ? readOtts(WIKIDATA_ARTICLE_OTTS_PATH)
+    : null
+
+export const writeArticleOtts = (otts: Iterable<number>): void => {
+  writeFileSync(WIKIDATA_ARTICLE_OTTS_PATH, [...new Set(otts)].join(`\n`))
+}
+
+/** Reads a file of one OTT per line, or none when it's missing */
+const readOtts = (path: string): number[] =>
+  existsSync(path)
+    ? readFileSync(path, `utf8`)
+        .split(`\n`)
+        .filter(line => line !== ``)
+        .map(Number)
+    : []
 
 /** How many Wikimedia sites have a page on each Wikidata item, by item */
 export const readSitelinks = (): Map<string, number> =>
   new Map(
-    readTsv(SITELINKS_PATH).map(([item, count]) => [item!, Number(count)]),
+    existsSync(SITELINKS_PATH)
+      ? readTsv(SITELINKS_PATH).map(([item, count]) => [item!, Number(count)])
+      : [],
   )
+
+/** Adds the sitelinks of items to data/raw/sitelinks.tsv */
+export const appendSitelinks = (
+  sitelinks: ReadonlyMap<string, number>,
+): void => {
+  appendTsv(
+    SITELINKS_PATH,
+    [`item`, `sitelinks`],
+    [...sitelinks].map(([item, count]) => [item, String(count)]),
+  )
+}
 
 /**
  * Reads the file's JSON, or returns `fallback` when it's given and the file is

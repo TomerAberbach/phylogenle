@@ -6,6 +6,7 @@ import {
   findItemsByOtt,
   findOttlessItemsBySourceId,
 } from '../sources/wikidata.ts'
+import type { ItemOtt } from '../sources/wikidata.ts'
 import type { DatedTree } from '../tree/dated-tree.ts'
 import { matchSameNodeTaxa } from '../tree/place-taxa.ts'
 import { forEachSynonym, forEachTaxon } from '../tree/taxonomy.ts'
@@ -15,21 +16,19 @@ import {
   resolveLinks,
   SOURCE_PROPERTIES,
 } from './wikidata-links.ts'
-import type { Link } from './wikidata-links.ts'
 
 /**
  * Links items to the tree's nodes that no fetched item has the OTT of: items
  * with another taxonomy's ID, using NCBI's alone for tips, since tips are
  * many, items whose taxon is all of a node the tree names otherwise, and items
- * for a common name of either. Returns rows of the item, the node's OTT, and
- * how it was linked: `id`, `same node`, or `common name`
+ * for a common name of either. `linkedOtts` are the OTTs that fetched items
+ * have
  */
 export const findLinks = async (
   tree: DatedTree,
   hasChildren: Uint8Array,
-  fetchedTaxa: string[][],
-): Promise<string[][]> => {
-  const linkedOtts = new Set(fetchedTaxa.map(([, ott]) => Number(ott)))
+  linkedOtts: ReadonlySet<number>,
+): Promise<Link[]> => {
   const unlinked = new Set(tree.otts.filter(ott => ott && !linkedOtts.has(ott)))
   const internal = new Set(
     tree.otts.filter((ott, node) => ott && hasChildren[node]),
@@ -51,7 +50,7 @@ export const findLinks = async (
   const commonNameLinks = resolveLinks(
     await matchCommonNames(ottsByItem, sameNodeOtts),
   )
-  return toLinkRows(idLinks, sameNodeLinks, ottsByItem, commonNameLinks)
+  return listLinks(idLinks, sameNodeLinks, ottsByItem, commonNameLinks)
 }
 
 /**
@@ -98,29 +97,34 @@ const readTaxonomy = async (
 }
 
 /**
- * Rows of each linked item, its node's OTT, and how it was linked. An item
+ * Each linked item, its node's OTT, and how it was linked. An item
  * linked by ID or by the same node takes precedence over one linked by a
  * common name
  */
-const toLinkRows = (
-  idLinks: Link[],
-  sameNodeLinks: Link[],
+const listLinks = (
+  idLinks: ItemOtt[],
+  sameNodeLinks: ItemOtt[],
   ottsByItem: ReadonlyMap<string, number>,
   commonNameLinks: ReadonlyMap<string, number>,
-): string[][] => {
-  const via = new Map([
+): Link[] => {
+  const via = new Map<string, Link[`via`]>([
     ...idLinks.map(({ item }) => [item, `id`] as const),
     ...sameNodeLinks.map(({ item }) => [item, `same node`] as const),
   ])
   return [
     ...ottsByItem
       .entries()
-      .map(([item, ott]) => [item, String(ott), via.get(item)!]),
+      .map(([item, ott]) => ({ item, ott, via: via.get(item)! })),
     ...commonNameLinks
       .entries()
       .filter(([item]) => !ottsByItem.has(item))
-      .map(([item, ott]) => [item, String(ott), `common name`]),
+      .map(([item, ott]) => ({ item, ott, via: `common name` as const })),
   ]
+}
+
+/** A Link: an item linked to a node no item has the OTT of, and how */
+export type Link = ItemOtt & {
+  via: `id` | `same node` | `common name`
 }
 
 /**
@@ -132,7 +136,7 @@ const toLinkRows = (
 const matchSourceIds = async (
   sourceIds: ReadonlyMap<string, number[]>,
   taxonNames: Map<number, Set<string>>,
-): Promise<Link[]> => {
+): Promise<ItemOtt[]> => {
   const links = await linkItemsBySourceId(sourceIds)
   const itemNames = await fetchLowercasedTaxonNames([
     ...new Set(links.map(({ item }) => item)),
@@ -149,8 +153,8 @@ const matchSourceIds = async (
  */
 const linkItemsBySourceId = async (
   sourceIds: ReadonlyMap<string, number[]>,
-): Promise<Link[]> => {
-  const links: Link[] = []
+): Promise<ItemOtt[]> => {
+  const links: ItemOtt[] = []
   for (const [source, property] of Object.entries(SOURCE_PROPERTIES)) {
     const ids = sourceIds
       .keys()
@@ -189,12 +193,12 @@ const fetchLowercasedTaxonNames = async (
 const matchCommonNames = async (
   ottsByItem: ReadonlyMap<string, number>,
   sameNodeOtts: ReadonlyMap<number, number>,
-): Promise<Link[]> => {
+): Promise<ItemOtt[]> => {
   const statements = await fetchCommonNameTaxa()
   const ignored = new Set(
     readIgnoredCommonNames().map(({ item, taxon }) => `${item} ${taxon}`),
   )
-  const links: Link[] = []
+  const links: ItemOtt[] = []
   for (const { item, taxon, ott } of statements) {
     if (ignored.has(`${item} ${taxon}`)) {
       continue

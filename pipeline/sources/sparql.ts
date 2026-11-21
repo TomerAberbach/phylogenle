@@ -1,10 +1,27 @@
+import { chunk } from './chunk.ts'
 import { fetchWithRetries } from './fetch-with-retries.ts'
+
+/**
+ * Runs `run` on the values in batches small enough for one query's VALUES
+ * clause, one batch at a time, logging each batch's range after `label`
+ */
+export const forEachQueryBatch = async <T>(
+  values: readonly T[],
+  label: string,
+  run: (batch: T[]) => Promise<void>,
+): Promise<void> => {
+  for (const [index, batch] of chunk(values, MAX_VALUES_PER_QUERY).entries()) {
+    const start = index * MAX_VALUES_PER_QUERY
+    console.log(`${label} ${start + 1} to ${start + batch.length}`)
+    await run(batch)
+  }
+}
 
 /**
  * The service stops a query after 60 s, so a query that lists more values than
  * this in a VALUES clause risks running out of time
  */
-export const MAX_VALUES_PER_QUERY = 5000
+const MAX_VALUES_PER_QUERY = 5000
 
 /**
  * Runs a query on the Wikidata Query Service and returns its rows, retrying

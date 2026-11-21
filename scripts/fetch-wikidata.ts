@@ -7,34 +7,28 @@
 // no item has the OTT of. Fetches only the taxa it hasn't fetched before.
 // Delete the files to fetch again. After the tree or its patches
 // change, pass --relink to find the tips with an article and link again
-import {
-  appendFileSync,
-  existsSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 import { markParents } from '../app/game/tree.ts'
 import {
-  RAW_DIRECTORY,
-  WIKIDATA_ARTICLE_OTTS_PATH,
-  WIKIDATA_FETCHED_OTTS_PATH,
-  WIKIDATA_LINKS_PATH,
-  WIKIDATA_NAMES_PATH,
-  WIKIDATA_TAXA_PATH,
-} from '../pipeline/files/paths.ts'
-import {
-  appendTsv,
-  readTsv,
-  removeTsvRows,
-  writeTsv,
-} from '../pipeline/files/tsv.ts'
+  appendFetchedOtts,
+  appendWikidataCommonNames,
+  appendWikidataTaxa,
+  readArticleOtts,
+  readFetchedOtts,
+  readWikidataCommonNames,
+  readWikidataLinks,
+  readWikidataTaxa,
+  removeLinkedRows,
+  writeArticleOtts,
+  writeWikidataLinks,
+} from '../pipeline/files/data-files.ts'
+import { RAW_DIRECTORY, WIKIDATA_NAMES_PATH } from '../pipeline/files/paths.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
 import { FIRST_SUGGESTED_OTT } from '../pipeline/names/gaps.ts'
 import { findLinks } from '../pipeline/names/link-items.ts'
-import { chunk } from '../pipeline/sources/chunk.ts'
-import { MAX_VALUES_PER_QUERY } from '../pipeline/sources/sparql.ts'
+import { forEachQueryBatch } from '../pipeline/sources/sparql.ts'
 import {
   fetchAllCommonNames,
   fetchLinkedCommonNames,
@@ -45,18 +39,18 @@ import type { DatedTree } from '../pipeline/tree/dated-tree.ts'
 
 const main = async (): Promise<void> => {
   await mkdir(RAW_DIRECTORY, { recursive: true })
+  // Throws on an unknown flag
+  const isRelinking = parseArgs({
+    options: { relink: { type: `boolean`, default: false } },
+  }).values.relink
   await fetchCommonNames()
   const tree = await loadDatedTree()
   const hasChildren = markParents(tree)
   // The tips and the nodes to link depend on the tree, so linking again finds
   // them again
-  // Throws on an unknown flag
-  const isRelinking = parseArgs({
-    options: { relink: { type: `boolean`, default: false } },
-  }).values.relink
   await fetchNewDetails(await listOttsToFetch(tree, hasChildren, isRelinking))
-  const fetchedTaxa = await relink(tree, hasChildren, isRelinking)
-  await fetchLinkedItems(fetchedTaxa)
+  await relink(tree, hasChildren, isRelinking)
+  await fetchLinkedItems()
   console.log(`Done`)
 }
 
@@ -65,11 +59,7 @@ const fetchCommonNames = async (): Promise<void> => {
     return
   }
   console.log(`Fetching common names`)
-  writeTsv(
-    WIKIDATA_NAMES_PATH,
-    [`item`, `ott`, `name`],
-    await fetchAllCommonNames(),
-  )
+  appendWikidataCommonNames(await fetchAllCommonNames())
 }
 
 /**
@@ -81,25 +71,22 @@ const listOttsToFetch = async (
   tree: DatedTree,
   hasChildren: Uint8Array,
   isRelinking: boolean,
-): Promise<string[]> => {
-  const otts = new Set(readTsv(WIKIDATA_NAMES_PATH).map(row => row[1]!))
+): Promise<number[]> => {
+  const otts = new Set(readWikidataCommonNames().map(({ ott }) => ott))
   for (const [node, ott] of tree.otts.entries()) {
     if (ott && ott < FIRST_SUGGESTED_OTT && hasChildren[node]) {
-      otts.add(String(ott))
+      otts.add(ott)
     }
   }
-
-  const tips = await readTipsWithArticles(tree, hasChildren, otts, isRelinking)
-  for (const ott of tips) {
+  for (const ott of await readTipsWithArticles(
+    tree,
+    hasChildren,
+    otts,
+    isRelinking,
+  )) {
     otts.add(ott)
   }
-
-  const fetched = new Set(
-    existsSync(WIKIDATA_FETCHED_OTTS_PATH)
-      ? readOtts(WIKIDATA_FETCHED_OTTS_PATH)
-      : [],
-  )
-  return [...otts.difference(fetched)]
+  return [...otts.difference(readFetchedOtts())]
 }
 
 /**
@@ -111,65 +98,51 @@ const listOttsToFetch = async (
 const readTipsWithArticles = async (
   tree: DatedTree,
   hasChildren: Uint8Array,
-  known: ReadonlySet<string>,
+  known: ReadonlySet<number>,
   isRelinking: boolean,
-): Promise<string[]> => {
-  if (isRelinking || !existsSync(WIKIDATA_ARTICLE_OTTS_PATH)) {
-    console.log(`Finding tips with an English Wikipedia article`)
-    const tips = tree.otts
-      .filter(
-        (ott, node) => ott && !hasChildren[node] && !known.has(String(ott)),
-      )
-      .values()
-      .map(String)
-      .toArray()
-    const items = await findItemsWithArticles(tips)
-    writeFileSync(
-      WIKIDATA_ARTICLE_OTTS_PATH,
-      [...new Set(items.map(([, ott]) => ott))].join(`\n`),
-    )
+): Promise<number[]> => {
+  const saved = readArticleOtts()
+  if (saved && !isRelinking) {
+    return saved
   }
-  return readOtts(WIKIDATA_ARTICLE_OTTS_PATH)
+  console.log(`Finding tips with an English Wikipedia article`)
+  const tips = tree.otts
+    .filter((ott, node) => ott && !hasChildren[node] && !known.has(ott))
+    .values()
+    .map(String)
+    .toArray()
+  const otts = (await findItemsWithArticles(tips)).map(([, ott]) => Number(ott))
+  writeArticleOtts(otts)
+  return otts
 }
 
-/** Reads a file of one OTT per line, skipping blank lines */
-const readOtts = (path: string): string[] =>
-  readFileSync(path, `utf8`)
-    .split(`\n`)
-    .filter(line => line !== ``)
-
-const fetchNewDetails = async (pending: string[]): Promise<void> => {
+const fetchNewDetails = async (pending: number[]): Promise<void> => {
   console.log(`Fetching details for ${pending.length} taxa`)
-  for (const [index, batch] of chunk(pending, MAX_VALUES_PER_QUERY).entries()) {
-    const start = index * MAX_VALUES_PER_QUERY
-    console.log(`Taxa ${start + 1} to ${start + batch.length}`)
-    appendTaxonDetails(await fetchTaxonDetails({ otts: batch }))
-    appendFileSync(WIKIDATA_FETCHED_OTTS_PATH, `${batch.join(`\n`)}\n`)
-  }
+  await forEachQueryBatch(pending, `Taxa`, async batch => {
+    appendWikidataTaxa(await fetchTaxonDetails({ otts: batch }))
+    appendFetchedOtts(batch)
+  })
 }
 
 /**
  * Links items to the nodes that no fetched item has the OTT of, when relinking
- * or when no links exist, and returns the rows of the fetched taxa. Relinking
- * first forgets the rows fetched for the previous links
+ * or when no links exist. Relinking first forgets the rows fetched for the
+ * previous links
  */
 const relink = async (
   tree: DatedTree,
   hasChildren: Uint8Array,
   isRelinking: boolean,
-): Promise<string[][]> => {
-  if (isRelinking && existsSync(WIKIDATA_LINKS_PATH)) {
-    forgetLinks()
+): Promise<void> => {
+  const links = readWikidataLinks()
+  if (links && !isRelinking) {
+    return
   }
-  const fetchedTaxa = readTsv(WIKIDATA_TAXA_PATH)
-  if (isRelinking || !existsSync(WIKIDATA_LINKS_PATH)) {
-    writeTsv(
-      WIKIDATA_LINKS_PATH,
-      [`item`, `ott`, `via`],
-      await findLinks(tree, hasChildren, fetchedTaxa),
-    )
+  if (links) {
+    removeLinkedRows(links)
   }
-  return fetchedTaxa
+  const linkedOtts = new Set(readWikidataTaxa().map(({ ott }) => ott))
+  writeWikidataLinks(await findLinks(tree, hasChildren, linkedOtts))
 }
 
 /**
@@ -177,44 +150,18 @@ const relink = async (
  * linked OTT. An item can have rows for its own OTT before it's linked to
  * another node
  */
-const fetchLinkedItems = async (fetchedTaxa: string[][]): Promise<void> => {
+const fetchLinkedItems = async (): Promise<void> => {
   const fetchedPairs = new Set(
-    fetchedTaxa.map(([item, ott]) => `${item} ${ott}`),
+    readWikidataTaxa().map(({ item, ott }) => `${item} ${ott}`),
   )
-  const pendingLinks = readTsv(WIKIDATA_LINKS_PATH).filter(
-    ([item, ott]) => !fetchedPairs.has(`${item} ${ott}`),
+  const pendingLinks = (readWikidataLinks() ?? []).filter(
+    ({ item, ott }) => !fetchedPairs.has(`${item} ${ott}`),
   )
   console.log(`Fetching ${pendingLinks.length} linked items`)
-  for (const batch of chunk(pendingLinks, MAX_VALUES_PER_QUERY)) {
-    appendTsv(
-      WIKIDATA_NAMES_PATH,
-      [`item`, `ott`, `name`],
-      await fetchLinkedCommonNames(batch),
-    )
-    appendTaxonDetails(await fetchTaxonDetails({ links: batch }))
-  }
-}
-
-/**
- * Removes the rows fetched for the previous links, so their nodes count as
- * unlinked again
- */
-const forgetLinks = (): void => {
-  const linked = new Set(
-    readTsv(WIKIDATA_LINKS_PATH).map(([item, ott]) => `${item} ${ott}`),
-  )
-  for (const path of [WIKIDATA_TAXA_PATH, WIKIDATA_NAMES_PATH]) {
-    removeTsvRows(path, ([item, ott]) => linked.has(`${item} ${ott}`))
-  }
-}
-
-/** Adds rows of taxon details, in the columns `fetchTaxonDetails` returns */
-const appendTaxonDetails = (rows: string[][]): void => {
-  appendTsv(
-    WIKIDATA_TAXA_PATH,
-    [`item`, `ott`, `label`, `taxonName`, `rank`, `article`, `image`],
-    rows,
-  )
+  await forEachQueryBatch(pendingLinks, `Linked items`, async batch => {
+    appendWikidataCommonNames(await fetchLinkedCommonNames(batch))
+    appendWikidataTaxa(await fetchTaxonDetails({ links: batch }))
+  })
 }
 
 await main()

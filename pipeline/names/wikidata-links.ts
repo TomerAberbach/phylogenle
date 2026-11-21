@@ -1,3 +1,4 @@
+import type { ItemOtt } from '../sources/wikidata.ts'
 /**
  * Reads a taxon's sourceinfo, such as `ncbi:8570,worms:196112`, as its IDs in
  * the taxonomies Wikidata also records, such as `ncbi:8570`
@@ -13,7 +14,7 @@ export const parseSourceIds = (sourceinfo: string): string[] =>
  * Links each item to the OTT its Links agree on, leaving out an item whose
  * Links point to different OTTs
  */
-export const resolveLinks = (links: Iterable<Link>): Map<string, number> => {
+export const resolveLinks = (links: Iterable<ItemOtt>): Map<string, number> => {
   const otts = new Map<string, Set<number>>()
   for (const { item, ott } of links) {
     otts.set(item, (otts.get(item) ?? new Set()).add(ott))
@@ -27,16 +28,16 @@ export const resolveLinks = (links: Iterable<Link>): Map<string, number> => {
 }
 
 /**
- * Leaves out a Link whose item's scientific names are all other than the
+ * Leaves out a link whose item's scientific names are all other than the
  * taxon's name and synonyms, as when another taxonomy reused an ID or two
  * kingdoms share a name. An item without a scientific name stays matched.
  * Both maps hold lowercased names
  */
 export const keepLinksWithTaxonNames = (
-  links: Link[],
+  links: ItemOtt[],
   itemNames: ReadonlyMap<string, string[]>,
   taxonNames: ReadonlyMap<number, ReadonlySet<string>>,
-): Link[] =>
+): ItemOtt[] =>
   links.filter(({ item, ott }) => {
     const names = itemNames.get(item) ?? []
     return (
@@ -56,5 +57,3 @@ export const SOURCE_PROPERTIES = {
   irmng: `P5055`,
   if: `P1391`,
 } as const
-
-export type Link = { item: string; ott: number }

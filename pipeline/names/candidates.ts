@@ -1,4 +1,5 @@
 import { countTips, indexNodesByOtt } from '../../app/game/tree.ts'
+import type { WikidataTaxon } from '../sources/wikidata.ts'
 import type { DatedTree } from '../tree/dated-tree.ts'
 import type { ReviewedTaxonName } from './reviewed-taxon-names.ts'
 
@@ -315,17 +316,6 @@ export type Candidate = {
    * the scientific name, which show what it holds
    */
   examples: string[]
-}
-
-/** A row of Wikidata's details of a taxon, one item's for one OTT */
-export type WikidataTaxon = {
-  item: string
-  ott: number
-  label: string
-  taxonName: string
-  rank: string
-  article: string
-  photo: string
 }
 
 /** Whether the Candidate is a species, or a taxon below one */

@@ -1,43 +1,46 @@
-import { chunk } from './chunk.ts'
-import { MAX_VALUES_PER_QUERY, querySparql } from './sparql.ts'
+import { forEachQueryBatch, querySparql } from './sparql.ts'
 
-/**
- * Every English common name of an item with an Open Tree Taxonomy ID, as rows
- * of the item, the OTT, and the name
- */
-export const fetchAllCommonNames = (): Promise<string[][]> =>
-  querySparql(`
+/** Every English common name of an item with an Open Tree Taxonomy ID */
+export const fetchAllCommonNames = async (): Promise<WikidataCommonName[]> =>
+  toCommonNames(
+    await querySparql(`
     SELECT ?item ?ott ?name WHERE {
       ?item wdt:P9157 ?ott ;
         wdt:P1843 ?name .
       FILTER(LANG(?name) = "en")
-    }`)
+    }`),
+  )
 
 /**
- * The English common names of items linked to OTTs, at most
- * `MAX_VALUES_PER_QUERY` of them, as rows of the item, the linked OTT, and the
- * name
+ * The English common names of items linked to OTTs, one batch of
+ * `forEachQueryBatch`, each with the linked OTT
  */
-export const fetchLinkedCommonNames = (
-  links: readonly (readonly string[])[],
-): Promise<string[][]> =>
-  querySparql(`
+export const fetchLinkedCommonNames = async (
+  links: readonly ItemOtt[],
+): Promise<WikidataCommonName[]> =>
+  toCommonNames(
+    await querySparql(`
     SELECT ?item ?ott ?name WHERE {
       ${bindLinks(links)}
       ?item wdt:P1843 ?name .
       FILTER(LANG(?name) = "en")
-    }`)
+    }`),
+  )
+
+const toCommonNames = (rows: string[][]): WikidataCommonName[] =>
+  rows.map(([item, ott, name]) => ({
+    item: item!,
+    ott: Number(ott),
+    name: name!,
+  }))
 
 /**
- * The details of the items with the OTTs, or of the items linked to OTTs, at
- * most `MAX_VALUES_PER_QUERY` of either: rows of the item, the OTT, the English
- * label, the scientific name, the rank's English label, the English Wikipedia
- * article, and the photo
+ * The details of the items with the OTTs, or of the items linked to OTTs, one
+ * batch of `forEachQueryBatch` of either
  */
 export const fetchTaxonDetails = async (
-  bound:
-    { otts: readonly string[] } | { links: readonly (readonly string[])[] },
-): Promise<string[][]> => {
+  bound: { otts: readonly number[] } | { links: readonly ItemOtt[] },
+): Promise<WikidataTaxon[]> => {
   const rows = await querySparql(`
     SELECT ?item ?ott ?label ?taxonName ?rank ?article ?image WHERE {
       ${`otts` in bound ? bindOtts(bound.otts) : bindLinks(bound.links)}
@@ -51,15 +54,15 @@ export const fetchTaxonDetails = async (
       OPTIONAL { ?item wdt:P18 ?image }
     }`)
   await labelRanks(rows.map(row => row[4]!))
-  return rows.map(([item, ott, label, taxonName, rank, article, image]) => [
-    item!,
-    ott!,
-    label!,
-    taxonName!,
-    rankLabels.get(rank!) ?? ``,
-    article!,
-    image!,
-  ])
+  return rows.map(([item, ott, label, taxonName, rank, article, image]) => ({
+    item: item!,
+    ott: Number(ott),
+    label: label!,
+    taxonName: taxonName!,
+    rank: rankLabels.get(rank!) ?? ``,
+    article: article!,
+    photo: image!,
+  }))
 }
 
 /** The items with the OTTs, each with its OTT */
@@ -117,22 +120,28 @@ export const fetchCommonNameTaxa = async (): Promise<
   }))
 
 /**
- * How many Wikimedia sites have a page on each item, at most
- * `MAX_VALUES_PER_QUERY` of them, as rows of the item and the count
+ * How many Wikimedia sites have a page on each item, one batch of
+ * `forEachQueryBatch`, by item
  */
-export const fetchSitelinks = (items: readonly string[]): Promise<string[][]> =>
-  querySparql(`
+export const fetchSitelinks = async (
+  items: readonly string[],
+): Promise<Map<string, number>> =>
+  new Map(
+    (
+      await querySparql(`
     SELECT ?item ?sitelinks WHERE {
       VALUES ?item { ${formatItemValues(items)} }
       ?item wikibase:sitelinks ?sitelinks .
     }`)
+    ).map(([item, count]) => [item!, Number(count)]),
+  )
 
 /** The items that are about organisms */
 export const findOrganismItems = async (
   items: string[],
 ): Promise<Set<string>> => {
   const found = new Set<string>()
-  for (const batch of chunk(items, MAX_VALUES_PER_QUERY)) {
+  await forEachQueryBatch(items, `Items`, async batch => {
     const rows = await querySparql(`
       SELECT DISTINCT ?item WHERE {
         VALUES ?item { ${formatItemValues(batch)} }
@@ -142,19 +151,19 @@ export const findOrganismItems = async (
     for (const [item] of rows) {
       found.add(item!)
     }
-  }
+  })
   return found
 }
 
 /** A VALUES clause that binds the item with each OTT to it */
-const bindOtts = (otts: readonly string[]): string => `
-    VALUES ?ott { ${formatStringValues(otts)} }
+const bindOtts = (otts: readonly number[]): string => `
+    VALUES ?ott { ${formatStringValues(otts.map(String))} }
     ?item wdt:P9157 ?ott .`
 
 /** A VALUES clause that binds each item, such as `Q140`, to an OTT */
-const bindLinks = (links: readonly (readonly string[])[]): string =>
+const bindLinks = (links: readonly ItemOtt[]): string =>
   `VALUES (?item ?ott) { ${links
-    .map(([item, ott]) => `(wd:${item} "${ott}")`)
+    .map(({ item, ott }) => `(wd:${item} "${ott}")`)
     .join(` `)} }`
 
 /**
@@ -197,11 +206,7 @@ const queryStatements = async (
       ? [`item`, bound.items, formatItemValues]
       : [`value`, bound.values, formatStringValues]
   const statements: Statement[] = []
-  for (const [index, batch] of chunk(values, MAX_VALUES_PER_QUERY).entries()) {
-    const start = index * MAX_VALUES_PER_QUERY
-    console.log(
-      `${property} ${variable}s ${start + 1} to ${start + batch.length}`,
-    )
+  await forEachQueryBatch(values, `${property} ${variable}s`, async batch => {
     const rows = await querySparql(`
       SELECT ?item ?value WHERE {
         VALUES ?${variable} { ${formatValues(batch)} }
@@ -209,7 +214,7 @@ const queryStatements = async (
         ${filter}
       }`)
     statements.push(...rows.map(([item, value]): Statement => [item!, value!]))
-  }
+  })
   return statements
 }
 
@@ -223,6 +228,26 @@ const formatStringValues = (values: readonly string[]): string =>
 
 /** A Wikidata item, such as `Q140`, and a value of one of its statements */
 type Statement = [item: string, value: string]
+
+/** A Wikidata item, such as `Q140`, and an OTT it has or a Link gives it */
+export type ItemOtt = { item: string; ott: number }
+
+/** A Wikidata item's English common name, with the OTT it was fetched for */
+export type WikidataCommonName = { item: string; ott: number; name: string }
+
+/** A row of Wikidata's details of a taxon, one item's for one OTT */
+export type WikidataTaxon = {
+  item: string
+  ott: number
+  label: string
+  taxonName: string
+  /** The rank's English label */
+  rank: string
+  /** The English Wikipedia article's title */
+  article: string
+  /** The Wikimedia Commons file name of a photo */
+  photo: string
+}
 
 /**
  * Wikidata classes of articles about organisms: a taxon, a fossil taxon, a
