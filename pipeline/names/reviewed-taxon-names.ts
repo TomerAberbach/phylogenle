@@ -2,6 +2,7 @@ import type { GameData } from '../../app/game/game.ts'
 import { indexNodesByOtt } from '../../app/game/tree.ts'
 import type { DatedTree } from '../tree/dated-tree.ts'
 import { isMadeUpName } from './gaps.ts'
+import type { Verdict } from './verdicts.ts'
 
 /**
  * The scientific name and rank to show for a Clade, reviewed because the
@@ -21,31 +22,18 @@ export type ReviewedTaxonName = {
 }
 
 /**
- * Replaces the scientific name, and the rank and article where there are
- * ones, with the reviewed ones
+ * Replaces each Verdict's scientific name with the reviewed one. The
+ * Candidates have them already, but a Verdict keeps the name from its review,
+ * which may predate the reviewed one
  */
-export const applyReviewedTaxonNames = <
-  T extends { ott: number; taxonName: string },
->(
-  items: T[],
+export const applyReviewedTaxonNames = (
+  verdicts: Verdict[],
   reviewed: ReviewedTaxonName[],
-): T[] => {
+): Verdict[] => {
   const reviewedByOtt = new Map(reviewed.map(name => [name.ott, name]))
-  return items.map(item => {
-    const name = reviewedByOtt.get(item.ott)
-    if (!name) {
-      return item
-    }
-    return `rank` in item
-      ? {
-          ...item,
-          taxonName: name.taxonName,
-          rank: name.rank,
-          ...(name.article !== undefined && `article` in item
-            ? { article: name.article }
-            : {}),
-        }
-      : { ...item, taxonName: name.taxonName }
+  return verdicts.map(verdict => {
+    const name = reviewedByOtt.get(verdict.ott)
+    return name ? { ...verdict, taxonName: name.taxonName } : verdict
   })
 }
 

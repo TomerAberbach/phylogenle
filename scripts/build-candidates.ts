@@ -3,6 +3,7 @@
 // its accepted Display name, so build again after a review
 import { mkdir } from 'node:fs/promises'
 import {
+  readReviewedTaxonNames,
   readSitelinks,
   readSuggestedNames,
   readVerdicts,
@@ -21,6 +22,7 @@ const candidates = buildCandidates({
   taxa: readWikidataTaxa(),
   sitelinks: readSitelinks(),
   suggestedNames: readSuggestedNames(),
+  reviewedTaxonNames: readReviewedTaxonNames(),
   displayNames: new Map(
     readVerdicts()
       .values()

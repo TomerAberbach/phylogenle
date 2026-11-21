@@ -1,5 +1,6 @@
 import { countTips, indexNodesByOtt } from '../../app/game/tree.ts'
 import type { DatedTree } from '../tree/dated-tree.ts'
+import type { ReviewedTaxonName } from './reviewed-taxon-names.ts'
 
 /**
  * Builds a Candidate for each node of the Dated tree with a Wikidata item or a
@@ -12,6 +13,7 @@ export const buildCandidates = ({
   sitelinks,
   suggestedNames = [],
   displayNames = new Map(),
+  reviewedTaxonNames = [],
 }: {
   tree: DatedTree
   /** Each row is an item and one of its English common names */
@@ -30,7 +32,15 @@ export const buildCandidates = ({
    * has checked, which may be vandalized, never reaches a prompt
    */
   displayNames?: ReadonlyMap<number, string>
+  /**
+   * The scientific names, ranks, and articles to use in place of Wikidata's,
+   * which anyone can edit, so no step after this one reads a vandalized one
+   */
+  reviewedTaxonNames?: ReviewedTaxonName[]
 }): Candidate[] => {
+  const reviewedByOtt = new Map(
+    reviewedTaxonNames.map(reviewed => [reviewed.ott, reviewed]),
+  )
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const speciesCounts = countTips(tree)
   const namesByItem = Map.groupBy(commonNames, ({ item }) => item)
@@ -50,7 +60,9 @@ export const buildCandidates = ({
     if (node === undefined) {
       continue
     }
-    const taxonName = taxon.taxonName || tree.names[node]!
+    const reviewed = reviewedByOtt.get(taxon.ott)
+    const taxonName =
+      reviewed?.taxonName ?? (taxon.taxonName || tree.names[node]!)
     const names = collectNames(
       items,
       namesByItem,
@@ -66,8 +78,8 @@ export const buildCandidates = ({
       ott: taxon.ott,
       names,
       taxonName,
-      rank: taxon.rank,
-      article: taxon.article,
+      rank: reviewed?.rank ?? taxon.rank,
+      article: reviewed?.article ?? taxon.article,
       photo: taxon.photo,
       sitelinks: sitelinks.get(taxon.item) ?? 0,
       age: tree.ages[node]!,

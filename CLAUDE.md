@@ -105,7 +105,9 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   Display name or alias, and the Answers whose scientific name differs from the
   Dated tree's. Give each such Answer an entry in
   `data/reviewed-taxon-names.json`, with the name and rank to show, even when
-  they're Wikidata's, so a later Wikidata edit can't change them
+  they're Wikidata's, so a later Wikidata edit can't change them. Then run
+  `data:candidates` and the steps after it, since Candidates take the reviewed
+  names
 - Of Clades whose Display names match or differ only as singular and plural,
   where one contains the other, the game keeps only the best known. To keep
   both, give one another Display name, as Felidae has "Cat family"

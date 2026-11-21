@@ -50,7 +50,7 @@ if (unjudged.length > 0) {
 const tree = await loadDatedTree()
 const data = buildGameData({
   tree,
-  candidates: applyReviewedTaxonNames(readCandidates(), reviewedTaxonNames),
+  candidates: readCandidates(),
   verdicts,
   casing,
   articles: new Map(
