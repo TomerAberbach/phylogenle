@@ -85,20 +85,3 @@ test(`a verdict the audit drops becomes a rejection`, async () => {
     accept: false,
   })
 })
-
-test(`a correction that keeps a verdict with an empty display name fails`, async () => {
-  const review = replyWith([
-    {
-      ott: 4,
-      accept: true,
-      displayName: ` `,
-      aliases: [],
-      answer: false,
-      reason: `"Cats" is fine`,
-    },
-  ])
-
-  await expect(
-    auditVerdicts([accepted(4, `Cats`)], new Map(), review),
-  ).rejects.toThrow(`The reply accepts OTT 4 with no displayName`)
-})

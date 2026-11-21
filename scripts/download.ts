@@ -1,7 +1,7 @@
 // Downloads the pipeline's sources into data/raw/, skipping any already there
 import { execFile } from 'node:child_process'
 import { createWriteStream, existsSync } from 'node:fs'
-import { mkdir, rename, rm } from 'node:fs/promises'
+import { mkdir, rename } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -56,20 +56,14 @@ const downloadFile = async (url: string, path: string): Promise<void> => {
     headers: { 'user-agent': `phylogenle-data-pipeline` },
   })
   if (!response.ok || !response.body) {
-    await response.body?.cancel()
     throw new Error(`${url} responded with ${response.status}`)
   }
   const partialPath = `${path}.partial`
-  try {
-    await pipeline(
-      // The DOM and Node type the same stream differently
-      Readable.fromWeb(response.body as ReadableStream),
-      createWriteStream(partialPath),
-    )
-  } catch (error) {
-    await rm(partialPath, { force: true })
-    throw error
-  }
+  await pipeline(
+    // The DOM and Node type the same stream differently
+    Readable.fromWeb(response.body as ReadableStream),
+    createWriteStream(partialPath),
+  )
   await rename(partialPath, path)
 }
 

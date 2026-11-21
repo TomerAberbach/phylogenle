@@ -156,7 +156,6 @@ const linkItemsBySourceId = async (
       .keys()
       .filter(sourceId => sourceId.startsWith(`${source}:`))
       .map(sourceId => sourceId.slice(source.length + 1))
-      .filter(id => /^\d+$/u.test(id))
       .toArray()
     for (const [item, id] of await findOttlessItemsBySourceId(property, ids)) {
       for (const ott of sourceIds.get(`${source}:${id}`) ?? []) {

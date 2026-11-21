@@ -17,7 +17,6 @@ import {
 } from '../pipeline/sources/claude.ts'
 
 const BATCH_SIZE = 100
-const CONCURRENCY = 4
 
 const candidates = new Map(
   readCandidates().map(candidate => [candidate.ott, candidate]),
@@ -38,7 +37,7 @@ console.log(`Auditing ${pending.length} verdicts in ${batches.length} batches`)
 
 let finished = 0
 let changed = 0
-await runConcurrently(batches, CONCURRENCY, async batch => {
+await runConcurrently(batches, async batch => {
   const audited = await withRetries(() =>
     auditVerdicts(batch, candidates, askClaude),
   )

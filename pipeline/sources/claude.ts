@@ -60,10 +60,9 @@ export const withRetries = async <T>(task: () => Promise<T>): Promise<T> => {
   }
 }
 
-/** Runs `run` on every item, at most `concurrency` at a time */
+/** Runs `run` on every item, at most `CONCURRENCY` at a time */
 export const runConcurrently = async <T>(
   items: T[],
-  concurrency: number,
   run: (item: T) => Promise<void>,
 ): Promise<void> => {
   const queue = [...items]
@@ -72,8 +71,11 @@ export const runConcurrently = async <T>(
       await run(item)
     }
   }
-  await Promise.all(Array.from({ length: concurrency }, work))
+  await Promise.all(Array.from({ length: CONCURRENCY }, work))
 }
+
+/** How many calls to Claude run at once */
+const CONCURRENCY = 4
 
 const runFile = promisify(execFile)
 

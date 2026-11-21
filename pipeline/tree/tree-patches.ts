@@ -8,9 +8,6 @@ export const patchTree = (
   tree: DatedTree,
   patches: readonly TreePatch[],
 ): DatedTree => {
-  if (patches.length === 0) {
-    return tree
-  }
   const size = tree.parents.length
   const capacity = size + 2 * patches.length
   const { parents, ages, otts, names } = copyWithCapacity(tree, capacity)

@@ -47,7 +47,7 @@ const listCandidatesWithoutArticles = (): {
           ...verdict.aliases,
           ...(isMadeUpName(verdict.taxonName) ? [] : [verdict.taxonName]),
         ]),
-      ].filter(title => !title.includes(SEPARATOR)),
+      ],
     }))
     .toArray()
 }

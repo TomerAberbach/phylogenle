@@ -20,7 +20,6 @@ import {
 
 const DEFAULT_REVIEW_COUNT = 10_000
 const BATCH_SIZE = 50
-const CONCURRENCY = 4
 
 const options = process.argv.slice(2)
 const isReviewingRejected = options.includes(`--rejected`)
@@ -45,7 +44,7 @@ console.log(
 )
 
 let finished = 0
-await runConcurrently(batches, CONCURRENCY, async batch => {
+await runConcurrently(batches, async batch => {
   // Retries a reply that misses a Candidate, too
   for (const verdict of await withRetries(() =>
     reviewCandidates(batch, askClaude),

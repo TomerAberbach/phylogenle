@@ -9,7 +9,7 @@ export const askForWellKnownGroups = async (
   ask: Reviewer,
 ): Promise<WellKnownGroup[]> => {
   const groups: WellKnownGroup[] = []
-  await runConcurrently(CATEGORIES, CONCURRENCY, async category => {
+  await runConcurrently(CATEGORIES, async category => {
     groups.push(...(await withRetries(() => askForGroups(category, ask))))
     console.log(`Listed ${category}`)
   })
@@ -27,8 +27,6 @@ const CATEGORIES = [
   `fungi, algae, protists, bacteria, and archaea`,
   `large groups across the tree of life, from domains to orders, such as vertebrates, flowering plants, or beetles`,
 ]
-
-const CONCURRENCY = 4
 
 const askForGroups = async (
   category: string,

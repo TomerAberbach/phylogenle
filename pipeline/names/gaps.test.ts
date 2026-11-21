@@ -51,6 +51,7 @@ test(`a group's name goes to the node of its first scientific name that names on
     TREE,
     [group(`Dog-like carnivorans`, [`Canoidea`, `Caniformia`])],
     0,
+    new Map(),
   )
 
   expect(suggestedNames).toStrictEqual([
@@ -69,6 +70,7 @@ test(`a group without a matching scientific name goes to its members' unnamed an
       ),
     ],
     FIRST_SUGGESTED_OTT + 4,
+    new Map(),
   )
 
   expect(suggestedNames).toStrictEqual([
@@ -86,6 +88,7 @@ test(`a scientific name whose node lacks the group's members gives way to the me
     TREE,
     [group(`Dogs and seals`, [`Pinus`], [`Phoca vitulina`, `Canis lupus`])],
     0,
+    new Map(),
   )
 
   expect(suggestedNames).toStrictEqual([
@@ -98,6 +101,7 @@ test(`a name that names nested nodes goes to the outermost`, () => {
     TREE,
     [group(`Mulberries`, [`Morus`], [`Morus alba`])],
     0,
+    new Map(),
   )
 
   expect(suggestedNames).toStrictEqual([
@@ -114,6 +118,7 @@ test(`a name that names separate nodes goes to the one holding the group's membe
     tree,
     [group(`Therians`, [`Theria`], [`Homo sapiens`, `Macropus rufus`])],
     0,
+    new Map(),
   )
 
   expect(suggestedNames).toStrictEqual([
@@ -130,7 +135,7 @@ test.each([
   )
   const therians = group(`Therians`, names)
 
-  const { unmatched } = suggestNames(tree, [therians], 0)
+  const { unmatched } = suggestNames(tree, [therians], 0, new Map())
 
   expect(unmatched).toStrictEqual([therians])
 })
@@ -176,6 +181,7 @@ test(`members the tree lacks are left out of the members' ancestor`, () => {
       ),
     ],
     FIRST_SUGGESTED_OTT,
+    new Map(),
   )
 
   expect(suggestedNames).toStrictEqual([
@@ -194,7 +200,7 @@ test(`a group with only one of its members on the tree is unmatched`, () => {
     [`Phoca vitulina`, `Zalophus californianus`],
   )
 
-  const { unmatched } = suggestNames(TREE, [pinnipeds], 0)
+  const { unmatched } = suggestNames(TREE, [pinnipeds], 0, new Map())
 
   expect(unmatched).toStrictEqual([pinnipeds])
 })

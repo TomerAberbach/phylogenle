@@ -45,7 +45,7 @@ export const suggestNames = (
   tree: DatedTree,
   groups: WellKnownGroup[],
   lastOtt: number,
-  synonyms: ReadonlyMap<number, string[]> = new Map(),
+  synonyms: ReadonlyMap<number, string[]>,
 ): { suggestedNames: SuggestedName[]; unmatched: WellKnownGroup[] } => {
   const nodesByName = indexNodesByName(
     tree,
@@ -170,9 +170,6 @@ const indexNodesByName = (
     if (key && wanted.has(key)) {
       addNode(nodesByName, key, node)
     }
-  }
-  if (synonyms.size === 0) {
-    return nodesByName
   }
   const nodeNames = new Set(nodesByName.keys())
   for (const [node, ott] of tree.otts.entries()) {
