@@ -6,16 +6,16 @@ answer, so the player closes in by guessing closer relatives.
 
 ## Planning docs
 
-- [Mockups](https://claude.ai/artifact/NZZChVAKNS2pDTffcpdchy): G1 is the chosen
-  design: the chronogram with geological zoom, the true-scale switch, and the
-  closeness colors
+- [Redesign canvas](https://claude.ai/artifact/3De3bi65LzCfm2685vwEBm): the
+  current design of every screen, including the default and Hard modes and
+  Settings
 
 ## Project structure
 
 ```
 phylogenle
 ├── server.ts   # Express entry point: middleware order, then Vite in development or the build in production
-├── server/     # Express middleware: security headers, cross-origin checks, rate limits, request logs. Has its own CLAUDE.md
+├── server/     # Express middleware: security headers, cross-origin checks, a site-wide rate limit, request logs. Has its own CLAUDE.md
 ├── app/        # The React Router app. Has its own CLAUDE.md
 ├── scripts/    # The data pipeline's steps, one runnable file each. Keep only runnable files here
 ├── pipeline/   # The modules the steps share, which turn the Dated tree and Wikidata names into the game's data. Has its own CLAUDE.md
@@ -55,6 +55,10 @@ The server reads `PORT`, `APP_URL`, which defaults to `http://localhost:3000`,
 `GAME_DATA_KEY`. `pnpm dev`, `pnpm start`, and the `data:` steps that read or
 write encrypted files read `.env`, which is gitignored and holds `GAME_DATA_KEY`
 locally.
+
+The app deploys to Fly.io and is served at `phylogenle.com`. Cloudflare hosts
+the domain's DNS, with its records set to DNS only, because Fly issues the
+certificate and Cloudflare's proxy would block its check.
 
 The game's data is encrypted with AES-256-GCM, since it holds the Answer
 schedule. Only a file whose name ends in `.enc` is encrypted, so the e2e fixture
@@ -107,8 +111,10 @@ and `data:game` again.
   between two **Clades** of the **Guess pool**
 - Keep the **Answer** on the server. The client receives the **Chronogram** with
   the **Answer** hidden, in an order that depends only on the **Guesses**
-- Keep each **Puzzle** before the newest date anywhere on Earth hidden. Keep the
+- Serve no **Puzzle** later than the newest date anywhere on Earth. Keep the
   Answer schedule in the encrypted game data, never in the source
+- Don't limit **Guesses** against scripts. A player who scripts only spoils
+  their own game
 - Show only what the player guessed. The chronogram never names a split or shows
   a clade the player didn't guess
 
@@ -119,6 +125,9 @@ and `data:game` again.
 - Document functions, constants, types, and type members with `/** */` JSDoc
   comments. Use `//` inside function bodies
 - Enforce every rule on the server. Hiding a control never replaces a check
+- Order each file from callers to the code they call, constants included. Keep a
+  definition above code that reads it while the module loads, such as a script's
+  top-level steps
 - Use `jj`, not `git`
 
 ## Testing

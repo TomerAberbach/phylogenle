@@ -16,9 +16,6 @@ app
     └── play/         # The guess box, the cards of the player's progress, and the solved card
 ```
 
-`*.server.ts` files are kept out of the client bundle, such as the game data and
-its key.
-
 ## UI
 
 - `app.css` removes Tailwind's default colors and fonts. Use the theme's:
@@ -30,7 +27,8 @@ its key.
 - Build interactive controls on React Aria Components
 - Give each page a `PageTitle`, which sets both its heading and its tab title,
   instead of a `meta` export. The root layout puts `SiteHeader` above every
-  page, and its site name isn't a heading
+  page, and its site name isn't a heading. The home page's heading is the
+  Puzzle's number and date
 - Design for a phone first. The layout must work at 360px wide with the keyboard
   open
 

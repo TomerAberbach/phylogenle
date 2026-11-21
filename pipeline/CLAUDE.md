@@ -33,7 +33,8 @@ Keep every SPARQL query in `sources/wikidata.ts`.
   added tip's age a source. An added tip leaves every other node's age as it
   was. After a change, run `pnpm data:wikidata --relink` and the rest of the
   pipeline
-- Claude runs through `askClaude` in `claude.ts`, on the user's subscription
+- Claude runs through `askClaude` in `sources/claude.ts`, on the user's
+  subscription
 - Named nodes have Open Tree Taxonomy IDs, which Wikidata stores as P9157.
   Unnamed **Splits** matter too, because a **Split age** is often an unnamed
   node's age. Keep them with `induceSubtree` in `dated-tree.ts`
