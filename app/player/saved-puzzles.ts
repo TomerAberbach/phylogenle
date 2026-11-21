@@ -15,7 +15,7 @@ export const loadSavedPuzzles = (): SavedPuzzles => {
   const puzzles: SavedPuzzles = {}
   for (const [key, value] of Object.entries(stored)) {
     const puzzle = parsePuzzleNumber(key)
-    const saved = parseSavedPuzzle(addMissingMode(value))
+    const saved = parseSavedPuzzle(value)
     if (puzzle !== null && saved !== null) {
       puzzles[puzzle] = saved
     }
@@ -78,15 +78,6 @@ export const parseSavedPuzzle = (value: unknown): SavedPuzzle | null => {
     ? { guesses, status, mode: value.mode }
     : null
 }
-
-/**
- * Gives a Saved puzzle stored before modes existed Hard mode, under which
- * every Guess counted as it did then
- */
-const addMissingMode = (value: unknown): unknown =>
-  typeof value === `object` && value !== null && !(`mode` in value)
-    ? { ...value, mode: `hard` }
-    : value
 
 /** Whether there's at least one Guess */
 export const hasGuesses = (

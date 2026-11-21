@@ -84,19 +84,6 @@ test(`solves are counted by ranges of guess counts`, () => {
   ])
 })
 
-test(`a puzzle saved before modes existed loads in hard mode`, () => {
-  vi.stubGlobal(`localStorage`, {
-    getItem: () =>
-      JSON.stringify({ 3: { guesses: [1, 2], status: `playing` } }),
-  })
-
-  expect(loadSavedPuzzles()).toStrictEqual({
-    3: { guesses: [1, 2], status: `playing`, mode: `hard` },
-  })
-
-  vi.unstubAllGlobals()
-})
-
 test(`a puzzle opened without a guess loads without a mode`, () => {
   vi.stubGlobal(`localStorage`, {
     getItem: () =>
