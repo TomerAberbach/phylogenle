@@ -6,8 +6,8 @@ import { formatMya } from '~/puzzle/format.ts'
 
 /**
  * Names the closest Miss, which a Refused guess wasn't closer than, and what
- * the Refused guess says about the Answer. Each line truncates, keeping the
- * row two lines tall
+ * the Refused guess says about the Answer. The lines wrap, so nothing is cut
+ * off
  */
 export const RefusedGuess = ({
   refusal: { name, clue, rulesOut },
@@ -16,12 +16,12 @@ export const RefusedGuess = ({
   refusal: Refusal
   view: PlayingView
 }) => (
-  <output className='flex min-w-0 flex-col px-1 text-sm'>
-    <span className='truncate'>
+  <output className='flex min-w-0 flex-col px-1 text-sm text-pretty'>
+    <span>
       <strong>{name}</strong> isn’t closer than{` `}
       <strong>{findClosestMiss(view.misses).name}</strong>, so it doesn’t count.
     </span>
-    <span className='truncate'>
+    <span>
       {clue.kind === `shared` && rulesOut ? (
         <>
           Both are <SentenceName name={clue.clade} />, but the mystery clade

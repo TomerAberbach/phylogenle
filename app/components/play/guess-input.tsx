@@ -60,8 +60,12 @@ export const GuessInput = ({
   return (
     <Autocomplete inputValue={inputValue} onInputChange={setInputValue}>
       <div className='flex flex-col gap-2'>
-        {/* A column, so the chips' negative margins reach the screen's edges */}
-        <div className='flex h-11 flex-col justify-center'>
+        {/*
+         * A column, so the chips' negative margins reach the screen's edges.
+         * It grows for a status longer than the chips' row, such as a Refused
+         * guess's, and the tree gives up the room
+         */}
+        <div className='flex min-h-11 flex-col justify-center'>
           {matches.kind === `blank` ? (
             status
           ) : matches.kind === `none` ? (
