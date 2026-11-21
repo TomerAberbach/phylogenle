@@ -23,7 +23,6 @@ import type { LoadedPuzzle } from '~/player/load-puzzle.ts'
 import { parsePuzzleCookie } from '~/player/puzzle-cookie.ts'
 import {
   formatPuzzleDate,
-  MAX_GUESSES,
   newestPuzzleNumber,
   parsePuzzleNumber,
   puzzleNumberInTimeZone,
@@ -58,11 +57,7 @@ export const loader = ({ request }: Route.LoaderArgs): LoadedPuzzle | null => {
   return {
     puzzle,
     isToday: puzzle === today,
-    view: loadGame().viewPuzzle(
-      puzzle,
-      saved.guesses.slice(0, MAX_GUESSES),
-      saved.mode,
-    ),
+    view: loadGame().viewPuzzle(puzzle, saved.guesses, saved.mode),
     saved,
     refusedName: null,
     timeScale: cookie.timeScale,

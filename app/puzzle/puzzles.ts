@@ -1,10 +1,3 @@
-/**
- * The most Guesses the server places on a Puzzle: more than a player makes,
- * and few enough that a script must spend many requests to try the whole
- * Guess pool
- */
-export const MAX_GUESSES = 100
-
 /** Puzzle 1 is this date's. Each later day has the next number */
 const FIRST_PUZZLE_DATE = Date.UTC(2026, 10, 18)
 const DAY = 24 * 60 * 60 * 1000

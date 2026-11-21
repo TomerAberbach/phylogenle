@@ -68,9 +68,6 @@ server.use(
 // Fly.io's health checks skip logging and rate limits
 server.get(`/healthz`, app)
 server.use(logRequests)
-// The game's API gets a lower limit, so a script can't try the whole Guess
-// pool quickly
-server.use(`/api`, limitRequestsPerIp(120))
 server.use(rejectCrossOriginRequests, limitRequestsPerIp(1000), app)
 server.listen(PORT, () => {
   console.log(`Listening on http://localhost:${PORT}`)
