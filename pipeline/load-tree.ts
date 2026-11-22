@@ -20,19 +20,24 @@ import { parseDatedTree } from './tree/newick.ts'
 import { placeBrokenTaxa } from './tree/place-taxa.ts'
 import type { Placement } from './tree/place-taxa.ts'
 import { nameSynthesisClades } from './tree/synthesis-clades.ts'
+import { attachTaxonomyPlacedTips } from './tree/taxonomy-placed-tips.ts'
 import { forEachTaxon } from './tree/taxonomy.ts'
 import { patchTree } from './tree/tree-patches.ts'
 
 /**
  * The Dated tree with the patches in data/tree-patches.json applied, the
  * synthesis clades whose labels it lost named again, each Broken taxon at its
- * placement, and the clades of Suggested names the taxonomy lacks
+ * placement, the clades of Suggested names the taxonomy lacks, and each tip
+ * the synthesis places only by the taxonomy moved to its taxon's node
  */
 export const loadDatedTree = async (): Promise<DatedTree> => {
   const tree = patchTree(readTree(DATED_TREE_PATH), readTreePatches())
-  nameSynthesisClades(tree, readTree(SYNTHESIS_TREE_PATH))
+  const synthesis = readTree(SYNTHESIS_TREE_PATH)
+  nameSynthesisClades(tree, synthesis)
   await nameBrokenTaxa(tree)
   nameSuggestedClades(tree, readSuggestedNames())
+  // Last, so names placed by members keep the nodes the members meet at
+  attachTaxonomyPlacedTips(tree, synthesis)
   return tree
 }
 
