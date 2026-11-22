@@ -180,9 +180,12 @@
 
 /**
  * Scrolls a name too long for its line sideways instead of cutting it off,
- * and fades the edges where it has more to scroll, as `scroll-fade-x` does.
- * Nothing fades when nothing scrolls, so a name sized to fill its line keeps
- * its last letters
+ * and fades each edge by as much as is left to scroll past it, up to 1rem.
+ * The fades follow the distance rather than the share scrolled, since a
+ * name may overflow by only a few pixels, and a scroll that stops a pixel
+ * short of its end would otherwise leave most of the fade. Nothing fades
+ * when nothing scrolls, so a name sized to fill its line keeps its last
+ * letters
  */
 @utility scroll-name-x {
   --fade-start: 0px;
@@ -199,24 +202,30 @@
   );
 
   @supports (animation-timeline: scroll()) {
-    animation: scroll-name-x linear both;
-    animation-timeline: scroll(self inline);
+    animation:
+      scroll-name-start linear both,
+      scroll-name-end linear both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range:
+      0 1rem,
+      calc(100% - 1rem) 100%;
   }
 }
 
-@keyframes scroll-name-x {
+@keyframes scroll-name-start {
   from {
     --fade-start: 0px;
-    --fade-end: 1rem;
-  }
-  10% {
-    --fade-start: 1rem;
-  }
-  90% {
-    --fade-end: 1rem;
   }
   to {
     --fade-start: 1rem;
+  }
+}
+
+@keyframes scroll-name-end {
+  from {
+    --fade-end: 1rem;
+  }
+  to {
     --fade-end: 0px;
   }
 }
