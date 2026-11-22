@@ -56,7 +56,7 @@ test(`a clade matching by its name and an alias shows up once`, async ({
 }) => {
   await page.goto(`/`)
 
-  await page.getByRole(`textbox`, { name: `Guess a clade` }).fill(`Owl`)
+  await typeInGuessBox(page, `Owl`)
 
   await expect(page.getByRole(`option`)).toHaveText([`Owls`])
 })
@@ -176,6 +176,20 @@ const guess = async (
   typed: string,
   name: string,
 ): Promise<void> => {
-  await page.getByRole(`textbox`, { name: `Guess a clade` }).fill(typed)
+  await typeInGuessBox(page, typed)
   await page.getByRole(`option`, { name }).click()
+}
+
+/**
+ * Types into the guess box until the matching names show. Text typed before
+ * the page hydrates is lost, and the names load after it
+ */
+const typeInGuessBox = async (page: Page, typed: string): Promise<void> => {
+  const guessBox = page.getByRole(`textbox`, { name: `Guess a clade` })
+  await expect(async () => {
+    await guessBox.fill(typed)
+    await expect(page.getByRole(`option`).first()).toBeVisible({
+      timeout: 1000,
+    })
+  }).toPass()
 }
