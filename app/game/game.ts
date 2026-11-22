@@ -36,14 +36,14 @@ export const createGame = (data: GameData): Game => {
     }
     /**
      * An example from each of the group's branches: its best-known member
-     * unrelated to the Answer, which would give it away, and to the Guess,
-     * which the player knows. A branch whose members are all related gives
-     * its place to another branch's next best, so the count never points to
-     * the Answer's branch
+     * unrelated to the Answer, which would give it away, and to each of
+     * `known`, such as the Guess, which the player knows. A branch whose
+     * members are all related gives its place to another branch's next best,
+     * so the count never points to the Answer's branch
      */
-    const listExamples = (group: number, guess: number): NameInSentence[] => {
+    const listExamples = (group: number, known: number[]): NameInSentence[] => {
       const isUnrelated = (example: number): boolean =>
-        [answer.node, guess].every(node => {
+        [answer.node, ...known].every(node => {
           // Related when one holds the other
           const ancestor = findCommonAncestor(tree, depths, example, node)
           return ancestor !== example && ancestor !== node
@@ -59,25 +59,22 @@ export const createGame = (data: GameData): Game => {
         .slice(0, branches.length)
         .map(example => writeInSentence(example, { withThe: true }))
     }
-    /**
-     * An Uncounted guess, its Clue, and the group it rules out: one that
-     * shares no more than a named group with the Answer can't hold it. A
-     * species rules out too little to say
-     */
+    /** An Uncounted guess and its Clue */
     const describeUncountedGuess = (guess: MissRecord): UncountedGuess => {
-      const { node } = guess
-      const name = tree.names[node]!
-      const rulesOut = species.has(tree.otts[node]!)
-        ? null
-        : writeInSentence(node)
+      const name = tree.names[guess.node]!
       const clue = findClue(guess)
       switch (clue.kind) {
         case `one-of`:
           return { kind: `one-of`, name, clade: clue.clade }
         case `shared`:
-          return { kind: `shared`, name, clade: clue.clade, rulesOut }
+          return {
+            kind: `shared`,
+            name,
+            clade: clue.clade,
+            rulesOut: clue.rulesOut,
+          }
         case `none`:
-          return { kind: `none`, name, rulesOut }
+          return { kind: `none`, name, rulesOut: clue.rulesOut }
         case `includes`:
           // A Guess inside the Answer always counts
           throw new Error(`The Uncounted guess ${name} is inside the Answer`)
@@ -94,11 +91,16 @@ export const createGame = (data: GameData): Game => {
         return { kind: `includes`, clade: writeInSentence(node) }
       }
       if (mode === `hard`) {
-        return { kind: `none` }
+        return { kind: `none`, rulesOut: null }
       }
       if (ancestor === node) {
-        return { kind: `one-of`, clade: writeInSentence(node) }
+        return {
+          kind: `one-of`,
+          clade: writeInSentence(node),
+          examples: listExamples(node, []),
+        }
       }
+      const ruledOut = findRuledOut(node, ancestor)
       let clade = ancestor
       while (!tree.otts[clade] && tree.parents[clade] !== -1) {
         clade = tree.parents[clade]!
@@ -107,10 +109,32 @@ export const createGame = (data: GameData): Game => {
         ? {
             kind: `shared`,
             clade: writeInSentence(clade),
-            examples: listExamples(clade, node),
+            // Its members are ruled out, so none is an example
+            examples: listExamples(clade, [ruledOut]),
+            rulesOut: describeRuledOut(ruledOut),
           }
-        : { kind: `none` }
+        : { kind: `none`, rulesOut: describeRuledOut(ruledOut) }
     }
+    /**
+     * The largest named Clade that holds the Guess and splits from the Answer
+     * at `split`, all of which the Answer is outside
+     */
+    const findRuledOut = (node: number, split: number): number => {
+      let largest = node
+      for (
+        let clade = tree.parents[node]!;
+        clade !== split;
+        clade = tree.parents[clade]!
+      ) {
+        if (tree.otts[clade]) {
+          largest = clade
+        }
+      }
+      return largest
+    }
+    /** The ruled-out Clade's name, or null for a species, which says little */
+    const describeRuledOut = (clade: number): NameInSentence | null =>
+      species.has(tree.otts[clade]!) ? null : writeInSentence(clade)
     const relate = (node: number): MissRecord => {
       const ancestor = findCommonAncestor(tree, depths, node, answer.node)
       return {
@@ -379,20 +403,26 @@ type PlacedMiss = {
  */
 export type Clue =
   | { kind: `includes`; clade: NameInSentence }
-  | { kind: `one-of`; clade: NameInSentence }
+  | {
+      kind: `one-of`
+      clade: NameInSentence
+      /** Members of the Clade that show its breadth */
+      examples: NameInSentence[]
+    }
   | {
       kind: `shared`
       clade: NameInSentence
       /** Members of the shared Clade that show its breadth */
       examples: NameInSentence[]
+      rulesOut: NameInSentence | null
     }
-  | { kind: `none` }
+  | { kind: `none`; rulesOut: NameInSentence | null }
 
 /**
  * An Uncounted guess, and how it relates to the Answer: the Answer is one of it,
  * the two share a named group, or nothing names what they share. Unless the
- * guess holds the Answer, `rulesOut` is the guess itself, which the Answer is
- * outside, or null for a species, which rules out too little to say
+ * guess holds the Answer, `rulesOut` is the largest named Clade holding the
+ * guess that the Answer is outside, as on a Clue
  */
 export type UncountedGuess = { name: string } & (
   | { kind: `one-of`; clade: NameInSentence }

@@ -17,7 +17,7 @@ test(`a player closes in on the answer and copies the share text`, async ({
   await guess(page, `Croc`, `Crocodiles`)
 
   await expect(page.getByText(`250 Mya`).first()).toBeVisible()
-  await expect(page.getByText(`Mystery clade`)).toBeVisible()
+  await expect(page.getByText(`Mystery clade`, { exact: true })).toBeVisible()
   await expect(
     page.getByRole(`region`, { name: `Closest relative so far` }),
   ).toContainText(`Both are archosaurs.`)

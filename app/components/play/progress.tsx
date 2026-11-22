@@ -146,8 +146,13 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
     case `one-of`:
       return (
         <span className='text-sm'>
-          The mystery clade is <MemberOf name={clue.clade} />. Try a smaller
-          group.
+          The mystery clade is <MemberOf name={clue.clade} />
+          <Examples
+            examples={clue.examples}
+            isCollective={clue.clade.isCollective}
+            isAlso={false}
+          />
+          . Try a smaller group.
         </span>
       )
     case `shared`:
@@ -158,31 +163,54 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
             <Examples
               examples={clue.examples}
               isCollective={clue.clade.isCollective}
+              isAlso
             />
             .
+            <RuledOut clade={clue.rulesOut} />
           </span>
           <AncestorAge splitAge={splitAge} />
         </>
       )
     case `none`:
-      return <AncestorAge splitAge={splitAge} />
+      return (
+        <>
+          {clue.rulesOut && (
+            <span className='text-sm'>
+              <RuledOut clade={clue.rulesOut} />
+            </span>
+          )}
+          <AncestorAge splitAge={splitAge} />
+        </>
+      )
   }
 }
 
+/** The group the closest Miss rules out, as a sentence after the Clue's */
+const RuledOut = ({ clade }: { clade: NameInSentence | null }) =>
+  clade && (
+    <>
+      {` `}The mystery clade isn’t <MemberOf name={clade} />.
+    </>
+  )
+
 /**
- * Members of the shared Clade, after its name, such as ", which also include
- * bats, bears, and camels", with "includes" after a collective name
+ * Members of a Clade, after its name, such as ", which also include bats,
+ * bears, and camels", with "includes" after a collective name, and without
+ * "also" when the Clade's own name isn't a Guess's
  */
 const Examples = ({
   examples,
   isCollective,
+  isAlso,
 }: {
   examples: NameInSentence[]
   isCollective: boolean
+  isAlso: boolean
 }) =>
   examples.length > 0 && (
     <>
-      , which also {isCollective ? `includes` : `include`}
+      , which {isAlso && `also `}
+      {isCollective ? `includes` : `include`}
       {` `}
       {LIST_FORMAT.formatToParts(examples.map((_, index) => String(index))).map(
         (part, index) =>

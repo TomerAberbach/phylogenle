@@ -363,6 +363,36 @@ test(`a clue marks a group named with a singular noun as collective`, () => {
   })
 })
 
+test(`a counted guess rules out the largest named group holding it that the answer is outside`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const shared = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+  const none = viewPuzzle(FIRST_PUZZLE, [6], `default`)
+
+  expect(shared).toMatchObject({
+    clue: { kind: `shared`, rulesOut: { text: `parrots` } },
+  })
+  expect(none).toMatchObject({
+    clue: { kind: `none`, rulesOut: { text: `crocodiles` } },
+  })
+})
+
+test(`a guess holding the answer lists examples of its group`, () => {
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    examples: [[5, [[1, 2], [4]]]],
+  })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [5], `default`)
+
+  expect(view).toMatchObject({
+    clue: {
+      kind: `one-of`,
+      examples: [{ text: `eagles` }, { text: `parrots` }],
+    },
+  })
+})
+
 test(`a clue's group names its Wikipedia article`, () => {
   const { viewPuzzle } = createGame({ ...DATA, articles: [[5, `Land_bird`]] })
 
