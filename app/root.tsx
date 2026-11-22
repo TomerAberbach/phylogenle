@@ -1,4 +1,8 @@
+import monoFont from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url'
+import monoMediumFont from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url'
 import bodyFont from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url'
+import mediumFont from '@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2?url'
+import boldFont from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url'
 import type { ReactNode } from 'react'
 import { RouterProvider } from 'react-aria-components'
 import {
@@ -20,14 +24,16 @@ import { PlayTodayLink } from './components/ui/play-today-link.tsx'
 
 export const links: Route.LinksFunction = () => [
   { rel: `stylesheet`, href: stylesheet },
-  // Every page's first paint uses it, so it loads alongside the stylesheet
-  {
+  // Every font the first paint uses, so none swaps in after it. A swap
+  // reflows the text, which can resize the tree across a container query's
+  // threshold, such as the one that shows its column names
+  ...[bodyFont, mediumFont, boldFont, monoFont, monoMediumFont].map(href => ({
     rel: `preload`,
-    href: bodyFont,
+    href,
     as: `font`,
     type: `font/woff2`,
     crossOrigin: `anonymous` as const,
-  },
+  })),
 ]
 
 export const Layout = ({ children }: { children: ReactNode }) => {
