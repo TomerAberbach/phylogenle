@@ -25,6 +25,7 @@ import type { LoadedPuzzle } from '~/player/load-puzzle.ts'
 import { findSavedPuzzle, parsePuzzleCookie } from '~/player/puzzle-cookie.ts'
 import { lockedModeOf } from '~/player/saved-puzzles.ts'
 import { DEFAULT_SETTINGS } from '~/player/settings.ts'
+import { readTimeZoneCookie } from '~/player/time-zone-cookie.ts'
 import {
   choosePuzzle,
   formatPuzzleDate,
@@ -37,15 +38,15 @@ import type { TimeScale } from '~/puzzle/time-scale.ts'
 
 /**
  * Renders the requested Puzzle, `?puzzle=` or the player's today, with the
- * Guesses the cookie holds. Without the cookie, today is UTC's and has no
- * Guesses. Returns null for a Puzzle only the browser's storage has, and the
+ * Guesses the cookie holds. Without the cookie, today has no Guesses. Returns null for a Puzzle only the browser's storage has, and the
  * browser loads it
  */
 export const loader = async ({
   request,
 }: Route.LoaderArgs): Promise<LoadedPuzzle | null> => {
-  const cookie = await parsePuzzleCookie(request.headers.get(`cookie`))
-  const timeZone = cookie?.timeZone ?? `UTC`
+  const header = request.headers.get(`cookie`)
+  const cookie = await parsePuzzleCookie(header)
+  const timeZone = readTimeZoneCookie(header)
   const requested = requestedPuzzle(request, timeZone)
   const saved = findSavedPuzzle(cookie, requested.puzzle)
   if (!saved) {

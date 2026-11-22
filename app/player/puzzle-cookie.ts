@@ -13,7 +13,7 @@ import type { Progress, SavedPuzzle } from './saved-puzzles.ts'
 export const updatePuzzleCookie = async ({
   opened,
   ...changes
-}: Partial<Pick<PuzzleCookie, `timeZone` | `timeScale` | `progress`>> & {
+}: Partial<Pick<PuzzleCookie, `timeScale` | `progress`>> & {
   opened?: CookiePuzzle
 }): Promise<void> => {
   const current = await parsePuzzleCookie(document.cookie)
@@ -108,8 +108,6 @@ const readPuzzleCookie = (value: unknown): PuzzleCookie | null => {
   if (
     typeof value !== `object` ||
     value === null ||
-    !(`timeZone` in value) ||
-    typeof value.timeZone !== `string` ||
     !(`timeScale` in value) ||
     !isTimeScale(value.timeScale) ||
     !(`puzzles` in value) ||
@@ -130,7 +128,6 @@ const readPuzzleCookie = (value: unknown): PuzzleCookie | null => {
       ? value.progress
       : undefined
   return {
-    timeZone: value.timeZone,
     timeScale: value.timeScale,
     puzzles,
     ...(progress !== undefined && { progress }),
@@ -209,8 +206,6 @@ const puzzleCookie = createCookie(`phylogenle`, {
  * browser copies into a cookie from its storage
  */
 export type PuzzleCookie = {
-  /** An IANA time zone, such as `Europe/Paris`, which sets the player's today */
-  timeZone: string
   timeScale: TimeScale
   /** The Puzzle last opened, then the newest one opened when that's another */
   puzzles: CookiePuzzle[]

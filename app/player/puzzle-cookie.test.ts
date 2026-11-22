@@ -19,7 +19,6 @@ const SAVED: SavedPuzzle = {
 }
 
 const COOKIE: PuzzleCookie = {
-  timeZone: `Europe/Paris`,
   timeScale: `zoomed`,
   puzzles: [{ puzzle: toPuzzleNumber(3)!, saved: SAVED }],
 }
@@ -57,7 +56,6 @@ test.each([
 })
 
 const cookieWith = (...puzzles: number[]): PuzzleCookie => ({
-  timeZone: `Europe/Paris`,
   timeScale: `zoomed`,
   puzzles: puzzles.map(puzzle => ({
     puzzle: toPuzzleNumber(puzzle)!,

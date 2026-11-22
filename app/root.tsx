@@ -21,6 +21,7 @@ import stylesheet from './app.css?url'
 import { SiteHeader } from './components/header/site-header.tsx'
 import { PageTitle } from './components/ui/page-title.tsx'
 import { PlayTodayLink } from './components/ui/play-today-link.tsx'
+import { TIME_ZONE_SCRIPT } from './player/time-zone-cookie.ts'
 
 export const links: Route.LinksFunction = () => [
   { rel: `stylesheet`, href: stylesheet },
@@ -44,6 +45,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
     <html lang='en' suppressHydrationWarning>
       <head>
         <meta charSet='utf-8' />
+        <script dangerouslySetInnerHTML={{ __html: TIME_ZONE_SCRIPT }} />
         {/* A phone's keyboard shrinks the page, so the guess box stays above it */}
         <meta
           name='viewport'

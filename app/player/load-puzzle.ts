@@ -73,7 +73,6 @@ export const loadPuzzle = async (
   const { timeScale } = settings
   const { timeZone } = new Intl.DateTimeFormat().resolvedOptions()
   await updatePuzzleCookie({
-    timeZone,
     timeScale,
     opened: { puzzle, saved: placed },
     progress: encodeProgress(summarizeProgress(savedPuzzles)),

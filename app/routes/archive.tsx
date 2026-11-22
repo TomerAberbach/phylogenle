@@ -6,6 +6,7 @@ import { PageTitle } from '~/components/ui/page-title.tsx'
 import { decodeProgress, parsePuzzleCookie } from '~/player/puzzle-cookie.ts'
 import { loadSavedPuzzles, summarizeProgress } from '~/player/saved-puzzles.ts'
 import type { Progress } from '~/player/saved-puzzles.ts'
+import { readTimeZoneCookie } from '~/player/time-zone-cookie.ts'
 import {
   formatPuzzleDate,
   localPuzzleNumber,
@@ -16,13 +17,13 @@ import { formatGuessCount } from '~/puzzle/share.ts'
 /**
  * Lists the Puzzles up to the player's today with the progress the cookie
  * holds, so the page renders in full on the server. Without the cookie,
- * today is UTC's and nothing is played
+ * nothing is played
  */
 export const loader = async ({ request }: Route.LoaderArgs) => {
-  const cookie = await parsePuzzleCookie(request.headers.get(`cookie`))
-  const now = new Date()
+  const header = request.headers.get(`cookie`)
+  const cookie = await parsePuzzleCookie(header)
   return {
-    today: puzzleNumberInTimeZone(now, cookie?.timeZone ?? `UTC`),
+    today: puzzleNumberInTimeZone(new Date(), readTimeZoneCookie(header)),
     progress: [...decodeProgress(cookie?.progress)],
   }
 }

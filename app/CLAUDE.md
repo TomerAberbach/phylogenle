@@ -36,17 +36,20 @@ app
 ## Rendering
 
 - Saved puzzles and settings are stored in the browser. The browser copies the
-  time zone, the Time scale, and the Saved puzzles of the Puzzle last opened and
-  the newest one opened into the `phylogenle` cookie, and the home page's server
-  `loader` renders from it. A Puzzle newer than both has no Guesses, and without
-  the cookie the `loader` renders UTC's today with none. For an older Puzzle the
-  cookie lacks, the `loader` returns null and the page loads in the browser
-- The cookie also holds each Puzzle's progress, so the Past page renders on the
-  server. `serializePuzzleCookie` drops the oldest progress to keep the cookie
-  under browsers' 4 KB limit
+  Time scale and the Saved puzzles of the Puzzle last opened and the newest one
+  opened into the `phylogenle` cookie, and the home page's server `loader`
+  renders from it. A Puzzle newer than both has no Guesses. For an older Puzzle
+  the cookie lacks, the `loader` returns null and the page loads in the browser
+- `TIME_ZONE_SCRIPT`, inline at the top of `<head>`, writes the browser's time
+  zone into the `tz` cookie, which sets the server's today. It reloads before
+  the page paints when the page was rendered for another day. The content
+  security policy allows it by its hash, so keep it a constant
+- The `phylogenle` cookie also holds each Puzzle's progress, so the Past page
+  renders on the server. `serializePuzzleCookie` drops the oldest progress to
+  keep the cookie under browsers' 4 KB limit
 - Render nothing on load that depends on the browser alone. Size and show things
   with CSS, such as container queries and scroll timelines, or pass what the
-  server needs through the cookie, such as the time zone the countdown uses
+  server needs through a cookie, such as the time zone the countdown uses
 - The home and Past pages set `clientLoader.hydrate`, so their `clientLoader`
   runs after hydration, correcting a render from a stale cookie or the wrong
   time zone and writing the cookie. Don't export a `HydrateFallback` from them,

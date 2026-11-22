@@ -12,9 +12,6 @@ export default defineConfig({
   use: {
     ...devices[`Desktop Chrome`],
     baseURL: BASE_URL,
-    // The server renders UTC's today without the cookie, and a browser whose
-    // today differs swaps the Puzzle after loading, remounting the guess box
-    timezoneId: `UTC`,
     trace: `retain-on-failure`,
   },
   webServer: {
