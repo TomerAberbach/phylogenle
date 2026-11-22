@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Response } from '@playwright/test'
-import { TIME_ZONE_SCRIPT } from '../app/player/time-zone-cookie.ts'
+import { TIME_ZONE_SCRIPT } from '../server/time-zone-script.ts'
 
 test(`the health check reports the app as up`, async ({ request }) => {
   const response = await request.get(`/healthz`)

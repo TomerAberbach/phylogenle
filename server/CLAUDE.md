@@ -10,3 +10,6 @@
   for what Vite needs
 - Add request middleware after the `/healthz` route in `server.ts`, so Fly.io's
   health checks skip it
+- `server.ts` loads `server/` as source while running, and the Docker image
+  holds only `server/`, `server.ts`, and the build. Import nothing outside
+  `server/` from it, except through the build

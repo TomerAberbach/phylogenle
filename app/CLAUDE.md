@@ -40,10 +40,10 @@ app
   opened into the `phylogenle` cookie, and the home page's server `loader`
   renders from it. A Puzzle newer than both has no Guesses. For an older Puzzle
   the cookie lacks, the `loader` returns null and the page loads in the browser
-- `TIME_ZONE_SCRIPT`, inline at the top of `<head>`, writes the browser's time
-  zone into the `tz` cookie, which sets the server's today. It reloads before
-  the page paints when the page was rendered for another day. The content
-  security policy allows it by its hash, so keep it a constant
+- `TIME_ZONE_SCRIPT` in `server/`, inline at the top of `<head>`, writes the
+  browser's time zone into the `tz` cookie, which sets the server's today. It
+  reloads before the page paints when the page was rendered for another day. The
+  content security policy allows it by its hash, so keep it a constant
 - The `phylogenle` cookie also holds each Puzzle's progress, so the Past page
   renders on the server. `serializePuzzleCookie` drops the oldest progress to
   keep the cookie under browsers' 4 KB limit

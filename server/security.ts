@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import type { RequestHandler } from 'express'
 import helmet from 'helmet'
-import { TIME_ZONE_SCRIPT } from '../app/player/time-zone-cookie.ts'
 import { createNonce, readNonce } from './nonce.ts'
+import { TIME_ZONE_SCRIPT } from './time-zone-script.ts'
 
 /** Every header but the content security policy, which only pages need */
 export const setSecurityHeaders = ({
