@@ -155,35 +155,34 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
       )
     case `shared`:
       return (
-        <>
-          <span className='text-sm'>
-            Both are <InGroup name={clue.clade} />
-            <Examples
-              examples={clue.examples}
-              isCollective={clue.clade.isCollective}
-              isAlso
-            />
-            .
-            {clue.rulesOut && (
-              <>
-                {` `}
-                <RuledOut clade={clue.rulesOut} />
-              </>
-            )}
-          </span>
-          <AncestorAge splitAge={splitAge} />
-        </>
+        <span className='text-sm'>
+          They split <SplitAge splitAge={splitAge} /> and both are{` `}
+          <InGroup name={clue.clade} />
+          <Examples
+            examples={clue.examples}
+            isCollective={clue.clade.isCollective}
+            isAlso
+          />
+          .
+          {clue.rulesOut && (
+            <>
+              {` `}
+              <RuledOut clade={clue.rulesOut} />
+            </>
+          )}
+        </span>
       )
     case `none`:
       return (
-        <>
+        <span className='text-sm'>
+          They split <SplitAge splitAge={splitAge} />.
           {clue.rulesOut && (
-            <span className='text-sm'>
+            <>
+              {` `}
               <RuledOut clade={clue.rulesOut} />
-            </span>
+            </>
           )}
-          <AncestorAge splitAge={splitAge} />
-        </>
+        </span>
       )
   }
 }
@@ -254,13 +253,10 @@ const MemberOf = ({ name }: { name: NameInSentence }) => (
   </>
 )
 
-/** When the closest Miss and the Answer last shared an ancestor */
-const AncestorAge = ({ splitAge }: { splitAge: number }) => (
-  <span className='text-sm'>
-    Common ancestor lived{` `}
-    <span className='font-mono font-medium'>{formatMya(splitAge)}</span>
-    {` `}
-    million years ago.
+/** When the closest Miss and the Answer split, such as "652 Mya" */
+const SplitAge = ({ splitAge }: { splitAge: number }) => (
+  <span className='whitespace-nowrap'>
+    <span className='font-mono font-medium'>{formatMya(splitAge)}</span> Mya
   </span>
 )
 
