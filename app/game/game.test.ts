@@ -42,7 +42,7 @@ test(`each miss shows when it split from the answer`, () => {
 
   const view = viewPuzzle(FIRST_PUZZLE, [6, 4, 2], `default`)
 
-  expect(view.misses).toStrictEqual([
+  expect(view.misses).toMatchObject([
     {
       ott: 6,
       name: `Crocodiles`,
@@ -73,7 +73,7 @@ test(`a guess that contains the answer splits at its own age`, () => {
 
   const view = viewPuzzle(FIRST_PUZZLE, [5], `default`)
 
-  expect(view.misses).toStrictEqual([
+  expect(view.misses).toMatchObject([
     {
       ott: 5,
       name: `Land birds`,
@@ -404,6 +404,14 @@ test(`a clue's group names its Wikipedia article`, () => {
       clade: { text: `land birds`, article: `Land_bird` },
     },
   })
+})
+
+test(`a miss names its Wikipedia article`, () => {
+  const { viewPuzzle } = createGame({ ...DATA, articles: [[4, `Parrot`]] })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view.misses).toMatchObject([{ name: `Parrots`, article: `Parrot` }])
 })
 
 test(`a species' singular name among the examples starts with the`, () => {

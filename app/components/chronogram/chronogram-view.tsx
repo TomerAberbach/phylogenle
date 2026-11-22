@@ -1,6 +1,15 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
+import {
+  Button,
+  Dialog,
+  DialogTrigger,
+  Link,
+  Popover,
+} from 'react-aria-components'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
+import { ExternalLinkIcon } from '../ui/icons.tsx'
+import { writeWikipediaUrl } from '../ui/wikipedia.ts'
 import { layOutHeader, layOutTicks } from './axis-labels.ts'
 import { layOutChronogram } from './layout.ts'
 import type { Era, PlacedNode } from './layout.ts'
@@ -47,7 +56,7 @@ export const ChronogramView = ({
     >
       <EraHeader eras={eras} />
       <div
-        className='relative min-h-0 flex-1 chronogram-frame chronogram-timeline-scope'
+        className='relative min-h-0 flex-1 chronogram-timeline-scope'
         style={{ '--clades-above': hasCladesAbove ? 1 : 0 } as CSSProperties}
       >
         {/* Behind the rows, so it spans the frame however few rows there are */}
@@ -315,13 +324,13 @@ const Tip = ({
     height: `min(${MAX_TIP_HEIGHT_REM}rem, var(--row) - ${TIP_GAP}px)`,
   }
   const box = `chronogram-tip absolute right-0 -translate-y-1/2 rounded-lg`
-  const layout = `flex size-full flex-col justify-center gap-0.5 short-tip:flex-row short-tip:items-center short-tip:justify-between short-tip:gap-1`
   if (node.kind === `answer`) {
+    const layout = `flex size-full flex-col justify-center gap-0.5 short-tip:flex-row short-tip:items-center short-tip:justify-between short-tip:gap-1`
     return view.status === `solved` ? (
       <div className={`${box} bg-ink px-2 text-white`} style={style}>
         <div className={layout}>
           <span
-            className='truncate leading-none font-semibold'
+            className='min-w-0 scroll-name-x text-(length:--one-line) leading-none font-semibold'
             style={fitToCard(view.answer.name)}
           >
             {view.answer.name}
@@ -353,45 +362,96 @@ const Tip = ({
         isLatest ? `border-ink` : `border-muted`
       }`
   return (
-    <div className={`${box} ${fill}`} style={style}>
-      {miss.counts ? null : (
+    <DialogTrigger>
+      <Button
+        className={`${box} ${fill} flex items-center text-left focus-ring`}
+        style={style}
+        aria-label={`${miss.name}, split ${formatMya(miss.splitAge)} million years ago`}
+      >
+        {miss.counts ? null : (
+          <span
+            aria-hidden
+            className={`absolute inset-y-1 left-1 w-1 rounded-full ${closeness}`}
+          />
+        )}
         <span
-          aria-hidden
-          className={`absolute inset-y-1 left-1 w-1 rounded-full ${closeness}`}
-        />
-      )}
-      <div className={layout}>
-        <span
-          className='truncate leading-none font-semibold'
+          className={`min-w-0 leading-tight font-semibold ${
+            miss.name.length <= LONGEST_WRAPPED_NAME
+              ? `line-clamp-2 text-(length:--two-lines) short-tip:block short-tip:scroll-name-x short-tip:text-(length:--one-line)`
+              : `block scroll-name-x text-(length:--one-line)`
+          }`}
           style={fitToCard(miss.name)}
         >
           {miss.name}
         </span>
-        <span className='shrink-0 font-mono text-2xs leading-none'>
-          {formatMya(miss.splitAge)} Mya
+      </Button>
+      <Popover
+        placement='top end'
+        className='max-w-64 rounded-xl border border-line bg-white p-3 text-sm text-ink shadow-lg'
+      >
+        <Dialog
+          aria-label={miss.name}
+          className='flex flex-col gap-1 outline-none'
+        >
+          <span className='font-semibold'>{miss.name}</span>
+          <span>
+            Split from the mystery clade{` `}
+            <span className='font-mono font-medium'>
+              {formatMya(miss.splitAge)}
+            </span>
+            {` `}Mya
+          </span>
           {miss.counts ? null : (
-            <span className='font-sans short-tip:hidden'> · not closer</span>
+            <span className='text-muted'>
+              Not closer than an earlier guess, so it was free
+            </span>
           )}
-        </span>
-      </div>
-    </div>
+          {miss.article && (
+            <Link
+              href={writeWikipediaUrl(miss.article)}
+              target='_blank'
+              className='inline-flex items-center gap-1 self-start font-semibold text-accent underline underline-offset-2 focus-ring'
+            >
+              Wikipedia
+              <ExternalLinkIcon />
+            </Link>
+          )}
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
   )
 }
 
 /**
- * Shrinks a long name's text to fit the card's width, down to the smallest
- * size, past which the name is cut off. The size comes from the name's length,
- * so the server renders it without measuring
+ * Text sizes that fit a long name to the card's width, as `--one-line` and,
+ * for a card with room to wrap, `--two-lines`, down to the smallest size, past
+ * which the name is cut off. The sizes come from the name's length, so the
+ * server renders them without measuring
  */
-const fitToCard = (name: string): CSSProperties => ({
-  fontSize: `clamp(var(--text-xs), calc(100cqi / ${CHARACTER_WIDTH_EM * name.length}), var(--text-sm))`,
-})
+const fitToCard = (name: string): CSSProperties =>
+  ({
+    '--one-line': fitToLines(name, 1),
+    '--two-lines': fitToLines(name, 2),
+  }) as CSSProperties
 
 /**
- * A character's width in Space Grotesk semibold, in ems. English names average
- * 0.53 to 0.55, and the margin keeps a name from being cut off
+ * The most characters of a name that wraps to two lines when its row has
+ * room. A longer one stays on one line and scrolls, since two lines of the
+ * smallest text on a phone hold about this many, less what the line breaks
+ * between words waste
  */
-const CHARACTER_WIDTH_EM = 0.57
+const LONGEST_WRAPPED_NAME = 24
+
+/** The text size that fits a name to the card's width in `lines` lines */
+const fitToLines = (name: string, lines: number): string =>
+  `clamp(var(--text-xs), calc(${100 * lines}cqi / ${CHARACTER_WIDTH_EM * name.length}), var(--text-sm))`
+
+/**
+ * A character's width in Space Grotesk semibold, in ems. Names with wide
+ * letters, such as "Common octopus", reach 0.61, and the margin keeps a name
+ * from being cut off
+ */
+const CHARACTER_WIDTH_EM = 0.64
 
 /**
  * Shades the top edge while clades are scrolled above the view, through the

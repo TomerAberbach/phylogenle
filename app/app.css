@@ -71,13 +71,9 @@
 
 /*
  * The chronogram sizes itself in CSS, so the server renders it at its final
- * size. The frame sets the rows' height, and each tip card switches to one
+ * size. The scroller sets the rows' height, and each tip card switches to one
  * line when it's short
  */
-@utility chronogram-frame {
-  container: chronogram-frame / size;
-}
-
 @utility chronogram-tip {
   container: chronogram-tip / size;
 }
@@ -97,6 +93,10 @@
  */
 @utility chronogram-scroller {
   scroll-timeline: --chronogram-scroll block;
+  /* On the absolutely positioned scroller, not the frame. In Chrome 157, a
+     size container that a flex column stretches gives its descendants 0 for
+     100cqh, so the rows would all take the shortest height */
+  container: chronogram-scroller / size;
 }
 
 @utility chronogram-timeline-scope {
@@ -174,6 +174,49 @@
   }
   to {
     --fade-start: 3rem;
+    --fade-end: 0px;
+  }
+}
+
+/**
+ * Scrolls a name too long for its line sideways instead of cutting it off,
+ * and fades the edges where it has more to scroll, as `scroll-fade-x` does.
+ * Nothing fades when nothing scrolls, so a name sized to fill its line keeps
+ * its last letters
+ */
+@utility scroll-name-x {
+  --fade-start: 0px;
+  --fade-end: 0px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-start),
+    black calc(100% - var(--fade-end)),
+    transparent
+  );
+
+  @supports (animation-timeline: scroll()) {
+    animation: scroll-name-x linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes scroll-name-x {
+  from {
+    --fade-start: 0px;
+    --fade-end: 1rem;
+  }
+  10% {
+    --fade-start: 1rem;
+  }
+  90% {
+    --fade-end: 1rem;
+  }
+  to {
+    --fade-start: 1rem;
     --fade-end: 0px;
   }
 }

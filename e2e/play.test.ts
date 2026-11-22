@@ -51,6 +51,31 @@ test(`a guess made earlier is still there after a reload`, async ({ page }) => {
   await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 })
 
+test(`with few guesses, the tree's rows fill it, so a guess's card has room for two lines`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+
+  await guess(page, `Parr`, `Parrots`)
+
+  const card = page.getByRole(`button`, { name: /^Parrots, split/u })
+  // Taller than the shortest row, where the card's name takes one line
+  expect((await card.boundingBox())?.height).toBeGreaterThan(34)
+})
+
+test(`tapping a guess in the tree shows when it split from the answer`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+  await guess(page, `Parr`, `Parrots`)
+
+  await page.getByRole(`button`, { name: /^Parrots, split/u }).click()
+
+  await expect(page.getByRole(`dialog`, { name: `Parrots` })).toContainText(
+    `Split from the mystery clade 64 Mya`,
+  )
+})
+
 test(`a clade matching by its name and an alias shows up once`, async ({
   page,
 }) => {
@@ -111,7 +136,11 @@ test(`a guess no closer than an earlier miss joins the tree but doesn't count`, 
     `Crocodiles isn’t closer than Parrots, so it’s free.` +
       `The mystery clade is one of the archosaurs, but not one of the crocodiles.`,
   )
-  await expect(page.getByText(`250 Mya`).first()).toBeVisible()
+  await expect(
+    page.getByRole(`button`, {
+      name: `Crocodiles, split 250 million years ago`,
+    }),
+  ).toBeVisible()
   await expect(
     page.getByRole(`region`, { name: `Closest relative so far` }),
   ).toContainText(`1 guess · 1 free`)

@@ -15,6 +15,7 @@ export const createGame = (data: GameData): Game => {
   const species = new Set(data.species)
   const writeInSentence = createSentenceNamer(data, species)
   const examplesByOtt = new Map(data.examples)
+  const articlesByOtt = new Map(data.articles)
 
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
@@ -157,6 +158,7 @@ export const createGame = (data: GameData): Game => {
       ({ node, splitAge, isInsideAnswer, counts }): PlacedMiss => ({
         ott: tree.otts[node]!,
         name: tree.names[node]!,
+        article: articlesByOtt.get(tree.otts[node]!) ?? ``,
         splitAge,
         isInsideAnswer,
         counts,
@@ -395,6 +397,8 @@ export type PuzzleView = {
 type PlacedMiss = {
   ott: number
   name: string
+  /** The English Wikipedia article's title, or an empty string */
+  article: string
   /** Whether it counts, or is an Uncounted guess */
   counts: boolean
 } & Relation
