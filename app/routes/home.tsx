@@ -259,7 +259,7 @@ const ChronogramCard = ({
 }) => (
   <section
     aria-labelledby='tree-heading'
-    className='flex min-h-48 flex-1 flex-col gap-1.5 rounded-2xl border border-line bg-white px-3 py-2.5'
+    className='flex flex-1 flex-col gap-1.5 rounded-2xl border border-line bg-white px-3 py-2.5'
   >
     <div className='flex items-center justify-between'>
       <h2 id='tree-heading' className='text-sm font-semibold'>

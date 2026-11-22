@@ -15,8 +15,9 @@ import type { TimeScale } from '~/puzzle/time-scale.ts'
  * The Chronogram drawn over geological time. Era names stay put above the
  * branches. The rows share the visible height until they'd be too short, such
  * as when a phone's keyboard covers part of the tree, and then the branches
- * scroll, starting at the most recent. Without room for them, the vertical
- * column names give way too. CSS sizes all of it, so the server renders the
+ * scroll, starting at the most recent. The view is at least 260px tall, so
+ * the vertical column names keep their room, and the page scrolls past that.
+ * CSS sizes all of it, so the server renders the
  * tree at its final size
  */
 export const ChronogramView = ({
@@ -42,7 +43,7 @@ export const ChronogramView = ({
   return (
     <div
       data-keyboard={keyboardInset > 0 || undefined}
-      className='group flex min-h-0 flex-1 flex-col chronogram-view'
+      className='group flex min-h-65 flex-1 flex-col'
     >
       <EraHeader eras={eras} />
       <div
@@ -132,8 +133,8 @@ const toRowTop = (y: number): string => `calc(var(--row) * ${y})`
 
 /**
  * The era brackets and the vertical column names above the branches. CSS
- * shows each label while it has room. The names give way when the view is
- * short or a keyboard covers it
+ * shows each label while it has room. The names give way when the keyboard
+ * covers the page on iOS, which doesn't shrink it
  */
 const EraHeader = ({ eras }: { eras: Era[] }) => {
   const header = layOutHeader(eras)
@@ -144,7 +145,7 @@ const EraHeader = ({ eras }: { eras: Era[] }) => {
   return (
     <div
       aria-hidden
-      className='relative h-(--with-names) shrink-0 group-data-keyboard:h-(--without-names) short-view:h-(--without-names)'
+      className='relative h-(--with-names) shrink-0 group-data-keyboard:h-(--without-names)'
       style={
         {
           '--without-names': `${header.heightWithoutNames}px`,
@@ -186,7 +187,7 @@ const EraHeader = ({ eras }: { eras: Era[] }) => {
       {header.columnNames.map(({ x, name, from, until }) => (
         <span
           key={name}
-          className='absolute font-medium tracking-wide whitespace-nowrap text-ink group-data-keyboard:hidden short-view:hidden'
+          className='absolute font-medium tracking-wide whitespace-nowrap text-ink group-data-keyboard:hidden'
           style={{
             left: `calc(${toPlotPercent(x)} - 6px)`,
             top: header.nameTop,
