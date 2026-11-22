@@ -1,0 +1,124 @@
+import { spellings } from '../app/puzzle/spellings.ts'
+import type { AskClaude } from './sources/claude.ts'
+
+/**
+ * Asks Claude for `FACTS_PER_ANSWER` Answer facts about each Answer, from
+ * vague to telling, and returns those of each Answer whose facts all keep its
+ * names out. Logs each Answer it leaves out, which a later run asks about
+ * again
+ */
+export const askForAnswerFacts = async (
+  answers: FactSubject[],
+  ask: AskClaude,
+): Promise<Map<number, string[]>> => {
+  const reply = (await ask(
+    `${FACT_INSTRUCTIONS}\n\nClades:\n${JSON.stringify(
+      answers.map(({ ott, name, otherNames, taxonName, isSpecies, intro }) => ({
+        ott,
+        name,
+        neverUse: [...otherNames, taxonName].filter(Boolean),
+        kind: isSpecies ? `species` : `group`,
+        wikipedia: intro.slice(0, MAX_INTRO_LENGTH),
+      })),
+      null,
+      1,
+    )}`,
+    REPLY_SCHEMA,
+  )) as { answers: { ott: number; facts: string[] }[] }
+  const factsByOtt = new Map(
+    reply.answers.map(({ ott, facts }) => [ott, facts]),
+  )
+  const written = new Map<number, string[]>()
+  for (const answer of answers) {
+    const facts = factsByOtt.get(answer.ott)
+    const problem =
+      facts?.length === FACTS_PER_ANSWER
+        ? facts.find(fact => mentionsName(fact, answer))
+        : `${facts?.length ?? 0} facts`
+    if (problem === undefined) {
+      written.set(answer.ott, facts!)
+    } else {
+      console.warn(`Left out the facts about ${answer.name}: ${problem}`)
+    }
+  }
+  return written
+}
+
+/** How many Answer facts each Answer has, one per counted guess */
+const FACTS_PER_ANSWER = 5
+
+/**
+ * Whether a fact uses one of the Answer's names, in the singular or the
+ * plural, or the genus of its scientific name
+ */
+export const mentionsName = (fact: string, answer: FactSubject): boolean => {
+  const words = fact.toLowerCase()
+  return [
+    answer.name,
+    ...answer.otherNames,
+    answer.taxonName,
+    answer.taxonName.split(` `)[0]!,
+  ]
+    .filter(name => name.length >= MIN_CHECKED_NAME_LENGTH)
+    .flatMap(spellings)
+    .some(spelling =>
+      new RegExp(String.raw`\b${RegExp.escape(spelling)}\b`, `u`).test(words),
+    )
+}
+
+/**
+ * The shortest name to look for in a fact. Shorter ones, such as the genus
+ * "Bos", match parts of common words
+ */
+const MIN_CHECKED_NAME_LENGTH = 5
+
+/** An Answer to write facts about */
+export type FactSubject = {
+  ott: number
+  /** Its Display name */
+  name: string
+  /** Its aliases */
+  otherNames: string[]
+  /** Its scientific name, or an empty string */
+  taxonName: string
+  isSpecies: boolean
+  /** Its English Wikipedia article's introduction, or an empty string */
+  intro: string
+}
+
+/** The most characters of an introduction to send, enough for its facts */
+const MAX_INTRO_LENGTH = 2000
+
+const FACT_INSTRUCTIONS = `Write ${FACTS_PER_ANSWER} facts about each clade below for a daily guessing game. The player is trying to name the hidden clade and gets one more fact after each guess, so order them from vague to telling:
+1. Broad: what kind of living thing it is in everyday words, such as an animal, a plant, a fungus, or a microbe, and where it lives. Name no group smaller than that
+2. What it looks like: its shape, size, or color
+3. Where or how it lives, more specifically
+4. Why people know it: its uses, foods, diseases, or place in culture
+5. The most telling: a surprising trait that nearly gives it away
+
+Write each fact as one plain sentence of at most 15 words, for an adult who never studied biology. Start with "It" for a species and "They" for a group. Never use the clade's name or any name in its neverUse list, even as a nickname or inside another word, since players can guess with those names. Also never use the name of a group it belongs to that would give it away, such as its genus or family, or the name of any of its members. Name no group it belongs to before fact 4. Base the facts on its Wikipedia introduction, adding only what you're sure of. Reply with every clade, by its ott.`
+
+const REPLY_SCHEMA = {
+  type: `object`,
+  properties: {
+    answers: {
+      type: `array`,
+      items: {
+        type: `object`,
+        properties: {
+          ott: { type: `integer` },
+          facts: {
+            type: `array`,
+            items: { type: `string` },
+            minItems: FACTS_PER_ANSWER,
+            maxItems: FACTS_PER_ANSWER,
+          },
+        },
+        required: [`ott`, `facts`],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: [`answers`],
+  additionalProperties: false,
+}

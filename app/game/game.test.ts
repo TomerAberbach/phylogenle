@@ -27,6 +27,9 @@ const DATA: GameData = {
       rank: `order`,
     },
   ],
+  answerFacts: [
+    [1, [`They hunt at night.`, `They can turn their heads far around.`]],
+  ],
   schedule: [1],
 }
 
@@ -404,6 +407,33 @@ test(`a clue's group names its Wikipedia article`, () => {
       clade: { text: `land birds`, article: `Land_bird` },
     },
   })
+})
+
+test.each([
+  { guesses: [6], facts: [`They hunt at night.`] },
+  {
+    guesses: [6, 4, 2],
+    facts: [`They hunt at night.`, `They can turn their heads far around.`],
+  },
+  // Crocodiles are no closer than parrots, so that guess is free
+  { guesses: [4, 6], facts: [`They hunt at night.`] },
+])(
+  `after $guesses, the answer facts are one per counted guess`,
+  ({ guesses, facts }) => {
+    const { viewPuzzle } = createGame(DATA)
+
+    const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
+
+    expect(view).toMatchObject({ status: `playing`, answerFacts: facts })
+  },
+)
+
+test(`in hard mode, guesses reveal no answer facts`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, [6, 4], `hard`)
+
+  expect(view).toMatchObject({ status: `playing`, answerFacts: [] })
 })
 
 test(`a miss names its Wikipedia article`, () => {

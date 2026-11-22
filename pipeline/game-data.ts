@@ -24,6 +24,7 @@ export const buildGameData = ({
   verdicts,
   articles = new Map(),
   grammar = new Map(),
+  answerFacts = new Map(),
   previous,
   keepThrough,
   randomInt,
@@ -38,6 +39,8 @@ export const buildGameData = ({
   articles?: ReadonlyMap<number, string>
   /** How each English Display name reads mid-sentence, by name */
   grammar?: ReadonlyMap<string, NameGrammar>
+  /** Each Answer's Answer facts, by OTT */
+  answerFacts?: ReadonlyMap<number, string[]>
   previous?: Pick<GameData, `schedule`>
   /** The last Puzzle whose Answer the previous schedule keeps */
   keepThrough: number
@@ -80,6 +83,9 @@ export const buildGameData = ({
     randomInt,
   })
   const { aliases, droppedAliases } = listUniqueAliases(guessPool, displayNames)
+  const scheduled = [...new Set(schedule)].toSorted(
+    (first, second) => first - second,
+  )
   const data: GameData = {
     tree: gameTree,
     aliases,
@@ -114,16 +120,35 @@ export const buildGameData = ({
       .filter(([, article]) => article),
     answers: describeAnswers(
       tree,
-      [...new Set(schedule)].toSorted((first, second) => first - second),
+      scheduled,
       displayNames,
       candidatesByOtt,
       accepted,
       articles,
     ),
+    answerFacts: scheduled
+      .filter(ott => answerFacts.has(ott))
+      .map(ott => [ott, answerFacts.get(ott)!]),
     schedule,
   }
   return { data, droppedAliases }
 }
+
+/**
+ * The accepted Verdicts that may become Answers: those marked as Answers, and
+ * their namesakes, since the game keeps only the best known of namesakes and
+ * gives it the Answer of any it drops
+ */
+export const listPossibleAnswers = (
+  verdicts: Iterable<Verdict>,
+): AcceptedVerdict[] =>
+  groupNamesakes(
+    Iterator.from(verdicts)
+      .filter((verdict): verdict is AcceptedVerdict => verdict.accept)
+      .toArray(),
+  )
+    .filter(namesakes => namesakes.some(({ answer }) => answer))
+    .flat()
 
 /**
  * Whether a Clade marked as an Answer is known well enough to schedule. Naming

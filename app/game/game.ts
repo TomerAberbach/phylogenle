@@ -16,6 +16,7 @@ export const createGame = (data: GameData): Game => {
   const writeInSentence = createSentenceNamer(data, species)
   const examplesByOtt = new Map(data.examples)
   const articlesByOtt = new Map(data.articles)
+  const factsByOtt = new Map(data.answerFacts)
 
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
@@ -196,6 +197,13 @@ export const createGame = (data: GameData): Game => {
       clue: findClue(findClosestMiss(misses.filter(({ counts }) => counts))),
       uncountedGuess:
         last && !last.counts ? describeUncountedGuess(last) : null,
+      answerFacts:
+        mode === `hard`
+          ? []
+          : (factsByOtt.get(tree.otts[answer.node]!) ?? []).slice(
+              0,
+              placedMisses.filter(({ counts }) => counts).length,
+            ),
     }
   }
 
@@ -383,6 +391,11 @@ export type PuzzleView = {
       clue: Clue
       /** The last Guess, when it was an Uncounted guess */
       uncountedGuess: UncountedGuess | null
+      /**
+       * Outside Hard mode, one Answer fact for each counted Miss, from vague
+       * to telling
+       */
+      answerFacts: string[]
     }
   | {
       status: `solved`
@@ -493,6 +506,8 @@ export type GameData = {
   examples: [ott: number, branches: number[][]][]
   /** Each Answer in the schedule, sorted by OTT */
   answers: ({ ott: number } & AnswerDetails)[]
+  /** Each scheduled Answer's Answer facts, from vague to telling, by OTT */
+  answerFacts: [ott: number, facts: string[]][]
   /**
    * Each Puzzle's Answer by OTT: Puzzle n's is entry n - 1.
    * The pipeline writes years of Puzzles ahead, in a random order, and keeps

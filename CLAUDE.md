@@ -90,12 +90,14 @@ pnpm data:grammar     # How each Display name reads mid-sentence: its capital, a
 pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for Well-known groups the game lacks, and for groups near its well-known Clades
 pnpm data:audit       # Corrections to accepted names. `--members` rejects groups placed by members whose node holds outsiders
+pnpm data:facts       # Five Answer facts about each Answer, from its Wikipedia introduction, through `claude -p`
 pnpm data:answers     # The game data's Answers, relatives together, to read with `less`
 ```
 
 After `data:gaps` suggests names, run `data:candidates`, `data:review`,
-`data:articles`, `data:grammar`, and `data:game` again. After `data:audit`, run
-`data:articles`, `data:grammar`, and `data:game` again.
+`data:articles`, `data:grammar`, `data:facts`, and `data:game` again.
+`data:game` stops when a scheduled Answer has no Answer facts. After
+`data:audit`, run `data:articles`, `data:grammar`, and `data:game` again.
 
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
@@ -121,6 +123,10 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
 - `data:gaps` asks Claude for the groups near every Clade with at least 40
   sitelinks, as well as near each Answer, so the committed Suggested names don't
   point to the Answers. Keep it asking about more than the Answers
+- `data/answer-facts.json.enc` is encrypted like the game's data, since its
+  Answer facts would tell the Answer pool apart. `data:answers` prints them.
+  Read a sample before a deploy, for facts that name the Answer or give it away
+  in its first hint
 - `data/verdicts.json` leaves out each accepted Verdict's `answer` and `reason`,
   which would tell the Answer pool apart. They're in
   `data/answer-judgments.json.enc`, encrypted like the game's data, and
@@ -154,6 +160,8 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   that the **Answer** is outside, unless that's a species. An **Uncounted
   guess** joins the **Chronogram** dashed, and gets the same **Clue** about
   itself. The guess count, the **Share text**, and **Stats** leave it out
+- Outside **Hard mode**, each counted **Miss** reveals the next of the
+  **Answer**'s five **Answer facts**. Send the client only those revealed
 
 ## Conventions
 

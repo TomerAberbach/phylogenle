@@ -9,6 +9,7 @@ import {
 } from '../app/game/game-data-file.server.ts'
 import { newestPuzzleNumber } from '../app/puzzle/puzzles.ts'
 import {
+  readAnswerFacts,
   readCandidates,
   readNameGrammar,
   readReviewedTaxonNames,
@@ -45,6 +46,7 @@ const { data, droppedAliases } = buildGameData({
   candidates: readCandidates(),
   verdicts,
   grammar,
+  answerFacts: readAnswerFacts(),
   articles: new Map(
     readWikipediaArticles()
       .entries()
@@ -57,6 +59,12 @@ const { data, droppedAliases } = buildGameData({
   keepThrough: newestPuzzleNumber(new Date()) + DEPLOY_MARGIN,
   randomInt,
 })
+const withoutFacts = data.answers.length - data.answerFacts.length
+if (withoutFacts > 0) {
+  throw new Error(
+    `${withoutFacts} scheduled Answers have no Answer facts in data/answer-facts.json.enc. Run \`pnpm data:facts\``,
+  )
+}
 mkdirSync(dirname(GAME_DATA_PATH), { recursive: true })
 writeGameData(GAME_DATA_PATH, data)
 console.log(

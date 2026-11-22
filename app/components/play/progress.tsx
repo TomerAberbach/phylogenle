@@ -1,3 +1,10 @@
+import {
+  Button,
+  Dialog,
+  DialogTrigger,
+  Heading,
+  Popover,
+} from 'react-aria-components'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { writeWikipediaUrl } from '../ui/wikipedia.ts'
 import type {
@@ -122,9 +129,48 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
       </div>
       <span className='truncate text-xl font-bold'>{closest.name}</span>
       <ClueText clue={view.clue} splitAge={closest.splitAge} />
+      <AnswerFacts facts={view.answerFacts} />
     </section>
   )
 }
+
+/**
+ * The newest Answer fact, which the latest counted guess revealed, with the
+ * earlier ones a tap away
+ */
+const AnswerFacts = ({ facts }: { facts: string[] }) =>
+  facts.length > 0 && (
+    <p className='mt-2 border-t border-current/15 pt-1.5 text-sm'>
+      <span className='font-semibold'>Hint {facts.length}:</span>
+      {` `}
+      {facts.at(-1)}
+      {facts.length > 1 && (
+        <>
+          {` `}
+          <DialogTrigger>
+            <Button className='font-semibold underline underline-offset-2 focus-ring'>
+              All hints
+            </Button>
+            <Popover
+              placement='bottom'
+              className='max-w-80 rounded-xl border border-line bg-white p-3 text-sm text-ink shadow-lg'
+            >
+              <Dialog className='flex flex-col gap-1.5 outline-none'>
+                <Heading slot='title' className='font-semibold'>
+                  Hints about the mystery clade
+                </Heading>
+                <ol className='flex list-decimal flex-col gap-1 pl-5'>
+                  {facts.map(fact => (
+                    <li key={fact}>{fact}</li>
+                  ))}
+                </ol>
+              </Dialog>
+            </Popover>
+          </DialogTrigger>
+        </>
+      )}
+    </p>
+  )
 
 /** The closest of the Misses that count, which every Clue is about */
 const findClosestCountedMiss = (misses: PlayingView[`misses`]) =>

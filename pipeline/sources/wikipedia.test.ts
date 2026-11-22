@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { readArticles } from './wikipedia.ts'
+import { readArticles, readIntros } from './wikipedia.ts'
 
 test(`each title leads to its article through normalizing and redirects`, () => {
   const articles = readArticles(
@@ -26,6 +26,27 @@ test(`each title leads to its article through normalizing and redirects`, () => 
     new Map([
       [`stingless bees`, { title: `Stingless_bee`, item: `Q1` }],
       [`Termites`, { title: `Termite`, item: `Q2` }],
+    ]),
+  )
+})
+
+test(`each article title leads to its introduction through normalizing and redirects`, () => {
+  const intros = readIntros([`Snow_leopard`, `Termites`, `Zzz`], {
+    query: {
+      normalized: [{ from: `Snow_leopard`, to: `Snow leopard` }],
+      redirects: [{ from: `Termites`, to: `Termite` }],
+      pages: [
+        { title: `Snow leopard`, extract: ` A big cat of Asia's mountains. ` },
+        { title: `Termite`, extract: `Small insects that eat wood.` },
+        { title: `Zzz` },
+      ],
+    },
+  })
+
+  expect(intros).toStrictEqual(
+    new Map([
+      [`Snow_leopard`, `A big cat of Asia's mountains.`],
+      [`Termites`, `Small insects that eat wood.`],
     ]),
   )
 })

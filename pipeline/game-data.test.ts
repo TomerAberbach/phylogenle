@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { candidate } from '../test/candidate.ts'
-import { buildGameData } from './game-data.ts'
+import { buildGameData, listPossibleAnswers } from './game-data.ts'
 import type { AcceptedVerdict } from './names/verdicts.ts'
 import { parseDatedTree } from './tree/newick.ts'
 
@@ -125,6 +125,39 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
       taxonName: `Strigiformes`,
       rank: `order`,
     },
+  ])
+})
+
+test(`the game data holds the answer facts of scheduled answers only`, () => {
+  const owlFacts = [`They hunt at night.`]
+
+  const {
+    data: { answerFacts },
+  } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [candidate(3, { age: 20, speciesCount: 2 })],
+    verdicts: [accept(3, `Owls`, { answer: true }), accept(4, `Eagles`)],
+    answerFacts: new Map([
+      [3, owlFacts],
+      [4, [`They soar over mountains.`]],
+    ]),
+  })
+
+  expect(answerFacts).toStrictEqual([[3, owlFacts]])
+})
+
+test(`an answer's namesakes may become answers, and other clades may not`, () => {
+  const verdicts = [
+    accept(3, `Owls`, { answer: true }),
+    accept(1, `Owl`),
+    accept(4, `Eagles`),
+  ]
+
+  const possible = listPossibleAnswers(verdicts).map(({ ott }) => ott)
+
+  expect(possible.toSorted((first, second) => first - second)).toStrictEqual([
+    1, 3,
   ])
 })
 

@@ -76,6 +76,25 @@ test(`tapping a guess in the tree shows when it split from the answer`, async ({
   )
 })
 
+test(`each counted guess reveals one more hint about the answer`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+  const card = page.getByRole(`region`, { name: `Closest relative so far` })
+
+  await guess(page, `Croc`, `Crocodiles`)
+  await expect(card).toContainText(`Hint 1: They hunt mostly at night.`)
+  await guess(page, `Parr`, `Parrots`)
+
+  await expect(card).toContainText(
+    `Hint 2: They have large forward-facing eyes and soft feathers.`,
+  )
+  await card.getByRole(`button`, { name: `All hints` }).click()
+  await expect(
+    page.getByRole(`dialog`, { name: `Hints about the mystery clade` }),
+  ).toContainText(`They hunt mostly at night.`)
+})
+
 test(`a clade matching by its name and an alias shows up once`, async ({
   page,
 }) => {

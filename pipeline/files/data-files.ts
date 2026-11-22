@@ -24,6 +24,7 @@ import type {
 } from '../sources/wikidata.ts'
 import type { TreePatch } from '../tree/tree-patches.ts'
 import {
+  ANSWER_FACTS_PATH,
   ANSWER_JUDGMENTS_PATH,
   CANDIDATES_PATH,
   IGNORED_COMMON_NAMES_PATH,
@@ -116,6 +117,24 @@ export const writeVerdicts = (verdicts: Map<number, Verdict>): void => {
         answer,
         reason,
       })),
+  )
+}
+
+/** Each Answer's Answer facts, by OTT */
+export const readAnswerFacts = (): Map<number, string[]> =>
+  new Map(
+    existsSync(ANSWER_FACTS_PATH)
+      ? (readJsonFile(ANSWER_FACTS_PATH) as [number, string[]][])
+      : [],
+  )
+
+/** In OTT order, encrypted */
+export const writeAnswerFacts = (
+  facts: ReadonlyMap<number, string[]>,
+): void => {
+  writeJsonFile(
+    ANSWER_FACTS_PATH,
+    [...facts].sort(([first], [second]) => first - second),
   )
 }
 

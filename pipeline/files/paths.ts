@@ -74,6 +74,12 @@ export const ANSWER_JUDGMENTS_PATH = join(
 )
 
 /**
+ * Each Answer's Answer facts, committed but encrypted with GAME_DATA_KEY,
+ * since they'd tell the Answer pool apart
+ */
+export const ANSWER_FACTS_PATH = join(DATA_DIRECTORY, `answer-facts.json.enc`)
+
+/**
  * How each English Display name reads in the middle of a sentence: whether it
  * keeps its first capital, as one starting with a proper noun does, and
  * whether it's plural, collective, or singular. Committed, so Claude's
