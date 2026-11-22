@@ -35,6 +35,8 @@ export const listGroupExamples = (
 type Fame = {
   sitelinksOf: (ott: number) => number
   isSpecies: (ott: number) => boolean
+  /** Whether the Clade's Display name is its scientific name */
+  isScientific: (ott: number) => boolean
 }
 
 /**
@@ -77,22 +79,25 @@ const splitIntoBranches = (
 
 /**
  * Up to `CANDIDATE_COUNT` named Clades at or below the branch, best known
- * first. A group reads best in a list of examples, then a
- * species, then a name that is itself a list or holds a scientific name, such
- * as "Hedgehogs and gymnures" or "Robin (Erithacus)"
+ * first. A group reads best in a list of examples, then a species, then a
+ * name that is itself a list or holds a scientific name, such as "Hedgehogs
+ * and gymnures" or "Robin (Erithacus)", and last a scientific name, which a
+ * player without a common name to go on can't place
  */
 const rankMembers = (
   branch: number,
   tree: GameTree,
   children: number[][],
-  { sitelinksOf, isSpecies }: Fame,
+  { sitelinksOf, isSpecies, isScientific }: Fame,
 ): number[] => {
   const tierOf = (node: number): number =>
-    /\band\b|\(/u.test(tree.names[node]!)
+    isScientific(tree.otts[node]!)
       ? 0
-      : isSpecies(tree.otts[node]!)
+      : /\band\b|\(/u.test(tree.names[node]!)
         ? 1
-        : 2
+        : isSpecies(tree.otts[node]!)
+          ? 2
+          : 3
   const named: number[] = []
   const pending = [branch]
   while (pending.length > 0) {

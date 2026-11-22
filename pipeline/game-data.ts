@@ -63,6 +63,9 @@ export const buildGameData = ({
     .map(ott => accepted.get(ott))
     .filter(verdict => verdict !== undefined)
   const displayNames = disambiguate(guessPool)
+  const scientificOtts = new Set(
+    guessPool.filter(isScientificDisplayName).map(({ ott }) => ott),
+  )
   const gameTree = toGameTree(subtree, displayNames)
   const schedule = scheduleAnswers({
     pool: guessPool
@@ -87,9 +90,7 @@ export const buildGameData = ({
           grammar.get(verdict.displayName)?.isCapitalized === true,
       )
       .map(({ ott }) => ott),
-    scientificNames: guessPool
-      .filter(isScientificDisplayName)
-      .map(({ ott }) => ott),
+    scientificNames: [...scientificOtts],
     collectiveNames: guessPool
       .filter(
         verdict =>
@@ -103,6 +104,7 @@ export const buildGameData = ({
     examples: listGroupExamples(gameTree, {
       sitelinksOf,
       isSpecies: ott => isSpecies(candidatesByOtt.get(ott)),
+      isScientific: ott => scientificOtts.has(ott),
     }),
     articles: guessPool
       .map(({ ott }): [number, string] => [

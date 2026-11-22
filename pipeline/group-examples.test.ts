@@ -8,13 +8,19 @@ const examplesOf = (
   {
     sitelinks = {},
     species = [],
-  }: { sitelinks?: Record<number, number>; species?: number[] } = {},
+    scientific = [],
+  }: {
+    sitelinks?: Record<number, number>
+    species?: number[]
+    scientific?: number[]
+  } = {},
 ): number[] =>
   (
     new Map(
       listGroupExamples(parseGameTree(newick), {
         sitelinksOf: ott => sitelinks[ott] ?? 0,
         isSpecies: ott => species.includes(ott),
+        isScientific: ott => scientific.includes(ott),
       }),
     ).get(group) ?? []
   ).map(branch => branch[0]!)
@@ -60,8 +66,20 @@ test(`each branch offers its best-known members in order`, () => {
     listGroupExamples(tree, {
       sitelinksOf: ott => ({ 5: 100, 3: 90, 4: 80, 1: 300 })[ott] ?? 0,
       isSpecies: ott => ott === 1 || ott === 2,
+      isScientific: () => false,
     }),
   ).get(9)
 
   expect(branches).toContainEqual([5, 3, 4, 1, 2])
+})
+
+test(`a branch gives a member with a common name before a better-known scientific one`, () => {
+  const examples = examplesOf(
+    `((Lemna_ott1:5,Duckweed_ott2:5)Lemnoideae_ott3:10,Arums_ott4:15)Arum_family_ott5;`,
+    5,
+    { sitelinks: { 1: 100, 2: 10, 3: 200 }, species: [2], scientific: [1, 3] },
+  )
+
+  expect(examples).toContain(2)
+  expect(examples).not.toContain(3)
 })

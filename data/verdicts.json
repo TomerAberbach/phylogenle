@@ -1755,9 +1755,9 @@
    "bladderwort"
   ],
   "accept": true,
-  "displayName": "Utricularia australis",
+  "displayName": "Yellow bladderwort",
   "aliases": [
-   "yellow bladderwort"
+   "Utricularia australis"
   ],
   "audited": true
  },
@@ -4490,8 +4490,10 @@
   "taxonName": "Phaps",
   "names": [],
   "accept": true,
-  "displayName": "Phaps",
-  "aliases": [],
+  "displayName": "Bronzewings",
+  "aliases": [
+   "Phaps"
+  ],
   "audited": true
  },
  {
@@ -4798,10 +4800,9 @@
   "taxonName": "Weigela",
   "names": [],
   "accept": true,
-  "displayName": "Weigela",
+  "displayName": "Weigelas",
   "aliases": [
-   "Weigela",
-   "Weigelas"
+   "Weigela"
   ],
   "audited": true
  },
@@ -5731,8 +5732,10 @@
   "taxonName": "Aeonium",
   "names": [],
   "accept": true,
-  "displayName": "Aeonium",
-  "aliases": [],
+  "displayName": "Aeoniums",
+  "aliases": [
+   "Aeonium"
+  ],
   "audited": true
  },
  {
@@ -5941,9 +5944,9 @@
   "taxonName": "Syngonium",
   "names": [],
   "accept": true,
-  "displayName": "Syngonium",
+  "displayName": "Arrowhead vines",
   "aliases": [
-   "arrowhead vines"
+   "Syngonium"
   ],
   "audited": true
  },
@@ -6227,9 +6230,9 @@
    "Abreae"
   ],
   "accept": true,
-  "displayName": "Abrus",
+  "displayName": "Rosary peas",
   "aliases": [
-   "rosary peas"
+   "Abrus"
   ],
   "audited": true
  },
@@ -6532,9 +6535,9 @@
   "taxonName": "Osmundaceae",
   "names": [],
   "accept": true,
-  "displayName": "Osmundaceae",
+  "displayName": "Royal ferns",
   "aliases": [
-   "Royal ferns",
+   "Osmundaceae",
    "Royal fern family"
   ],
   "audited": true
@@ -7656,10 +7659,10 @@
    "Keyflower"
   ],
   "accept": true,
-  "displayName": "Dactylorhiza",
+  "displayName": "Marsh orchids",
   "aliases": [
-   "Keyflower",
-   "Marsh orchids"
+   "Dactylorhiza",
+   "Keyflower"
   ],
   "audited": true
  },
@@ -8345,8 +8348,10 @@
   "taxonName": "Perdicula",
   "names": [],
   "accept": true,
-  "displayName": "Perdicula",
-  "aliases": [],
+  "displayName": "Bush quails",
+  "aliases": [
+   "Perdicula"
+  ],
   "audited": true
  },
  {
@@ -8402,7 +8407,7 @@
   "taxonName": "Gasteria",
   "names": [],
   "accept": true,
-  "displayName": "Gasteria",
+  "displayName": "Ox-tongues",
   "aliases": [
    "Gasteria",
    "ox-tongue"
@@ -10530,8 +10535,9 @@
    "Magnolia Vine"
   ],
   "accept": true,
-  "displayName": "Schisandra",
+  "displayName": "Magnolia vines",
   "aliases": [
+   "Schisandra",
    "Magnolia vine"
   ],
   "audited": true
@@ -10696,8 +10702,10 @@
   "taxonName": "Tragelaphus",
   "names": [],
   "accept": true,
-  "displayName": "Tragelaphus",
-  "aliases": [],
+  "displayName": "Spiral-horned antelopes",
+  "aliases": [
+   "Tragelaphus"
+  ],
   "audited": true
  },
  {
@@ -10982,8 +10990,10 @@
    "Tit"
   ],
   "accept": true,
-  "displayName": "Cyanistes",
-  "aliases": [],
+  "displayName": "Blue tits",
+  "aliases": [
+   "Cyanistes"
+  ],
   "audited": true
  },
  {
@@ -11291,9 +11301,8 @@
   "taxonName": "Antechinus",
   "names": [],
   "accept": true,
-  "displayName": "Antechinus",
+  "displayName": "Antechinuses",
   "aliases": [
-   "Antechinuses",
    "Antechinus"
   ],
   "audited": true
@@ -11453,9 +11462,10 @@
    "Hemisynodontis"
   ],
   "accept": true,
-  "displayName": "Synodontis",
+  "displayName": "Squeaker catfish",
   "aliases": [
-   "squeaker catfish"
+   "Synodontis",
+   "squeaker catfishes"
   ],
   "audited": true
  },
@@ -17204,9 +17214,9 @@
    "Fuscoboletinus"
   ],
   "accept": true,
-  "displayName": "Suillus",
+  "displayName": "Slippery jacks",
   "aliases": [
-   "Slippery jacks"
+   "Suillus"
   ],
   "audited": true
  },
@@ -19423,11 +19433,11 @@
    "climbing cactus"
   ],
   "accept": true,
-  "displayName": "Epiphyllum",
+  "displayName": "Orchid cacti",
   "aliases": [
    "Epiphyllum",
-   "climbing cactus",
-   "orchid cactus"
+   "orchid cactus",
+   "climbing cactus"
   ],
   "audited": true
  },
@@ -20698,9 +20708,9 @@
   "taxonName": "Brassia",
   "names": [],
   "accept": true,
-  "displayName": "Brassia",
+  "displayName": "Spider orchids",
   "aliases": [
-   "spider orchids"
+   "Brassia"
   ],
   "audited": true
  },
@@ -22313,9 +22323,9 @@
    "Mallotopus"
   ],
   "accept": true,
-  "displayName": "Arnica",
+  "displayName": "Arnicas",
   "aliases": [
-   "Arnicas"
+   "Arnica"
   ],
   "audited": true
  },
@@ -23326,9 +23336,8 @@
   "taxonName": "Calathea",
   "names": [],
   "accept": true,
-  "displayName": "Calathea",
+  "displayName": "Calatheas",
   "aliases": [
-   "calatheas",
    "Calathea"
   ],
   "audited": true
@@ -27622,7 +27631,7 @@
   "taxonName": "Parotia",
   "names": [],
   "accept": true,
-  "displayName": "Parotia",
+  "displayName": "Parotias",
   "aliases": [
    "Parotia",
    "sixwired birds-of-paradise"
@@ -28324,9 +28333,9 @@
   "taxonName": "Schistosoma",
   "names": [],
   "accept": true,
-  "displayName": "Schistosoma",
+  "displayName": "Schistosomes",
   "aliases": [
-   "schistosomes"
+   "Schistosoma"
   ],
   "audited": true
  },
@@ -29003,9 +29012,9 @@
   "taxonName": "Athyrium",
   "names": [],
   "accept": true,
-  "displayName": "Athyrium",
+  "displayName": "Lady ferns",
   "aliases": [
-   "Lady ferns"
+   "Athyrium"
   ],
   "audited": true
  },
@@ -30270,9 +30279,9 @@
   "taxonName": "Testudo",
   "names": [],
   "accept": true,
-  "displayName": "Testudo",
+  "displayName": "Mediterranean tortoises",
   "aliases": [
-   "Mediterranean tortoises"
+   "Testudo"
   ],
   "audited": true
  },
@@ -35391,10 +35400,10 @@
    "Taiwania"
   ],
   "accept": true,
-  "displayName": "Taiwania cryptomerioides",
+  "displayName": "Coffin tree",
   "aliases": [
    "Taiwania cryptomerioides",
-   "coffin tree"
+   "Taiwania"
   ],
   "audited": true
  },
@@ -37773,11 +37782,12 @@
    "bird-of-paradise"
   ],
   "accept": true,
-  "displayName": "Strelitzia",
+  "displayName": "Bird-of-paradise flowers",
   "aliases": [
-   "bird-of-paradise flower",
+   "Strelitzia",
    "bird of paradise plant",
-   "bird-of-paradise"
+   "bird-of-paradise",
+   "bird-of-paradise flower"
   ],
   "audited": true
  },
@@ -39200,9 +39210,9 @@
   "taxonName": "Eremias",
   "names": [],
   "accept": true,
-  "displayName": "Eremias",
+  "displayName": "Racerunners",
   "aliases": [
-   "racerunners"
+   "Eremias"
   ],
   "audited": true
  },
@@ -40556,11 +40566,11 @@
    "Allamandinae"
   ],
   "accept": true,
-  "displayName": "Allamanda",
+  "displayName": "Golden trumpets",
   "aliases": [
+   "Allamanda",
    "Golden trumpet",
-   "Yellow bell",
-   "Allamanda"
+   "Yellow bell"
   ],
   "audited": true
  },
@@ -43449,8 +43459,10 @@
   "taxonName": "Lepiota",
   "names": [],
   "accept": true,
-  "displayName": "Lepiota",
-  "aliases": [],
+  "displayName": "Dapperlings",
+  "aliases": [
+   "Lepiota"
+  ],
   "audited": true
  },
  {
@@ -44389,9 +44401,9 @@
   "taxonName": "Annona",
   "names": [],
   "accept": true,
-  "displayName": "Annona",
+  "displayName": "Custard apples",
   "aliases": [
-   "custard apples"
+   "Annona"
   ],
   "audited": true
  },
@@ -44426,9 +44438,10 @@
   "taxonName": "Dytiscus",
   "names": [],
   "accept": true,
-  "displayName": "Dytiscus",
+  "displayName": "Great diving beetles",
   "aliases": [
-   "great diving beetles"
+   "Dytiscus",
+   "great diving beetle"
   ],
   "audited": true
  },
@@ -44670,9 +44683,9 @@
    "Cenomyce"
   ],
   "accept": true,
-  "displayName": "Cladonia",
+  "displayName": "Cup lichens",
   "aliases": [
-   "cup lichens"
+   "Cladonia"
   ],
   "audited": true
  },
@@ -47373,9 +47386,9 @@
   "taxonName": "Cecropia",
   "names": [],
   "accept": true,
-  "displayName": "Cecropia",
+  "displayName": "Trumpet trees",
   "aliases": [
-   "trumpet trees"
+   "Cecropia"
   ],
   "audited": true
  },
@@ -49405,9 +49418,9 @@
   "taxonName": "Periploca",
   "names": [],
   "accept": true,
-  "displayName": "Periploca",
+  "displayName": "Silk vines",
   "aliases": [
-   "silk vines"
+   "Periploca"
   ],
   "audited": true
  },
@@ -49963,10 +49976,9 @@
    "Killifish"
   ],
   "accept": true,
-  "displayName": "Cyprinodontiformes",
+  "displayName": "Toothcarps",
   "aliases": [
-   "Cyprinodontiformes",
-   "toothcarps"
+   "Cyprinodontiformes"
   ],
   "audited": true
  },
@@ -50994,9 +51006,11 @@
    "Atlanthemum"
   ],
   "accept": true,
-  "displayName": "Helianthemum",
+  "displayName": "Rock-roses",
   "aliases": [
-   "frostweed"
+   "Helianthemum",
+   "frostweed",
+   "rockroses"
   ],
   "audited": true
  },
@@ -51265,9 +51279,9 @@
   "taxonName": "Herminium",
   "names": [],
   "accept": true,
-  "displayName": "Herminium",
+  "displayName": "Musk orchids",
   "aliases": [
-   "musk orchids"
+   "Herminium"
   ],
   "audited": true
  },
@@ -53066,8 +53080,9 @@
   "taxonName": "Dieffenbachia",
   "names": [],
   "accept": true,
-  "displayName": "Dieffenbachia",
+  "displayName": "Dumb canes",
   "aliases": [
+   "Dieffenbachia",
    "dumb cane",
    "dumbcane",
    "Dieffenbachias"
@@ -53748,9 +53763,9 @@
   "taxonName": "Bougainvillea",
   "names": [],
   "accept": true,
-  "displayName": "Bougainvillea",
+  "displayName": "Bougainvilleas",
   "aliases": [
-   "Bougainvilleas"
+   "Bougainvillea"
   ],
   "audited": true
  },
@@ -54351,7 +54366,7 @@
    "Carrots"
   ],
   "accept": true,
-  "displayName": "Daucus",
+  "displayName": "Carrots",
   "aliases": [
    "Daucus"
   ],
@@ -55418,9 +55433,9 @@
   "taxonName": "Amaurornis",
   "names": [],
   "accept": true,
-  "displayName": "Amaurornis",
+  "displayName": "Waterhens",
   "aliases": [
-   "Waterhens"
+   "Amaurornis"
   ],
   "audited": true
  },
@@ -55841,10 +55856,10 @@
    "yellow loosestrife"
   ],
   "accept": true,
-  "displayName": "Lysimachia",
+  "displayName": "Loosestrifes",
   "aliases": [
-   "Yellow loosestrifes",
-   "Loosestrifes"
+   "Lysimachia",
+   "Yellow loosestrifes"
   ],
   "audited": true
  },
@@ -55900,9 +55915,8 @@
    "Sciodaphyllum"
   ],
   "accept": true,
-  "displayName": "Schefflera",
+  "displayName": "Umbrella trees",
   "aliases": [
-   "umbrella trees",
    "Schefflera"
   ],
   "audited": true
@@ -58727,10 +58741,10 @@
    "psocopterans"
   ],
   "accept": true,
-  "displayName": "Psocoptera",
+  "displayName": "Barklice",
   "aliases": [
-   "psocopterans",
-   "barklice"
+   "Psocoptera",
+   "psocopterans"
   ],
   "audited": true
  },
@@ -58835,9 +58849,9 @@
   "taxonName": "Senna",
   "names": [],
   "accept": true,
-  "displayName": "Senna",
+  "displayName": "Sennas",
   "aliases": [
-   "Sennas"
+   "Senna"
   ],
   "audited": true
  },
@@ -61259,8 +61273,10 @@
    "Bleeding heart"
   ],
   "accept": true,
-  "displayName": "Dicentra",
-  "aliases": [],
+  "displayName": "Bleeding hearts",
+  "aliases": [
+   "Dicentra"
+  ],
   "audited": true
  },
  {
@@ -63459,8 +63475,9 @@
    "trumpet-tree"
   ],
   "accept": true,
-  "displayName": "Tabebuia",
+  "displayName": "Trumpet trees",
   "aliases": [
+   "Tabebuia",
    "trumpet-tree",
    "trumpet tree"
   ],
@@ -63473,9 +63490,11 @@
    "Paulowniaceae"
   ],
   "accept": true,
-  "displayName": "Paulownia",
+  "displayName": "Princess trees",
   "aliases": [
-   "Paulownia"
+   "Paulownia",
+   "Princess tree",
+   "Empress trees"
   ],
   "audited": true
  },
@@ -65636,7 +65655,7 @@
    "whiteweed"
   ],
   "accept": true,
-  "displayName": "Ageratum",
+  "displayName": "Flossflowers",
   "aliases": [
    "Ageratum",
    "whiteweed",
@@ -68767,9 +68786,9 @@
    "Hitoa"
   ],
   "accept": true,
-  "displayName": "Ixora",
+  "displayName": "Ixoras",
   "aliases": [
-   "Ixoras",
+   "Ixora",
    "Jungle geranium"
   ],
   "audited": true
@@ -69251,9 +69270,9 @@
   "taxonName": "Echeveria",
   "names": [],
   "accept": true,
-  "displayName": "Echeveria",
+  "displayName": "Echeverias",
   "aliases": [
-   "Echeverias"
+   "Echeveria"
   ],
   "audited": true
  },
@@ -70258,8 +70277,10 @@
    "Arum Lilies"
   ],
   "accept": true,
-  "displayName": "Arum",
-  "aliases": [],
+  "displayName": "Arums",
+  "aliases": [
+   "Arum"
+  ],
   "audited": true
  },
  {
@@ -71524,10 +71545,11 @@
   "taxonName": "Inocybe",
   "names": [],
   "accept": true,
-  "displayName": "Inocybe",
+  "displayName": "Fibercaps",
   "aliases": [
    "Inocybe",
-   "fibercaps"
+   "fibercaps",
+   "Fibrecaps"
   ],
   "audited": true
  },
@@ -71591,10 +71613,10 @@
   "taxonName": "Wisteria",
   "names": [],
   "accept": true,
-  "displayName": "Wisteria",
+  "displayName": "Wisterias",
   "aliases": [
-   "wisterias",
-   "Wisteria"
+   "Wisteria",
+   "wisterias"
   ],
   "audited": true
  },
@@ -72188,10 +72210,10 @@
    "Gunneras"
   ],
   "accept": true,
-  "displayName": "Gunnera",
+  "displayName": "Gunneras",
   "aliases": [
+   "Gunnera",
    "Gunneraceae",
-   "gunneras",
    "giant rhubarb"
   ],
   "audited": true
@@ -74042,10 +74064,10 @@
    "Crotaphytinae"
   ],
   "accept": true,
-  "displayName": "Crotaphytidae",
+  "displayName": "Collared and leopard lizards",
   "aliases": [
-   "Crotaphytinae",
-   "collared and leopard lizards"
+   "Crotaphytidae",
+   "Crotaphytinae"
   ],
   "audited": true
  },
@@ -75015,8 +75037,9 @@
   "taxonName": "Clivia",
   "names": [],
   "accept": true,
-  "displayName": "Clivia",
+  "displayName": "Bush lilies",
   "aliases": [
+   "Clivia",
    "Clivias",
    "Bush lily"
   ],
@@ -75590,8 +75613,10 @@
    "lettuce"
   ],
   "accept": true,
-  "displayName": "Lactuca",
-  "aliases": [],
+  "displayName": "Lettuces",
+  "aliases": [
+   "Lactuca"
+  ],
   "audited": true
  },
  {
@@ -76441,9 +76466,10 @@
    "periwinkle"
   ],
   "accept": true,
-  "displayName": "Catharanthus",
+  "displayName": "Madagascar periwinkles",
   "aliases": [
-   "Madagascar periwinkles"
+   "Catharanthus",
+   "Madagascar periwinkle"
   ],
   "audited": true
  },
@@ -76771,8 +76797,10 @@
    "Snowbell"
   ],
   "accept": true,
-  "displayName": "Soldanella",
-  "aliases": [],
+  "displayName": "Snowbells",
+  "aliases": [
+   "Soldanella"
+  ],
   "audited": true
  },
  {
@@ -76840,8 +76868,9 @@
    "stonecrop"
   ],
   "accept": true,
-  "displayName": "Rhodiola",
+  "displayName": "Roseroots",
   "aliases": [
+   "Rhodiola",
    "roseroot"
   ],
   "audited": true
@@ -78737,9 +78766,9 @@
   "taxonName": "Stylidiaceae",
   "names": [],
   "accept": true,
-  "displayName": "Stylidiaceae",
+  "displayName": "Trigger plants",
   "aliases": [
-   "trigger plants",
+   "Stylidiaceae",
    "trigger plant family"
   ],
   "audited": true
@@ -80477,8 +80506,10 @@
   "taxonName": "Phyllodactylidae",
   "names": [],
   "accept": true,
-  "displayName": "Phyllodactylidae",
-  "aliases": [],
+  "displayName": "Leaf-toed geckos",
+  "aliases": [
+   "Phyllodactylidae"
+  ],
   "audited": true
  },
  {
@@ -82676,9 +82707,8 @@
   "taxonName": "Trichinella",
   "names": [],
   "accept": true,
-  "displayName": "Trichinella",
+  "displayName": "Trichina worms",
   "aliases": [
-   "Trichina worms",
    "Trichinella"
   ],
   "audited": true
@@ -82822,10 +82852,10 @@
    "slipper animalcule"
   ],
   "accept": true,
-  "displayName": "Paramecium",
+  "displayName": "Paramecia",
   "aliases": [
-   "paramecia",
    "Paramecium",
+   "paramecium",
    "slipper animalcule"
   ],
   "audited": true
@@ -83122,9 +83152,10 @@
   "taxonName": "Sympetrum",
   "names": [],
   "accept": true,
-  "displayName": "Sympetrum",
+  "displayName": "Darters",
   "aliases": [
-   "darters"
+   "Sympetrum",
+   "Sympetrum darters"
   ],
   "audited": true
  },
@@ -83505,9 +83536,9 @@
    "Bread mold"
   ],
   "accept": true,
-  "displayName": "Neurospora crassa",
+  "displayName": "Red bread mold",
   "aliases": [
-   "red bread mold"
+   "Neurospora crassa"
   ],
   "audited": true
  },
@@ -83736,9 +83767,10 @@
   "taxonName": "Tupaia",
   "names": [],
   "accept": true,
-  "displayName": "Tupaia",
+  "displayName": "Common treeshrews",
   "aliases": [
-   "common treeshrews"
+   "Tupaia",
+   "treeshrews"
   ],
   "audited": true
  },
@@ -83778,9 +83810,9 @@
   "taxonName": "Cynopterus",
   "names": [],
   "accept": true,
-  "displayName": "Cynopterus",
+  "displayName": "Short-nosed fruit bats",
   "aliases": [
-   "short-nosed fruit bats"
+   "Cynopterus"
   ],
   "audited": true
  },
@@ -84217,7 +84249,7 @@
    "Cat's-tails"
   ],
   "accept": true,
-  "displayName": "Phleum",
+  "displayName": "Timothy grasses",
   "aliases": [
    "Phleum",
    "cat's-tails",
@@ -84740,10 +84772,10 @@
   "taxonName": "Phlox",
   "names": [],
   "accept": true,
-  "displayName": "Phlox",
+  "displayName": "Phloxes",
   "aliases": [
-   "phloxes",
-   "Phlox"
+   "Phlox",
+   "phloxes"
   ],
   "audited": true
  },
@@ -84767,11 +84799,11 @@
   "taxonName": "Cinchona",
   "names": [],
   "accept": true,
-  "displayName": "Cinchona",
+  "displayName": "Cinchonas",
   "aliases": [
+   "Cinchona",
    "quinine tree",
-   "cinchonas",
-   "Cinchona"
+   "cinchonas"
   ],
   "audited": true
  },
@@ -86339,10 +86371,10 @@
   "taxonName": "Oryx",
   "names": [],
   "accept": true,
-  "displayName": "Oryx",
+  "displayName": "Oryxes",
   "aliases": [
-   "oryxes",
-   "Oryx"
+   "Oryx",
+   "oryx"
   ],
   "audited": true
  },
@@ -86431,10 +86463,10 @@
    "pearly everlasting"
   ],
   "accept": true,
-  "displayName": "Anaphalis",
+  "displayName": "Pearly everlastings",
   "aliases": [
-   "pearly everlasting",
-   "pearly everlastings"
+   "Anaphalis",
+   "pearly everlasting"
   ],
   "audited": true
  },
@@ -86662,10 +86694,10 @@
    "yerba de la pastora"
   ],
   "accept": true,
-  "displayName": "Salvia divinorum",
+  "displayName": "Diviner's sage",
   "aliases": [
+   "Salvia divinorum",
    "Yerba de la pastora",
-   "Diviner's sage",
    "Sage of the diviners"
   ],
   "audited": true
@@ -88178,10 +88210,9 @@
   "taxonName": "Gloriosa",
   "names": [],
   "accept": true,
-  "displayName": "Gloriosa",
+  "displayName": "Glory lilies",
   "aliases": [
    "Gloriosa",
-   "glory lilies",
    "flame lilies"
   ],
   "audited": true
@@ -88325,10 +88356,9 @@
    "Maize and teosintes"
   ],
   "accept": true,
-  "displayName": "Zea",
+  "displayName": "Maize and teosintes",
   "aliases": [
    "Zea",
-   "Maize and teosintes",
    "teosintes"
   ],
   "audited": true
@@ -89954,10 +89984,10 @@
   "taxonName": "Gambusia",
   "names": [],
   "accept": true,
-  "displayName": "Gambusia",
+  "displayName": "Mosquitofishes",
   "aliases": [
-   "mosquitofish",
-   "mosquitofishes"
+   "Gambusia",
+   "mosquitofish"
   ],
   "audited": true
  },
@@ -90574,8 +90604,10 @@
   "taxonName": "Gymnadenia",
   "names": [],
   "accept": true,
-  "displayName": "Gymnadenia",
-  "aliases": [],
+  "displayName": "Fragrant orchids",
+  "aliases": [
+   "Gymnadenia"
+  ],
   "audited": true
  },
  {
@@ -91534,10 +91566,9 @@
   "taxonName": "Globularia",
   "names": [],
   "accept": true,
-  "displayName": "Globularia",
+  "displayName": "Globe daisies",
   "aliases": [
-   "Globularia",
-   "globe daisies"
+   "Globularia"
   ],
   "audited": true
  },
@@ -91781,10 +91812,10 @@
   "taxonName": "Tropiduridae",
   "names": [],
   "accept": true,
-  "displayName": "Tropiduridae",
+  "displayName": "Neotropical ground lizards",
   "aliases": [
-   "tropidurids",
-   "neotropical ground lizards"
+   "Tropiduridae",
+   "tropidurids"
   ],
   "audited": true
  },
@@ -94139,10 +94170,10 @@
    "Discina gigas"
   ],
   "accept": true,
-  "displayName": "Gyromitra gigas",
+  "displayName": "Snow morel",
   "aliases": [
-   "Discina gigas",
-   "snow morel"
+   "Gyromitra gigas",
+   "Discina gigas"
   ],
   "audited": true
  },
@@ -95806,8 +95837,9 @@
    "Goosegrasses"
   ],
   "accept": true,
-  "displayName": "Eleusine",
+  "displayName": "Goosegrasses",
   "aliases": [
+   "Eleusine",
    "Eleusine grasses"
   ],
   "audited": true
@@ -97265,9 +97297,9 @@
   "taxonName": "Thunbergia",
   "names": [],
   "accept": true,
-  "displayName": "Thunbergia",
+  "displayName": "Clock vines",
   "aliases": [
-   "clock vines"
+   "Thunbergia"
   ],
   "audited": true
  },
@@ -103098,9 +103130,9 @@
    "nutmeg"
   ],
   "accept": true,
-  "displayName": "Myristica",
+  "displayName": "Nutmegs",
   "aliases": [
-   "nutmegs"
+   "Myristica"
   ],
   "audited": true
  },
@@ -104574,9 +104606,9 @@
   "taxonName": "Cordyline",
   "names": [],
   "accept": true,
-  "displayName": "Cordyline",
+  "displayName": "Cabbage trees",
   "aliases": [
-   "cabbage trees",
+   "Cordyline",
    "cabbage tree",
    "ti plants"
   ],
@@ -106144,9 +106176,9 @@
   "taxonName": "Cunninghamia",
   "names": [],
   "accept": true,
-  "displayName": "Cunninghamia",
+  "displayName": "China firs",
   "aliases": [
-   "China firs",
+   "Cunninghamia",
    "China fir"
   ],
   "audited": true
@@ -106658,9 +106690,9 @@
   "taxonName": "Tectona",
   "names": [],
   "accept": true,
-  "displayName": "Tectona",
+  "displayName": "Teaks",
   "aliases": [
-   "Teaks"
+   "Tectona"
   ],
   "audited": true
  },
@@ -111640,9 +111672,9 @@
   "taxonName": "Bellis",
   "names": [],
   "accept": true,
-  "displayName": "Bellis",
+  "displayName": "True daisies",
   "aliases": [
-   "true daisies"
+   "Bellis"
   ],
   "audited": true
  },
@@ -112663,8 +112695,10 @@
    "wheatgrass"
   ],
   "accept": true,
-  "displayName": "Agropyron",
-  "aliases": [],
+  "displayName": "Crested wheatgrasses",
+  "aliases": [
+   "Agropyron"
+  ],
   "audited": true
  },
  {
@@ -113272,9 +113306,9 @@
   "taxonName": "Uraeginthus",
   "names": [],
   "accept": true,
-  "displayName": "Uraeginthus",
+  "displayName": "Cordon-bleus",
   "aliases": [
-   "Cordon-bleus"
+   "Uraeginthus"
   ],
   "audited": true
  },
@@ -115964,9 +115998,9 @@
   "taxonName": "Anopheles",
   "names": [],
   "accept": true,
-  "displayName": "Anopheles",
+  "displayName": "Anopheles mosquitoes",
   "aliases": [
-   "Anopheles mosquitoes",
+   "Anopheles",
    "malaria mosquitoes"
   ],
   "audited": true
@@ -116149,9 +116183,9 @@
   "taxonName": "Apodemus",
   "names": [],
   "accept": true,
-  "displayName": "Apodemus",
+  "displayName": "Field mice",
   "aliases": [
-   "field mice"
+   "Apodemus"
   ],
   "audited": true
  },
@@ -117096,10 +117130,10 @@
    "Azollaceae"
   ],
   "accept": true,
-  "displayName": "Salviniaceae",
+  "displayName": "Floating ferns",
   "aliases": [
-   "Azollaceae",
-   "floating ferns"
+   "Salviniaceae",
+   "Azollaceae"
   ],
   "audited": true
  },
@@ -117343,10 +117377,12 @@
   "taxonName": "Aruncus",
   "names": [],
   "accept": true,
-  "displayName": "Aruncus",
+  "displayName": "Goat's beards",
   "aliases": [
+   "Aruncus",
    "goat's beard",
-   "goatsbeard"
+   "goatsbeard",
+   "goatsbeards"
   ],
   "audited": true
  },
@@ -121376,9 +121412,9 @@
   "taxonName": "Acanthus",
   "names": [],
   "accept": true,
-  "displayName": "Acanthus",
+  "displayName": "Bear's breeches",
   "aliases": [
-   "bear's breeches"
+   "Acanthus"
   ],
   "audited": true
  },
@@ -121799,10 +121835,10 @@
    "Gyrophila"
   ],
   "accept": true,
-  "displayName": "Tricholoma",
+  "displayName": "Knights",
   "aliases": [
-   "Gyrophila",
-   "knights"
+   "Tricholoma",
+   "Gyrophila"
   ],
   "audited": true
  },
@@ -125389,8 +125425,9 @@
    "Indian mallow"
   ],
   "accept": true,
-  "displayName": "Abutilon",
+  "displayName": "Indian mallows",
   "aliases": [
+   "Abutilon",
    "Indian mallow"
   ],
   "audited": true
@@ -126664,10 +126701,10 @@
    "nettlespurge"
   ],
   "accept": true,
-  "displayName": "Jatropha",
+  "displayName": "Nettlespurges",
   "aliases": [
-   "Nettlespurge",
-   "Nettlespurges"
+   "Jatropha",
+   "Nettlespurge"
   ],
   "audited": true
  },
@@ -128625,8 +128662,11 @@
    "trefoil"
   ],
   "accept": true,
-  "displayName": "Lotus",
-  "aliases": [],
+  "displayName": "Bird's-foot trefoils",
+  "aliases": [
+   "Lotus",
+   "Bird's-foot trefoil"
+  ],
   "audited": true
  },
  {
@@ -132979,9 +133019,9 @@
    "Mistletoe"
   ],
   "accept": true,
-  "displayName": "Viscum",
+  "displayName": "Old World mistletoes",
   "aliases": [
-   "Old World mistletoes",
+   "Viscum",
    "Viscum mistletoes"
   ],
   "audited": true
@@ -133031,9 +133071,9 @@
    "Bartsias"
   ],
   "accept": true,
-  "displayName": "Odontites",
+  "displayName": "False bartsias",
   "aliases": [
-   "False bartsias",
+   "Odontites",
    "false bartsia"
   ],
   "audited": true
@@ -135030,8 +135070,9 @@
   "taxonName": "Pandanaceae",
   "names": [],
   "accept": true,
-  "displayName": "Pandanaceae",
+  "displayName": "Screwpines",
   "aliases": [
+   "Pandanaceae",
    "screw-pine family"
   ],
   "audited": true
@@ -135343,8 +135384,10 @@
   "taxonName": "Coluber",
   "names": [],
   "accept": true,
-  "displayName": "Coluber",
-  "aliases": [],
+  "displayName": "Racers",
+  "aliases": [
+   "Coluber"
+  ],
   "audited": true
  },
  {
@@ -135812,8 +135855,9 @@
    "Fallow deer"
   ],
   "accept": true,
-  "displayName": "Dama",
+  "displayName": "Fallow deer",
   "aliases": [
+   "Dama",
    "Dama deer"
   ],
   "audited": true
@@ -136526,9 +136570,9 @@
   "taxonName": "Acantholimon",
   "names": [],
   "accept": true,
-  "displayName": "Acantholimon",
+  "displayName": "Prickly thrifts",
   "aliases": [
-   "prickly thrifts"
+   "Acantholimon"
   ],
   "audited": true
  },
@@ -139217,10 +139261,10 @@
   "taxonName": "Lantana",
   "names": [],
   "accept": true,
-  "displayName": "Lantana",
+  "displayName": "Lantanas",
   "aliases": [
-   "lantanas",
-   "Lantana"
+   "Lantana",
+   "lantanas"
   ],
   "audited": true
  },
@@ -144561,8 +144605,10 @@
   "taxonName": "Lemna",
   "names": [],
   "accept": true,
-  "displayName": "Lemna",
-  "aliases": [],
+  "displayName": "Duckweeds",
+  "aliases": [
+   "Lemna"
+  ],
   "audited": true
  },
  {
@@ -146975,9 +147021,9 @@
   "taxonName": "Aspidistra",
   "names": [],
   "accept": true,
-  "displayName": "Aspidistra",
+  "displayName": "Cast-iron plants",
   "aliases": [
-   "cast-iron plants"
+   "Aspidistra"
   ],
   "audited": true
  },
@@ -149972,9 +150018,9 @@
   "taxonName": "Argiope",
   "names": [],
   "accept": true,
-  "displayName": "Argiope",
+  "displayName": "Wasp spiders",
   "aliases": [
-   "wasp spiders"
+   "Argiope"
   ],
   "audited": true
  },
@@ -150500,7 +150546,7 @@
   "taxonName": "Rafflesia",
   "names": [],
   "accept": true,
-  "displayName": "Rafflesia",
+  "displayName": "Rafflesias",
   "aliases": [
    "Rafflesia"
   ],
@@ -153278,12 +153324,12 @@
    "vervain"
   ],
   "accept": true,
-  "displayName": "Verbena",
+  "displayName": "Verbenas",
   "aliases": [
+   "Verbena",
    "vervain",
    "vervains",
-   "verbenas",
-   "Verbena"
+   "verbenas"
   ],
   "audited": true
  },
@@ -155593,7 +155639,7 @@
    "watermoss"
   ],
   "accept": true,
-  "displayName": "Salvinia",
+  "displayName": "Floating ferns",
   "aliases": [
    "Salvinia",
    "watermoss",
@@ -155639,9 +155685,9 @@
   "taxonName": "Crinum",
   "names": [],
   "accept": true,
-  "displayName": "Crinum",
+  "displayName": "Crinum lilies",
   "aliases": [
-   "Crinum lilies",
+   "Crinum",
    "crinum lily"
   ],
   "audited": true

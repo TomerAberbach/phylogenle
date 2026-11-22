@@ -2,12 +2,13 @@
 // checked since its review, and saves the corrections to data/verdicts.json.
 // With `--plurals`, it instead checks every accepted Verdict whose Display name
 // data/name-grammar.json judged wrong in number: a group's singular, or a
-// species' plural. With `--aliases`, it instead checks
-// every Answer for everyday names its aliases lack. With `--members`, it instead
-// checks that every Clade placed by its members holds only members of the group
-// its name means. Batches hold related Clades
-// together, so the audit can compare their names. Saves after every batch, so a
-// rerun without a flag audits only what's left
+// species' plural. With `--common-names`, it instead checks every scientific
+// Display name for an English name that covers the same clade. With
+// `--aliases`, it instead checks every Answer for everyday names its aliases
+// lack. With `--members`, it instead checks that every Clade placed by its
+// members holds only members of the group its name means. Batches hold related
+// Clades together, so the audit can compare their names. Saves after every
+// batch, so a rerun without a flag audits only what's left
 import { parseArgs } from 'node:util'
 import {
   readCandidates,
@@ -18,6 +19,7 @@ import {
 import { auditVerdicts } from '../pipeline/names/audit.ts'
 import { isSpecies } from '../pipeline/names/candidates.ts'
 import { isMadeUpName } from '../pipeline/names/gaps.ts'
+import { isScientificDisplayName } from '../pipeline/names/verdicts.ts'
 import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
 import { askClaude, askInBatches } from '../pipeline/sources/claude.ts'
 
@@ -36,6 +38,9 @@ const ALIASES_FOCUS = `aliases include every everyday English name for this clad
  * "Superasterids"
  */
 const MEMBERS_FOCUS = `the clade was placed at the most recent common ancestor of a few members, and this tree's topology can make that ancestor hold groups outside the one the name means. Check every example against displayName. If any example falls outside the group the name means, such as a rose under "Superasterids" or a lemon under "Fabids", set accept to false. Reply only with those entries`
+
+/** The rule the `--common-names` pass checks */
+const COMMON_NAMES_FOCUS = `displayName is a scientific name. If English speakers have an everyday English name for exactly this clade, such as "Duckweeds" for Lemna or "Sifakas" for Propithecus, set displayName to it, in sentence case, plural for a group and singular for a species, and keep the scientific name among aliases. Use a technical English name only where it's widely used, such as "Squamates". Keep the scientific name where no English name covers exactly this clade. Reply only with the entries whose displayName changes`
 
 /**
  * Whether data/name-grammar.json judged a Display name singular for a group, or
@@ -60,6 +65,10 @@ const PASSES = {
     select: ({ taxonName }: AcceptedVerdict) => isMadeUpName(taxonName),
     focus: MEMBERS_FOCUS,
   },
+  'common-names': {
+    select: isScientificDisplayName,
+    focus: COMMON_NAMES_FOCUS,
+  },
 }
 
 const candidates = new Map(
@@ -76,6 +85,7 @@ const { values: flags } = parseArgs({
     plurals: { type: `boolean` },
     aliases: { type: `boolean` },
     members: { type: `boolean` },
+    'common-names': { type: `boolean` },
   },
 })
 const { select, focus } = Object.entries(PASSES).find(

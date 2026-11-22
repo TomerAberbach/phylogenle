@@ -159,6 +159,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Aeoniums": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Aesculapian snake": {
   "isCapitalized": true,
   "form": "singular"
@@ -1491,6 +1495,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Anopheles mosquitoes": {
+  "isCapitalized": true,
+  "form": "plural"
+ },
  "Antarctic fur seal": {
   "isCapitalized": true,
   "form": "singular"
@@ -1532,6 +1540,10 @@
   "form": "plural"
  },
  "Anteaters": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Antechinuses": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -1879,6 +1891,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Arnicas": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Arnold's rafflesia": {
   "isCapitalized": true,
   "form": "singular"
@@ -1896,6 +1912,10 @@
   "form": "plural"
  },
  "Arrowgrasses": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Arrowhead vines": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -1922,6 +1942,10 @@
  "Arum family": {
   "isCapitalized": false,
   "form": "collective"
+ },
+ "Arums": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Arunachal macaque": {
   "isCapitalized": true,
@@ -3043,6 +3067,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Barklice": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Barley": {
   "isCapitalized": false,
   "form": "plural"
@@ -3687,9 +3715,17 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Bird-of-paradise flowers": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Bird's nest fern": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Bird's-foot trefoils": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Bird's-nest orchid": {
   "isCapitalized": false,
@@ -4875,6 +4911,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Bleeding hearts": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Blesbok": {
   "isCapitalized": false,
   "form": "singular"
@@ -5118,6 +5158,10 @@
  "Blue tang": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Blue tits": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Blue waxbill": {
   "isCapitalized": false,
@@ -5755,6 +5799,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Bougainvilleas": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Bourke's parrot": {
   "isCapitalized": true,
   "form": "singular"
@@ -6130,6 +6178,10 @@
  "Bronzed drongo": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Bronzewings": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Bronzy hermit": {
   "isCapitalized": false,
@@ -6739,9 +6791,17 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Bush lilies": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Bush morning glory": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Bush quails": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Bush rat": {
   "isCapitalized": false,
@@ -6911,6 +6971,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Cabbage trees": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Cabbage whites": {
   "isCapitalized": false,
   "form": "plural"
@@ -6996,6 +7060,10 @@
   "form": "singular"
  },
  "Calanoid copepods": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Calatheas": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -7551,6 +7619,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Carrots": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Carthusian pink": {
   "isCapitalized": true,
   "form": "singular"
@@ -7624,6 +7696,10 @@
   "form": "plural"
  },
  "Cassowaries and emus": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Cast-iron plants": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -8255,6 +8331,10 @@
   "isCapitalized": true,
   "form": "singular"
  },
+ "China firs": {
+  "isCapitalized": true,
+  "form": "plural"
+ },
  "Chinaberry": {
   "isCapitalized": false,
   "form": "singular"
@@ -8603,6 +8683,10 @@
   "isCapitalized": true,
   "form": "singular"
  },
+ "Cinchonas": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Cinerarias": {
   "isCapitalized": false,
   "form": "plural"
@@ -8784,6 +8868,10 @@
   "form": "plural"
  },
  "Clivias": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Clock vines": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -9019,6 +9107,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Coffin tree": {
+  "isCapitalized": false,
+  "form": "singular"
+ },
  "Cogongrass": {
   "isCapitalized": false,
   "form": "plural"
@@ -9034,6 +9126,10 @@
  "Coleus": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Collared and leopard lizards": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Collared aracari": {
   "isCapitalized": false,
@@ -10163,6 +10259,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Common treeshrews": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Common tsessebe": {
   "isCapitalized": false,
   "form": "singular"
@@ -10408,6 +10508,10 @@
   "form": "plural"
  },
  "Cordgrasses": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Cordon-bleus": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -10991,6 +11095,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Crested wheatgrasses": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Crestfishes": {
   "isCapitalized": false,
   "form": "plural"
@@ -11064,6 +11172,10 @@
   "form": "singular"
  },
  "Crinoids": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Crinum lilies": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -11331,6 +11443,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Cup lichens": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Cupuaçu": {
   "isCapitalized": false,
   "form": "singular"
@@ -11394,6 +11510,10 @@
  "Custard apple family": {
   "isCapitalized": false,
   "form": "collective"
+ },
+ "Custard apples": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Cut-throat finch": {
   "isCapitalized": false,
@@ -11580,6 +11700,10 @@
   "form": "collective"
  },
  "Daphnes": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Dapperlings": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -12079,6 +12203,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Diviner's sage": {
+  "isCapitalized": false,
+  "form": "singular"
+ },
  "Diving bell spider": {
   "isCapitalized": false,
   "form": "singular"
@@ -12316,6 +12444,10 @@
   "form": "singular"
  },
  "Dulse": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Dumb canes": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -12852,6 +12984,10 @@
   "form": "collective"
  },
  "Ecdysozoans": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Echeverias": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -14027,6 +14163,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "False bartsias": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "False bromes": {
   "isCapitalized": false,
   "form": "plural"
@@ -14239,6 +14379,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Fibercaps": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Fiddle-leaf fig": {
   "isCapitalized": false,
   "form": "singular"
@@ -14290,6 +14434,10 @@
  "Field marigold": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Field mice": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Field mustard": {
   "isCapitalized": false,
@@ -14691,6 +14839,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Floating ferns": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Floating sweet-grass": {
   "isCapitalized": false,
   "form": "singular"
@@ -14714,6 +14866,10 @@
  "Florist's cyclamen": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Flossflowers": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Flower-of-an-hour": {
   "isCapitalized": false,
@@ -14986,6 +15142,10 @@
  "Fragrant orchid": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Fragrant orchids": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Frances's sparrowhawk": {
   "isCapitalized": true,
@@ -16019,11 +16179,19 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Globe daisies": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Globe thistles": {
   "isCapitalized": false,
   "form": "plural"
  },
  "Globeflowers": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Glory lilies": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -16082,6 +16250,10 @@
  "Goat's beard": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Goat's beards": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Goat's rue": {
   "isCapitalized": false,
@@ -16271,6 +16443,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Golden trumpets": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Golden wattle": {
   "isCapitalized": false,
   "form": "singular"
@@ -16440,6 +16616,10 @@
   "form": "plural"
  },
  "Goosefoots": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Goosegrasses": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -16766,6 +16946,10 @@
  "Great diving beetle": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Great diving beetles": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Great egret": {
   "isCapitalized": false,
@@ -18032,6 +18216,10 @@
   "form": "singular"
  },
  "Gunnels": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Gunneras": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -19847,6 +20035,10 @@
   "isCapitalized": true,
   "form": "singular"
  },
+ "Indian mallows": {
+  "isCapitalized": true,
+  "form": "plural"
+ },
  "Indian nightjar": {
   "isCapitalized": true,
   "form": "singular"
@@ -20130,6 +20322,10 @@
  "Ivy-leaved toadflax": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Ixoras": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Jabiru": {
   "isCapitalized": false,
@@ -21099,6 +21295,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Knights": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Knob-billed duck": {
   "isCapitalized": false,
   "form": "singular"
@@ -21315,6 +21515,10 @@
   "isCapitalized": false,
   "form": "collective"
  },
+ "Lady ferns": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Lady orchid": {
   "isCapitalized": false,
   "form": "singular"
@@ -21418,6 +21622,10 @@
  "Lantana": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Lantanas": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Lanternfish": {
   "isCapitalized": false,
@@ -21724,6 +21932,10 @@
   "form": "plural"
  },
  "Leaf-tailed geckos": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Leaf-toed geckos": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -22156,6 +22368,10 @@
   "form": "singular"
  },
  "Lettuce": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Lettuces": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -22823,6 +23039,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Loosestrifes": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Lophotrochozoans": {
   "isCapitalized": false,
   "form": "plural"
@@ -23095,6 +23315,10 @@
   "isCapitalized": true,
   "form": "singular"
  },
+ "Madagascar periwinkles": {
+  "isCapitalized": true,
+  "form": "plural"
+ },
  "Madagascar plover": {
   "isCapitalized": true,
   "form": "singular"
@@ -23191,6 +23415,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Magnolia vines": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Magnolia warbler": {
   "isCapitalized": false,
   "form": "singular"
@@ -23276,6 +23504,10 @@
   "form": "singular"
  },
  "Maize": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Maize and teosintes": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -23879,6 +24111,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Marsh orchids": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Marsh owl": {
   "isCapitalized": false,
   "form": "singular"
@@ -24270,6 +24506,10 @@
  "Mediterranean spurge": {
   "isCapitalized": true,
   "form": "singular"
+ },
+ "Mediterranean tortoises": {
+  "isCapitalized": true,
+  "form": "plural"
  },
  "Medium ground finch": {
   "isCapitalized": false,
@@ -24955,6 +25195,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Mosquitofishes": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Moss campion": {
   "isCapitalized": false,
   "form": "singular"
@@ -25391,6 +25635,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Musk orchids": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Musk strawberry": {
   "isCapitalized": false,
   "form": "singular"
@@ -25687,6 +25935,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Neotropical ground lizards": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Neotropical otter": {
   "isCapitalized": false,
   "form": "singular"
@@ -25738,6 +25990,10 @@
  "Nettle-leaved bellflower": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Nettlespurges": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "New Caledonian crow": {
   "isCapitalized": true,
@@ -26487,6 +26743,10 @@
   "isCapitalized": false,
   "form": "collective"
  },
+ "Nutmegs": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Nutria": {
   "isCapitalized": false,
   "form": "singular"
@@ -26632,6 +26892,10 @@
   "form": "plural"
  },
  "Old World leaf-nosed bats": {
+  "isCapitalized": true,
+  "form": "plural"
+ },
+ "Old World mistletoes": {
   "isCapitalized": true,
   "form": "plural"
  },
@@ -26947,6 +27211,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Orchid cacti": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Orchid mantis": {
   "isCapitalized": false,
   "form": "singular"
@@ -27115,6 +27383,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Oryxes": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Osage orange": {
   "isCapitalized": true,
   "form": "singular"
@@ -27194,6 +27466,10 @@
  "Ox-eye daisy": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Ox-tongues": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Oxeye daisies": {
   "isCapitalized": false,
@@ -27735,6 +28011,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Paramecia": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Paraná pine": {
   "isCapitalized": true,
   "form": "singular"
@@ -27757,6 +28037,10 @@
  },
  "Paroaria cardinals": {
   "isCapitalized": true,
+  "form": "plural"
+ },
+ "Parotias": {
+  "isCapitalized": false,
   "form": "plural"
  },
  "Parrot crossbill": {
@@ -27964,6 +28248,10 @@
   "form": "plural"
  },
  "Pearlworts": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Pearly everlastings": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -28380,6 +28668,10 @@
   "form": "singular"
  },
  "Philodromid crab spiders": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Phloxes": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -29331,6 +29623,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Prickly thrifts": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Prickly-ashes": {
   "isCapitalized": false,
   "form": "plural"
@@ -29366,6 +29662,10 @@
  "Princess tree": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Princess trees": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Prinias": {
   "isCapitalized": false,
@@ -29891,6 +30191,14 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Racers": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Racerunners": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Racket-tailed roller": {
   "isCapitalized": false,
   "form": "singular"
@@ -29924,6 +30232,10 @@
   "form": "plural"
  },
  "Raffia palms": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Rafflesias": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -30148,6 +30460,10 @@
   "form": "singular"
  },
  "Red bird-of-paradise": {
+  "isCapitalized": false,
+  "form": "singular"
+ },
+ "Red bread mold": {
   "isCapitalized": false,
   "form": "singular"
  },
@@ -31551,6 +31867,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Rosary peas": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Rose apple": {
   "isCapitalized": false,
   "form": "singular"
@@ -31618,6 +31938,10 @@
  "Roseroot": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Roseroots": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Roses": {
   "isCapitalized": false,
@@ -32775,6 +33099,10 @@
   "isCapitalized": true,
   "form": "singular"
  },
+ "Schistosomes": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Schomburgk's deer": {
   "isCapitalized": true,
   "form": "plural"
@@ -33139,6 +33467,10 @@
   "isCapitalized": true,
   "form": "singular"
  },
+ "Sennas": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Sensitive plant": {
   "isCapitalized": false,
   "form": "singular"
@@ -33475,6 +33807,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Short-nosed fruit bats": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Short-tailed albatross": {
   "isCapitalized": false,
   "form": "singular"
@@ -33802,6 +34138,10 @@
  "Silk tree": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Silk vines": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Silkworm": {
   "isCapitalized": false,
@@ -34195,6 +34535,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Slippery jacks": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Sloth bear": {
   "isCapitalized": false,
   "form": "singular"
@@ -34524,6 +34868,10 @@
   "form": "singular"
  },
  "Snow leopard": {
+  "isCapitalized": false,
+  "form": "singular"
+ },
+ "Snow morel": {
   "isCapitalized": false,
   "form": "singular"
  },
@@ -35355,6 +35703,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Spider orchids": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Spider plant": {
   "isCapitalized": false,
   "form": "singular"
@@ -35842,6 +36194,10 @@
  "Squat lobsters": {
   "isCapitalized": false,
   "form": "plural"
+ },
+ "Squeaker catfish": {
+  "isCapitalized": false,
+  "form": "singular"
  },
  "Squeaker catfishes": {
   "isCapitalized": false,
@@ -37355,6 +37711,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Teaks": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Teasels": {
   "isCapitalized": false,
   "form": "plural"
@@ -37743,6 +38103,10 @@
   "isCapitalized": true,
   "form": "plural"
  },
+ "Timothy grasses": {
+  "isCapitalized": true,
+  "form": "plural"
+ },
  "Tinamous": {
   "isCapitalized": false,
   "form": "plural"
@@ -37886,6 +38250,10 @@
  "Toothbrush tree": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Toothcarps": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Toothed whales": {
   "isCapitalized": false,
@@ -38051,6 +38419,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Trichina worms": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Tricolored blackbird": {
   "isCapitalized": false,
   "form": "singular"
@@ -38070,6 +38442,10 @@
  "Trifoliate orange": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Trigger plants": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Triggerfish": {
   "isCapitalized": false,
@@ -38140,6 +38516,10 @@
   "form": "plural"
  },
  "True crocodiles": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "True daisies": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -38230,6 +38610,10 @@
  "Trumpet manucode": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Trumpet trees": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Trumpet vine family": {
   "isCapitalized": false,
@@ -38567,6 +38951,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Umbrella trees": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Ume": {
   "isCapitalized": false,
   "form": "singular"
@@ -38778,6 +39166,10 @@
  "Verbena family": {
   "isCapitalized": false,
   "form": "collective"
+ },
+ "Verbenas": {
+  "isCapitalized": false,
+  "form": "plural"
  },
  "Verdin": {
   "isCapitalized": false,
@@ -39143,6 +39535,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Wasp spiders": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Water avens": {
   "isCapitalized": false,
   "form": "singular"
@@ -39375,6 +39771,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Waterhens": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Waterleaf family": {
   "isCapitalized": false,
   "form": "collective"
@@ -39572,6 +39972,10 @@
   "form": "plural"
  },
  "Weevils": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Weigelas": {
   "isCapitalized": false,
   "form": "plural"
  },
@@ -40943,6 +41347,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Wisterias": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Witch-hazels": {
   "isCapitalized": false,
   "form": "plural"
@@ -41372,6 +41780,10 @@
   "form": "singular"
  },
  "Yellow bittern": {
+  "isCapitalized": false,
+  "form": "singular"
+ },
+ "Yellow bladderwort": {
   "isCapitalized": false,
   "form": "singular"
  },
