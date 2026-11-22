@@ -38,3 +38,23 @@ jobs:
       - if: matrix.browser
         uses: ./.github/actions/setup-browser
       - run: pnpm ${{ matrix.script }}
+
+  # The tests run the server from the whole repository, so only the image's
+  # own files show a server that can't start in production
+  image:
+    name: Docker image
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --tag phylogenle .
+      # The end-to-end tests' game data is plain JSON, so the job needs no key
+      - run: >-
+          docker run --detach --name app --publish 3000:3000 --volume
+          "$PWD/e2e/fixtures:/fixtures:ro" --env
+          GAME_DATA_PATH=/fixtures/game.json phylogenle
+      - run: >-
+          curl --fail --silent --show-error --output /dev/null --retry 15
+          --retry-all-errors --retry-delay 1 http://localhost:3000/
+      - if: failure()
+        run: docker logs app

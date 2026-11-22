@@ -40,7 +40,10 @@ pnpm test:e2e e2e/shell.test.ts  # Builds first
 
 CI runs each script that `pnpm check` runs, `check:static`, `check:test`, and
 `test:e2e`, as its own parallel job. Add a new check to one of them, or add its
-script to both `check` and the matrix in `.github/workflows/ci.yml`.
+script to both `check` and the matrix in `.github/workflows/ci.yml`. CI also
+builds the Docker image and requests the home page from it, which `pnpm check`
+skips. Run its commands from `ci.yml` after changing what `server.ts` or
+`server/` imports, or what the `Dockerfile` copies.
 
 `.node-version` pins Node 24 for CI and the Dockerfile's base image. Run the
 checks on the same major version before trusting them, since Node's messages and
