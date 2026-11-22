@@ -10,6 +10,7 @@
 // Clades together, so the audit can compare their names. Saves after every
 // batch, so a rerun without a flag audits only what's left
 import { parseArgs } from 'node:util'
+import { spellings } from '../app/puzzle/spellings.ts'
 import {
   readCandidates,
   readNameGrammar,
@@ -20,7 +21,7 @@ import { auditVerdicts } from '../pipeline/names/audit.ts'
 import { isSpecies } from '../pipeline/names/candidates.ts'
 import { isMadeUpName } from '../pipeline/names/gaps.ts'
 import { isScientificDisplayName } from '../pipeline/names/verdicts.ts'
-import type { AcceptedVerdict } from '../pipeline/names/verdicts.ts'
+import type { AcceptedVerdict, Verdict } from '../pipeline/names/verdicts.ts'
 import { askClaude, askInBatches } from '../pipeline/sources/claude.ts'
 
 const BATCH_SIZE = 100
@@ -40,7 +41,7 @@ const ALIASES_FOCUS = `aliases include every everyday English name for this clad
 const MEMBERS_FOCUS = `the clade was placed at the most recent common ancestor of a few members, and this tree's topology can make that ancestor hold groups outside the one the name means. Check every example against displayName. If any example falls outside the group the name means, such as a rose under "Superasterids" or a lemon under "Fabids", set accept to false. Reply only with those entries`
 
 /** The rule the `--common-names` pass checks */
-const COMMON_NAMES_FOCUS = `displayName is a scientific name. If English speakers have an everyday English name for exactly this clade, such as "Duckweeds" for Lemna or "Sifakas" for Propithecus, set displayName to it, in sentence case, plural for a group and singular for a species, and keep the scientific name among aliases. Use a technical English name only where it's widely used, such as "Squamates". Keep the scientific name where no English name covers exactly this clade. Reply only with the entries whose displayName changes`
+const COMMON_NAMES_FOCUS = `displayName is a scientific name. If English speakers have an everyday English name for exactly this clade, such as "Sifakas" for Propithecus or "Bluebells" for Hyacinthoides, set displayName to it, in sentence case, plural for a group and singular for a species, and keep the scientific name among aliases. Use a technical English name only where it's widely used, such as "Squamates". Keep the scientific name where no English name covers exactly this clade. Reply only with the entries whose displayName changes`
 
 /**
  * Whether data/name-grammar.json judged a Display name singular for a group, or
@@ -101,6 +102,29 @@ const pending = verdicts
   )
   .toArray()
   .sort((first, second) => lineageOf(first).localeCompare(lineageOf(second)))
+/**
+ * Whether a correction renames the Clade to another accepted Clade's Display
+ * name, in the singular or the plural. The game would keep only the better
+ * known of the two, and the other would leave the Guess pool
+ */
+const takesAnotherName = (
+  corrected: Verdict,
+  original: AcceptedVerdict,
+): boolean => {
+  if (!corrected.accept || corrected.displayName === original.displayName) {
+    return false
+  }
+  const keys = new Set(spellings(corrected.displayName))
+  return verdicts
+    .values()
+    .some(
+      other =>
+        other.ott !== corrected.ott &&
+        other.accept &&
+        keys.has(other.displayName.toLowerCase()),
+    )
+}
+
 let changed = 0
 await askInBatches({
   items: pending,
@@ -108,10 +132,17 @@ await askInBatches({
   ask: batch => auditVerdicts(batch, candidates, askClaude, focus),
   onBatch: (audited, batch) => {
     for (const [index, verdict] of audited.entries()) {
-      if (verdict.reason !== batch[index]!.reason) {
-        changed++
-        console.log(`${verdict.taxonName}: ${verdict.reason}`)
+      if (verdict.reason === batch[index]!.reason) {
+        continue
       }
+      if (takesAnotherName(verdict, batch[index]!)) {
+        console.log(
+          `${verdict.taxonName}: kept, since another Clade has the name in its correction`,
+        )
+        continue
+      }
+      changed++
+      console.log(`${verdict.taxonName}: ${verdict.reason}`)
       verdicts.set(verdict.ott, verdict)
     }
     writeVerdicts(verdicts)

@@ -90,14 +90,16 @@ const rankMembers = (
   children: number[][],
   { sitelinksOf, isSpecies, isScientific }: Fame,
 ): number[] => {
-  const tierOf = (node: number): number =>
-    isScientific(tree.otts[node]!)
-      ? 0
-      : /\band\b|\(/u.test(tree.names[node]!)
-        ? 1
-        : isSpecies(tree.otts[node]!)
-          ? 2
-          : 3
+  const tierOf = (node: number): number => {
+    const ott = tree.otts[node]!
+    if (isScientific(ott)) {
+      return 0
+    }
+    if (/\band\b|\(/u.test(tree.names[node]!)) {
+      return 1
+    }
+    return isSpecies(ott) ? 2 : 3
+  }
   const named: number[] = []
   const pending = [branch]
   while (pending.length > 0) {

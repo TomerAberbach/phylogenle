@@ -55,9 +55,7 @@ const UncountedGuessClue = ({ guess }: { guess: UncountedGuess }) => {
       )
     case `none`:
       return guess.rulesOut ? (
-        <>
-          The mystery clade isn’t <MemberOf name={guess.rulesOut} />.
-        </>
+        <RuledOut clade={guess.rulesOut} />
       ) : (
         `Try a closer relative.`
       )
@@ -166,7 +164,12 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
               isAlso
             />
             .
-            <RuledOut clade={clue.rulesOut} />
+            {clue.rulesOut && (
+              <>
+                {` `}
+                <RuledOut clade={clue.rulesOut} />
+              </>
+            )}
           </span>
           <AncestorAge splitAge={splitAge} />
         </>
@@ -185,18 +188,17 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
   }
 }
 
-/** The group the closest Miss rules out, as a sentence after the Clue's */
-const RuledOut = ({ clade }: { clade: NameInSentence | null }) =>
-  clade && (
-    <>
-      {` `}The mystery clade isn’t <MemberOf name={clade} />.
-    </>
-  )
+/** The sentence that says the Answer is outside a group a guess rules out */
+const RuledOut = ({ clade }: { clade: NameInSentence }) => (
+  <>
+    The mystery clade isn’t <MemberOf name={clade} />.
+  </>
+)
 
 /**
  * Members of a Clade, after its name, such as ", which also include bats,
- * bears, and camels", with "includes" after a collective name, and without
- * "also" when the Clade's own name isn't a Guess's
+ * bears, and camels", with "includes" after a collective name. Without
+ * `isAlso`, for a Clade the Guess itself names, it reads "which include"
  */
 const Examples = ({
   examples,

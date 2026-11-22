@@ -5,15 +5,17 @@ import type { DatedTree } from './dated-tree.ts'
 /**
  * Moves each tip that the Open Tree synthesis places only by the taxonomy,
  * directly under a named taxon above its genus that splits
- * `MIN_UNRESOLVED_CHILDREN` or more ways, to that taxon's node in the Dated
- * tree. The Dated tree resolved such a split at random, so the tip's place
- * among the taxon's other members says nothing true. On the taxon's node, the
- * tip splits from them at the taxon's age. Returns how many tips moved
+ * `MIN_UNRESOLVED_CHILDREN` or more ways, up to its nearest named ancestor
+ * within that taxon. The Dated tree resolved such a split at random, so the
+ * unnamed splits between the tip and that ancestor say nothing true. The tip
+ * never leaves a named Clade. Leaves the tips of `patchedOtts` alone, since a
+ * Tree patch placed them with a source
  */
 export const attachTaxonomyPlacedTips = (
   dated: DatedTree,
   synthesis: DatedTree,
-): number => {
+  patchedOtts: ReadonlySet<number>,
+): void => {
   const synthesisChildCounts = new Uint32Array(synthesis.parents.length)
   for (let node = 1; node < synthesis.parents.length; node++) {
     synthesisChildCounts[synthesis.parents[node]!]! += 1
@@ -21,33 +23,35 @@ export const attachTaxonomyPlacedTips = (
   const synthesisNodes = indexNodesByOtt(synthesis.otts)
   const datedNodes = indexNodesByOtt(dated.otts)
   const datedHasChildren = markParents(dated)
-  let moved = 0
   for (let tip = 0; tip < dated.parents.length; tip++) {
     const ott = dated.otts[tip]!
     const node = synthesisNodes.get(ott)
-    if (datedHasChildren[tip] || !ott || node === undefined) {
+    if (datedHasChildren[tip] || node === undefined || patchedOtts.has(ott)) {
       continue
     }
     const parent = synthesis.parents[node]!
-    const taxonOtt = synthesis.otts[parent]
+    const taxon = datedNodes.get(synthesis.otts[parent]!)
     if (
-      !taxonOtt ||
+      taxon === undefined ||
       synthesisChildCounts[parent]! < MIN_UNRESOLVED_CHILDREN ||
       isGenusOf(synthesis.names[parent]!, dated.names[tip]!)
     ) {
       continue
     }
-    const taxon = datedNodes.get(taxonOtt)
-    if (
-      taxon !== undefined &&
-      dated.parents[tip] !== taxon &&
-      holds(dated, taxon, tip)
-    ) {
-      dated.parents[tip] = taxon
-      moved++
+    const named = findNamedAncestor(dated, tip)
+    if (named === taxon || (named !== -1 && holds(dated, taxon, named))) {
+      dated.parents[tip] = named
     }
   }
-  return moved
+}
+
+/** The node's nearest ancestor with a name, or -1 when none has one */
+const findNamedAncestor = (tree: DatedTree, node: number): number => {
+  let ancestor = tree.parents[node]!
+  while (ancestor !== -1 && !tree.otts[ancestor]) {
+    ancestor = tree.parents[ancestor]!
+  }
+  return ancestor
 }
 
 /**

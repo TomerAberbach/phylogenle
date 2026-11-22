@@ -143,13 +143,14 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   a clade the player didn't guess. Only the **Clue** names more: the closest
   relative card says when the **Answer** includes the closest **Miss**, and
   outside **Hard mode**, when the **Answer** is one of it or the narrowest named
-  group holding both. That group comes with a well-known member from each of up
-  to four of its oldest branches, swapping any related to the **Answer** or the
-  **Miss** for the branch's next best known, or another branch's when none is
-  left, so the count never points to the Answer's branch. An **Uncounted guess**
-  joins the **Chronogram** dashed, and gets the same **Clue** about itself,
-  saying the **Answer** is outside it unless it's a species. The guess count,
-  the **Share text**, and **Stats** leave it out
+  group holding both. Either group comes with a well-known member from each of
+  up to four of its oldest branches, swapping any related to the **Answer**, or
+  to the group the **Miss** rules out, for the branch's next best known, or
+  another branch's when none is left, so the count never points to the Answer's
+  branch. The **Clue** also names the largest named group holding the **Miss**
+  that the **Answer** is outside, unless that's a species. An **Uncounted
+  guess** joins the **Chronogram** dashed, and gets the same **Clue** about
+  itself. The guess count, the **Share text**, and **Stats** leave it out
 
 ## Conventions
 

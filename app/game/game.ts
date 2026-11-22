@@ -83,8 +83,10 @@ export const createGame = (data: GameData): Game => {
     /**
      * How a Guess's Clade relates to the Answer. In every mode, the player
      * learns when the Answer includes it. Outside Hard mode, the player also
-     * learns when the Answer is one of it, or else the narrowest named Clade
-     * holding both, except the whole tree, which says nothing
+     * learns when the Answer is one of it, with examples of its members, or
+     * else the narrowest named Clade holding both, except the whole tree,
+     * which says nothing, and the largest named Clade holding the Guess that
+     * the Answer is outside
      */
     const findClue = ({ node, ancestor, isInsideAnswer }: MissRecord): Clue => {
       if (isInsideAnswer) {
