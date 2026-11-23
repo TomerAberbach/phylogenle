@@ -12,6 +12,7 @@ import type {
   Clue,
   NameInSentence,
   PuzzleView,
+  RuledOut,
   UncountedGuess,
 } from '~/game/game.ts'
 import { closenessOf, findClosestMiss } from '~/puzzle/closeness.ts'
@@ -53,7 +54,8 @@ const UncountedGuessClue = ({ guess }: { guess: UncountedGuess }) => {
       return guess.rulesOut ? (
         <>
           The mystery clade is <MemberOf name={guess.clade} />, but not{` `}
-          <MemberOf name={guess.rulesOut} />.
+          <MemberOf name={guess.rulesOut.clade} />
+          <GuessInRuledOut ruledOut={guess.rulesOut} />.
         </>
       ) : (
         <>
@@ -63,7 +65,7 @@ const UncountedGuessClue = ({ guess }: { guess: UncountedGuess }) => {
       )
     case `none`:
       return guess.rulesOut ? (
-        <RuledOut clade={guess.rulesOut} />
+        <RuledOutText ruledOut={guess.rulesOut} />
       ) : (
         `Try a closer relative.`
       )
@@ -235,7 +237,7 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
           {clue.rulesOut && (
             <>
               {` `}
-              <RuledOut clade={clue.rulesOut} />
+              <RuledOutText ruledOut={clue.rulesOut} />
             </>
           )}
         </>
@@ -247,7 +249,7 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
           {clue.rulesOut && (
             <>
               {` `}
-              <RuledOut clade={clue.rulesOut} />
+              <RuledOutText ruledOut={clue.rulesOut} />
             </>
           )}
         </>
@@ -256,11 +258,29 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
 }
 
 /** The sentence that says the Answer is outside a group a guess rules out */
-const RuledOut = ({ clade }: { clade: NameInSentence }) => (
+const RuledOutText = ({ ruledOut }: { ruledOut: RuledOut }) => (
   <>
-    The mystery clade isn’t <MemberOf name={clade} />.
+    The mystery clade isn’t <MemberOf name={ruledOut.clade} />
+    <GuessInRuledOut ruledOut={ruledOut} />.
   </>
 )
+
+/**
+ * The Guess a ruled-out group holds, after the group's name, such as ", which
+ * include birds", so the player sees why the group came up
+ */
+const GuessInRuledOut = ({
+  ruledOut: { clade, guess },
+}: {
+  ruledOut: RuledOut
+}) =>
+  guess && (
+    <>
+      , which {clade.isCollective ? `includes` : `include`}
+      {` `}
+      <NameText name={guess} />
+    </>
+  )
 
 /**
  * Members of a Clade, after its name, such as ", which also include bats,

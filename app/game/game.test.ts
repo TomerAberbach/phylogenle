@@ -261,7 +261,7 @@ test.each([
   {
     case: `a group sharing a named group with the answer rules itself out`,
     species: [],
-    rulesOut: { text: `parrots`, isScientific: false },
+    rulesOut: { clade: { text: `parrots`, isScientific: false }, guess: null },
   },
   {
     case: `a species rules out nothing`,
@@ -373,10 +373,10 @@ test(`a counted guess rules out the largest named group holding it that the answ
   const none = viewPuzzle(FIRST_PUZZLE, [6], `default`)
 
   expect(shared).toMatchObject({
-    clue: { kind: `shared`, rulesOut: { text: `parrots` } },
+    clue: { kind: `shared`, rulesOut: { clade: { text: `parrots` } } },
   })
   expect(none).toMatchObject({
-    clue: { kind: `none`, rulesOut: { text: `crocodiles` } },
+    clue: { kind: `none`, rulesOut: { clade: { text: `crocodiles` } } },
   })
 })
 
@@ -572,4 +572,21 @@ test.each([
   const view = viewPuzzle(FIRST_PUZZLE, guessOtts, mode)
 
   expect(view).toMatchObject({ browseList: null })
+})
+
+test(`a ruled-out group larger than the guess names the guess`, () => {
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    tree: parseGameTree(
+      `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,(Parrots_ott4:30,Keas_ott3:30)True_parrots_ott8:34)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
+    ),
+  })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [3], `default`)
+
+  expect(view).toMatchObject({
+    clue: {
+      rulesOut: { clade: { text: `true parrots` }, guess: { text: `keas` } },
+    },
+  })
 })

@@ -108,13 +108,13 @@ export const createGame = (data: GameData): Game => {
       const ruledOut = findRuledOut(node, ancestor)
       const clade = findNamedGroup(ancestor)
       return clade === null
-        ? { kind: `none`, rulesOut: describeRuledOut(ruledOut) }
+        ? { kind: `none`, rulesOut: describeRuledOut(ruledOut, node) }
         : {
             kind: `shared`,
             clade: writeInSentence(clade),
             // Its members are ruled out, so none is an example
             examples: listExamples(clade, [ruledOut]),
-            rulesOut: describeRuledOut(ruledOut),
+            rulesOut: describeRuledOut(ruledOut, node),
           }
     }
     /**
@@ -196,9 +196,20 @@ export const createGame = (data: GameData): Game => {
       name: tree.names[node]!,
       isScientific: scientific.has(tree.otts[node]!),
     })
-    /** The ruled-out Clade's name, or null for a species, which says little */
-    const describeRuledOut = (clade: number): NameInSentence | null =>
-      species.has(tree.otts[clade]!) ? null : writeInSentence(clade)
+    /**
+     * The ruled-out Clade's name, with the Guess it holds when it's larger, or
+     * null for a species, which says little
+     */
+    const describeRuledOut = (clade: number, guess: number): RuledOut | null =>
+      species.has(tree.otts[clade]!)
+        ? null
+        : {
+            clade: writeInSentence(clade),
+            guess:
+              clade === guess
+                ? null
+                : writeInSentence(guess, { withThe: true }),
+          }
     const relate = (node: number): MissRecord => {
       const ancestor = findCommonAncestor(tree, depths, node, answer.node)
       return {
@@ -510,9 +521,15 @@ export type Clue =
       clade: NameInSentence
       /** Members of the shared Clade that show its breadth */
       examples: NameInSentence[]
-      rulesOut: NameInSentence | null
+      rulesOut: RuledOut | null
     }
-  | { kind: `none`; rulesOut: NameInSentence | null }
+  | { kind: `none`; rulesOut: RuledOut | null }
+
+/**
+ * The largest named Clade holding a Guess that the Answer is outside, and the
+ * Guess, unless it's the Clade itself
+ */
+export type RuledOut = { clade: NameInSentence; guess: NameInSentence | null }
 
 /**
  * An Uncounted guess, and how it relates to the Answer: the Answer is one of it,
@@ -522,8 +539,8 @@ export type Clue =
  */
 export type UncountedGuess = { name: string } & (
   | { kind: `one-of`; clade: NameInSentence }
-  | { kind: `shared`; clade: NameInSentence; rulesOut: NameInSentence | null }
-  | { kind: `none`; rulesOut: NameInSentence | null }
+  | { kind: `shared`; clade: NameInSentence; rulesOut: RuledOut | null }
+  | { kind: `none`; rulesOut: RuledOut | null }
 )
 
 /**

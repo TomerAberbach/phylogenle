@@ -157,9 +157,10 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   to the group the **Miss** rules out, for the branch's next best known, or
   another branch's when none is left, so the count never points to the Answer's
   branch. The **Clue** also names the largest named group holding the **Miss**
-  that the **Answer** is outside, unless that's a species. An **Uncounted
-  guess** joins the **Chronogram** dashed, and gets the same **Clue** about
-  itself. The guess count, the **Share text**, and **Stats** leave it out
+  that the **Answer** is outside, unless that's a species, and the **Miss**
+  itself when the group is larger. An **Uncounted guess** joins the
+  **Chronogram** dashed, and gets the same **Clue** about itself. The guess
+  count, the **Share text**, and **Stats** leave it out
 - Outside **Hard mode**, each counted **Miss** reveals the next of the
   **Answer**'s five **Answer facts**. Send the client only those revealed
 - A **Clue** that names a group comes with its **Browse list**: each branch's
