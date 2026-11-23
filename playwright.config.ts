@@ -12,6 +12,9 @@ export default defineConfig({
   use: {
     ...devices[`Desktop Chrome`],
     baseURL: BASE_URL,
+    // The server's default, as in CI, so a first visit never reloads for the
+    // time zone at hours when the machine's day differs from UTC's
+    timezoneId: `UTC`,
     trace: `retain-on-failure`,
   },
   webServer: {
