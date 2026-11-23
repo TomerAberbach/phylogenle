@@ -20,7 +20,7 @@ test(`a player closes in on the answer and copies the share text`, async ({
   await expect(page.getByText(`Mystery clade`, { exact: true })).toBeVisible()
   await expect(
     page.getByRole(`region`, { name: `Closest relative so far` }),
-  ).toContainText(`They split 250 Mya and both are archosaurs.`)
+  ).toContainText(`They split 250 Mya and both are archosaurs`)
 
   await guess(page, `Strig`, `Strigiformes`)
 
@@ -93,6 +93,22 @@ test(`each counted guess reveals one more hint about the answer`, async ({
   await expect(
     page.getByRole(`dialog`, { name: `Hints about the mystery clade` }),
   ).toContainText(`They hunt mostly at night.`)
+})
+
+test(`a name in the browse list of the clue's group can be guessed`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+  await guess(page, `Croc`, `Crocodiles`)
+  await page.getByRole(`button`, { name: `Browse archosaurs` }).click()
+  const list = page.getByRole(`dialog`, { name: `Browse archosaurs` })
+
+  await list.getByRole(`button`, { name: `Parrots` }).click()
+
+  await expect(list).toBeHidden()
+  await expect(
+    page.getByRole(`button`, { name: /^Parrots, split/u }),
+  ).toBeVisible()
 })
 
 test(`a clade matching by its name and an alias shows up once`, async ({

@@ -527,3 +527,49 @@ test(`players can type a clade's name or any of its aliases`, () => {
   expect(guessNames).toContainEqual([`Strigiformes`, 1])
   expect(guessNames).toContainEqual([`Owls`, 1])
 })
+
+test(`the browse list of a clue's group lists each branch's members by name, answer included`, () => {
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    examples: [[5, [[1, 2], [4]]]],
+  })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({
+    browseList: {
+      group: { text: `land birds` },
+      branches: [
+        {
+          clade: null,
+          members: [{ name: `Eagles` }, { name: `Owls` }],
+        },
+        { clade: { ott: 4, name: `Parrots` }, members: [] },
+      ],
+    },
+  })
+})
+
+test.each([
+  {
+    scenario: `in hard mode`,
+    data: DATA,
+    guessOtts: [4],
+    mode: `hard` as const,
+  },
+  {
+    scenario: `when the answer holds the guess`,
+    data: LAND_BIRDS_DATA,
+    guessOtts: [1],
+    mode: `default` as const,
+  },
+])(`a clue has no browse list $scenario`, ({ data, guessOtts, mode }) => {
+  const { viewPuzzle } = createGame({
+    ...data,
+    examples: [[5, [[1, 2], [4]]]],
+  })
+
+  const view = viewPuzzle(FIRST_PUZZLE, guessOtts, mode)
+
+  expect(view).toMatchObject({ browseList: null })
+})

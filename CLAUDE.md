@@ -162,6 +162,11 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   itself. The guess count, the **Share text**, and **Stats** leave it out
 - Outside **Hard mode**, each counted **Miss** reveals the next of the
   **Answer**'s five **Answer facts**. Send the client only those revealed
+- A **Clue** that names a group comes with its **Browse list**: each branch's
+  best-known members, which the player can guess from. Build it from the group
+  alone, so it never depends on the **Answer** beyond the group the **Clue**
+  names, and sort its members by name, so it never shows which members the
+  **Clue**'s examples skipped
 
 ## Conventions
 

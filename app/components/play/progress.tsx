@@ -7,6 +7,7 @@ import {
 } from 'react-aria-components'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { writeWikipediaUrl } from '../ui/wikipedia.ts'
+import { BrowseButton } from './browse-list.tsx'
 import type {
   Clue,
   NameInSentence,
@@ -99,9 +100,18 @@ export const LastGuess = ({ view }: { view: PlayingView }) => {
 
 /**
  * The closest Miss so far, in its Closeness's colors, and the guess count,
- * with the Uncounted guesses it leaves out
+ * with the Uncounted guesses it leaves out. Its Clue opens the Browse list,
+ * whose names `onGuess` guesses
  */
-export const ClosestCard = ({ view }: { view: PlayingView }) => {
+export const ClosestCard = ({
+  view,
+  guessedOtts,
+  onGuess,
+}: {
+  view: PlayingView
+  guessedOtts: ReadonlySet<number>
+  onGuess: (ott: number, name: string) => void
+}) => {
   const closest = findClosestCountedMiss(view.misses)
   const guessCount = view.misses.filter(({ counts }) => counts).length
   const uncountedCount = view.misses.length - guessCount
@@ -128,7 +138,19 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
         </span>
       </div>
       <span className='truncate text-xl font-bold'>{closest.name}</span>
-      <ClueText clue={view.clue} splitAge={closest.splitAge} />
+      <p className='text-sm'>
+        <ClueText clue={view.clue} splitAge={closest.splitAge} />
+        {view.browseList && (
+          <>
+            {` `}
+            <BrowseButton
+              list={view.browseList}
+              guessedOtts={guessedOtts}
+              onGuess={onGuess}
+            />
+          </>
+        )}
+      </p>
       <AnswerFacts facts={view.answerFacts} />
     </section>
   )
@@ -181,15 +203,15 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
   switch (clue.kind) {
     case `includes`:
       return (
-        <span className='text-sm'>
+        <>
           The mystery clade includes{` `}
           {clue.clade.isCollective && `the `}
           <SentenceName name={clue.clade} />. Try a bigger group.
-        </span>
+        </>
       )
     case `one-of`:
       return (
-        <span className='text-sm'>
+        <>
           The mystery clade is <MemberOf name={clue.clade} />
           <Examples
             examples={clue.examples}
@@ -197,11 +219,11 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
             isAlso={false}
           />
           . Try a smaller group.
-        </span>
+        </>
       )
     case `shared`:
       return (
-        <span className='text-sm'>
+        <>
           They split <SplitAge splitAge={splitAge} /> and both are{` `}
           <InGroup name={clue.clade} />
           <Examples
@@ -216,11 +238,11 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
               <RuledOut clade={clue.rulesOut} />
             </>
           )}
-        </span>
+        </>
       )
     case `none`:
       return (
-        <span className='text-sm'>
+        <>
           They split <SplitAge splitAge={splitAge} />.
           {clue.rulesOut && (
             <>
@@ -228,7 +250,7 @@ const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
               <RuledOut clade={clue.rulesOut} />
             </>
           )}
-        </span>
+        </>
       )
   }
 }

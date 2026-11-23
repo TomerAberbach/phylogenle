@@ -173,6 +173,12 @@ const Puzzle = ({
     () => new Set(view.misses.map(({ ott }) => ott)),
     [view],
   )
+  const guess = (ott: number, name: string) => {
+    void fetcher.submit(
+      { puzzle, ott, name, isToday },
+      { method: `post`, action: `${href(`/`)}?index` },
+    )
+  }
 
   return (
     <div className='flex min-h-0 flex-1 flex-col gap-2.5'>
@@ -185,7 +191,7 @@ const Puzzle = ({
           clock={clock}
         />
       ) : view.status === `new` ? null : (
-        <ClosestCard view={view} />
+        <ClosestCard view={view} guessedOtts={guessedOtts} onGuess={guess} />
       )}
       {view.status === `new` ? (
         <IntroCard />
@@ -204,12 +210,7 @@ const Puzzle = ({
                 <PendingGuess name={pendingName} />
               )
             }
-            onGuess={(ott, name) => {
-              void fetcher.submit(
-                { puzzle, ott, name, isToday },
-                { method: `post`, action: `${href(`/`)}?index` },
-              )
-            }}
+            onGuess={guess}
           />
         </div>
       )}

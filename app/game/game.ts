@@ -17,6 +17,7 @@ export const createGame = (data: GameData): Game => {
   const examplesByOtt = new Map(data.examples)
   const articlesByOtt = new Map(data.articles)
   const factsByOtt = new Map(data.answerFacts)
+  const scientific = new Set(data.scientificNames)
 
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
@@ -105,19 +106,32 @@ export const createGame = (data: GameData): Game => {
         }
       }
       const ruledOut = findRuledOut(node, ancestor)
-      let clade = ancestor
-      while (!tree.otts[clade] && tree.parents[clade] !== -1) {
-        clade = tree.parents[clade]!
-      }
-      return tree.otts[clade] && tree.parents[clade] !== -1
-        ? {
+      const clade = findNamedGroup(ancestor)
+      return clade === null
+        ? { kind: `none`, rulesOut: describeRuledOut(ruledOut) }
+        : {
             kind: `shared`,
             clade: writeInSentence(clade),
             // Its members are ruled out, so none is an example
             examples: listExamples(clade, [ruledOut]),
             rulesOut: describeRuledOut(ruledOut),
           }
-        : { kind: `none`, rulesOut: describeRuledOut(ruledOut) }
+    }
+    /**
+     * The group a Clue about a Miss names, which holds the Answer: the Miss's
+     * own Clade when it holds the Answer, or else the narrowest named Clade
+     * holding both. Null in Hard mode, when the Answer holds the Miss, and
+     * when only the whole tree holds both
+     */
+    const findClueGroup = ({
+      node,
+      ancestor,
+      isInsideAnswer,
+    }: MissRecord): number | null => {
+      if (isInsideAnswer || mode === `hard`) {
+        return null
+      }
+      return ancestor === node ? node : findNamedGroup(ancestor)
     }
     /**
      * The largest named Clade that holds the Guess and splits from the Answer
@@ -136,6 +150,52 @@ export const createGame = (data: GameData): Game => {
       }
       return largest
     }
+    /**
+     * The Browse list of a group: each of its branches' best-known members,
+     * the same whatever the Answer is, so it may include the Answer. Members
+     * are sorted by name, so the order never shows which ones the Clue's
+     * examples skip
+     */
+    const listBrowse = (group: number): BrowseList | null => {
+      const branches = examplesByOtt.get(tree.otts[group]!) ?? []
+      if (branches.length === 0) {
+        return null
+      }
+      return {
+        group: writeInSentence(group),
+        branches: branches.map(branch => {
+          const members = branch.map(ott => nodesByOtt.get(ott)!)
+          const clade = nameBranch(group, members)
+          return {
+            clade: clade === null ? null : nameForBrowse(clade),
+            members: members
+              .filter(member => member !== clade)
+              .map(nameForBrowse)
+              .toSorted((first, second) =>
+                first.name.localeCompare(second.name),
+              ),
+          }
+        }),
+      }
+    }
+    /**
+     * The narrowest named Clade holding every member of a branch, or null
+     * when only the group itself does
+     */
+    const nameBranch = (group: number, members: number[]): number | null => {
+      let clade = members.reduce((first, second) =>
+        findCommonAncestor(tree, depths, first, second),
+      )
+      while (!tree.otts[clade] && clade !== group) {
+        clade = tree.parents[clade]!
+      }
+      return clade === group ? null : clade
+    }
+    const nameForBrowse = (node: number): BrowseName => ({
+      ott: tree.otts[node]!,
+      name: tree.names[node]!,
+      isScientific: scientific.has(tree.otts[node]!),
+    })
     /** The ruled-out Clade's name, or null for a species, which says little */
     const describeRuledOut = (clade: number): NameInSentence | null =>
       species.has(tree.otts[clade]!) ? null : writeInSentence(clade)
@@ -190,11 +250,14 @@ export const createGame = (data: GameData): Game => {
     }
     const lastNode = nodesByOtt.get(guessOtts.at(-1)!)
     const last = misses.find(({ node }) => node === lastNode)
+    const closest = findClosestMiss(misses.filter(({ counts }) => counts))
+    const clueGroup = findClueGroup(closest)
     return {
       ...view,
       status: `playing`,
       misses: placedMisses,
-      clue: findClue(findClosestMiss(misses.filter(({ counts }) => counts))),
+      clue: findClue(closest),
+      browseList: clueGroup === null ? null : listBrowse(clueGroup),
       uncountedGuess:
         last && !last.counts ? describeUncountedGuess(last) : null,
       answerFacts:
@@ -205,6 +268,18 @@ export const createGame = (data: GameData): Game => {
               placedMisses.filter(({ counts }) => counts).length,
             ),
     }
+  }
+
+  /**
+   * The narrowest named Clade at or above a node, except the whole tree, or
+   * null when there's none
+   */
+  const findNamedGroup = (node: number): number | null => {
+    let clade = node
+    while (!tree.otts[clade] && tree.parents[clade] !== -1) {
+      clade = tree.parents[clade]!
+    }
+    return tree.otts[clade] && tree.parents[clade] !== -1 ? clade : null
   }
 
   return { viewPuzzle, guessNames: listGuessNames(data) }
@@ -396,6 +471,8 @@ export type PuzzleView = {
        * to telling
        */
       answerFacts: string[]
+      /** The Browse list of the group the Clue names, if it names one */
+      browseList: BrowseList | null
     }
   | {
       status: `solved`
@@ -448,6 +525,23 @@ export type UncountedGuess = { name: string } & (
   | { kind: `shared`; clade: NameInSentence; rulesOut: NameInSentence | null }
   | { kind: `none`; rulesOut: NameInSentence | null }
 )
+
+/**
+ * The best-known members of the group a Clue names, by branch, which the
+ * player can guess from
+ */
+export type BrowseList = {
+  group: NameInSentence
+  branches: {
+    /** The narrowest named Clade holding the branch's members, if any */
+    clade: BrowseName | null
+    /** Its members besides `clade`, sorted by name */
+    members: BrowseName[]
+  }[]
+}
+
+/** A Clade in a Browse list, by its Display name */
+export type BrowseName = { ott: number; name: string; isScientific: boolean }
 
 /** A Clade's name as it reads in the middle of a sentence */
 export type NameInSentence = {
