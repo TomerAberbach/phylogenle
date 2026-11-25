@@ -1,4 +1,5 @@
 import { Button } from 'react-aria-components'
+import { CHIP_CLASSES, CHIP_ROW_CLASSES } from './chip-classes.ts'
 import { MemberOf } from './member-of.tsx'
 import type { GuessIdeas as Ideas } from '~/game/game.ts'
 
@@ -18,14 +19,14 @@ export const GuessIdeas = ({
       Need an idea? Guess {group.isCollective && `something `}
       <MemberOf name={group} />:
     </p>
-    <ul className='-mx-4 flex scroll-fade-x [scrollbar-width:none] gap-2 overflow-x-auto px-4'>
+    <ul className={CHIP_ROW_CLASSES}>
       {clades.map(({ ott, name, isScientific }) => (
         <li key={ott} className='shrink-0'>
           <Button
             onPress={() => {
               onGuess({ ott, name })
             }}
-            className='flex h-11 items-center rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink focus-ring data-hovered:border-accent data-hovered:bg-accent-soft'
+            className={`${CHIP_CLASSES} focus-ring data-hovered:border-accent data-hovered:bg-accent-soft`}
           >
             {isScientific ? <em>{name}</em> : name}
           </Button>

@@ -6,7 +6,8 @@
  * only once the cookie is written, so a browser that refuses cookies doesn't
  * reload forever. A constant, since the content security policy allows it by
  * its hash, so it's in `server/`, which the server loads as source while
- * running
+ * running. A stored time zone the browser can't read counts as UTC, as it does
+ * on the server
  */
 export const TIME_ZONE_SCRIPT = String.raw`(() => {
   try {
@@ -14,9 +15,12 @@ export const TIME_ZONE_SCRIPT = String.raw`(() => {
     const value = encodeURIComponent(zone)
     const stored = /(?:^|;\s*)tz=([^;]*)/u.exec(document.cookie)
     if (stored?.[1] === value) return
-    const rendered = stored ? decodeURIComponent(stored[1]) : 'UTC'
     document.cookie = 'tz=' + value + '; path=/; max-age=31536000; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '')
     const today = timeZone => new Intl.DateTimeFormat('en-CA', { timeZone }).format()
-    if (document.cookie.includes('tz=' + value) && today(rendered) !== today(zone)) location.reload()
+    let rendered = today('UTC')
+    try {
+      if (stored) rendered = today(decodeURIComponent(stored[1]))
+    } catch {}
+    if (document.cookie.includes('tz=' + value) && rendered !== today(zone)) location.reload()
   } catch {}
 })()`

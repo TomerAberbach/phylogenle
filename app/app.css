@@ -125,6 +125,17 @@
   }
 }
 
+/** Fades the left and right edges by `--fade-start` and `--fade-end` */
+@utility fade-edges-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-start),
+    black calc(100% - var(--fade-end)),
+    transparent
+  );
+}
+
 /**
  * Fades a row's edges where it has more to scroll, so a row cut off by the
  * screen shows it scrolls. The row's own scroll timeline moves the fades, and
@@ -135,13 +146,7 @@
 @utility scroll-fade-x {
   --fade-start: 0px;
   --fade-end: 1rem;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black var(--fade-start),
-    black calc(100% - var(--fade-end)),
-    transparent
-  );
+  @apply fade-edges-x;
 
   @supports (animation-timeline: scroll()) {
     animation: scroll-fade-x linear both;
@@ -188,18 +193,10 @@
  * letters
  */
 @utility scroll-name-x {
-  --fade-start: 0px;
-  --fade-end: 0px;
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black var(--fade-start),
-    black calc(100% - var(--fade-end)),
-    transparent
-  );
+  @apply fade-edges-x;
 
   @supports (animation-timeline: scroll()) {
     animation:

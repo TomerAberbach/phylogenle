@@ -5,9 +5,23 @@ import type { NameInSentence } from '~/game/game.ts'
  * A Clade's name after "is", such as "one of the owls" or "in the beech
  * family"
  */
-export const MemberOf = ({ name }: { name: NameInSentence }) => (
+export const MemberOf = ({
+  name,
+  startsLine = false,
+}: {
+  name: NameInSentence
+  /** Whether to capitalize the first word */
+  startsLine?: boolean
+}) => (
   <>
-    {name.isCollective ? `in the ` : `one of the `}
+    {startsLine
+      ? name.isCollective
+        ? `In`
+        : `One of`
+      : name.isCollective
+        ? `in`
+        : `one of`}
+    {` the `}
     <SentenceName name={name} />
   </>
 )
@@ -16,24 +30,21 @@ export const MemberOf = ({ name }: { name: NameInSentence }) => (
  * A Clade's name in a sentence, in italics when it's a scientific name, and
  * linking to its Wikipedia article when it has one
  */
-export const SentenceName = ({ name }: { name: NameInSentence }) => (
-  <strong>
-    <LinkedName name={name} />
-  </strong>
-)
-
-/** A name in a sentence, linking to its Wikipedia article when it has one */
-const LinkedName = ({ name }: { name: NameInSentence }) => {
+export const SentenceName = ({ name }: { name: NameInSentence }) => {
   const text = <NameText name={name} />
-  return name.article ? (
-    <a
-      href={writeWikipediaUrl(name.article)}
-      className='rounded-sm text-inherit focus-ring'
-    >
-      {text}
-    </a>
-  ) : (
-    text
+  return (
+    <strong>
+      {name.article ? (
+        <a
+          href={writeWikipediaUrl(name.article)}
+          className='rounded-sm text-inherit focus-ring'
+        >
+          {text}
+        </a>
+      ) : (
+        text
+      )}
+    </strong>
   )
 }
 

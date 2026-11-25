@@ -14,10 +14,13 @@ export const createGame = (data: GameData): Game => {
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const schedule = resolveSchedule(data, nodesByOtt)
   const species = new Set(data.species)
-  const writeInSentence = createSentenceNamer(data, species)
-  const articlesByOtt = new Map(data.articles)
-  const factsByOtt = new Map(data.answerFacts)
   const scientific = new Set(data.scientificNames)
+  const articlesByOtt = new Map(data.articles)
+  const writeInSentence = createSentenceNamer(data, {
+    species,
+    scientific,
+    articlesByOtt,
+  })
   const listIdeas = createIdeaLister(
     tree,
     new Map(data.fame.map((ott, rank) => [nodesByOtt.get(ott)!, rank])),
@@ -45,49 +48,35 @@ export const createGame = (data: GameData): Game => {
     const describeUncountedGuess = (guess: MissRecord): UncountedGuess => {
       const name = tree.names[guess.node]!
       const clue = findClue(guess)
-      switch (clue.kind) {
-        case `one-of`:
-          return { kind: `one-of`, name, clade: clue.clade }
-        case `shared`:
-          return {
-            kind: `shared`,
-            name,
-            clade: clue.clade,
-            rulesOut: clue.rulesOut,
-          }
-        case `none`:
-          return { kind: `none`, name, rulesOut: clue.rulesOut }
-        case `includes`:
-          // A Guess inside the Answer always counts
-          throw new Error(`The Uncounted guess ${name} is inside the Answer`)
+      if (clue.kind === `includes`) {
+        // A Guess inside the Answer always counts
+        throw new Error(`The Uncounted guess ${name} is inside the Answer`)
       }
+      return { name, ...clue }
     }
     /**
      * How a Guess's Clade relates to the Answer. In every mode, the player
      * learns when the Answer includes it. Outside Hard mode, the player also
-     * learns when the Answer is one of it, or else the narrowest named Clade holding both, except the whole tree,
-     * which says nothing, and the largest named Clade holding the Guess that
-     * the Answer is outside
+     * learns when the Answer is one of it, or else the narrowest named Clade
+     * holding both, except the whole tree, which says nothing, and the largest
+     * named Clade holding the Guess that the Answer is outside
      */
-    const findClue = ({ node, ancestor, isInsideAnswer }: MissRecord): Clue => {
+    const findClue = (miss: MissRecord): Clue => {
+      const { node, ancestor, isInsideAnswer } = miss
       if (isInsideAnswer) {
         return { kind: `includes`, clade: writeInSentence(node) }
       }
       if (mode === `hard`) {
         return { kind: `none`, rulesOut: null }
       }
-      if (ancestor === node) {
+      const group = findClueGroup(miss)
+      if (group === node) {
         return { kind: `one-of`, clade: writeInSentence(node) }
       }
-      const ruledOut = findRuledOut(node, ancestor)
-      const clade = findNamedGroup(ancestor)
-      return clade === null
-        ? { kind: `none`, rulesOut: describeRuledOut(ruledOut, node) }
-        : {
-            kind: `shared`,
-            clade: writeInSentence(clade),
-            rulesOut: describeRuledOut(ruledOut, node),
-          }
+      const rulesOut = describeRuledOut(findRuledOut(node, ancestor), node)
+      return group === null
+        ? { kind: `none`, rulesOut }
+        : { kind: `shared`, clade: writeInSentence(group), rulesOut }
     }
     /**
      * The group a Clue about a Miss names, which holds the Answer: the Miss's
@@ -189,12 +178,13 @@ export const createGame = (data: GameData): Game => {
       mode,
     })
     const placedMisses = misses.map(
-      ({ node, splitAge, isInsideAnswer, counts }): PlacedMiss => ({
+      ({ node, ancestor, splitAge, isInsideAnswer, counts }): PlacedMiss => ({
         ott: tree.otts[node]!,
         name: tree.names[node]!,
         article: articlesByOtt.get(tree.otts[node]!) ?? ``,
         splitAge,
         isInsideAnswer,
+        holdsAnswer: mode !== `hard` && ancestor === node,
         counts,
       }),
     )
@@ -223,7 +213,8 @@ export const createGame = (data: GameData): Game => {
     }
     const lastNode = nodesByOtt.get(guessOtts.at(-1)!)
     const last = misses.find(({ node }) => node === lastNode)
-    const closest = findClosestMiss(misses.filter(({ counts }) => counts))
+    const countedMisses = misses.filter(({ counts }) => counts)
+    const closest = findClosestMiss(countedMisses)
     return {
       ...view,
       status: `playing`,
@@ -233,12 +224,7 @@ export const createGame = (data: GameData): Game => {
       uncountedGuess:
         last && !last.counts ? describeUncountedGuess(last) : null,
       answerFacts:
-        mode === `hard`
-          ? []
-          : (factsByOtt.get(tree.otts[answer.node]!) ?? []).slice(
-              0,
-              placedMisses.filter(({ counts }) => counts).length,
-            ),
+        mode === `hard` ? [] : answer.facts.slice(0, countedMisses.length),
     }
   }
 
@@ -263,19 +249,19 @@ export const createGame = (data: GameData): Game => {
  * `withThe`, a species' singular name starts with "the"
  */
 const createSentenceNamer = (
+  { tree, capitalizedNames, collectiveNames }: GameData,
   {
-    tree,
-    capitalizedNames,
-    scientificNames,
-    collectiveNames,
-    articles,
-  }: GameData,
-  species: ReadonlySet<number>,
+    species,
+    scientific,
+    articlesByOtt,
+  }: {
+    species: ReadonlySet<number>
+    scientific: ReadonlySet<number>
+    articlesByOtt: ReadonlyMap<number, string>
+  },
 ): ((node: number, options?: { withThe?: boolean }) => NameInSentence) => {
   const capitalized = new Set(capitalizedNames)
   const collective = new Set(collectiveNames)
-  const scientific = new Set(scientificNames)
-  const articlesByOtt = new Map(articles)
   return (node, { withThe = false } = {}) => {
     const ott = tree.otts[node]!
     const name = tree.names[node]!
@@ -305,25 +291,28 @@ const resolveSchedule = (
     throw new Error(`The Answer schedule is empty`)
   }
   const resolved = new Map(
-    answers.map(({ ott, photo, ...details }): [number, ScheduledAnswer] => {
-      const node = nodesByOtt.get(ott)
-      if (node === undefined) {
-        throw new Error(`The Game tree lacks the Answer with OTT ${ott}`)
-      }
-      return [
-        ott,
-        {
-          node,
-          details: {
-            ...details,
-            photo: photo && {
-              ...photo,
-              thumbnailUrl: writeThumbnailUrl(photo.file),
+    answers.map(
+      ({ ott, photo, facts, ...details }): [number, ScheduledAnswer] => {
+        const node = nodesByOtt.get(ott)
+        if (node === undefined) {
+          throw new Error(`The Game tree lacks the Answer with OTT ${ott}`)
+        }
+        return [
+          ott,
+          {
+            node,
+            facts,
+            details: {
+              ...details,
+              photo: photo && {
+                ...photo,
+                thumbnailUrl: writeThumbnailUrl(photo.file),
+              },
             },
           },
-        },
-      ]
-    }),
+        ]
+      },
+    ),
   )
   return schedule.map(ott => {
     const answer = resolved.get(ott)
@@ -400,7 +389,7 @@ const listGuessNames = ({ tree, aliases }: GameData): GuessName[] => {
 const sortByName = (names: GuessName[]): GuessName[] =>
   names.sort(([first], [second]) => first.localeCompare(second))
 
-type ScheduledAnswer = { node: number; details: AnswerView }
+type ScheduledAnswer = { node: number; facts: string[]; details: AnswerView }
 
 /**
  * A Miss as the server places it: its node, and its common ancestor with the
@@ -461,6 +450,8 @@ type PlacedMiss = {
   name: string
   /** The English Wikipedia article's title, or an empty string */
   article: string
+  /** Whether the Answer is one of it. Always false in Hard mode, which hides it */
+  holdsAnswer: boolean
   /** Whether it counts, or is an Uncounted guess */
   counts: boolean
 } & Relation
@@ -487,11 +478,10 @@ export type RuledOut = { clade: NameInSentence; guess: NameInSentence | null }
  * guess holds the Answer, `rulesOut` is the largest named Clade holding the
  * guess that the Answer is outside, as on a Clue
  */
-export type UncountedGuess = { name: string } & (
-  | { kind: `one-of`; clade: NameInSentence }
-  | { kind: `shared`; clade: NameInSentence; rulesOut: RuledOut | null }
-  | { kind: `none`; rulesOut: RuledOut | null }
-)
+export type UncountedGuess = { name: string } & Exclude<
+  Clue,
+  { kind: `includes` }
+>
 
 /** Well-known Clades of the group a Clue names, which the player can guess */
 export type GuessIdeas = {
@@ -557,9 +547,11 @@ export type GameData = {
   /** Every named Clade's OTT, in the order to suggest them as Guess ideas */
   fame: number[]
   /** Each Answer in the schedule, sorted by OTT */
-  answers: ({ ott: number } & AnswerDetails)[]
-  /** Each scheduled Answer's Answer facts, from vague to telling, by OTT */
-  answerFacts: [ott: number, facts: string[]][]
+  answers: ({
+    ott: number
+    /** Its Answer facts, from vague to telling */
+    facts: string[]
+  } & AnswerDetails)[]
   /**
    * Each Puzzle's Answer by OTT: Puzzle n's is entry n - 1.
    * The pipeline writes years of Puzzles ahead, in a random order, and keeps

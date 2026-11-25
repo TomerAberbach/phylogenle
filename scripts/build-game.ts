@@ -7,6 +7,7 @@ import {
   readGameData,
   writeGameData,
 } from '../app/game/game-data-file.server.ts'
+import { FACTS_PER_ANSWER } from '../app/puzzle/answer-facts.ts'
 import { newestPuzzleNumber } from '../app/puzzle/puzzles.ts'
 import {
   readAnswerFacts,
@@ -59,10 +60,12 @@ const { data, droppedAliases } = buildGameData({
   keepThrough: newestPuzzleNumber(new Date()) + DEPLOY_MARGIN,
   randomInt,
 })
-const withoutFacts = data.answers.length - data.answerFacts.length
+const withoutFacts = data.answers.filter(
+  ({ facts }) => facts.length !== FACTS_PER_ANSWER,
+).length
 if (withoutFacts > 0) {
   throw new Error(
-    `${withoutFacts} scheduled Answers have no Answer facts in data/answer-facts.json.enc. Run \`pnpm data:facts\``,
+    `${withoutFacts} scheduled Answers lack Answer facts in data/answer-facts.json.enc. Run \`pnpm data:facts\``,
   )
 }
 mkdirSync(dirname(GAME_DATA_PATH), { recursive: true })

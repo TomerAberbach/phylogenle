@@ -6,7 +6,7 @@ import { scheduleAnswers } from './answer-schedule.ts'
 import { rankByFame } from './fame.ts'
 import { isSpecies } from './names/candidates.ts'
 import type { Candidate } from './names/candidates.ts'
-import { isMadeUpName } from './names/gaps.ts'
+import { writeRealTaxonName } from './names/gaps.ts'
 import type { NameGrammar } from './names/name-grammar.ts'
 import { isScientificDisplayName } from './names/verdicts.ts'
 import type { AcceptedVerdict, Verdict } from './names/verdicts.ts'
@@ -125,10 +125,8 @@ export const buildGameData = ({
       candidatesByOtt,
       accepted,
       articles,
+      answerFacts,
     ),
-    answerFacts: scheduled
-      .filter(ott => answerFacts.has(ott))
-      .map(ott => [ott, answerFacts.get(ott)!]),
     schedule,
   }
   return { data, droppedAliases }
@@ -289,6 +287,7 @@ const describeAnswers = (
   candidatesByOtt: ReadonlyMap<number, Candidate>,
   verdicts: ReadonlyMap<number, AcceptedVerdict>,
   articles: ReadonlyMap<number, string>,
+  answerFacts: ReadonlyMap<number, string[]>,
 ): GameData[`answers`] => {
   const photos = choosePhotos(
     tree,
@@ -307,6 +306,7 @@ const describeAnswers = (
         candidate?.taxonName ?? verdicts.get(ott)!.taxonName,
       ),
       rank: candidate?.rank ?? ``,
+      facts: answerFacts.get(ott) ?? [],
     }
   })
 }
@@ -315,16 +315,12 @@ const describeAnswers = (
  * The Clade's English Wikipedia article: its Candidate's, or else the one its
  * names lead to, or an empty string
  */
-const findArticle = (
+export const findArticle = (
   ott: number,
-  candidatesByOtt: ReadonlyMap<number, Candidate>,
+  candidatesByOtt: ReadonlyMap<number, Pick<Candidate, `article`>>,
   articles: ReadonlyMap<number, string>,
 ): string =>
   [candidatesByOtt.get(ott)?.article, articles.get(ott)].find(Boolean) ?? ``
-
-/** The scientific name, or an empty string for one the pipeline made up */
-const writeRealTaxonName = (taxonName: string): string =>
-  isMadeUpName(taxonName) ? `` : taxonName
 
 /**
  * Gives each Answer its own photo, or else the photo of its best-known member

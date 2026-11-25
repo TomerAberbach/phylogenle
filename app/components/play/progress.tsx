@@ -8,6 +8,7 @@ import {
 } from 'react-aria-components'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { CheckIcon, CloseIcon, LightbulbIcon } from '../ui/icons.tsx'
+import { POPOVER_CLASSES } from '../ui/popover-classes.ts'
 import { MemberOf, NameText, SentenceName } from './member-of.tsx'
 import type {
   NameInSentence,
@@ -15,6 +16,7 @@ import type {
   RuledOut,
   UncountedGuess,
 } from '~/game/game.ts'
+import { FACTS_PER_ANSWER } from '~/puzzle/answer-facts.ts'
 import { closenessOf, findClosestMiss } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
 
@@ -166,8 +168,7 @@ const MysteryPanel = ({
             </>
           ) : (
             <>
-              {clue.clade.isCollective ? `In the ` : `One of the `}
-              <SentenceName name={clue.clade} />
+              <MemberOf name={clue.clade} startsLine />
               {clue.kind === `one-of` && `. Try a smaller group.`}
             </>
           )}
@@ -210,7 +211,9 @@ const PanelLine = ({
  */
 const AnswerFacts = ({ facts }: { facts: string[] }) => (
   <>
-    <span className='font-semibold'>Hint {facts.length} of 5:</span>
+    <span className='font-semibold'>
+      Hint {facts.length} of {FACTS_PER_ANSWER}:
+    </span>
     {` `}
     {facts.at(-1)}
     {facts.length > 1 && (
@@ -220,10 +223,7 @@ const AnswerFacts = ({ facts }: { facts: string[] }) => (
           <Button className='font-semibold underline underline-offset-2 focus-ring'>
             All hints
           </Button>
-          <Popover
-            placement='bottom'
-            className='max-w-80 rounded-xl border border-line bg-white p-3 text-sm text-ink shadow-lg'
-          >
+          <Popover placement='bottom' className={`max-w-80 ${POPOVER_CLASSES}`}>
             <Dialog className='flex flex-col gap-1.5 outline-none'>
               <Heading slot='title' className='font-semibold'>
                 Hints about the mystery clade

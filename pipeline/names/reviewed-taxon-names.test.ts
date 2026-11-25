@@ -34,9 +34,30 @@ test(`a reviewed name replaces a verdict's scientific name`, () => {
 
 test(`an answer's name that differs from the tree's is unreviewed until reviewed`, () => {
   const answers = [
-    { ott: 1, photo: null, article: ``, taxonName: `Spoderman`, rank: `` },
-    { ott: 2, photo: null, article: ``, taxonName: `Homo sapiens`, rank: `` },
-    { ott: 3, photo: null, article: ``, taxonName: `Vulpes`, rank: `` },
+    {
+      ott: 1,
+      photo: null,
+      article: ``,
+      taxonName: `Spoderman`,
+      rank: ``,
+      facts: [],
+    },
+    {
+      ott: 2,
+      photo: null,
+      article: ``,
+      taxonName: `Homo sapiens`,
+      rank: ``,
+      facts: [],
+    },
+    {
+      ott: 3,
+      photo: null,
+      article: ``,
+      taxonName: `Vulpes`,
+      rank: ``,
+      facts: [],
+    },
   ]
 
   const unreviewed = listUnreviewedTaxonNames(TREE, answers, [

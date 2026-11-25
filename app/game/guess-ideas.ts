@@ -29,16 +29,24 @@ export const createIdeaLister = (
       }
       return descendants
     }
-    const listCandidates = (node: number): number[] =>
-      listDescendants(node).filter(
-        descendant => tree.otts[descendant] && !guessed.has(descendant),
-      )
+    const isCandidate = (node: number): boolean =>
+      tree.otts[node] !== 0 && !guessed.has(node)
 
-    const minimum = listCandidates(group).length * MIN_BRANCH_SHARE
+    // How many candidates each open node has at or below it. Children come
+    // after their parent, so the reverse order counts them first
+    const counts = new Map<number, number>()
+    for (const node of listDescendants(group).toReversed()) {
+      let count = isCandidate(node) ? 1 : 0
+      for (const child of openChildren(node)) {
+        count += counts.get(child)!
+      }
+      counts.set(node, count)
+    }
+    const minimum = counts.get(group)! * MIN_BRANCH_SHARE
     const bigEnoughChildren = (node: number): number[] =>
       openChildren(node).filter(child => {
-        const { length } = listCandidates(child)
-        return length > 0 && length >= minimum
+        const count = counts.get(child)!
+        return count > 0 && count >= minimum
       })
     let branches = bigEnoughChildren(group)
     const unsplittable = new Set<number>()
@@ -57,19 +65,20 @@ export const createIdeaLister = (
       }
       branches = [...branches.filter(branch => branch !== oldest), ...split]
     }
-    const ranked = branches
-      .map(branch =>
-        listCandidates(branch).toSorted(
-          (first, second) => fameRanks.get(first)! - fameRanks.get(second)!,
-        ),
-      )
-      .toSorted((first, second) => second.length - first.length)
+    return branches
+      .toSorted((first, second) => counts.get(second)! - counts.get(first)!)
       .slice(0, BRANCH_COUNT)
-    return Array.from({ length: IDEA_COUNT }, (_, turn) =>
-      ranked.flatMap(members => members.slice(turn, turn + 1)),
-    )
-      .flat()
+      .flatMap(branch =>
+        listDescendants(branch)
+          .filter(isCandidate)
+          .toSorted(
+            (first, second) => fameRanks.get(first)! - fameRanks.get(second)!,
+          )
+          .map((node, turn) => ({ node, turn })),
+      )
+      .toSorted((first, second) => first.turn - second.turn)
       .slice(0, IDEA_COUNT)
+      .map(({ node }) => node)
   }
 }
 

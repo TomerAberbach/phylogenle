@@ -5,8 +5,7 @@ import { readGameData } from '../app/game/game-data-file.server.ts'
 import { readCandidates, readVerdicts } from '../pipeline/files/data-files.ts'
 import { GAME_DATA_PATH } from '../pipeline/files/paths.ts'
 
-const { tree, answers, aliases, answerFacts } = readGameData(GAME_DATA_PATH)
-const factsByOtt = new Map(answerFacts)
+const { tree, answers, aliases } = readGameData(GAME_DATA_PATH)
 const details = new Map(answers.map(answer => [answer.ott, answer]))
 const aliasesByOtt = new Map(aliases)
 const candidates = new Map(
@@ -19,7 +18,7 @@ for (const [node, ott] of tree.otts.entries()) {
     continue
   }
   const candidate = candidates.get(ott)
-  const { photo, article } = details.get(ott)!
+  const { photo, article, facts } = details.get(ott)!
   console.log(
     `${tree.names[node]} (${verdicts.get(ott)?.taxonName}, ${candidate?.speciesCount} species)`,
   )
@@ -34,7 +33,7 @@ for (const [node, ott] of tree.otts.entries()) {
     console.log(`  also: ${aliasesByOtt.get(ott)!.join(`, `)}`)
   }
   console.log(article ? `  article: ${article}` : `  no article`)
-  for (const [index, fact] of (factsByOtt.get(ott) ?? []).entries()) {
+  for (const [index, fact] of facts.entries()) {
     console.log(`  hint ${index + 1}: ${fact}`)
   }
   if (!photo) {

@@ -27,8 +27,8 @@ import {
 import { loadDatedTree } from '../pipeline/load-tree.ts'
 import {
   findMissingGroups,
-  isMadeUpName,
   suggestNames,
+  writeRealTaxonName,
 } from '../pipeline/names/gaps.ts'
 import type { SuggestedName } from '../pipeline/names/gaps.ts'
 import {
@@ -96,7 +96,7 @@ const loadNearbyGroups = async (game: GameData): Promise<WellKnownGroup[]> => {
       return {
         ott,
         name: game.tree.names[node]!,
-        taxonName: isMadeUpName(taxonName) ? `` : taxonName,
+        taxonName: writeRealTaxonName(taxonName),
       }
     })
     .filter(

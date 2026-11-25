@@ -9,6 +9,7 @@ import {
 } from 'react-aria-components'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { ExternalLinkIcon } from '../ui/icons.tsx'
+import { POPOVER_CLASSES } from '../ui/popover-classes.ts'
 import { writeWikipediaUrl } from '../ui/wikipedia.ts'
 import { layOutHeader, layOutTicks } from './axis-labels.ts'
 import { layOutChronogram } from './layout.ts'
@@ -26,8 +27,7 @@ import type { TimeScale } from '~/puzzle/time-scale.ts'
  * as when a phone's keyboard covers part of the tree, and then the branches
  * scroll, starting at the most recent. The view is at least 260px tall, so
  * the vertical column names keep their room, and the page scrolls past that.
- * CSS sizes all of it, so the server renders the
- * tree at its final size
+ * CSS sizes all of it, so the server renders the tree at its final size
  */
 export const ChronogramView = ({
   view,
@@ -325,10 +325,9 @@ const Tip = ({
   }
   const box = `chronogram-tip absolute right-0 -translate-y-1/2 rounded-lg`
   if (node.kind === `answer`) {
-    const layout = `flex size-full flex-col justify-center gap-0.5 short-tip:flex-row short-tip:items-center short-tip:justify-between short-tip:gap-1`
     return view.status === `solved` ? (
       <div className={`${box} bg-ink px-2 text-white`} style={style}>
-        <div className={layout}>
+        <div className='flex size-full flex-col justify-center gap-0.5 short-tip:flex-row short-tip:items-center short-tip:justify-between short-tip:gap-1'>
           <span
             className='min-w-0 scroll-name-x text-(length:--one-line) leading-none font-semibold'
             style={fitToCard(view.answer.name)}
@@ -354,6 +353,13 @@ const Tip = ({
   }
   const miss = view.misses[node.miss]!
   const closeness = CLOSENESS_CLASSES[closenessOf(miss.splitAge)]
+  const answerName =
+    view.status === `solved` ? `the answer` : `the mystery clade`
+  // A Miss that holds the Answer, or is inside it, never split from it
+  const isNested = miss.isInsideAnswer || miss.holdsAnswer
+  const relation = isNested
+    ? `${miss.holdsAnswer ? `Includes` : `Part of`} ${answerName}, with a common ancestor`
+    : `Split from ${answerName}`
   // An Uncounted guess is outlined, with its Closeness as a bar on the left.
   // Its outline darkens when it's the latest, where a counted card gets a ring
   const fill = miss.counts
@@ -366,7 +372,7 @@ const Tip = ({
       <Button
         className={`${box} ${fill} flex items-center text-left focus-ring`}
         style={style}
-        aria-label={`${miss.name}, split ${formatMya(miss.splitAge)} million years ago`}
+        aria-label={`${miss.name}, ${isNested ? `common ancestor` : `split`} ${formatMya(miss.splitAge)} million years ago${miss.counts ? `` : `, not closer`}`}
       >
         {miss.counts ? null : (
           <span
@@ -385,17 +391,15 @@ const Tip = ({
           {miss.name}
         </span>
       </Button>
-      <Popover
-        placement='top end'
-        className='max-w-64 rounded-xl border border-line bg-white p-3 text-sm text-ink shadow-lg'
-      >
+      <Popover placement='top end' className={`max-w-64 ${POPOVER_CLASSES}`}>
         <Dialog
           aria-label={miss.name}
           className='flex flex-col gap-1 outline-none'
         >
           <span className='font-semibold'>{miss.name}</span>
           <span>
-            Split from the mystery clade{` `}
+            {relation}
+            {` `}
             <span className='font-mono font-medium'>
               {formatMya(miss.splitAge)}
             </span>
@@ -425,7 +429,7 @@ const Tip = ({
 /**
  * Text sizes that fit a long name to the card's width, as `--one-line` and,
  * for a card with room to wrap, `--two-lines`, down to the smallest size, past
- * which the name is cut off. The sizes come from the name's length, so the
+ * which a name on one line scrolls. The sizes come from the name's length, so the
  * server renders them without measuring
  */
 const fitToCard = (name: string): CSSProperties =>
@@ -449,7 +453,7 @@ const fitToLines = (name: string, lines: number): string =>
 /**
  * A character's width in Space Grotesk semibold, in ems. Names with wide
  * letters, such as "Common octopus", reach 0.61, and the margin keeps a name
- * from being cut off
+ * from overflowing its lines
  */
 const CHARACTER_WIDTH_EM = 0.64
 

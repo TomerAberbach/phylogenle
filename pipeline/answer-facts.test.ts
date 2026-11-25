@@ -27,6 +27,12 @@ test.each([
   expect(mentionsName(fact, SNOW_LEOPARD)).toBe(true)
 })
 
+test(`a fact that uses a short name mentions the answer`, () => {
+  const owls = { ...SNOW_LEOPARD, name: `Owls`, taxonName: `Strigiformes` }
+
+  expect(mentionsName(`An owl hunts at night.`, owls)).toBe(true)
+})
+
 test(`a fact that only shares part of a word with a name doesn't mention the answer`, () => {
   expect(mentionsName(`Its fur bounces light.`, SNOW_LEOPARD)).toBe(false)
 })

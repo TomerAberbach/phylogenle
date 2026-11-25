@@ -115,6 +115,10 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
       }),
     ],
     verdicts: [accept(3, `Owls`, { answer: true }), accept(4, `Eagles`)],
+    answerFacts: new Map([
+      [3, [`They hunt at night.`]],
+      [4, [`They soar over mountains.`]],
+    ]),
   })
 
   expect(answers).toStrictEqual([
@@ -124,27 +128,9 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
       article: `Owl`,
       taxonName: `Strigiformes`,
       rank: `order`,
+      facts: [`They hunt at night.`],
     },
   ])
-})
-
-test(`the game data holds the answer facts of scheduled answers only`, () => {
-  const owlFacts = [`They hunt at night.`]
-
-  const {
-    data: { answerFacts },
-  } = buildGameData({
-    ...SCHEDULING,
-    tree: TREE,
-    candidates: [candidate(3, { age: 20, speciesCount: 2 })],
-    verdicts: [accept(3, `Owls`, { answer: true }), accept(4, `Eagles`)],
-    answerFacts: new Map([
-      [3, owlFacts],
-      [4, [`They soar over mountains.`]],
-    ]),
-  })
-
-  expect(answerFacts).toStrictEqual([[3, owlFacts]])
 })
 
 test(`an answer's namesakes may become answers, and other clades may not`, () => {

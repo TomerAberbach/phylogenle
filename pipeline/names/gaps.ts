@@ -4,6 +4,10 @@ import { isAncestor } from '../tree/dated-tree.ts'
 import type { DatedTree } from '../tree/dated-tree.ts'
 import type { WellKnownGroup } from './well-known-groups.ts'
 
+/** The scientific name, or an empty string for one the pipeline made up */
+export const writeRealTaxonName = (taxonName: string): string =>
+  isMadeUpName(taxonName) ? `` : taxonName
+
 /** Whether the pipeline made up the scientific name */
 export const isMadeUpName = (name: string): boolean =>
   name.startsWith(MADE_UP_NAME_PREFIX)

@@ -1,7 +1,8 @@
 // Asks Claude for Answer facts about each Answer, from its English Wikipedia
 // article's introduction, and saves them to data/answer-facts.json.enc. Saves
-// after every batch, so a rerun asks only about Answers without facts
-import { askForAnswerFacts } from '../pipeline/answer-facts.ts'
+// after every batch, so a rerun asks only about Answers without facts,
+// or whose facts use a name they've gained since
+import { askForAnswerFacts, mentionsName } from '../pipeline/answer-facts.ts'
 import {
   readAnswerFacts,
   readCandidates,
@@ -9,9 +10,9 @@ import {
   readWikipediaArticles,
   writeAnswerFacts,
 } from '../pipeline/files/data-files.ts'
-import { listPossibleAnswers } from '../pipeline/game-data.ts'
+import { findArticle, listPossibleAnswers } from '../pipeline/game-data.ts'
 import { isSpecies } from '../pipeline/names/candidates.ts'
-import { isMadeUpName } from '../pipeline/names/gaps.ts'
+import { writeRealTaxonName } from '../pipeline/names/gaps.ts'
 import { askClaude, askInBatches } from '../pipeline/sources/claude.ts'
 import { fetchIntros } from '../pipeline/sources/wikipedia.ts'
 
@@ -21,25 +22,32 @@ const facts = readAnswerFacts()
 const candidates = new Map(
   readCandidates().map(candidate => [candidate.ott, candidate]),
 )
-const lookedUp = readWikipediaArticles()
-// An empty title means the lookup found none
-const articleOf = (ott: number): string =>
-  [candidates.get(ott)?.article, lookedUp.get(ott)?.article].find(Boolean) ?? ``
+const articles = new Map(
+  readWikipediaArticles()
+    .entries()
+    .map(([ott, { article }]) => [ott, article]),
+)
 
-const pending = listPossibleAnswers(readVerdicts().values()).filter(
-  ({ ott }) => !facts.has(ott),
-)
-const intros = await fetchIntros(
-  pending.map(({ ott }) => articleOf(ott)).filter(Boolean),
-)
-await askInBatches({
-  items: pending.map(({ ott, displayName, aliases, taxonName }) => ({
+const pending = listPossibleAnswers(readVerdicts().values())
+  .map(({ ott, displayName, aliases, taxonName }) => ({
     ott,
     name: displayName,
     otherNames: aliases,
-    taxonName: isMadeUpName(taxonName) ? `` : taxonName,
+    taxonName: writeRealTaxonName(taxonName),
     isSpecies: isSpecies(candidates.get(ott)),
-    intro: intros.get(articleOf(ott)) ?? ``,
+    article: findArticle(ott, candidates, articles),
+  }))
+  .filter(
+    answer =>
+      facts.get(answer.ott)?.some(fact => mentionsName(fact, answer)) ?? true,
+  )
+const intros = await fetchIntros(
+  pending.map(({ article }) => article).filter(Boolean),
+)
+await askInBatches({
+  items: pending.map(({ article, ...answer }) => ({
+    ...answer,
+    intro: intros.get(article) ?? ``,
   })),
   batchSize: BATCH_SIZE,
   ask: batch => askForAnswerFacts(batch, askClaude),

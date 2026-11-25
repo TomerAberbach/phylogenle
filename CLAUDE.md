@@ -97,7 +97,8 @@ pnpm data:answers     # The game data's Answers, relatives together, to read wit
 After `data:gaps` suggests names, run `data:candidates`, `data:review`,
 `data:articles`, `data:grammar`, `data:facts`, and `data:game` again.
 `data:game` stops when a scheduled Answer has no Answer facts. After
-`data:audit`, run `data:articles`, `data:grammar`, and `data:game` again.
+`data:audit`, run `data:articles`, `data:grammar`, `data:facts`, and `data:game`
+again. `data:facts` also rewrites facts that use a name their Answer gained.
 
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.

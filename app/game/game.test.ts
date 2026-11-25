@@ -25,10 +25,8 @@ const DATA: GameData = {
       article: `Owl`,
       taxonName: `Strigiformes`,
       rank: `order`,
+      facts: [`They hunt at night.`, `They can turn their heads far around.`],
     },
-  ],
-  answerFacts: [
-    [1, [`They hunt at night.`, `They can turn their heads far around.`]],
   ],
   schedule: [1],
 }

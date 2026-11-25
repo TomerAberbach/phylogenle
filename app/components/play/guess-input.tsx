@@ -9,6 +9,7 @@ import {
   TextField,
 } from 'react-aria-components'
 import { ArrowRightIcon } from '../ui/icons.tsx'
+import { CHIP_CLASSES, CHIP_ROW_CLASSES } from './chip-classes.ts'
 import { GuessIdeas } from './guess-ideas.tsx'
 import { findMatches, normalizeQuery, toSearchable } from './match-names.ts'
 import type { GuessNameOption } from './match-names.ts'
@@ -17,9 +18,9 @@ import type { GuessName, GuessIdeas as Ideas } from '~/game/game.ts'
 /**
  * A text box that suggests the names of Clades in one row of chips above the
  * box as the player types, so the Chronogram stays in view with a phone's
- * keyboard open. Guessed Clades drop out of the chips. While
- * the box is empty, the status and the Guess ideas show instead. Each Guess empties the box and closes a phone's keyboard, so the new
- * Guess shows on the Chronogram
+ * keyboard open. Guessed Clades drop out of the chips. While the box
+ * is empty, the status and the Guess ideas show instead. Each Guess empties the
+ * box and closes a phone's keyboard, so the new Guess shows on the Chronogram
  */
 export const GuessInput = ({
   names,
@@ -158,13 +159,13 @@ const MatchChips = ({
         onGuess(option)
       }
     }}
-    className='-mx-4 flex scroll-fade-x [scrollbar-width:none] gap-2 overflow-x-auto px-4 outline-none'
+    className={`${CHIP_ROW_CLASSES} outline-none`}
   >
     {option => (
       <ListBoxItem
         id={option.id}
         textValue={option.name}
-        className='flex h-11 shrink-0 cursor-pointer items-center rounded-full border border-line bg-white px-3.5 text-sm whitespace-nowrap text-ink outline-none data-focused:border-accent data-focused:bg-accent-soft data-focused:ring-1 data-focused:ring-accent data-focused:ring-inset'
+        className={`${CHIP_CLASSES} outline-none data-focused:border-accent data-focused:bg-accent-soft data-focused:ring-1 data-focused:ring-accent data-focused:ring-inset`}
       >
         <MatchedName name={option.name} match={option.match} />
       </ListBoxItem>

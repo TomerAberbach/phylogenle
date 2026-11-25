@@ -1,3 +1,4 @@
+import { FACTS_PER_ANSWER } from '../app/puzzle/answer-facts.ts'
 import { spellings } from '../app/puzzle/spellings.ts'
 import type { AskClaude } from './sources/claude.ts'
 
@@ -46,36 +47,37 @@ export const askForAnswerFacts = async (
   return written
 }
 
-/** How many Answer facts each Answer has, one per counted guess */
-const FACTS_PER_ANSWER = 5
-
 /**
  * Whether a fact uses one of the Answer's names, in the singular or the
  * plural, or the genus of its scientific name
  */
-export const mentionsName = (fact: string, answer: FactSubject): boolean => {
+export const mentionsName = (
+  fact: string,
+  answer: Pick<FactSubject, `name` | `otherNames` | `taxonName`>,
+): boolean => {
   const words = fact.toLowerCase()
+  const genus = genusOf(answer.taxonName)
   return [
     answer.name,
     ...answer.otherNames,
     answer.taxonName,
-    genusOf(answer.taxonName),
+    genus.length >= MIN_CHECKED_GENUS_LENGTH ? genus : ``,
   ]
-    .filter(name => name.length >= MIN_CHECKED_NAME_LENGTH)
+    .filter(Boolean)
     .flatMap(spellings)
     .some(spelling =>
       new RegExp(String.raw`\b${RegExp.escape(spelling)}\b`, `u`).test(words),
     )
 }
 
-/** The scientific name's first word, which is its genus when it's a species' */
+/** The scientific name's first word, which is a species' genus */
 const genusOf = (taxonName: string): string => taxonName.split(` `)[0]!
 
 /**
- * The shortest name to look for in a fact. Shorter ones, such as the genus
- * "Bos", match parts of common words
+ * The shortest genus to look for in a fact. Shorter ones, such as "Pan", can
+ * be common words
  */
-const MIN_CHECKED_NAME_LENGTH = 5
+const MIN_CHECKED_GENUS_LENGTH = 5
 
 /** An Answer to write facts about */
 export type FactSubject = {
@@ -94,6 +96,7 @@ export type FactSubject = {
 /** The most characters of an introduction to send, enough for its facts */
 const MAX_INTRO_LENGTH = 2000
 
+/** What to write about each clade, before the list of clades */
 const FACT_INSTRUCTIONS = `Write ${FACTS_PER_ANSWER} facts about each clade below for a daily guessing game. The player is trying to name the hidden clade and gets one more fact after each guess, so order them from vague to telling:
 1. Broad: what kind of living thing it is in everyday words, such as an animal, a plant, a fungus, or a microbe, and where it lives. Name no group smaller than that
 2. What it looks like in general terms: its size, shape, or color, leaving out the features it's best known for
@@ -103,6 +106,7 @@ const FACT_INSTRUCTIONS = `Write ${FACTS_PER_ANSWER} facts about each clade belo
 
 Write each fact as one plain sentence of at most 15 words, for an adult who never studied biology. Start with "It" for a species and "They" for a group. Never use the clade's name or any name in its neverUse list, even as a nickname or inside another word, since players can guess with those names. Also never use the name of a group it belongs to that would give it away, such as its genus or family, or the name of any of its members. Name no group it belongs to before fact 4. Each of facts 1 to 3 must also fit many other clades, so save anything that would let a player name it, such as a famous feature, for facts 4 and 5. Base the facts on its Wikipedia introduction, adding only what you're sure of. Reply with every clade, by its ott.`
 
+/** The JSON schema of Claude's reply */
 const REPLY_SCHEMA = {
   type: `object`,
   properties: {

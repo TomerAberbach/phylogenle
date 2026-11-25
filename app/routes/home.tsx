@@ -38,8 +38,8 @@ import type { TimeScale } from '~/puzzle/time-scale.ts'
 
 /**
  * Renders the requested Puzzle, `?puzzle=` or the player's today, with the
- * Guesses the cookie holds. Without the cookie, today has no Guesses. Returns null for a Puzzle only the browser's storage has, and the
- * browser loads it
+ * Guesses the cookie holds. Without the cookie, today has no Guesses. Returns
+ * null for a Puzzle only the browser's storage has, and the browser loads it
  */
 export const loader = async ({
   request,
@@ -173,12 +173,6 @@ const Puzzle = ({
     () => new Set(view.misses.map(({ ott }) => ott)),
     [view],
   )
-  const guess = (ott: number, name: string) => {
-    void fetcher.submit(
-      { puzzle, ott, name, isToday },
-      { method: `post`, action: `${href(`/`)}?index` },
-    )
-  }
 
   return (
     <div className='flex min-h-0 flex-1 flex-col gap-2.5'>
@@ -211,7 +205,12 @@ const Puzzle = ({
                 <PendingGuess name={pendingName} />
               )
             }
-            onGuess={guess}
+            onGuess={(ott, name) => {
+              void fetcher.submit(
+                { puzzle, ott, name, isToday },
+                { method: `post`, action: `${href(`/`)}?index` },
+              )
+            }}
           />
         </div>
       )}

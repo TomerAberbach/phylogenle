@@ -9,7 +9,10 @@ export const fetchArticles = async (
   for (const batch of chunk([...new Set(titles)], MAX_TITLES_PER_QUERY)) {
     for (const [title, article] of readArticles(
       batch,
-      await queryPageProps(batch),
+      await queryPages(batch, {
+        prop: `pageprops`,
+        ppprop: `disambiguation|wikibase_item`,
+      }),
     )) {
       articles.set(title, article)
     }
@@ -26,14 +29,9 @@ export const readArticles = (
   titles: readonly string[],
   response: QueryResponse,
 ): Map<string, Article> => {
-  const { normalized = [], redirects = [], pages = [] } = response.query ?? {}
-  const normalizedTitles = new Map(normalized.map(({ from, to }) => [from, to]))
-  const redirectTargets = new Map(redirects.map(({ from, to }) => [from, to]))
   const articles = new Map<string, Article>()
   for (const title of titles) {
-    const normalizedTitle = normalizedTitles.get(title) ?? title
-    const target = redirectTargets.get(normalizedTitle) ?? normalizedTitle
-    const page = pages.find(candidate => candidate.title === target)
+    const page = findPage(title, response)
     const item = page?.pageprops?.wikibase_item
     if (page && item && page.pageprops?.disambiguation === undefined) {
       articles.set(title, { title: page.title.replaceAll(` `, `_`), item })
@@ -51,7 +49,15 @@ export const fetchIntros = async (
 ): Promise<Map<string, string>> => {
   const intros = new Map<string, string>()
   for (const batch of chunk([...new Set(titles)], MAX_INTROS_PER_QUERY)) {
-    for (const [title, intro] of readIntros(batch, await queryIntros(batch))) {
+    for (const [title, intro] of readIntros(
+      batch,
+      await queryPages(batch, {
+        prop: `extracts`,
+        exintro: `1`,
+        explaintext: `1`,
+        exlimit: String(MAX_INTROS_PER_QUERY),
+      }),
+    )) {
       intros.set(title, intro)
     }
   }
@@ -64,18 +70,11 @@ export const fetchIntros = async (
  */
 export const readIntros = (
   titles: readonly string[],
-  response: IntroResponse,
+  response: QueryResponse,
 ): Map<string, string> => {
-  const { normalized = [], redirects = [], pages = [] } = response.query ?? {}
-  const normalizedTitles = new Map(normalized.map(({ from, to }) => [from, to]))
-  const redirectTargets = new Map(redirects.map(({ from, to }) => [from, to]))
   const intros = new Map<string, string>()
   for (const title of titles) {
-    const spaced = title.replaceAll(`_`, ` `)
-    const normalizedTitle =
-      normalizedTitles.get(title) ?? normalizedTitles.get(spaced) ?? spaced
-    const target = redirectTargets.get(normalizedTitle) ?? normalizedTitle
-    const extract = pages.find(page => page.title === target)?.extract?.trim()
+    const extract = findPage(title, response)?.extract?.trim()
     if (extract) {
       intros.set(title, extract)
     }
@@ -83,56 +82,58 @@ export const readIntros = (
   return intros
 }
 
-/** Queries the plain-text introduction of each titled page, after redirects */
-const queryIntros = (titles: readonly string[]): Promise<IntroResponse> => {
-  const params = new URLSearchParams({
-    action: `query`,
-    format: `json`,
-    formatversion: `2`,
-    redirects: `1`,
-    prop: `extracts`,
-    exintro: `1`,
-    explaintext: `1`,
-    exlimit: String(MAX_INTROS_PER_QUERY),
-    titles: titles.join(`|`),
-    maxlag: `5`,
-  })
-  return fetchWithRetries(`${ENDPOINT}?${params}`, {}, `Wikipedia`, body => {
-    try {
-      const response = JSON.parse(body) as IntroResponse
-      return response.error?.code === `maxlag` ? undefined : response
-    } catch {
-      return undefined
-    }
-  })
+/** The page a title leads to, after normalization and redirects */
+const findPage = (
+  title: string,
+  {
+    query: { normalized = [], redirects = [], pages = [] } = {},
+  }: QueryResponse,
+): Page | undefined => {
+  const follow = (steps: { from: string; to: string }[], from: string) =>
+    steps.find(step => step.from === from)?.to ?? from
+  // The API spaces a title's underscores without always saying so
+  const spaced = follow(normalized, title).replaceAll(`_`, ` `)
+  const target = follow(redirects, spaced)
+  return pages.find(page => page.title === target)
 }
 
 /**
- * Queries whether each titled page, after redirects, is a disambiguation page
- * and which Wikidata item it has
+ * Queries the titled pages, after redirects. Throws on the API's errors, which
+ * would read as missing pages
  */
-const queryPageProps = (titles: readonly string[]): Promise<QueryResponse> => {
-  const params = new URLSearchParams({
+const queryPages = async (
+  titles: readonly string[],
+  params: Record<string, string>,
+): Promise<QueryResponse> => {
+  const search = new URLSearchParams({
     action: `query`,
     format: `json`,
     formatversion: `2`,
     redirects: `1`,
-    prop: `pageprops`,
-    ppprop: `disambiguation|wikibase_item`,
+    ...params,
     titles: titles.join(`|`),
     // Asks the API to refuse the request while its replicas lag, as it asks
     // of clients nobody waits on
     maxlag: `5`,
   })
-  return fetchWithRetries(`${ENDPOINT}?${params}`, {}, `Wikipedia`, body => {
-    try {
-      const response = JSON.parse(body) as QueryResponse
-      // A lagging API asks to retry after its Retry-After header's seconds
-      return response.error?.code === `maxlag` ? undefined : response
-    } catch {
-      return undefined
-    }
-  })
+  const response = await fetchWithRetries(
+    `${ENDPOINT}?${search}`,
+    {},
+    `Wikipedia`,
+    body => {
+      try {
+        const parsed = JSON.parse(body) as QueryResponse
+        // A lagging API asks to retry after its Retry-After header's seconds
+        return parsed.error?.code === `maxlag` ? undefined : parsed
+      } catch {
+        return undefined
+      }
+    },
+  )
+  if (response.error) {
+    throw new Error(`Wikipedia refused the query: ${response.error.code}`)
+  }
+  return response
 }
 
 /** An English Wikipedia article, by title with underscores, and its item */
@@ -143,20 +144,14 @@ type QueryResponse = {
   query?: {
     normalized?: { from: string; to: string }[]
     redirects?: { from: string; to: string }[]
-    pages?: {
-      title: string
-      pageprops?: { disambiguation?: string; wikibase_item?: string }
-    }[]
+    pages?: Page[]
   }
 }
 
-type IntroResponse = {
-  error?: { code: string }
-  query?: {
-    normalized?: { from: string; to: string }[]
-    redirects?: { from: string; to: string }[]
-    pages?: { title: string; extract?: string }[]
-  }
+type Page = {
+  title: string
+  pageprops?: { disambiguation?: string; wikibase_item?: string }
+  extract?: string
 }
 
 const ENDPOINT = `https://en.wikipedia.org/w/api.php`
