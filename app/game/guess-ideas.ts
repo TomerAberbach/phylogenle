@@ -50,6 +50,7 @@ export const createIdeaLister = (
       })
     let branches = bigEnoughChildren(group)
     const unsplittable = new Set<number>()
+    const splitClades: number[] = []
     while (branches.length < BRANCH_COUNT) {
       const oldest = branches
         .filter(branch => !unsplittable.has(branch))
@@ -63,24 +64,33 @@ export const createIdeaLister = (
         unsplittable.add(oldest)
         continue
       }
+      splitClades.push(oldest)
       branches = [...branches.filter(branch => branch !== oldest), ...split]
     }
-    return branches
-      .toSorted((first, second) => counts.get(second)! - counts.get(first)!)
-      .slice(0, BRANCH_COUNT)
-      .flatMap(branch =>
-        listDescendants(branch)
-          .filter(isCandidate)
-          .toSorted(
-            (first, second) => fameRanks.get(first)! - fameRanks.get(second)!,
-          )
-          .map((node, turn) => ({ node, turn })),
-      )
+    const listBestKnown = (nodes: number[]): number[] =>
+      nodes
+        .filter(isCandidate)
+        .toSorted(
+          (first, second) => fameRanks.get(first)! - fameRanks.get(second)!,
+        )
+    return [
+      // A guess that shares only the whole tree needs the biggest groups, such
+      // as bacteria, which splitting passed over
+      listBestKnown(group === ROOT ? splitClades : []),
+      ...branches
+        .toSorted((first, second) => counts.get(second)! - counts.get(first)!)
+        .slice(0, BRANCH_COUNT)
+        .map(branch => listBestKnown(listDescendants(branch))),
+    ]
+      .flatMap(clades => clades.map((node, turn) => ({ node, turn })))
       .toSorted((first, second) => first.turn - second.turn)
       .slice(0, IDEA_COUNT)
       .map(({ node }) => node)
   }
 }
+
+/** The whole tree's node */
+export const ROOT = 0
 
 /** The most Guess ideas to list */
 const IDEA_COUNT = 12

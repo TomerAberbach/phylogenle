@@ -15,7 +15,7 @@ for the **Answer**. "Game" alone means the whole app and its data.
 | **Miss**            | A **Guess** that isn't the **Answer**                                                                                                                                                                                               | Wrong guess                                   |
 | **Clue**            | What the game says about the closest **Miss** or an **Uncounted guess**: that the **Answer** includes it, or, outside **Hard mode**, is one of it or shares a named group with it and is outside the largest named group holding it | Hint, tip                                     |
 | **Answer fact**     | A sentence about the **Answer**, one of five from vague to telling, of which each counted **Miss** outside **Hard mode** reveals the next. "Hint" in the UI                                                                         | Hint, fact, trivia                            |
-| **Guess ideas**     | Well-known **Clades** of the group a **Clue** names, outside every **Clade** a **Clue** has ruled out, for the player to guess                                                                                                      | Browse list, suggestions                      |
+| **Guess ideas**     | Well-known **Clades** of the group a **Clue** names, or of the whole tree when it names none, outside every **Clade** a **Clue** has ruled out, for the player to guess                                                             | Browse list, suggestions                      |
 | **Solve**           | To guess the **Answer**                                                                                                                                                                                                             | Win, finish                                   |
 | **Uncounted guess** | A **Miss** outside **Hard mode** that isn't closer than every earlier counted **Miss** nor inside the **Answer**, which joins the **Chronogram** and gets a **Clue** but doesn't count. "Free" in the UI                            | Refused guess, free guess, skip               |
 | **Hard mode**       | The mode under which every **Guess** counts. A player turns it on before a **Puzzle**'s first **Guess**, which locks the **Puzzle**'s mode                                                                                          | Expert mode, free guessing                    |
@@ -100,5 +100,5 @@ for the **Answer**. "Game" alone means the whole app and its data.
   the pipeline can't place it
 - A **Saved puzzle** belongs to exactly one **Puzzle**
 - An **Answer** has exactly five **Answer facts**
-- A **Clue** that names a group outside **Hard mode** comes with **Guess
-  ideas**, which may include the **Answer**
+- Outside **Hard mode**, a **Clue** comes with **Guess ideas**, which may
+  include the **Answer**, unless the **Answer** includes the **Miss**

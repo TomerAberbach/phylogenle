@@ -95,6 +95,31 @@ test(`each counted guess reveals one more hint about the answer`, async ({
   ).toContainText(`They hunt mostly at night.`)
 })
 
+test(`a guess that shares no named group with the answer still gets ideas`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+
+  await guess(page, `Flow`, `Flowering plants`)
+
+  await expect(
+    page.getByText(`Need an idea? Guess one of these:`),
+  ).toBeVisible()
+})
+
+test(`a vertical column name shows only while its column has room`, async ({
+  page,
+}) => {
+  // Taller than wide, which vertical text could measure by mistake
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`/`)
+
+  await guess(page, `Flow`, `Flowering plants`)
+
+  const name = page.getByText(`Cenozoic`, { exact: true }).last()
+  expect((await name.boundingBox())?.width ?? 0).toBe(0)
+})
+
 test(`a guess idea makes a guess and drops out of the ideas`, async ({
   page,
 }) => {

@@ -4,8 +4,8 @@ import { MemberOf } from './member-of.tsx'
 import type { GuessIdeas as Ideas } from '~/game/game.ts'
 
 /**
- * A row of Clades the player could guess, from the group the Clue names. Each
- * makes a Guess
+ * A row of Clades the player could guess, from the group the Clue names or the
+ * whole tree. Each makes a Guess
  */
 export const GuessIdeas = ({
   ideas: { group, clades },
@@ -16,8 +16,16 @@ export const GuessIdeas = ({
 }) => (
   <div className='flex flex-col gap-1.5'>
     <p className='px-1 text-sm text-muted'>
-      Need an idea? Guess {group.isCollective && `something `}
-      <MemberOf name={group} />:
+      Need an idea? Guess{` `}
+      {group ? (
+        <>
+          {group.isCollective && `something `}
+          <MemberOf name={group} />
+        </>
+      ) : (
+        `one of these`
+      )}
+      :
     </p>
     <ul className={CHIP_ROW_CLASSES}>
       {clades.map(({ ott, name, isScientific }) => (

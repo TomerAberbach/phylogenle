@@ -30,13 +30,13 @@ const listIdeas = ({
   }).map(node => tree.otts[node]!)
 }
 
-const AMNIOTES = `((((Owls_ott1:10,Eagles_ott2:10)Birds_ott3:200,Turtles_ott4:210)mrcaott3ott4:50,Snakes_ott5:260)Reptiles_ott6:50,Humans_ott7:310)Amniotes_ott8;`
+const AMNIOTES = `(((((Owls_ott1:10,Eagles_ott2:10)Birds_ott3:200,Turtles_ott4:210)mrcaott3ott4:50,Snakes_ott5:260)Reptiles_ott6:50,Humans_ott7:310)Amniotes_ott8:40,Sharks_ott9:350)Vertebrates_ott10;`
 
 test(`ideas come from each of the group's oldest branches first`, () => {
   const ideas = listIdeas({
     newick: AMNIOTES,
     group: 8,
-    fame: [3, 1, 2, 4, 5, 7, 6, 8],
+    fame: [3, 1, 2, 4, 5, 7, 6, 8, 9, 10],
   })
 
   expect(new Set(ideas.slice(0, 4))).toStrictEqual(new Set([3, 4, 5, 7]))
@@ -56,7 +56,7 @@ test(`ideas leave out ruled-out clades, their members, and guessed clades`, () =
   const ideas = listIdeas({
     newick: AMNIOTES,
     group: 8,
-    fame: [3, 1, 2, 4, 5, 7, 6, 8],
+    fame: [3, 1, 2, 4, 5, 7, 6, 8, 9, 10],
     ruledOut: [3],
     guessed: [1, 4],
   })
@@ -74,4 +74,14 @@ test(`a group with everything ruled out or guessed has no ideas`, () => {
   })
 
   expect(ideas).toStrictEqual([])
+})
+
+test(`ideas from the whole tree start with the big groups`, () => {
+  const ideas = listIdeas({
+    newick: AMNIOTES,
+    group: 10,
+    fame: [8, 6, 3, 1, 2, 4, 5, 7, 9, 10],
+  })
+
+  expect(ideas[0]).toBe(8)
 })

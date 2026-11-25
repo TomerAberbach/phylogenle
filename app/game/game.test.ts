@@ -463,6 +463,20 @@ test.each([
   expect(listIdeaNames(view)).toStrictEqual(new Set(ideas))
 })
 
+test(`a guess that shares no named group gets ideas from the whole tree, without what it rules out`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, [6], `default`)
+
+  expect(view).toMatchObject({
+    clue: { kind: `none` },
+    guessIdeas: { group: null },
+  })
+  expect(listIdeaNames(view)).toStrictEqual(
+    new Set([`Land birds`, `Eagles`, `Parrots`, `Owls`]),
+  )
+})
+
 test(`a guess idea says whether its name is scientific`, () => {
   const { viewPuzzle } = createGame({ ...DATA, scientificNames: [2] })
 

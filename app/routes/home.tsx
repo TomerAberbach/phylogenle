@@ -188,7 +188,7 @@ const Puzzle = ({
         <ClosestCard view={view} />
       )}
       {view.status === `new` ? (
-        <IntroCard />
+        <IntroCard isToday={isToday} />
       ) : (
         <ChronogramCard view={view} scale={scale} onScaleChange={setScale} />
       )}
@@ -303,13 +303,13 @@ const GuessStatus = ({
   )
 
 /** What the game is, in place of the empty tree before the first Guess */
-const IntroCard = () => (
+const IntroCard = ({ isToday }: { isToday: boolean }) => (
   <section
     aria-labelledby='intro-heading'
     className='flex flex-col gap-3.5 rounded-2xl border border-line bg-white px-4 pt-4.5 pb-4'
   >
     <h2 id='intro-heading' className='text-2xl font-bold'>
-      Find today’s mystery clade
+      Find {isToday ? `today’s` : `the`} mystery clade
     </h2>
     <ol className='flex flex-col gap-3'>
       <IntroStep number={1}>

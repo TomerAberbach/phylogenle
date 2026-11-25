@@ -4,7 +4,7 @@ import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
 import { writeThumbnailUrl } from './commons.server.ts'
-import { createIdeaLister } from './guess-ideas.ts'
+import { createIdeaLister, ROOT } from './guess-ideas.ts'
 import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
@@ -112,20 +112,21 @@ export const createGame = (data: GameData): Game => {
       return largest
     }
     /**
-     * Guess ideas from the group the closest Miss's Clue names, outside every
-     * Clade a Clue has ruled out. They depend on the Answer only through what
-     * the Clues said, so they may include it
+     * Guess ideas from the group the closest Miss's Clue names, or from the
+     * whole tree when it names none, outside every Clade a Clue has ruled out.
+     * They depend on the Answer only through what the Clues said, so they may
+     * include it. Null in Hard mode and when the Answer holds the Miss
      */
     const findGuessIdeas = (
       closest: MissRecord,
       misses: MissRecord[],
     ): GuessIdeas | null => {
-      const group = findClueGroup(closest)
-      if (group === null) {
+      if (closest.isInsideAnswer || mode === `hard`) {
         return null
       }
+      const group = findClueGroup(closest)
       const ideas = listIdeas({
-        group,
+        group: group ?? ROOT,
         ruledOut: new Set(
           misses
             .filter(
@@ -139,7 +140,7 @@ export const createGame = (data: GameData): Game => {
       return ideas.length === 0
         ? null
         : {
-            group: writeInSentence(group),
+            group: group === null ? null : writeInSentence(group),
             clades: ideas.map(node => ({
               ott: tree.otts[node]!,
               name: tree.names[node]!,
@@ -432,7 +433,7 @@ export type PuzzleView = {
        * to telling
        */
       answerFacts: string[]
-      /** Guess ideas from the group the Clue names, if it names one */
+      /** Null in Hard mode, when the Answer holds the closest Miss, or with none left */
       guessIdeas: GuessIdeas | null
     }
   | {
@@ -483,9 +484,10 @@ export type UncountedGuess = { name: string } & Exclude<
   { kind: `includes` }
 >
 
-/** Well-known Clades of the group a Clue names, which the player can guess */
+/** Well-known Clades for the player to guess */
 export type GuessIdeas = {
-  group: NameInSentence
+  /** The group the Clue names, which holds them, or null for the whole tree */
+  group: NameInSentence | null
   clades: {
     ott: number
     name: string

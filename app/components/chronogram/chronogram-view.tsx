@@ -495,7 +495,8 @@ const whilePlotFits = (full: string, from: number, until = Infinity) => {
   if (!Number.isFinite(from)) {
     return `0px`
   }
-  const plot = `${PLOT_SHARE * 100}cqi`
+  // Not cqi, which measures the height for vertical text
+  const plot = `${PLOT_SHARE * 100}cqw`
   const widerThanFrom = `(${plot} - ${from}px) * 1000`
   const limit = Number.isFinite(until)
     ? `min(${widerThanFrom}, (${until}px - ${plot}) * 1000)`
