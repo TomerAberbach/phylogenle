@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { Button, DialogTrigger } from 'react-aria-components'
 import { Sheet } from '../ui/sheet.tsx'
-import type { BrowseList, BrowseName } from '~/game/game.ts'
+import { writeWikipediaUrl } from '../ui/wikipedia.ts'
+import type { BrowseList, NameInSentence } from '~/game/game.ts'
 
 /**
- * A button that opens the Browse list of the group the Clue names. Tapping a
- * name in it guesses that Clade and closes the list. Clades already guessed
+ * The name of the group the Clue names, which opens its Browse list. Tapping a
+ * name in the list guesses that Clade and closes it. Clades already guessed
  * drop out of it
  */
 export const BrowseButton = ({
-  list,
+  list: { group, branches },
   guessedOtts,
   onGuess,
 }: {
@@ -18,73 +19,58 @@ export const BrowseButton = ({
   onGuess: (ott: number, name: string) => void
 }) => {
   const [isOpen, setIsOpen] = useState(false)
-  const groupName = `${list.group.isCollective ? `the ` : ``}${list.group.text}`
-  const guess = ({ ott, name }: BrowseName) => {
-    setIsOpen(false)
-    onGuess(ott, name)
-  }
-  const branches = list.branches
-    .map(({ clade, members }) => ({
-      clade,
-      members: members.filter(({ ott }) => !guessedOtts.has(ott)),
-    }))
-    .filter(
-      ({ clade, members }) =>
-        members.length > 0 || (clade !== null && !guessedOtts.has(clade.ott)),
-    )
+  const title = `Browse ${group.isCollective ? `the ` : ``}${group.text}`
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Button className='font-semibold whitespace-nowrap underline underline-offset-2 focus-ring'>
-        Browse {groupName}
+      <Button
+        aria-label={title}
+        className='rounded-sm text-left font-bold underline underline-offset-2 focus-ring'
+      >
+        <GroupName name={group} />
+        <span aria-hidden>{`\u{A0}›`}</span>
       </Button>
-      <Sheet title={`Browse ${groupName}`}>
+      <Sheet title={title}>
         <p className='text-sm text-muted'>
           Tap a name to guess it. The mystery clade may be one of them.
         </p>
         <div className='flex flex-col gap-3'>
-          {branches.map(({ clade, members }, index) => (
-            <section
-              key={clade?.ott ?? `branch-${index}`}
-              className='flex flex-col gap-1.5 border-t border-line pt-3 first:border-t-0 first:pt-0'
-            >
-              {clade && (
-                <h3>
-                  {guessedOtts.has(clade.ott) ? (
-                    <span className='text-sm font-semibold text-muted'>
-                      <BrowseNameText name={clade} />
-                    </span>
-                  ) : (
+          {branches
+            .map(members => members.filter(({ ott }) => !guessedOtts.has(ott)))
+            .filter(members => members.length > 0)
+            .map(members => (
+              <ul
+                key={members[0]!.ott}
+                className='flex flex-wrap gap-1.5 border-t border-line pt-3 first:border-t-0 first:pt-0'
+              >
+                {members.map(({ ott, name, isScientific }) => (
+                  <li key={ott}>
                     <Button
-                      onPress={() => guess(clade)}
-                      className='rounded-sm text-sm font-semibold underline underline-offset-2 focus-ring'
+                      onPress={() => {
+                        setIsOpen(false)
+                        onGuess(ott, name)
+                      }}
+                      className='min-h-9 rounded-full border border-line px-3 py-1.5 text-left text-sm focus-ring'
                     >
-                      <BrowseNameText name={clade} />
+                      {isScientific ? <em>{name}</em> : name}
                     </Button>
-                  )}
-                </h3>
-              )}
-              {members.length > 0 && (
-                <ul className='flex flex-wrap gap-1.5'>
-                  {members.map(member => (
-                    <li key={member.ott}>
-                      <Button
-                        onPress={() => guess(member)}
-                        className='min-h-9 rounded-full border border-line px-3 py-1.5 text-sm focus-ring'
-                      >
-                        <BrowseNameText name={member} />
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          ))}
+                  </li>
+                ))}
+              </ul>
+            ))}
         </div>
+        {group.article && (
+          <a
+            href={writeWikipediaUrl(group.article)}
+            className='self-start rounded-sm text-sm focus-ring'
+          >
+            Read about <GroupName name={group} /> on Wikipedia
+          </a>
+        )}
       </Sheet>
     </DialogTrigger>
   )
 }
 
-/** A Display name, in italics when it's a scientific name */
-const BrowseNameText = ({ name }: { name: BrowseName }) =>
-  name.isScientific ? <em>{name.name}</em> : name.name
+/** A group's name, in italics when it's a scientific name */
+const GroupName = ({ name }: { name: NameInSentence }) =>
+  name.isScientific ? <em>{name.text}</em> : name.text

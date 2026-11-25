@@ -313,49 +313,6 @@ test(`a name that starts with a proper noun keeps its capital`, () => {
   })
 })
 
-test(`a shared group's examples swap out the answer and the guess`, () => {
-  const { viewPuzzle } = createGame({
-    ...DATA,
-    examples: [
-      [
-        5,
-        [
-          [1, 2],
-          [4, 2],
-        ],
-      ],
-    ],
-  })
-
-  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
-
-  expect(view).toMatchObject({
-    clue: {
-      kind: `shared`,
-      examples: [
-        { text: `eagles`, isScientific: false },
-        { text: `eagles`, isScientific: false },
-      ],
-    },
-  })
-})
-
-test(`a branch with only relatives of the answer gives its example's place to another branch`, () => {
-  const { viewPuzzle } = createGame({
-    ...DATA,
-    examples: [[5, [[1], [2, 6]]]],
-  })
-
-  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
-
-  expect(view).toMatchObject({
-    clue: {
-      kind: `shared`,
-      examples: [{ text: `eagles` }, { text: `crocodiles` }],
-    },
-  })
-})
-
 test(`a clue marks a group named with a singular noun as collective`, () => {
   const { viewPuzzle } = createGame({ ...DATA, collectiveNames: [5] })
 
@@ -377,22 +334,6 @@ test(`a counted guess rules out the largest named group holding it that the answ
   })
   expect(none).toMatchObject({
     clue: { kind: `none`, rulesOut: { clade: { text: `crocodiles` } } },
-  })
-})
-
-test(`a guess holding the answer lists examples of its group`, () => {
-  const { viewPuzzle } = createGame({
-    ...DATA,
-    examples: [[5, [[1, 2], [4]]]],
-  })
-
-  const view = viewPuzzle(FIRST_PUZZLE, [5], `default`)
-
-  expect(view).toMatchObject({
-    clue: {
-      kind: `one-of`,
-      examples: [{ text: `eagles` }, { text: `parrots` }],
-    },
   })
 })
 
@@ -442,35 +383,6 @@ test(`a miss names its Wikipedia article`, () => {
   const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
 
   expect(view.misses).toMatchObject([{ name: `Parrots`, article: `Parrot` }])
-})
-
-test(`a species' singular name among the examples starts with the`, () => {
-  const { viewPuzzle } = createGame({
-    ...DATA,
-    species: [2],
-    examples: [[5, [[2]]]],
-  })
-
-  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
-
-  expect(view).toMatchObject({
-    clue: { examples: [{ text: `the eagles`, isScientific: false }] },
-  })
-})
-
-test(`a species' scientific name among the examples starts without the`, () => {
-  const { viewPuzzle } = createGame({
-    ...DATA,
-    species: [2],
-    scientificNames: [2],
-    examples: [[5, [[2]]]],
-  })
-
-  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
-
-  expect(view).toMatchObject({
-    clue: { examples: [{ text: `Eagles`, isScientific: true }] },
-  })
 })
 
 test(`each Puzzle's answer is its entry in the schedule`, () => {
@@ -528,27 +440,34 @@ test(`players can type a clade's name or any of its aliases`, () => {
   expect(guessNames).toContainEqual([`Owls`, 1])
 })
 
-test(`the browse list of a clue's group lists each branch's members by name, answer included`, () => {
-  const { viewPuzzle } = createGame({
-    ...DATA,
-    examples: [[5, [[1, 2], [4]]]],
-  })
+test.each([
+  { clue: `shared group`, guess: 4 },
+  { clue: `guess holding the answer`, guess: 5 },
+])(
+  `the browse list of a $clue lists its branches, answer included`,
+  ({ guess }) => {
+    const { viewPuzzle } = createGame({
+      ...DATA,
+      scientificNames: [2],
+      examples: [[5, [[2, 1], [4]]]],
+    })
 
-  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+    const view = viewPuzzle(FIRST_PUZZLE, [guess], `default`)
 
-  expect(view).toMatchObject({
-    browseList: {
-      group: { text: `land birds` },
-      branches: [
-        {
-          clade: null,
-          members: [{ name: `Eagles` }, { name: `Owls` }],
-        },
-        { clade: { ott: 4, name: `Parrots` }, members: [] },
-      ],
-    },
-  })
-})
+    expect(view).toMatchObject({
+      browseList: {
+        group: { text: `land birds` },
+        branches: [
+          [
+            { ott: 2, name: `Eagles`, isScientific: true },
+            { ott: 1, name: `Owls`, isScientific: false },
+          ],
+          [{ ott: 4, name: `Parrots`, isScientific: false }],
+        ],
+      },
+    })
+  },
+)
 
 test.each([
   {
@@ -574,19 +493,29 @@ test.each([
   expect(view).toMatchObject({ browseList: null })
 })
 
-test(`a ruled-out group larger than the guess names the guess`, () => {
-  const { viewPuzzle } = createGame({
-    ...DATA,
-    tree: parseGameTree(
-      `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,(Parrots_ott4:30,Keas_ott3:30)True_parrots_ott8:34)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
-    ),
-  })
+test.each([
+  { kind: `group`, changes: {}, text: `keas` },
+  { kind: `species`, changes: { species: [3] }, text: `the keas` },
+  {
+    kind: `species with a scientific name`,
+    changes: { species: [3], scientificNames: [3] },
+    text: `Keas`,
+  },
+])(
+  `a ruled-out group larger than a guessed $kind names it`,
+  ({ changes, text }) => {
+    const { viewPuzzle } = createGame({
+      ...DATA,
+      ...changes,
+      tree: parseGameTree(
+        `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,(Parrots_ott4:30,Keas_ott3:30)True_parrots_ott8:34)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
+      ),
+    })
 
-  const view = viewPuzzle(FIRST_PUZZLE, [3], `default`)
+    const view = viewPuzzle(FIRST_PUZZLE, [3], `default`)
 
-  expect(view).toMatchObject({
-    clue: {
-      rulesOut: { clade: { text: `true parrots` }, guess: { text: `keas` } },
-    },
-  })
-})
+    expect(view).toMatchObject({
+      clue: { rulesOut: { clade: { text: `true parrots` }, guess: { text } } },
+    })
+  },
+)

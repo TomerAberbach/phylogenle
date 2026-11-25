@@ -20,7 +20,7 @@ test(`a player closes in on the answer and copies the share text`, async ({
   await expect(page.getByText(`Mystery clade`, { exact: true })).toBeVisible()
   await expect(
     page.getByRole(`region`, { name: `Closest relative so far` }),
-  ).toContainText(`They split 250 Mya and both are archosaurs`)
+  ).toContainText(`split 250 Mya? Mystery cladeOne of the archosaurs`)
 
   await guess(page, `Strig`, `Strigiformes`)
 
@@ -83,11 +83,11 @@ test(`each counted guess reveals one more hint about the answer`, async ({
   const card = page.getByRole(`region`, { name: `Closest relative so far` })
 
   await guess(page, `Croc`, `Crocodiles`)
-  await expect(card).toContainText(`Hint 1: They hunt mostly at night.`)
+  await expect(card).toContainText(`Hint 1 of 5: They hunt mostly at night.`)
   await guess(page, `Parr`, `Parrots`)
 
   await expect(card).toContainText(
-    `Hint 2: They have large forward-facing eyes and soft feathers.`,
+    `Hint 2 of 5: They have large forward-facing eyes and soft feathers.`,
   )
   await card.getByRole(`button`, { name: `All hints` }).click()
   await expect(

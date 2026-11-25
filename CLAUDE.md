@@ -152,13 +152,9 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
   a clade the player didn't guess. Only the **Clue** names more: the closest
   relative card says when the **Answer** includes the closest **Miss**, and
   outside **Hard mode**, when the **Answer** is one of it or the narrowest named
-  group holding both. Either group comes with a well-known member from each of
-  up to four of its oldest branches, swapping any related to the **Answer**, or
-  to the group the **Miss** rules out, for the branch's next best known, or
-  another branch's when none is left, so the count never points to the Answer's
-  branch. The **Clue** also names the largest named group holding the **Miss**
-  that the **Answer** is outside, unless that's a species, and the **Miss**
-  itself when the group is larger. An **Uncounted guess** joins the
+  group holding both. The **Clue** also names the largest named group holding
+  the **Miss** that the **Answer** is outside, unless that's a species, and the
+  **Miss** itself when the group is larger. An **Uncounted guess** joins the
   **Chronogram** dashed, and gets the same **Clue** about itself. The guess
   count, the **Share text**, and **Stats** leave it out
 - Outside **Hard mode**, each counted **Miss** reveals the next of the
@@ -166,8 +162,8 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
 - A **Clue** that names a group comes with its **Browse list**: each branch's
   best-known members, which the player can guess from. Build it from the group
   alone, so it never depends on the **Answer** beyond the group the **Clue**
-  names, and sort its members by name, so it never shows which members the
-  **Clue**'s examples skipped
+  names. Don't show a second list that skips the **Answer**'s relatives, since
+  comparing the two would point to the **Answer**'s branch
 
 ## Conventions
 

@@ -70,6 +70,12 @@ export const ChevronRightIcon = () => (
   </Icon>
 )
 
+export const LightbulbIcon = () => (
+  <Icon>
+    <path d='M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-4 11.6V15h8v-.4A6.5 6.5 0 0 0 12 3z' />
+  </Icon>
+)
+
 export const AlertIcon = () => (
   <Icon size={28}>
     <circle cx='12' cy='12' r='9' />

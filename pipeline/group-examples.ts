@@ -1,11 +1,10 @@
 import type { GameTree } from '../app/game/tree.ts'
 
 /**
- * Members of each named group that show its breadth, such as primates,
- * rodents, bats, and carnivorans for boreoeutherians. The group is split into
- * up to `EXAMPLE_COUNT` of its deepest branches. Each branch gives a few
- * members, best known first, for the Browse list, and so one unrelated to the
- * Answer can stand in for one that would give it away
+ * Members of each named group for its Browse list, such as primates, rodents,
+ * bats, and carnivorans for boreoeutherians. The group is split into up to
+ * `EXAMPLE_COUNT` of its deepest branches. Each branch gives a few members,
+ * best known first
  */
 export const listGroupExamples = (
   tree: GameTree,
@@ -143,13 +142,10 @@ const listChildren = (tree: GameTree): number[][] => {
   return children
 }
 
-/** The most examples a group gets */
+/** The most branches a group's Browse list shows */
 const EXAMPLE_COUNT = 4
 
-/**
- * How many members each branch offers: the Browse list shows them all, and a
- * Clue's examples skip those related to the Answer
- */
+/** The most members of a branch a Browse list shows */
 const CANDIDATE_COUNT = 8
 
 /** The smallest share of a group's named Clades a branch needs to give an example */

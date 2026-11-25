@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import {
   Button,
   Dialog,
@@ -6,10 +7,10 @@ import {
   Popover,
 } from 'react-aria-components'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
+import { CheckIcon, CloseIcon, LightbulbIcon } from '../ui/icons.tsx'
 import { writeWikipediaUrl } from '../ui/wikipedia.ts'
 import { BrowseButton } from './browse-list.tsx'
 import type {
-  Clue,
   NameInSentence,
   PuzzleView,
   RuledOut,
@@ -139,123 +140,132 @@ export const ClosestCard = ({
           )}
         </span>
       </div>
-      <span className='truncate text-xl font-bold'>{closest.name}</span>
-      <p className='text-sm'>
-        <ClueText clue={view.clue} splitAge={closest.splitAge} />
-        {view.browseList && (
-          <>
-            {` `}
-            <BrowseButton
-              list={view.browseList}
-              guessedOtts={guessedOtts}
-              onGuess={onGuess}
-            />
-          </>
+      <span className='flex items-baseline gap-2'>
+        <span className='truncate text-xl font-bold'>{closest.name}</span>
+        {(view.clue.kind === `shared` || view.clue.kind === `none`) && (
+          <SplitAge splitAge={closest.splitAge} />
         )}
-      </p>
-      <AnswerFacts facts={view.answerFacts} />
+      </span>
+      <MysteryPanel view={view} guessedOtts={guessedOtts} onGuess={onGuess} />
     </section>
   )
 }
 
 /**
+ * What the player knows about the Answer, in a box that looks like the
+ * Answer's in the Chronogram
+ */
+const MysteryPanel = ({
+  view: { clue, browseList, answerFacts },
+  guessedOtts,
+  onGuess,
+}: {
+  view: PlayingView
+  guessedOtts: ReadonlySet<number>
+  onGuess: (ott: number, name: string) => void
+}) => {
+  const rulesOut = `rulesOut` in clue ? clue.rulesOut : null
+  if (clue.kind === `none` && !rulesOut && answerFacts.length === 0) {
+    return null
+  }
+  return (
+    <div className='mt-1.5 flex flex-col gap-1 rounded-xl border-2 border-dashed border-accent bg-accent-soft px-3 py-2 text-sm text-ink'>
+      <span className='font-semibold text-accent'>? Mystery clade</span>
+      {clue.kind !== `none` && (
+        <PanelLine icon={<CheckIcon />}>
+          {clue.kind === `includes` ? (
+            <>
+              Includes {clue.clade.isCollective && `the `}
+              <SentenceName name={clue.clade} />. Try a bigger group.
+            </>
+          ) : (
+            <>
+              {clue.clade.isCollective ? `In the ` : `One of the `}
+              {browseList ? (
+                <BrowseButton
+                  list={browseList}
+                  guessedOtts={guessedOtts}
+                  onGuess={onGuess}
+                />
+              ) : (
+                <SentenceName name={clue.clade} />
+              )}
+              {clue.kind === `one-of` && `. Try a smaller group.`}
+            </>
+          )}
+        </PanelLine>
+      )}
+      {rulesOut && (
+        <PanelLine icon={<CloseIcon />}>
+          Not <MemberOf name={rulesOut.clade} />
+          <GuessInRuledOut ruledOut={rulesOut} />
+        </PanelLine>
+      )}
+      {answerFacts.length > 0 && (
+        <PanelLine icon={<LightbulbIcon />}>
+          <AnswerFacts facts={answerFacts} />
+        </PanelLine>
+      )}
+    </div>
+  )
+}
+
+/** A line of the panel about the Answer, after its icon */
+const PanelLine = ({
+  icon,
+  children,
+}: {
+  icon: ReactNode
+  children: ReactNode
+}) => (
+  <div className='flex gap-2'>
+    <span aria-hidden className='flex h-5 w-4 shrink-0 items-center *:size-4'>
+      {icon}
+    </span>
+    <p className='min-w-0'>{children}</p>
+  </div>
+)
+
+/**
  * The newest Answer fact, which the latest counted guess revealed, with the
  * earlier ones a tap away
  */
-const AnswerFacts = ({ facts }: { facts: string[] }) =>
-  facts.length > 0 && (
-    <p className='mt-2 border-t border-current/15 pt-1.5 text-sm'>
-      <span className='font-semibold'>Hint {facts.length}:</span>
-      {` `}
-      {facts.at(-1)}
-      {facts.length > 1 && (
-        <>
-          {` `}
-          <DialogTrigger>
-            <Button className='font-semibold underline underline-offset-2 focus-ring'>
-              All hints
-            </Button>
-            <Popover
-              placement='bottom'
-              className='max-w-80 rounded-xl border border-line bg-white p-3 text-sm text-ink shadow-lg'
-            >
-              <Dialog className='flex flex-col gap-1.5 outline-none'>
-                <Heading slot='title' className='font-semibold'>
-                  Hints about the mystery clade
-                </Heading>
-                <ol className='flex list-decimal flex-col gap-1 pl-5'>
-                  {facts.map(fact => (
-                    <li key={fact}>{fact}</li>
-                  ))}
-                </ol>
-              </Dialog>
-            </Popover>
-          </DialogTrigger>
-        </>
-      )}
-    </p>
-  )
+const AnswerFacts = ({ facts }: { facts: string[] }) => (
+  <>
+    <span className='font-semibold'>Hint {facts.length} of 5:</span>
+    {` `}
+    {facts.at(-1)}
+    {facts.length > 1 && (
+      <>
+        {` `}
+        <DialogTrigger>
+          <Button className='font-semibold underline underline-offset-2 focus-ring'>
+            All hints
+          </Button>
+          <Popover
+            placement='bottom'
+            className='max-w-80 rounded-xl border border-line bg-white p-3 text-sm text-ink shadow-lg'
+          >
+            <Dialog className='flex flex-col gap-1.5 outline-none'>
+              <Heading slot='title' className='font-semibold'>
+                Hints about the mystery clade
+              </Heading>
+              <ol className='flex list-decimal flex-col gap-1 pl-5'>
+                {facts.map(fact => (
+                  <li key={fact}>{fact}</li>
+                ))}
+              </ol>
+            </Dialog>
+          </Popover>
+        </DialogTrigger>
+      </>
+    )}
+  </>
+)
 
 /** The closest of the Misses that count, which every Clue is about */
 const findClosestCountedMiss = (misses: PlayingView[`misses`]) =>
   findClosestMiss(misses.filter(({ counts }) => counts))
-
-/** What the closest Miss says about the Answer */
-const ClueText = ({ clue, splitAge }: { clue: Clue; splitAge: number }) => {
-  switch (clue.kind) {
-    case `includes`:
-      return (
-        <>
-          The mystery clade includes{` `}
-          {clue.clade.isCollective && `the `}
-          <SentenceName name={clue.clade} />. Try a bigger group.
-        </>
-      )
-    case `one-of`:
-      return (
-        <>
-          The mystery clade is <MemberOf name={clue.clade} />
-          <Examples
-            examples={clue.examples}
-            isCollective={clue.clade.isCollective}
-            isAlso={false}
-          />
-          . Try a smaller group.
-        </>
-      )
-    case `shared`:
-      return (
-        <>
-          They split <SplitAge splitAge={splitAge} /> and both are{` `}
-          <InGroup name={clue.clade} />
-          <Examples
-            examples={clue.examples}
-            isCollective={clue.clade.isCollective}
-            isAlso
-          />
-          .
-          {clue.rulesOut && (
-            <>
-              {` `}
-              <RuledOutText ruledOut={clue.rulesOut} />
-            </>
-          )}
-        </>
-      )
-    case `none`:
-      return (
-        <>
-          They split <SplitAge splitAge={splitAge} />.
-          {clue.rulesOut && (
-            <>
-              {` `}
-              <RuledOutText ruledOut={clue.rulesOut} />
-            </>
-          )}
-        </>
-      )
-  }
-}
 
 /** The sentence that says the Answer is outside a group a guess rules out */
 const RuledOutText = ({ ruledOut }: { ruledOut: RuledOut }) => (
@@ -283,44 +293,6 @@ const GuessInRuledOut = ({
   )
 
 /**
- * Members of a Clade, after its name, such as ", which also include bats,
- * bears, and camels", with "includes" after a collective name. Without
- * `isAlso`, for a Clade the Guess itself names, it reads "which include"
- */
-const Examples = ({
-  examples,
-  isCollective,
-  isAlso,
-}: {
-  examples: NameInSentence[]
-  isCollective: boolean
-  isAlso: boolean
-}) =>
-  examples.length > 0 && (
-    <>
-      , which {isAlso && `also `}
-      {isCollective ? `includes` : `include`}
-      {` `}
-      {LIST_FORMAT.formatToParts(examples.map((_, index) => String(index))).map(
-        (part, index) =>
-          part.type === `element` ? (
-            <LinkedName
-              key={index}
-              name={examples[Number(part.value)]!}
-              // Lighter than the group's link, so the list doesn't read as a
-              // row of links
-              linkClassName='decoration-current/40 decoration-1'
-            />
-          ) : (
-            part.value
-          ),
-      )}
-    </>
-  )
-
-const LIST_FORMAT = new Intl.ListFormat(`en`, { type: `conjunction` })
-
-/**
  * A Clade's name after "are", such as "owls" or "in the beech family"
  */
 const InGroup = ({ name }: { name: NameInSentence }) => (
@@ -341,10 +313,12 @@ const MemberOf = ({ name }: { name: NameInSentence }) => (
   </>
 )
 
-/** When the closest Miss and the Answer split, such as "652 Mya" */
+/** When the closest Miss and the Answer split, such as "split 652 Mya" */
 const SplitAge = ({ splitAge }: { splitAge: number }) => (
-  <span className='whitespace-nowrap'>
-    <span className='font-mono font-medium'>{formatMya(splitAge)}</span> Mya
+  <span className='text-sm whitespace-nowrap'>
+    split <span className='font-mono font-medium'>{formatMya(splitAge)}</span>
+    {` `}
+    Mya
   </span>
 )
 
@@ -358,22 +332,13 @@ const SentenceName = ({ name }: { name: NameInSentence }) => (
   </strong>
 )
 
-/**
- * A name in a sentence, linking to its Wikipedia article when it has one,
- * with `linkClassName` added to the link's classes
- */
-const LinkedName = ({
-  name,
-  linkClassName = ``,
-}: {
-  name: NameInSentence
-  linkClassName?: string
-}) => {
+/** A name in a sentence, linking to its Wikipedia article when it has one */
+const LinkedName = ({ name }: { name: NameInSentence }) => {
   const text = <NameText name={name} />
   return name.article ? (
     <a
       href={writeWikipediaUrl(name.article)}
-      className={`rounded-sm text-inherit focus-ring ${linkClassName}`}
+      className='rounded-sm text-inherit focus-ring'
     >
       {text}
     </a>

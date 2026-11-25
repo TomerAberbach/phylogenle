@@ -37,31 +37,6 @@ export const createGame = (data: GameData): Game => {
         `The game's data schedules no Answer for Puzzle ${puzzle}. Build it again`,
       )
     }
-    /**
-     * An example from each of the group's branches: its best-known member
-     * unrelated to the Answer, which would give it away, and to each of
-     * `known`, such as the Guess, which the player knows. A branch whose
-     * members are all related gives its place to another branch's next best,
-     * so the count never points to the Answer's branch
-     */
-    const listExamples = (group: number, known: number[]): NameInSentence[] => {
-      const isUnrelated = (example: number): boolean =>
-        [answer.node, ...known].every(node => {
-          // Related when one holds the other
-          const ancestor = findCommonAncestor(tree, depths, example, node)
-          return ancestor !== example && ancestor !== node
-        })
-      const branches = (examplesByOtt.get(tree.otts[group]!) ?? []).map(
-        branch => branch.map(ott => nodesByOtt.get(ott)!).filter(isUnrelated),
-      )
-      const firsts = branches
-        .map(([first]) => first)
-        .filter(example => example !== undefined)
-      const spares = branches.flatMap(([, ...rest]) => rest)
-      return [...firsts, ...spares]
-        .slice(0, branches.length)
-        .map(example => writeInSentence(example, { withThe: true }))
-    }
     /** An Uncounted guess and its Clue */
     const describeUncountedGuess = (guess: MissRecord): UncountedGuess => {
       const name = tree.names[guess.node]!
@@ -86,8 +61,7 @@ export const createGame = (data: GameData): Game => {
     /**
      * How a Guess's Clade relates to the Answer. In every mode, the player
      * learns when the Answer includes it. Outside Hard mode, the player also
-     * learns when the Answer is one of it, with examples of its members, or
-     * else the narrowest named Clade holding both, except the whole tree,
+     * learns when the Answer is one of it, or else the narrowest named Clade holding both, except the whole tree,
      * which says nothing, and the largest named Clade holding the Guess that
      * the Answer is outside
      */
@@ -99,11 +73,7 @@ export const createGame = (data: GameData): Game => {
         return { kind: `none`, rulesOut: null }
       }
       if (ancestor === node) {
-        return {
-          kind: `one-of`,
-          clade: writeInSentence(node),
-          examples: listExamples(node, []),
-        }
+        return { kind: `one-of`, clade: writeInSentence(node) }
       }
       const ruledOut = findRuledOut(node, ancestor)
       const clade = findNamedGroup(ancestor)
@@ -112,8 +82,6 @@ export const createGame = (data: GameData): Game => {
         : {
             kind: `shared`,
             clade: writeInSentence(clade),
-            // Its members are ruled out, so none is an example
-            examples: listExamples(clade, [ruledOut]),
             rulesOut: describeRuledOut(ruledOut, node),
           }
     }
@@ -151,51 +119,24 @@ export const createGame = (data: GameData): Game => {
       return largest
     }
     /**
-     * The Browse list of a group: each of its branches' best-known members,
-     * the same whatever the Answer is, so it may include the Answer. Members
-     * are sorted by name, so the order never shows which ones the Clue's
-     * examples skip
+     * The Browse list of a group, the same whatever the Answer is, so it may
+     * include the Answer
      */
     const listBrowse = (group: number): BrowseList | null => {
       const branches = examplesByOtt.get(tree.otts[group]!) ?? []
-      if (branches.length === 0) {
-        return null
-      }
-      return {
-        group: writeInSentence(group),
-        branches: branches.map(branch => {
-          const members = branch.map(ott => nodesByOtt.get(ott)!)
-          const clade = nameBranch(group, members)
-          return {
-            clade: clade === null ? null : nameForBrowse(clade),
-            members: members
-              .filter(member => member !== clade)
-              .map(nameForBrowse)
-              .toSorted((first, second) =>
-                first.name.localeCompare(second.name),
-              ),
+      return branches.length === 0
+        ? null
+        : {
+            group: writeInSentence(group),
+            branches: branches.map(branch =>
+              branch.map(ott => ({
+                ott,
+                name: tree.names[nodesByOtt.get(ott)!]!,
+                isScientific: scientific.has(ott),
+              })),
+            ),
           }
-        }),
-      }
     }
-    /**
-     * The narrowest named Clade holding every member of a branch, or null
-     * when only the group itself does
-     */
-    const nameBranch = (group: number, members: number[]): number | null => {
-      let clade = members.reduce((first, second) =>
-        findCommonAncestor(tree, depths, first, second),
-      )
-      while (!tree.otts[clade] && clade !== group) {
-        clade = tree.parents[clade]!
-      }
-      return clade === group ? null : clade
-    }
-    const nameForBrowse = (node: number): BrowseName => ({
-      ott: tree.otts[node]!,
-      name: tree.names[node]!,
-      isScientific: scientific.has(tree.otts[node]!),
-    })
     /**
      * The ruled-out Clade's name, with the Guess it holds when it's larger, or
      * null for a species, which says little
@@ -508,21 +449,10 @@ type PlacedMiss = {
  * What the game says about the closest Miss or an Uncounted guess: the Answer
  * includes it, is one of it, or shares a named Clade with it
  */
-export type Clue =
+type Clue =
   | { kind: `includes`; clade: NameInSentence }
-  | {
-      kind: `one-of`
-      clade: NameInSentence
-      /** Members of the Clade that show its breadth */
-      examples: NameInSentence[]
-    }
-  | {
-      kind: `shared`
-      clade: NameInSentence
-      /** Members of the shared Clade that show its breadth */
-      examples: NameInSentence[]
-      rulesOut: RuledOut | null
-    }
+  | { kind: `one-of`; clade: NameInSentence }
+  | { kind: `shared`; clade: NameInSentence; rulesOut: RuledOut | null }
   | { kind: `none`; rulesOut: RuledOut | null }
 
 /**
@@ -549,16 +479,12 @@ export type UncountedGuess = { name: string } & (
  */
 export type BrowseList = {
   group: NameInSentence
-  branches: {
-    /** The narrowest named Clade holding the branch's members, if any */
-    clade: BrowseName | null
-    /** Its members besides `clade`, sorted by name */
-    members: BrowseName[]
-  }[]
+  /** Each branch's members, best known first */
+  branches: BrowseName[][]
 }
 
 /** A Clade in a Browse list, by its Display name */
-export type BrowseName = { ott: number; name: string; isScientific: boolean }
+type BrowseName = { ott: number; name: string; isScientific: boolean }
 
 /** A Clade's name as it reads in the middle of a sentence */
 export type NameInSentence = {
@@ -611,8 +537,8 @@ export type GameData = {
   /** Each Clade's English Wikipedia article's title, for those with one */
   articles: [ott: number, article: string][]
   /**
-   * Each named group's members that show its breadth: for each of its
-   * branches, a few members, best known first
+   * Each named group's members for its Browse list: for each of its branches,
+   * a few members, best known first
    */
   examples: [ott: number, branches: number[][]][]
   /** Each Answer in the schedule, sorted by OTT */
