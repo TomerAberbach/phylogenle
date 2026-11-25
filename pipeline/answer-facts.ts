@@ -16,7 +16,9 @@ export const askForAnswerFacts = async (
       answers.map(({ ott, name, otherNames, taxonName, isSpecies, intro }) => ({
         ott,
         name,
-        neverUse: [...otherNames, taxonName].filter(Boolean),
+        neverUse: [...otherNames, taxonName, genusOf(taxonName)].filter(
+          Boolean,
+        ),
         kind: isSpecies ? `species` : `group`,
         wikipedia: intro.slice(0, MAX_INTRO_LENGTH),
       })),
@@ -57,7 +59,7 @@ export const mentionsName = (fact: string, answer: FactSubject): boolean => {
     answer.name,
     ...answer.otherNames,
     answer.taxonName,
-    answer.taxonName.split(` `)[0]!,
+    genusOf(answer.taxonName),
   ]
     .filter(name => name.length >= MIN_CHECKED_NAME_LENGTH)
     .flatMap(spellings)
@@ -65,6 +67,9 @@ export const mentionsName = (fact: string, answer: FactSubject): boolean => {
       new RegExp(String.raw`\b${RegExp.escape(spelling)}\b`, `u`).test(words),
     )
 }
+
+/** The scientific name's first word, which is its genus when it's a species' */
+const genusOf = (taxonName: string): string => taxonName.split(` `)[0]!
 
 /**
  * The shortest name to look for in a fact. Shorter ones, such as the genus
@@ -91,12 +96,12 @@ const MAX_INTRO_LENGTH = 2000
 
 const FACT_INSTRUCTIONS = `Write ${FACTS_PER_ANSWER} facts about each clade below for a daily guessing game. The player is trying to name the hidden clade and gets one more fact after each guess, so order them from vague to telling:
 1. Broad: what kind of living thing it is in everyday words, such as an animal, a plant, a fungus, or a microbe, and where it lives. Name no group smaller than that
-2. What it looks like: its shape, size, or color
+2. What it looks like in general terms: its size, shape, or color, leaving out the features it's best known for
 3. Where or how it lives, more specifically
 4. Why people know it: its uses, foods, diseases, or place in culture
 5. The most telling: a surprising trait that nearly gives it away
 
-Write each fact as one plain sentence of at most 15 words, for an adult who never studied biology. Start with "It" for a species and "They" for a group. Never use the clade's name or any name in its neverUse list, even as a nickname or inside another word, since players can guess with those names. Also never use the name of a group it belongs to that would give it away, such as its genus or family, or the name of any of its members. Name no group it belongs to before fact 4. Base the facts on its Wikipedia introduction, adding only what you're sure of. Reply with every clade, by its ott.`
+Write each fact as one plain sentence of at most 15 words, for an adult who never studied biology. Start with "It" for a species and "They" for a group. Never use the clade's name or any name in its neverUse list, even as a nickname or inside another word, since players can guess with those names. Also never use the name of a group it belongs to that would give it away, such as its genus or family, or the name of any of its members. Name no group it belongs to before fact 4. Each of facts 1 to 3 must also fit many other clades, so save anything that would let a player name it, such as a famous feature, for facts 4 and 5. Base the facts on its Wikipedia introduction, adding only what you're sure of. Reply with every clade, by its ott.`
 
 const REPLY_SCHEMA = {
   type: `object`,
