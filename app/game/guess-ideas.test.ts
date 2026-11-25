@@ -1,0 +1,77 @@
+import { expect, test } from 'vitest'
+import { parseGameTree } from '../../test/game-tree.ts'
+import { createIdeaLister } from './guess-ideas.ts'
+import { indexNodesByOtt } from './tree.ts'
+
+const listIdeas = ({
+  newick,
+  group,
+  fame,
+  ruledOut = [],
+  guessed = [],
+}: {
+  newick: string
+  group: number
+  /** The OTTs, best known first */
+  fame: number[]
+  ruledOut?: number[]
+  guessed?: number[]
+}): number[] => {
+  const tree = parseGameTree(newick)
+  const nodes = indexNodesByOtt(tree.otts)
+  const toNodes = (otts: number[]) => new Set(otts.map(ott => nodes.get(ott)!))
+  return createIdeaLister(
+    tree,
+    new Map(fame.map((ott, rank) => [nodes.get(ott)!, rank])),
+  )({
+    group: nodes.get(group)!,
+    ruledOut: toNodes(ruledOut),
+    guessed: toNodes(guessed),
+  }).map(node => tree.otts[node]!)
+}
+
+const AMNIOTES = `((((Owls_ott1:10,Eagles_ott2:10)Birds_ott3:200,Turtles_ott4:210)mrcaott3ott4:50,Snakes_ott5:260)Reptiles_ott6:50,Humans_ott7:310)Amniotes_ott8;`
+
+test(`ideas come from each of the group's oldest branches first`, () => {
+  const ideas = listIdeas({
+    newick: AMNIOTES,
+    group: 8,
+    fame: [3, 1, 2, 4, 5, 7, 6, 8],
+  })
+
+  expect(new Set(ideas.slice(0, 4))).toStrictEqual(new Set([3, 4, 5, 7]))
+})
+
+test(`a branch gives its best-known members in order`, () => {
+  const ideas = listIdeas({
+    newick: `((Lion_ott1:5,Tiger_ott2:5)Big_cats_ott3:10,Lynxes_ott4:15,Ocelot_ott5:15,Caracal_ott6:15)Cat_family_ott7;`,
+    group: 7,
+    fame: [2, 3, 1, 4, 5, 6, 7],
+  })
+
+  expect(ideas.filter(ott => ott <= 3)).toStrictEqual([2, 3, 1])
+})
+
+test(`ideas leave out ruled-out clades, their members, and guessed clades`, () => {
+  const ideas = listIdeas({
+    newick: AMNIOTES,
+    group: 8,
+    fame: [3, 1, 2, 4, 5, 7, 6, 8],
+    ruledOut: [3],
+    guessed: [1, 4],
+  })
+
+  expect(new Set(ideas)).toStrictEqual(new Set([5, 7]))
+})
+
+test(`a group with everything ruled out or guessed has no ideas`, () => {
+  const ideas = listIdeas({
+    newick: `(Lion_ott1:5,Tiger_ott2:5)Big_cats_ott3;`,
+    group: 3,
+    fame: [1, 2, 3],
+    ruledOut: [1],
+    guessed: [2],
+  })
+
+  expect(ideas).toStrictEqual([])
+})

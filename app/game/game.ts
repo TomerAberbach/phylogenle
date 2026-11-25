@@ -4,6 +4,7 @@ import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
 import { writeThumbnailUrl } from './commons.server.ts'
+import { createIdeaLister } from './guess-ideas.ts'
 import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
@@ -14,10 +15,13 @@ export const createGame = (data: GameData): Game => {
   const schedule = resolveSchedule(data, nodesByOtt)
   const species = new Set(data.species)
   const writeInSentence = createSentenceNamer(data, species)
-  const examplesByOtt = new Map(data.examples)
   const articlesByOtt = new Map(data.articles)
   const factsByOtt = new Map(data.answerFacts)
   const scientific = new Set(data.scientificNames)
+  const listIdeas = createIdeaLister(
+    tree,
+    new Map(data.fame.map((ott, rank) => [nodesByOtt.get(ott)!, rank])),
+  )
 
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
@@ -119,22 +123,39 @@ export const createGame = (data: GameData): Game => {
       return largest
     }
     /**
-     * The Browse list of a group, the same whatever the Answer is, so it may
-     * include the Answer
+     * Guess ideas from the group the closest Miss's Clue names, outside every
+     * Clade a Clue has ruled out. They depend on the Answer only through what
+     * the Clues said, so they may include it
      */
-    const listBrowse = (group: number): BrowseList | null => {
-      const branches = examplesByOtt.get(tree.otts[group]!) ?? []
-      return branches.length === 0
+    const findGuessIdeas = (
+      closest: MissRecord,
+      misses: MissRecord[],
+    ): GuessIdeas | null => {
+      const group = findClueGroup(closest)
+      if (group === null) {
+        return null
+      }
+      const ideas = listIdeas({
+        group,
+        ruledOut: new Set(
+          misses
+            .filter(
+              ({ node, ancestor, isInsideAnswer }) =>
+                !isInsideAnswer && ancestor !== node,
+            )
+            .map(({ node, ancestor }) => findRuledOut(node, ancestor)),
+        ),
+        guessed: new Set(misses.map(({ node }) => node)),
+      })
+      return ideas.length === 0
         ? null
         : {
             group: writeInSentence(group),
-            branches: branches.map(branch =>
-              branch.map(ott => ({
-                ott,
-                name: tree.names[nodesByOtt.get(ott)!]!,
-                isScientific: scientific.has(ott),
-              })),
-            ),
+            clades: ideas.map(node => ({
+              ott: tree.otts[node]!,
+              name: tree.names[node]!,
+              isScientific: scientific.has(tree.otts[node]!),
+            })),
           }
     }
     /**
@@ -203,13 +224,12 @@ export const createGame = (data: GameData): Game => {
     const lastNode = nodesByOtt.get(guessOtts.at(-1)!)
     const last = misses.find(({ node }) => node === lastNode)
     const closest = findClosestMiss(misses.filter(({ counts }) => counts))
-    const clueGroup = findClueGroup(closest)
     return {
       ...view,
       status: `playing`,
       misses: placedMisses,
       clue: findClue(closest),
-      browseList: clueGroup === null ? null : listBrowse(clueGroup),
+      guessIdeas: findGuessIdeas(closest, misses),
       uncountedGuess:
         last && !last.counts ? describeUncountedGuess(last) : null,
       answerFacts:
@@ -423,8 +443,8 @@ export type PuzzleView = {
        * to telling
        */
       answerFacts: string[]
-      /** The Browse list of the group the Clue names, if it names one */
-      browseList: BrowseList | null
+      /** Guess ideas from the group the Clue names, if it names one */
+      guessIdeas: GuessIdeas | null
     }
   | {
       status: `solved`
@@ -473,18 +493,16 @@ export type UncountedGuess = { name: string } & (
   | { kind: `none`; rulesOut: RuledOut | null }
 )
 
-/**
- * The best-known members of the group a Clue names, by branch, which the
- * player can guess from
- */
-export type BrowseList = {
+/** Well-known Clades of the group a Clue names, which the player can guess */
+export type GuessIdeas = {
   group: NameInSentence
-  /** Each branch's members, best known first */
-  branches: BrowseName[][]
+  clades: {
+    ott: number
+    name: string
+    /** Whether the Display name is a scientific name */
+    isScientific: boolean
+  }[]
 }
-
-/** A Clade in a Browse list, by its Display name */
-type BrowseName = { ott: number; name: string; isScientific: boolean }
 
 /** A Clade's name as it reads in the middle of a sentence */
 export type NameInSentence = {
@@ -536,11 +554,8 @@ export type GameData = {
   species: number[]
   /** Each Clade's English Wikipedia article's title, for those with one */
   articles: [ott: number, article: string][]
-  /**
-   * Each named group's members for its Browse list: for each of its branches,
-   * a few members, best known first
-   */
-  examples: [ott: number, branches: number[][]][]
+  /** Every named Clade's OTT, in the order to suggest them as Guess ideas */
+  fame: number[]
   /** Each Answer in the schedule, sorted by OTT */
   answers: ({ ott: number } & AnswerDetails)[]
   /** Each scheduled Answer's Answer facts, from vague to telling, by OTT */

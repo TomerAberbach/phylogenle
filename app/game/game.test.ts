@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { parseGameTree } from '../../test/game-tree.ts'
 import { toPuzzleNumber } from '../puzzle/puzzles.ts'
 import { createGame } from './game.ts'
-import type { GameData } from './game.ts'
+import type { GameData, PuzzleView } from './game.ts'
 
 const FIRST_PUZZLE = toPuzzleNumber(1)!
 
@@ -17,7 +17,7 @@ const DATA: GameData = {
   species: [],
   collectiveNames: [],
   articles: [],
-  examples: [],
+  fame: [2, 4, 1, 6, 5, 7],
   answers: [
     {
       ott: 1,
@@ -441,33 +441,56 @@ test(`players can type a clade's name or any of its aliases`, () => {
 })
 
 test.each([
-  { clue: `shared group`, guess: 4 },
-  { clue: `guess holding the answer`, guess: 5 },
-])(
-  `the browse list of a $clue lists its branches, answer included`,
-  ({ guess }) => {
-    const { viewPuzzle } = createGame({
-      ...DATA,
-      scientificNames: [2],
-      examples: [[5, [[2, 1], [4]]]],
-    })
-
-    const view = viewPuzzle(FIRST_PUZZLE, [guess], `default`)
-
-    expect(view).toMatchObject({
-      browseList: {
-        group: { text: `land birds` },
-        branches: [
-          [
-            { ott: 2, name: `Eagles`, isScientific: true },
-            { ott: 1, name: `Owls`, isScientific: false },
-          ],
-          [{ ott: 4, name: `Parrots`, isScientific: false }],
-        ],
-      },
-    })
+  {
+    scenario: `a shared group leave out what's ruled out`,
+    guesses: [4],
+    ideas: [`Eagles`, `Owls`],
   },
-)
+  {
+    scenario: `a guess holding the answer may include the answer`,
+    guesses: [5],
+    ideas: [`Eagles`, `Parrots`, `Owls`],
+  },
+  {
+    scenario: `the closest guess leave out what an uncounted guess rules out`,
+    guesses: [2, 4],
+    ideas: [`Owls`],
+  },
+])(`the guess ideas of $scenario`, ({ guesses, ideas }) => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
+
+  expect(view).toMatchObject({ guessIdeas: { group: { isScientific: false } } })
+  expect(listIdeaNames(view)).toStrictEqual(new Set(ideas))
+})
+
+test(`a guess idea says whether its name is scientific`, () => {
+  const { viewPuzzle } = createGame({ ...DATA, scientificNames: [2] })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({
+    guessIdeas: {
+      clades: expect.arrayContaining([
+        { ott: 2, name: `Eagles`, isScientific: true },
+      ]) as unknown,
+    },
+  })
+})
+
+test(`guess ideas are the same for every answer the clues allow`, () => {
+  const ideasFor = (answer: number) =>
+    listIdeaNames(
+      createGame({
+        ...DATA,
+        answers: [{ ...DATA.answers[0]!, ott: answer }],
+        schedule: [answer],
+      }).viewPuzzle(FIRST_PUZZLE, [4], `default`),
+    )
+
+  expect(ideasFor(2)).toStrictEqual(ideasFor(1))
+})
 
 test.each([
   {
@@ -482,15 +505,12 @@ test.each([
     guessOtts: [1],
     mode: `default` as const,
   },
-])(`a clue has no browse list $scenario`, ({ data, guessOtts, mode }) => {
-  const { viewPuzzle } = createGame({
-    ...data,
-    examples: [[5, [[1, 2], [4]]]],
-  })
+])(`there are no guess ideas $scenario`, ({ data, guessOtts, mode }) => {
+  const { viewPuzzle } = createGame(data)
 
   const view = viewPuzzle(FIRST_PUZZLE, guessOtts, mode)
 
-  expect(view).toMatchObject({ browseList: null })
+  expect(view).toMatchObject({ guessIdeas: null })
 })
 
 test.each([
@@ -510,6 +530,7 @@ test.each([
       tree: parseGameTree(
         `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,(Parrots_ott4:30,Keas_ott3:30)True_parrots_ott8:34)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
       ),
+      fame: [2, 4, 3, 1, 6, 8, 5, 7],
     })
 
     const view = viewPuzzle(FIRST_PUZZLE, [3], `default`)
@@ -519,3 +540,11 @@ test.each([
     })
   },
 )
+
+/** The names of a Puzzle's Guess ideas */
+const listIdeaNames = (view: PuzzleView): Set<string> =>
+  new Set(
+    view.status === `playing`
+      ? view.guessIdeas?.clades.map(({ name }) => name)
+      : [],
+  )

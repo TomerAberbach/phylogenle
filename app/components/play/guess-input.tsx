@@ -9,26 +9,29 @@ import {
   TextField,
 } from 'react-aria-components'
 import { ArrowRightIcon } from '../ui/icons.tsx'
+import { GuessIdeas } from './guess-ideas.tsx'
 import { findMatches, normalizeQuery, toSearchable } from './match-names.ts'
 import type { GuessNameOption } from './match-names.ts'
-import type { GuessName } from '~/game/game.ts'
+import type { GuessName, GuessIdeas as Ideas } from '~/game/game.ts'
 
 /**
  * A text box that suggests the names of Clades in one row of chips above the
  * box as the player types, so the Chronogram stays in view with a phone's
- * keyboard open. Guessed Clades drop out of the chips. The row keeps its
- * height, showing the status while the box is empty, so nothing above it
- * moves. Each Guess empties the box and closes a phone's keyboard, so the new
+ * keyboard open. Guessed Clades drop out of the chips. While
+ * the box is empty, the status and the Guess ideas show instead. Each Guess empties the box and closes a phone's keyboard, so the new
  * Guess shows on the Chronogram
  */
 export const GuessInput = ({
   names,
   guessedOtts,
+  ideas,
   status,
   onGuess,
 }: {
   names: GuessName[]
   guessedOtts: ReadonlySet<number>
+  /** Shown while the box is empty */
+  ideas: Ideas | null
   /** What the row above the box shows while the box is empty */
   status: ReactNode
   /** Receives the Clade's OTT and the name the player picked */
@@ -44,7 +47,7 @@ export const GuessInput = ({
     [searchable, query, guessedOtts],
   )
 
-  const guess = ({ ott, name }: GuessNameOption) => {
+  const guess = ({ ott, name }: Pick<GuessNameOption, `ott` | `name`>) => {
     setInputValue(``)
     // On a touch screen, closes the keyboard so the new Guess shows on the
     // Chronogram. Elsewhere, keeps the box ready for the next Guess, even
@@ -66,7 +69,10 @@ export const GuessInput = ({
          */}
         <div className='flex min-h-11 flex-col justify-center'>
           {matches.kind === `blank` ? (
-            status
+            <div className='flex flex-col gap-2'>
+              {status}
+              {ideas && <GuessIdeas ideas={ideas} onGuess={guess} />}
+            </div>
           ) : matches.kind === `none` ? (
             <NoMatchMessage
               text={inputValue.trim()}

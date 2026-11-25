@@ -8,8 +8,7 @@ import {
 } from 'react-aria-components'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { CheckIcon, CloseIcon, LightbulbIcon } from '../ui/icons.tsx'
-import { writeWikipediaUrl } from '../ui/wikipedia.ts'
-import { BrowseButton } from './browse-list.tsx'
+import { MemberOf, NameText, SentenceName } from './member-of.tsx'
 import type {
   NameInSentence,
   PuzzleView,
@@ -103,18 +102,9 @@ export const LastGuess = ({ view }: { view: PlayingView }) => {
 
 /**
  * The closest Miss so far, in its Closeness's colors, and the guess count,
- * with the Uncounted guesses it leaves out. Its Clue opens the Browse list,
- * whose names `onGuess` guesses
+ * with the Uncounted guesses it leaves out
  */
-export const ClosestCard = ({
-  view,
-  guessedOtts,
-  onGuess,
-}: {
-  view: PlayingView
-  guessedOtts: ReadonlySet<number>
-  onGuess: (ott: number, name: string) => void
-}) => {
+export const ClosestCard = ({ view }: { view: PlayingView }) => {
   const closest = findClosestCountedMiss(view.misses)
   const guessCount = view.misses.filter(({ counts }) => counts).length
   const uncountedCount = view.misses.length - guessCount
@@ -146,7 +136,7 @@ export const ClosestCard = ({
           <SplitAge splitAge={closest.splitAge} />
         )}
       </span>
-      <MysteryPanel view={view} guessedOtts={guessedOtts} onGuess={onGuess} />
+      <MysteryPanel view={view} />
     </section>
   )
 }
@@ -156,13 +146,9 @@ export const ClosestCard = ({
  * Answer's in the Chronogram
  */
 const MysteryPanel = ({
-  view: { clue, browseList, answerFacts },
-  guessedOtts,
-  onGuess,
+  view: { clue, answerFacts },
 }: {
   view: PlayingView
-  guessedOtts: ReadonlySet<number>
-  onGuess: (ott: number, name: string) => void
 }) => {
   const rulesOut = `rulesOut` in clue ? clue.rulesOut : null
   if (clue.kind === `none` && !rulesOut && answerFacts.length === 0) {
@@ -181,15 +167,7 @@ const MysteryPanel = ({
           ) : (
             <>
               {clue.clade.isCollective ? `In the ` : `One of the `}
-              {browseList ? (
-                <BrowseButton
-                  list={browseList}
-                  guessedOtts={guessedOtts}
-                  onGuess={onGuess}
-                />
-              ) : (
-                <SentenceName name={clue.clade} />
-              )}
+              <SentenceName name={clue.clade} />
               {clue.kind === `one-of` && `. Try a smaller group.`}
             </>
           )}
@@ -302,17 +280,6 @@ const InGroup = ({ name }: { name: NameInSentence }) => (
   </>
 )
 
-/**
- * A Clade's name after "is", such as "one of the owls" or "in the beech
- * family"
- */
-const MemberOf = ({ name }: { name: NameInSentence }) => (
-  <>
-    {name.isCollective ? `in the ` : `one of the `}
-    <SentenceName name={name} />
-  </>
-)
-
 /** When the closest Miss and the Answer split, such as "split 652 Mya" */
 const SplitAge = ({ splitAge }: { splitAge: number }) => (
   <span className='text-sm whitespace-nowrap'>
@@ -321,35 +288,6 @@ const SplitAge = ({ splitAge }: { splitAge: number }) => (
     Mya
   </span>
 )
-
-/**
- * A Clade's name in a sentence, in italics when it's a scientific name, and
- * linking to its Wikipedia article when it has one
- */
-const SentenceName = ({ name }: { name: NameInSentence }) => (
-  <strong>
-    <LinkedName name={name} />
-  </strong>
-)
-
-/** A name in a sentence, linking to its Wikipedia article when it has one */
-const LinkedName = ({ name }: { name: NameInSentence }) => {
-  const text = <NameText name={name} />
-  return name.article ? (
-    <a
-      href={writeWikipediaUrl(name.article)}
-      className='rounded-sm text-inherit focus-ring'
-    >
-      {text}
-    </a>
-  ) : (
-    text
-  )
-}
-
-/** A name in a sentence, in italics when it's a scientific name */
-const NameText = ({ name }: { name: NameInSentence }) =>
-  name.isScientific ? <em>{name.text}</em> : name.text
 
 /** A Puzzle with a Miss placed and the Answer still hidden */
 type PlayingView = Extract<PuzzleView, { status: `playing` }>

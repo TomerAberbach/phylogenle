@@ -3,7 +3,7 @@ import { computeDepths, indexNodesByOtt } from '../app/game/tree.ts'
 import type { GameTree } from '../app/game/tree.ts'
 import { spellings } from '../app/puzzle/spellings.ts'
 import { scheduleAnswers } from './answer-schedule.ts'
-import { listGroupExamples } from './group-examples.ts'
+import { rankByFame } from './fame.ts'
 import { isSpecies } from './names/candidates.ts'
 import type { Candidate } from './names/candidates.ts'
 import { isMadeUpName } from './names/gaps.ts'
@@ -107,7 +107,7 @@ export const buildGameData = ({
     species: guessPool
       .filter(({ ott }) => isSpecies(candidatesByOtt.get(ott)))
       .map(({ ott }) => ott),
-    examples: listGroupExamples(gameTree, {
+    fame: rankByFame(gameTree, {
       sitelinksOf,
       isSpecies: ott => isSpecies(candidatesByOtt.get(ott)),
       isScientific: ott => scientificOtts.has(ott),

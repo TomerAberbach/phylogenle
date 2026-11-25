@@ -191,7 +191,7 @@ const Puzzle = ({
           clock={clock}
         />
       ) : view.status === `new` ? null : (
-        <ClosestCard view={view} guessedOtts={guessedOtts} onGuess={guess} />
+        <ClosestCard view={view} />
       )}
       {view.status === `new` ? (
         <IntroCard />
@@ -203,6 +203,7 @@ const Puzzle = ({
           <GuessInput
             names={names}
             guessedOtts={guessedOtts}
+            ideas={view.status === `playing` ? view.guessIdeas : null}
             status={
               pendingName === null ? (
                 <GuessStatus view={view} />

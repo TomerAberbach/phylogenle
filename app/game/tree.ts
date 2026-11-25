@@ -42,6 +42,17 @@ export const findCommonAncestor = (
   return deep
 }
 
+/** Each node's children */
+export const listChildren = (tree: Pick<GameTree, `parents`>): number[][] => {
+  const children: number[][] = tree.parents.map(() => [])
+  for (const [node, parent] of tree.parents.entries()) {
+    if (parent !== -1) {
+      children[parent]!.push(node)
+    }
+  }
+  return children
+}
+
 /** Each OTT's node, for the nodes that have one */
 export const indexNodesByOtt = (
   otts: ArrayLike<number>,
