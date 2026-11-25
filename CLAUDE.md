@@ -59,9 +59,10 @@ same copy of `react-router`.
 The server reads `PORT`, `APP_URL`, which defaults to `http://localhost:3000`,
 `GAME_DATA_PATH`, which defaults to `data/game/game.json.enc`, and
 `GAME_DATA_KEY`. `fly.toml` sets the deployed `APP_URL`, and a Fly secret sets
-`GAME_DATA_KEY`. `pnpm dev`, `pnpm start`, and the `data:` steps that read or
-write encrypted files read `.env`, which is gitignored and holds `GAME_DATA_KEY`
-locally.
+`GAME_DATA_KEY`. `pnpm dev`, `pnpm start`, and the `data:` steps but
+`data:download` read `.env`, which is gitignored and holds `GAME_DATA_KEY`
+locally, and `WIKIMEDIA_CONTACT`, the contact the steps send Wikimedia and no
+other service.
 
 The app deploys to Fly.io and is served at `phylogenle.com`. Every push to
 `main` deploys once CI passes on it, through `.github/workflows/deploy.yml` and

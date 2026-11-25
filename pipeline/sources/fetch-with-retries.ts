@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 
 /**
- * Fetches a URL and reads its body with `read`, retrying with backoff when the
+ * Fetches a Wikimedia URL and reads its body with `read`, retrying with backoff when the
  * connection fails or the service is busy or cuts its response short, and
  * waiting as long as a busy service asks. Requests to one service go at most
  * one a second. `read` returns undefined for a body cut short or one asking to
@@ -14,7 +14,7 @@ export const fetchWithRetries = async <T>(
   read: (body: string) => T | undefined,
 ): Promise<T> => {
   const headers = new Headers(init.headers)
-  headers.set(`user-agent`, USER_AGENT)
+  headers.set(`user-agent`, writeUserAgent())
   for (let attempt = 1; ; attempt++) {
     await waitForTurn(serviceName)
     const response = await fetch(url, { ...init, headers }).catch(
@@ -56,9 +56,17 @@ export const fetchWithRetries = async <T>(
 /**
  * Names the pipeline and how to reach its maintainer, as Wikimedia's
  * User-Agent policy asks. A client without contact details gets a far lower
- * rate limit
+ * rate limit. Throws without a contact. Only Wikimedia gets it
  */
-export const USER_AGENT = `phylogenle-data-pipeline/1.0 (tomer@aberba.ch)`
+const writeUserAgent = (): string => {
+  const contact = process.env.WIKIMEDIA_CONTACT
+  if (!contact) {
+    throw new Error(
+      `Set WIKIMEDIA_CONTACT in .env to the contact to send Wikimedia`,
+    )
+  }
+  return `phylogenle-data-pipeline/1.0 (${contact})`
+}
 
 /**
  * Waits until `MIN_REQUEST_INTERVAL` has passed since the last request to the
