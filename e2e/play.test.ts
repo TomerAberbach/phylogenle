@@ -89,7 +89,9 @@ test(`each counted guess reveals one more hint about the answer`, async ({
   await expect(card).toContainText(
     `Hint 2 of 5: They have large forward-facing eyes and soft feathers.`,
   )
-  await card.getByRole(`button`, { name: `Hint 2 of 5` }).click()
+  await card
+    .getByRole(`button`, { name: `Hint 2 of 5, show all hints` })
+    .click()
   await expect(
     page.getByRole(`dialog`, { name: `Hints about the mystery clade` }),
   ).toContainText(`They hunt mostly at night.`)

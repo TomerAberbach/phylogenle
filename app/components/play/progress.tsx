@@ -213,28 +213,36 @@ const AnswerFacts = ({ facts }: { facts: string[] }) => {
   const number = `Hint ${facts.length} of ${FACTS_PER_ANSWER}`
   return (
     <>
-      {facts.length === 1 ? (
-        <span className='font-semibold'>{number}</span>
-      ) : (
-        <DialogTrigger>
-          <Button className='rounded-sm font-semibold underline underline-offset-2 focus-ring'>
-            {number}
-          </Button>
-          <Popover placement='bottom' className={`max-w-80 ${POPOVER_CLASSES}`}>
-            <Dialog className='flex flex-col gap-1.5 outline-none'>
-              <Heading slot='title' className='font-semibold'>
-                Hints about the mystery clade
-              </Heading>
-              <ol className='flex list-decimal flex-col gap-1 pl-5'>
-                {facts.map(fact => (
-                  <li key={fact}>{fact}</li>
-                ))}
-              </ol>
-            </Dialog>
-          </Popover>
-        </DialogTrigger>
-      )}
-      <span className='font-semibold'>:</span>
+      <span className='font-semibold'>
+        {facts.length === 1 ? (
+          number
+        ) : (
+          <DialogTrigger>
+            <Button
+              aria-label={`${number}, show all hints`}
+              className='rounded-sm underline underline-offset-2 focus-ring'
+            >
+              {number}
+            </Button>
+            <Popover
+              placement='bottom'
+              className={`max-w-80 ${POPOVER_CLASSES}`}
+            >
+              <Dialog className='flex flex-col gap-1.5 outline-none'>
+                <Heading slot='title' className='font-semibold'>
+                  Hints about the mystery clade
+                </Heading>
+                <ol className='flex list-decimal flex-col gap-1 pl-5'>
+                  {facts.map(fact => (
+                    <li key={fact}>{fact}</li>
+                  ))}
+                </ol>
+              </Dialog>
+            </Popover>
+          </DialogTrigger>
+        )}
+        :
+      </span>
       {` `}
       {facts.at(-1)}
     </>
