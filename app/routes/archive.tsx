@@ -2,6 +2,7 @@ import { Link } from 'react-aria-components'
 import { href } from 'react-router'
 import type { Route } from './+types/archive.ts'
 import { ChevronRightIcon } from '~/components/ui/icons.tsx'
+import { PageMeta } from '~/components/ui/page-meta.tsx'
 import { PageTitle } from '~/components/ui/page-title.tsx'
 import { decodeProgress, parsePuzzleCookie } from '~/player/puzzle-cookie.ts'
 import { loadSavedPuzzles, summarizeProgress } from '~/player/saved-puzzles.ts'
@@ -50,6 +51,11 @@ const Archive = ({ loaderData }: Route.ComponentProps) => {
     <div className='flex flex-col gap-3 pt-4.5'>
       <div className='flex flex-col gap-1 px-1'>
         <PageTitle>Past puzzles</PageTitle>
+        <PageMeta
+          title='Past puzzles'
+          description='Play any Phylogenle puzzle you missed, from the first mystery clade to today’s.'
+          path={href(`/archive`)}
+        />
         <p className='text-sm text-muted'>
           Play any puzzle you missed. Past puzzles don’t count toward your
           streak.

@@ -1,7 +1,8 @@
 import compression from 'compression'
 import express from 'express'
 import type { Express, RequestHandler } from 'express'
-import { IS_DEVELOPMENT, IS_SERVED_OVER_HTTPS } from './server/env.ts'
+import { redirectToOrigin } from './server/canonical-origin.ts'
+import { APP_URL, IS_DEVELOPMENT, IS_SERVED_OVER_HTTPS } from './server/env.ts'
 import { logRequests } from './server/logging.ts'
 import { limitRequestsPerIp } from './server/rate-limit.ts'
 import {
@@ -38,7 +39,15 @@ const serveProductionApp = async (server: Express): Promise<RequestHandler> => {
     `/assets`,
     express.static(`build/client/assets`, { immutable: true, maxAge: `1y` }),
   )
-  server.use(express.static(`build/client`, { maxAge: `1h` }))
+  server.use(
+    express.static(`build/client`, {
+      maxAge: `1h`,
+      // Lets other sites show the link preview's image and the icons
+      setHeaders: res => {
+        res.setHeader(`Cross-Origin-Resource-Policy`, `cross-origin`)
+      },
+    }),
+  )
   const { app } = (await import(BUILD_PATH)) as { app: RequestHandler }
   return app
 }
@@ -68,7 +77,11 @@ server.use(
 // Fly.io's health checks skip logging and rate limits
 server.get(`/healthz`, app)
 server.use(logRequests)
-server.use(limitRequestsPerIp(), app)
+server.use(limitRequestsPerIp())
+if (IS_SERVED_OVER_HTTPS) {
+  server.use(redirectToOrigin(APP_URL))
+}
+server.use(app)
 server.listen(PORT, () => {
   console.log(`Listening on http://localhost:${PORT}`)
 })

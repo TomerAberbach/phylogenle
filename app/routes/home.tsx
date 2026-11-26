@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Button, DialogTrigger, Link } from 'react-aria-components'
-import { href, useFetcher, useRevalidator } from 'react-router'
+import { href, useFetcher, useRevalidator, useSearchParams } from 'react-router'
 import type { Route } from './+types/home.ts'
 import { ChronogramView } from '~/components/chronogram/chronogram-view.tsx'
 import { TimeScaleToggle } from '~/components/chronogram/time-scale-toggle.tsx'
@@ -15,6 +15,7 @@ import { SolvedCard } from '~/components/play/solved-card.tsx'
 import { PRIMARY_BUTTON_CLASSES } from '~/components/ui/button-classes.ts'
 import { ClosenessScale } from '~/components/ui/closeness-scale.tsx'
 import { AlertIcon, ArrowRightIcon } from '~/components/ui/icons.tsx'
+import { PageMeta } from '~/components/ui/page-meta.tsx'
 import { PageTitle } from '~/components/ui/page-title.tsx'
 import { Sheet } from '~/components/ui/sheet.tsx'
 import { viewServedPuzzle } from '~/game/game.server.ts'
@@ -35,6 +36,7 @@ import {
 } from '~/puzzle/puzzles.ts'
 import type { PuzzleNumber } from '~/puzzle/puzzles.ts'
 import type { TimeScale } from '~/puzzle/time-scale.ts'
+import { SITE_NAME } from '~/site.ts'
 
 /**
  * Renders the requested Puzzle, `?puzzle=` or the player's today, with the
@@ -138,14 +140,45 @@ export const ErrorBoundary = () => {
 /** The page fills the screen, so the tree takes the room the rest leaves */
 export const handle = { fillsScreen: true }
 
-const Home = ({ loaderData }: Route.ComponentProps) =>
-  // The server rendered nothing for a Puzzle only the browser's storage has
-  loaderData === null ? (
-    <LoadingPuzzle />
-  ) : (
-    <Puzzle key={loaderData.puzzle} data={loaderData} />
-  )
+const Home = ({ loaderData }: Route.ComponentProps) => (
+  <>
+    <HomeMeta loaded={loaderData} />
+    {/* The server rendered nothing for a Puzzle only the browser's storage has */}
+    {loaderData === null ? (
+      <LoadingPuzzle />
+    ) : (
+      <Puzzle key={loaderData.puzzle} data={loaderData} />
+    )}
+  </>
+)
 export default Home
+
+/**
+ * The tab title and the page's meta tags. Only the page without `?puzzle=` is
+ * for search results, since the rest differ from it by little more than a
+ * number
+ */
+const HomeMeta = ({ loaded }: { loaded: LoadedPuzzle | null }) => {
+  const [searchParams] = useSearchParams()
+  // A page the server leaves to the browser is a past Puzzle's
+  const pastPuzzle = loaded?.isToday
+    ? null
+    : (loaded?.puzzle ?? parsePuzzleNumber(searchParams.get(`puzzle`)))
+  const title =
+    pastPuzzle === null
+      ? `${SITE_NAME}: a daily tree of life guessing game`
+      : `${SITE_NAME} #${pastPuzzle}`
+  return (
+    <>
+      <title>{title}</title>
+      <PageMeta
+        title={title}
+        description='Find each day’s mystery clade on the tree of life. Every guess joins the tree where it split from the answer, so guess closer and closer relatives.'
+        path={searchParams.has(`puzzle`) ? null : href(`/`)}
+      />
+    </>
+  )
+}
 
 const Puzzle = ({
   data: { puzzle, isToday, view, timeScale, clock },
@@ -226,26 +259,23 @@ const PuzzleHeading = ({
   puzzle: number
   isToday: boolean
 }) => (
-  <>
-    <title>{`phylogenle #${puzzle}`}</title>
-    <div className='flex min-h-6 items-center gap-2 pt-1.5'>
-      <h1 className='text-sm whitespace-nowrap text-muted'>
-        <span className='font-semibold text-ink'>Clade&nbsp;#{puzzle}</span>
-        <span className='mx-0.5'>{` · `}</span>
-        {formatPuzzleDate(puzzle)}
-      </h1>
-      {isToday ? null : (
-        <Link
-          href={href(`/`)}
-          aria-label='Today’s puzzle'
-          className='ml-auto inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap'
-        >
-          Today
-          <ArrowRightIcon />
-        </Link>
-      )}
-    </div>
-  </>
+  <div className='flex min-h-6 items-center gap-2 pt-1.5'>
+    <h1 className='text-sm whitespace-nowrap text-muted'>
+      <span className='font-semibold text-ink'>Clade&nbsp;#{puzzle}</span>
+      <span className='mx-0.5'>{` · `}</span>
+      {formatPuzzleDate(puzzle)}
+    </h1>
+    {isToday ? null : (
+      <Link
+        href={href(`/`)}
+        aria-label='Today’s puzzle'
+        className='ml-auto inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap'
+      >
+        Today
+        <ArrowRightIcon />
+      </Link>
+    )}
+  </div>
 )
 
 /** The Chronogram under its heading and the Time scale toggle */

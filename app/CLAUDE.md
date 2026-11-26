@@ -4,6 +4,7 @@
 app
 ├── root.tsx          # Document layout and error boundary
 ├── app.css           # Fonts and theme colors
+├── site.ts           # The site's name and public origin
 ├── entry.server.tsx  # Renders with the CSP nonce
 ├── routes/           # One module per route
 ├── game/             # The server's rules and data: the Game, the Chronogram, and the encrypted data file
@@ -30,6 +31,8 @@ app
   instead of a `meta` export. The root layout puts `SiteHeader` above every
   page, and its site name isn't a heading. The home page's heading is the
   Puzzle's number and date
+- Give each page but the error pages a `PageMeta`, and add each page for search
+  results to `public/sitemap.xml`
 - Design for a phone first. The layout must work at 360px wide with the keyboard
   open
 

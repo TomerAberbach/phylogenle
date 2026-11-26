@@ -1,9 +1,16 @@
+import { href } from 'react-router'
+import { PageMeta } from '~/components/ui/page-meta.tsx'
 import { PageTitle } from '~/components/ui/page-title.tsx'
 import { PlayTodayLink } from '~/components/ui/play-today-link.tsx'
 
 const About = () => (
   <div className='flex flex-col gap-3.5 pt-4.5'>
     <PageTitle>About</PageTitle>
+    <PageMeta
+      title='About'
+      description='How Phylogenle, a daily tree of life guessing game, works and where its tree, dates, names, and photos come from.'
+      path={href(`/about`)}
+    />
     <p>
       A daily puzzle on the tree of life. Each guess joins a{` `}
       <a href='https://en.wikipedia.org/wiki/Phylogenetic_tree'>

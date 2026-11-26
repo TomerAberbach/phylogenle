@@ -101,3 +101,64 @@ test(`a first visit on another day than UTC's shows the player's today`, async (
   )
   await context.close()
 })
+
+test(`the home page is for search results and a puzzle's page isn't`, async ({
+  page,
+}) => {
+  const canonical = page.locator(`link[rel="canonical"]`)
+  const robots = page.locator(`meta[name="robots"]`)
+
+  await page.goto(`/`)
+  await expect(canonical).toHaveAttribute(`href`, `https://phylogenle.com/`)
+  await expect(robots).toHaveCount(0)
+
+  await page.goto(`/?puzzle=1`)
+  await expect(robots).toHaveAttribute(`content`, `noindex`)
+  await expect(canonical).toHaveCount(0)
+})
+
+test(`a puzzle's page is kept out of search results without JavaScript`, async ({
+  request,
+}) => {
+  const response = await request.get(`/?puzzle=1`)
+
+  expect(await response.text()).toContain(
+    `<meta name="robots" content="noindex"/>`,
+  )
+})
+
+for (const path of [`/`, `/archive`, `/about`]) {
+  test(`${path} has one title, description, and link preview`, async ({
+    page,
+  }) => {
+    await page.goto(path)
+
+    for (const selector of [
+      `head > title`,
+      `meta[name="description"]`,
+      `meta[property="og:title"]`,
+      `meta[property="og:image"]`,
+    ]) {
+      await expect(page.locator(selector)).toHaveCount(1)
+    }
+  })
+}
+
+for (const path of [
+  `/favicon.ico`,
+  `/icon.svg`,
+  `/icon-192.png`,
+  `/icon-512.png`,
+  `/icon-maskable-512.png`,
+  `/apple-touch-icon.png`,
+  `/og.png`,
+  `/manifest.webmanifest`,
+  `/robots.txt`,
+  `/sitemap.xml`,
+]) {
+  test(`${path} is served`, async ({ request }) => {
+    const response = await request.get(path)
+
+    expect(response.status()).toBe(200)
+  })
+}
