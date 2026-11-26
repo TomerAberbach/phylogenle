@@ -300,7 +300,22 @@ test(`names that fail to load can be loaded again`, async ({ page }) => {
   await page.unroute(`**/api/names`)
   await page.getByRole(`button`, { name: `Try again` }).click()
 
+  await expect(box).toBeFocused()
   await expect(page.getByRole(`option`, { name: `Crocodiles` })).toBeVisible()
+})
+
+test(`names load by themselves after one failure`, async ({ page }) => {
+  await page.route(`**/api/names`, route => route.abort(), { times: 1 })
+  await page.goto(`/`)
+  const box = page.getByRole(`textbox`, { name: `Guess a clade` })
+
+  await expect(async () => {
+    await box.fill(``)
+    await box.fill(`Croc`)
+    await expect(page.getByRole(`option`, { name: `Crocodiles` })).toBeVisible({
+      timeout: 2000,
+    })
+  }).toPass()
 })
 
 test(`after a guess, the server renders the puzzle with it`, async ({

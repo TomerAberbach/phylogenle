@@ -20,12 +20,12 @@ import type { GuessNames } from '~/player/guess-names.ts'
  * A text box that suggests the names of Clades in one row of chips above the
  * box as the player types, so the Chronogram stays in view with a phone's
  * keyboard open. Guessed Clades drop out of the chips. While the box
- * is empty, the status and the Guess ideas show instead, and while the names
- * haven't loaded, a message does. Each Guess empties the
- * box and closes a phone's keyboard, so the new Guess shows on the Chronogram
+ * is empty, the status and the Guess ideas show instead. Typing before the names
+ * load shows a message in place of the chips. Each Guess empties the box and
+ * closes a phone's keyboard, so the new Guess shows on the Chronogram
  */
 export const GuessInput = ({
-  guessNames: { names, status: namesStatus, retry },
+  guessNames,
   guessedOtts,
   ideas,
   status,
@@ -42,7 +42,11 @@ export const GuessInput = ({
 }) => {
   const [inputValue, setInputValue] = useState(``)
   const inputRef = useRef<HTMLInputElement>(null)
-  const searchable = useMemo(() => toSearchable(names), [names])
+  const searchable = useMemo(
+    () =>
+      guessNames.status === `loaded` ? toSearchable(guessNames.names) : [],
+    [guessNames],
+  )
   const query = normalizeQuery(inputValue)
 
   const matches = useMemo(
@@ -76,7 +80,7 @@ export const GuessInput = ({
               {status}
               {ideas && <GuessIdeas ideas={ideas} onGuess={guess} />}
             </div>
-          ) : namesStatus === `loaded` ? (
+          ) : guessNames.status === `loaded` ? (
             matches.kind === `none` ? (
               <NoMatchMessage
                 text={inputValue.trim()}
@@ -86,7 +90,13 @@ export const GuessInput = ({
               <MatchChips matchingNames={matches.options} onGuess={guess} />
             )
           ) : (
-            <NamesMessage status={namesStatus} onRetry={retry} />
+            <NamesMessage
+              guessNames={guessNames}
+              onRetry={() => {
+                // The button goes away, so the focus would be lost
+                inputRef.current?.focus()
+              }}
+            />
           )}
         </div>
         <div className='flex gap-2'>
@@ -118,19 +128,25 @@ export const GuessInput = ({
 
 /** Why the names can't be searched yet */
 const NamesMessage = ({
-  status,
+  guessNames,
   onRetry,
 }: {
-  status: Exclude<GuessNames[`status`], `loaded`>
+  guessNames: Exclude<GuessNames, { status: `loaded` }>
+  /** Runs after a retry starts */
   onRetry: () => void
 }) => (
   <div className='flex items-center gap-2 px-1 text-sm text-muted'>
     <output>
-      {status === `loading` ? `Loading names…` : `Couldn’t load the names.`}
+      {guessNames.status === `loading`
+        ? `Loading names…`
+        : `Couldn’t load the names.`}
     </output>
-    {status === `failed` && (
+    {guessNames.status === `failed` && (
       <Button
-        onPress={onRetry}
+        onPress={() => {
+          guessNames.retry()
+          onRetry()
+        }}
         className='rounded-sm font-semibold text-accent underline underline-offset-2 focus-ring'
       >
         Try again
