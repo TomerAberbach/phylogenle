@@ -2035,6 +2035,11 @@
   "name": "Blue-eyed grasses"
  },
  {
+  "ott": 474506,
+  "taxonName": "Escherichia coli",
+  "name": "E. coli"
+ },
+ {
   "ott": 474836,
   "taxonName": "Plasmodium",
   "name": "Malaria parasites"
@@ -3898,6 +3903,11 @@
   "ott": 857019,
   "taxonName": "Netta peposaca",
   "name": "Rosybill"
+ },
+ {
+  "ott": 857207,
+  "taxonName": "Yersinia pestis",
+  "name": "Plague bacterium"
  },
  {
   "ott": 857222,

@@ -21,5 +21,17 @@
   "sister": 923126,
   "age": 0.0025,
   "reason": "The dated tree lacks the ferret, a domesticated European polecat. Ferrets were domesticated around 2,500 years ago (https://en.wikipedia.org/wiki/Ferret, oldid 1369265547)"
+ },
+ {
+  "add": { "ott": 474506, "name": "Escherichia coli" },
+  "sister": 474544,
+  "age": 35.8,
+  "reason": "The dated tree lacks E. coli, a Broken taxon whose strains are mixed with Shigella. Escherichia fergusonii is its sister species. They split an estimated 38 to 59 million years ago, which the paper says is probably too long and which is older than E. fergusonii's parent node at 35.82 Mya, so it splits just below that node (Walk et al. 2009, https://pmc.ncbi.nlm.nih.gov/articles/PMC2765150)"
+ },
+ {
+  "add": { "ott": 857207, "name": "Yersinia pestis" },
+  "sister": 857222,
+  "age": 0.055,
+  "reason": "The dated tree lacks the plague bacterium, a Broken taxon that evolved from Yersinia pseudotuberculosis. They split about 54,735 years ago (Rasmussen et al. 2015, https://pmc.ncbi.nlm.nih.gov/articles/PMC4644222)"
  }
 ]

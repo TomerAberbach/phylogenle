@@ -516,17 +516,16 @@
   "ott": 4801,
   "taxonName": "Bubo capensis",
   "names": [
-   "Cape Eagle-Owl",
-   "Cape Eagle Owl"
+   "Cape Eagle Owl",
+   "Cape Eagle-owl"
   ],
   "accept": true,
   "displayName": "Cape eagle-owl",
   "aliases": [
    "Cape eagle owl",
-   "cape eagle-owl",
    "Bubo capensis"
   ],
-  "audited": true
+  "audited": false
  },
  {
   "ott": 4970,
@@ -18234,15 +18233,17 @@
   "ott": 117569,
   "taxonName": "Bilateria",
   "names": [
+   "bilaterian",
    "Bilaterians"
   ],
   "accept": true,
   "displayName": "Bilaterians",
   "aliases": [
    "Bilateria",
-   "bilaterian"
+   "bilaterian",
+   "bilaterally symmetrical animals"
   ],
-  "audited": true
+  "audited": false
  },
  {
   "ott": 117707,
@@ -40016,15 +40017,14 @@
   "ott": 273431,
   "taxonName": "Ardea purpurea",
   "names": [
-   "purple heron"
+   "Purple Heron"
   ],
   "accept": true,
   "displayName": "Purple heron",
   "aliases": [
-   "purple heron",
    "Ardea purpurea"
   ],
-  "audited": true
+  "audited": false
  },
  {
   "ott": 273438,
@@ -69341,13 +69341,14 @@
  {
   "ott": 474506,
   "taxonName": "Escherichia coli",
-  "names": [],
+  "names": [
+   "E. coli"
+  ],
   "accept": true,
   "displayName": "E. coli",
   "aliases": [
    "Escherichia coli",
-   "e coli",
-   "ecoli"
+   "E coli"
   ],
   "audited": true
  },
@@ -125820,15 +125821,17 @@
  {
   "ott": 857207,
   "taxonName": "Yersinia pestis",
-  "names": [],
+  "names": [
+   "Plague bacterium"
+  ],
   "accept": true,
   "displayName": "Plague bacterium",
   "aliases": [
    "Yersinia pestis",
    "Y. pestis",
-   "plague bacillus"
+   "Plague bacillus"
   ],
-  "audited": true
+  "audited": false
  },
  {
   "ott": 857222,
