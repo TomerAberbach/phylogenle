@@ -39,14 +39,13 @@ export const loadDatedTree = async (): Promise<DatedTree> => {
   await nameBrokenTaxa(tree)
   nameSuggestedClades(tree, readSuggestedNames())
   // Last, so names placed by members keep the nodes the members meet at
-  attachTaxonomyPlacedTips(
+  return attachTaxonomyPlacedTips(
     tree,
     synthesis,
     new Set(
       patches.map(patch => (`add` in patch ? patch.add.ott : patch.with.ott)),
     ),
   )
-  return tree
 }
 
 /** Parses the Newick file at the path */

@@ -9,13 +9,14 @@ import type { DatedTree } from './dated-tree.ts'
  * within that taxon. The Dated tree resolved such a split at random, so the
  * unnamed splits between the tip and that ancestor say nothing true. The tip
  * never leaves a named Clade. Leaves the tips of `patchedOtts` alone, since a
- * Tree patch placed them with a source
+ * Tree patch placed them with a source. Returns the tree without the splits
+ * left with no tips, which would count as tips themselves
  */
 export const attachTaxonomyPlacedTips = (
   dated: DatedTree,
   synthesis: DatedTree,
   patchedOtts: ReadonlySet<number>,
-): void => {
+): DatedTree => {
   const synthesisChildCounts = new Uint32Array(synthesis.parents.length)
   for (let node = 1; node < synthesis.parents.length; node++) {
     synthesisChildCounts[synthesis.parents[node]!]! += 1
@@ -42,6 +43,44 @@ export const attachTaxonomyPlacedTips = (
     if (named === taxon || (named !== -1 && holds(dated, taxon, named))) {
       dated.parents[tip] = named
     }
+  }
+  return removeEmptySplits(dated, datedHasChildren)
+}
+
+/**
+ * Removes the nodes that had children but have no tips left, keeping the rest
+ * in order
+ */
+const removeEmptySplits = (
+  tree: DatedTree,
+  hadChildren: Uint8Array,
+): DatedTree => {
+  const size = tree.parents.length
+  const isKept = new Uint8Array(size)
+  // Children come after their parent, so each is decided before it
+  for (let node = size - 1; node >= 0; node--) {
+    if (!hadChildren[node]) {
+      isKept[node] = 1
+    }
+    if (isKept[node] && tree.parents[node] !== -1) {
+      isKept[tree.parents[node]!] = 1
+    }
+  }
+  const keptNodes = isKept
+    .keys()
+    .filter(node => isKept[node])
+    .toArray()
+  const renumbered = new Int32Array(size)
+  for (const [index, node] of keptNodes.entries()) {
+    renumbered[node] = index
+  }
+  return {
+    parents: Int32Array.from(keptNodes, node =>
+      tree.parents[node] === -1 ? -1 : renumbered[tree.parents[node]!]!,
+    ),
+    ages: Float64Array.from(keptNodes, node => tree.ages[node]!),
+    otts: Int32Array.from(keptNodes, node => tree.otts[node]!),
+    names: keptNodes.map(node => tree.names[node]!),
   }
 }
 

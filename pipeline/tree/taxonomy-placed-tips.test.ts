@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { countTips } from './dated-tree.ts'
 import { parseDatedTree } from './newick.ts'
 import { attachTaxonomyPlacedTips } from './taxonomy-placed-tips.ts'
 
@@ -19,10 +20,10 @@ const datedStorks = () =>
 test(`a tip the synthesis places only in its family splits from the family at its node`, () => {
   const dated = datedStorks()
 
-  attachTaxonomyPlacedTips(dated, SYNTHESIS, new Set())
+  const tree = attachTaxonomyPlacedTips(dated, SYNTHESIS, new Set())
 
   const parentsOf = [3, 4].map(
-    ott => dated.names[dated.parents[dated.otts.indexOf(ott)]!],
+    ott => tree.names[tree.parents[tree.otts.indexOf(ott)]!],
   )
   expect(parentsOf).toStrictEqual([`Ciconiidae`, `Ciconiidae`])
 })
@@ -70,4 +71,16 @@ test(`a tip a Tree patch placed stays`, () => {
   attachTaxonomyPlacedTips(dated, SYNTHESIS, new Set([3, 4]))
 
   expect([...dated.parents]).toStrictEqual(parents)
+})
+
+test(`a split whose tips all move away is removed`, () => {
+  // Both tips of the split are placed only in the family
+  const dated = parseDatedTree(
+    `(((Leptoptilos_dubius_ott3:29,Mycteria_ibis_ott4:29)mrcaott3ott4:3,(Leptoptilos_crumenifer_ott1:24,Ciconia_ciconia_ott2:24)mrcaott1ott2:8)mrcaott1ott3:1,Anastomus_oscitans_ott5:33)Ciconiidae_ott10;`,
+  )
+
+  const tree = attachTaxonomyPlacedTips(dated, SYNTHESIS, new Set())
+
+  const root = tree.otts.indexOf(10)
+  expect(countTips(tree)[root]).toBe(5)
 })
