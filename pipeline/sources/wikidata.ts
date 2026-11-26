@@ -216,11 +216,11 @@ const queryStatements = (
       ? ([`item`, bound.items, formatItemValues, 0] as const)
       : ([`value`, bound.values, formatStringValues, 1] as const)
   return queryMissing({
+    label: `${cacheName} ${variable}s`,
     keys,
     saved: readSavedStatements(cacheName),
     keyOf: statement => statement[keyIndex],
     query: async batch => {
-      console.log(`${cacheName}: asking about ${batch.length} ${variable}s`)
       const rows = await querySparql(`
       SELECT ?item ?value WHERE {
         VALUES ?${variable} { ${formatValues(batch)} }

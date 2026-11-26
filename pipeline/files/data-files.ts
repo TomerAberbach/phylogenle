@@ -268,15 +268,15 @@ export const removeLinkedRows = (links: readonly ItemOtt[]): void => {
   }
 }
 
-/** The items linked to nodes no item has the OTT of, or none before linking */
-export const readWikidataLinks = (): Link[] | null =>
+/** The items linked to nodes no item has the OTT of */
+export const readWikidataLinks = (): Link[] =>
   existsSync(WIKIDATA_LINKS_PATH)
     ? readTsv(WIKIDATA_LINKS_PATH).map(([item, ott, via]) => ({
         item: item!,
         ott: Number(ott),
         via: via as Link[`via`],
       }))
-    : null
+    : []
 
 export const writeWikidataLinks = (links: readonly Link[]): void => {
   writeTsv(

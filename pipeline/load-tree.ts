@@ -43,7 +43,9 @@ export const loadDatedTree = async (): Promise<DatedTree> => {
     tree,
     synthesis,
     new Set(
-      patches.map(patch => (`add` in patch ? patch.add.ott : patch.with.ott)),
+      patches.flatMap(patch =>
+        `add` in patch ? [patch.add.ott, patch.sister] : patch.with.ott,
+      ),
     ),
   )
 }

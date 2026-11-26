@@ -21,7 +21,7 @@ export const forEachQueryBatch = async <T>(
  * The service stops a query after 60 s, so a query that lists more values than
  * this in a VALUES clause risks running out of time
  */
-export const MAX_VALUES_PER_QUERY = 5000
+const MAX_VALUES_PER_QUERY = 5000
 
 /**
  * Runs a query on the Wikidata Query Service and returns its rows, retrying

@@ -1,5 +1,5 @@
 import { indexNodesByOtt } from '../../app/game/tree.ts'
-import { markParents } from './dated-tree.ts'
+import { induceSubtree, markParents } from './dated-tree.ts'
 import type { DatedTree } from './dated-tree.ts'
 
 /**
@@ -9,8 +9,9 @@ import type { DatedTree } from './dated-tree.ts'
  * within that taxon. The Dated tree resolved such a split at random, so the
  * unnamed splits between the tip and that ancestor say nothing true. The tip
  * never leaves a named Clade. Leaves the tips of `patchedOtts` alone, since a
- * Tree patch placed them with a source. Returns the tree without the splits
- * left with no tips, which would count as tips themselves
+ * Tree patch placed them, or another tip beside them, with a source. Returns
+ * the tree without the splits left with no tips, which would count as tips
+ * themselves
  */
 export const attachTaxonomyPlacedTips = (
   dated: DatedTree,
@@ -66,22 +67,7 @@ const removeEmptySplits = (
       isKept[tree.parents[node]!] = 1
     }
   }
-  const keptNodes = isKept
-    .keys()
-    .filter(node => isKept[node])
-    .toArray()
-  const renumbered = new Int32Array(size)
-  for (const [index, node] of keptNodes.entries()) {
-    renumbered[node] = index
-  }
-  return {
-    parents: Int32Array.from(keptNodes, node =>
-      tree.parents[node] === -1 ? -1 : renumbered[tree.parents[node]!]!,
-    ),
-    ages: Float64Array.from(keptNodes, node => tree.ages[node]!),
-    otts: Int32Array.from(keptNodes, node => tree.otts[node]!),
-    names: keptNodes.map(node => tree.names[node]!),
-  }
+  return induceSubtree(tree, node => isKept[node] === 1)
 }
 
 /** The node's nearest ancestor with a name, or -1 when none has one */

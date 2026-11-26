@@ -1,5 +1,4 @@
-import { chunk } from './chunk.ts'
-import { MAX_VALUES_PER_QUERY } from './sparql.ts'
+import { forEachQueryBatch } from './sparql.ts'
 
 /** A Wikidata item, such as `Q140`, and a value of one of its statements */
 export type Statement = [item: string, value: string]
@@ -8,15 +7,17 @@ export type Statement = [item: string, value: string]
  * Returns the statements of each key, an item or a value. Takes those of keys
  * asked about before from `saved`, queries the rest in batches, and passes
  * each batch's answers to `save`, with none for a key without statements, so
- * an interrupted run keeps them
+ * an interrupted run keeps them. Logs each batch's range after `label`
  */
 export const queryMissing = async ({
+  label,
   keys,
   saved,
   keyOf,
   query,
   save,
 }: {
+  label: string
   keys: readonly string[]
   saved: ReadonlyMap<string, Statement[]>
   keyOf: (statement: Statement) => string
@@ -26,13 +27,13 @@ export const queryMissing = async ({
   const distinct = [...new Set(keys)]
   const statements = distinct.flatMap(key => saved.get(key) ?? [])
   const missing = distinct.filter(key => !saved.has(key))
-  for (const batch of chunk(missing, MAX_VALUES_PER_QUERY)) {
+  await forEachQueryBatch(missing, label, async batch => {
     const found = Map.groupBy(await query(batch), keyOf)
     const answers = new Map(batch.map(key => [key, found.get(key) ?? []]))
     save(answers)
     for (const answer of answers.values()) {
       statements.push(...answer)
     }
-  }
+  })
   return statements
 }

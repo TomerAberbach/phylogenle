@@ -7,8 +7,9 @@ import type { AcceptedVerdict, ReplyVerdict, Verdict } from './verdicts.ts'
  * Asks the reviewer to check a batch of accepted Verdicts' names, and returns
  * each Verdict audited, with the reviewer's corrections. A correction's reason
  * replaces the review's, so the Verdict records why it changed. `candidates`
- * gives each Clade's size, lineage, and best-known members. `focus`, when given, asks the reviewer to
- * check one rule closely. Throws when a correction accepts with an empty
+ * gives each Clade's size, lineage, and best-known members. `focus`, when
+ * given, asks the reviewer to check one rule closely, so a Verdict it leaves
+ * alone doesn't become audited. Throws when a correction accepts with an empty
  * displayName
  */
 export const auditVerdicts = async (
@@ -47,7 +48,8 @@ export const auditVerdicts = async (
           { ...correction, reason: `Audit: ${correction.reason}` },
           { audited: true },
         )
-      : { ...verdict, audited: true }
+      : // A pass with a focus checks only one rule
+        { ...verdict, audited: verdict.audited || !focus }
   })
 }
 

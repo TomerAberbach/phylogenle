@@ -9,6 +9,7 @@ test(`only keys not asked about before are queried, and their answers are saved`
   const save = vi.fn()
 
   const statements = await queryMissing({
+    label: `Items`,
     keys: [`1`, `2`, `3`, `4`, `3`],
     saved: new Map<string, Statement[]>([
       [`1`, [[`Q1`, `1`]]],
@@ -39,6 +40,7 @@ test(`nothing is queried when every key was asked about before`, async () => {
   const query = vi.fn((): Promise<Statement[]> => Promise.resolve([]))
 
   await queryMissing({
+    label: `Items`,
     keys: [`1`],
     saved: new Map([[`1`, []]]),
     keyOf: ([item]) => item,

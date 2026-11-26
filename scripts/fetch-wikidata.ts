@@ -6,8 +6,9 @@
 // clades, such as owls. Then fetches the items findLinks links to nodes that
 // no item has the OTT of. Asks only about what it hasn't asked about before,
 // such as the tips a Tree patch adds, and fetches only new taxa and links.
-// With --rescan, asks about every tip and link again, to find what Wikidata
-// gained since, such as an article about a tip
+// With --rescan, asks about every tip and link again and fetches every linked
+// item again, to find what Wikidata gained since, such as an article about a
+// tip
 import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
@@ -51,7 +52,7 @@ const main = async (): Promise<void> => {
   const tree = await loadDatedTree()
   const hasChildren = markParents(tree)
   await fetchNewDetails(await listOttsToFetch(tree, hasChildren))
-  await updateLinks(tree, hasChildren)
+  await updateLinks(tree, hasChildren, rescan)
   await fetchLinkedItems()
   console.log(`Done`)
 }
@@ -113,14 +114,15 @@ const fetchNewDetails = async (pending: number[]): Promise<void> => {
 
 /**
  * Links items to the nodes that no fetched item has the OTT of, and forgets
- * the rows fetched for links that are gone
+ * the rows fetched for links that are gone, or for every previous link when
+ * rescanning
  */
 const updateLinks = async (
   tree: DatedTree,
   hasChildren: Uint8Array,
+  isRescanning: boolean,
 ): Promise<void> => {
-  const previous = readWikidataLinks() ?? []
-  const toKey = ({ item, ott }: ItemOtt) => `${item} ${ott}`
+  const previous = readWikidataLinks()
   const previousKeys = new Set(previous.map(toKey))
   const linkedOtts = new Set(
     readWikidataTaxa()
@@ -133,8 +135,9 @@ const updateLinks = async (
   console.log(
     `${gone.length} links are gone, and ${keys.difference(previousKeys).size} are new`,
   )
-  if (gone.length > 0) {
-    removeLinkedRows(gone)
+  const forgotten = isRescanning ? previous : gone
+  if (forgotten.length > 0) {
+    removeLinkedRows(forgotten)
   }
   writeWikidataLinks(links)
 }
@@ -145,11 +148,9 @@ const updateLinks = async (
  * another node
  */
 const fetchLinkedItems = async (): Promise<void> => {
-  const fetchedPairs = new Set(
-    readWikidataTaxa().map(({ item, ott }) => `${item} ${ott}`),
-  )
-  const pendingLinks = (readWikidataLinks() ?? []).filter(
-    ({ item, ott }) => !fetchedPairs.has(`${item} ${ott}`),
+  const fetchedPairs = new Set(readWikidataTaxa().map(toKey))
+  const pendingLinks = readWikidataLinks().filter(
+    link => !fetchedPairs.has(toKey(link)),
   )
   console.log(`Fetching ${pendingLinks.length} linked items`)
   await forEachQueryBatch(pendingLinks, `Linked items`, async batch => {
@@ -157,5 +158,8 @@ const fetchLinkedItems = async (): Promise<void> => {
     appendWikidataTaxa(await fetchTaxonDetails({ links: batch }))
   })
 }
+
+/** Identifies an item's row for an OTT */
+const toKey = ({ item, ott }: ItemOtt): string => `${item} ${ott}`
 
 await main()

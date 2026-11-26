@@ -132,17 +132,21 @@ await askInBatches({
   ask: batch => auditVerdicts(batch, candidates, askClaude, focus),
   onBatch: (audited, batch) => {
     for (const [index, verdict] of audited.entries()) {
-      if (verdict.reason === batch[index]!.reason) {
-        continue
+      const original = batch[index]!
+      if (verdict.reason !== original.reason) {
+        if (takesAnotherName(verdict, original)) {
+          console.log(
+            `${verdict.taxonName}: kept, since another Clade has the name in its correction`,
+          )
+          verdicts.set(original.ott, {
+            ...original,
+            audited: original.audited || !focus,
+          })
+          continue
+        }
+        changed++
+        console.log(`${verdict.taxonName}: ${verdict.reason}`)
       }
-      if (takesAnotherName(verdict, batch[index]!)) {
-        console.log(
-          `${verdict.taxonName}: kept, since another Clade has the name in its correction`,
-        )
-        continue
-      }
-      changed++
-      console.log(`${verdict.taxonName}: ${verdict.reason}`)
       verdicts.set(verdict.ott, verdict)
     }
     writeVerdicts(verdicts)
