@@ -25,6 +25,7 @@ const DATA: GameData = {
       article: `Owl`,
       taxonName: `Strigiformes`,
       rank: `order`,
+      disputedGroups: [],
       facts: [`They hunt at night.`, `They can turn their heads far around.`],
     },
   ],
@@ -350,14 +351,15 @@ test(`a clue's group names its Wikipedia article`, () => {
 
 test.each([
   { guesses: [6], facts: [`They hunt at night.`] },
+  { guesses: [6, 4], facts: [`They hunt at night.`] },
   {
     guesses: [6, 4, 2],
     facts: [`They hunt at night.`, `They can turn their heads far around.`],
   },
   // Crocodiles are no closer than parrots, so that guess is free
-  { guesses: [4, 6], facts: [`They hunt at night.`] },
+  { guesses: [4, 6, 2], facts: [`They hunt at night.`] },
 ])(
-  `after $guesses, the answer facts are one per counted guess`,
+  `after $guesses, the answer facts are those its counted guesses reveal`,
   ({ guesses, facts }) => {
     const { viewPuzzle } = createGame(DATA)
 
@@ -459,7 +461,7 @@ test.each([
 
   const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
 
-  expect(view).toMatchObject({ guessIdeas: { group: { isScientific: false } } })
+  expect(view).toMatchObject({ guessIdeas: { from: { kind: `group` } } })
   expect(listIdeaNames(view)).toStrictEqual(new Set(ideas))
 })
 
@@ -470,10 +472,10 @@ test(`a guess that shares no named group gets ideas from the whole tree, without
 
   expect(view).toMatchObject({
     clue: { kind: `none` },
-    guessIdeas: { group: null },
+    guessIdeas: { from: { kind: `tree` } },
   })
   expect(listIdeaNames(view)).toStrictEqual(
-    new Set([`Land birds`, `Eagles`, `Parrots`, `Owls`]),
+    new Set([`Land birds`, `Parrots`, `Owls`]),
   )
 })
 
@@ -504,25 +506,43 @@ test(`guess ideas are the same for every answer the clues allow`, () => {
   expect(ideasFor(2)).toStrictEqual(ideasFor(1))
 })
 
-test.each([
-  {
-    scenario: `in hard mode`,
-    data: DATA,
-    guessOtts: [4],
-    mode: `hard` as const,
-  },
-  {
-    scenario: `when the answer holds the guess`,
-    data: LAND_BIRDS_DATA,
-    guessOtts: [1],
-    mode: `default` as const,
-  },
-])(`there are no guess ideas $scenario`, ({ data, guessOtts, mode }) => {
-  const { viewPuzzle } = createGame(data)
+test(`there are no guess ideas in hard mode`, () => {
+  const { viewPuzzle } = createGame(DATA)
 
-  const view = viewPuzzle(FIRST_PUZZLE, guessOtts, mode)
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `hard`)
 
   expect(view).toMatchObject({ guessIdeas: null })
+})
+
+test.each([
+  {
+    scenario: `a guess inside the answer gets the groups holding it`,
+    guesses: [1],
+    ideas: [`Land birds`],
+  },
+  {
+    scenario: `a group holding a guess outside the answer isn't an idea`,
+    guesses: [6, 1],
+    ideas: [`Land birds`],
+  },
+])(`$scenario`, ({ guesses, ideas }) => {
+  const { viewPuzzle } = createGame(LAND_BIRDS_DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
+
+  expect(view).toMatchObject({ guessIdeas: { from: { kind: `bigger` } } })
+  expect(listIdeaNames(view)).toStrictEqual(new Set(ideas))
+})
+
+test(`a clue never rules out a group the taxonomy puts the answer in`, () => {
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    answers: [{ ...DATA.answers[0]!, disputedGroups: [4] }],
+  })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({ clue: { kind: `shared`, rulesOut: null } })
 })
 
 test.each([

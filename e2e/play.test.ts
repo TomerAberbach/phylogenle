@@ -76,14 +76,17 @@ test(`tapping a guess in the tree shows when it split from the answer`, async ({
   )
 })
 
-test(`each counted guess reveals one more hint about the answer`, async ({
+test(`the first and third counted guesses each reveal a hint about the answer`, async ({
   page,
 }) => {
   await page.goto(`/`)
   const card = page.getByRole(`region`, { name: `Closest relative so far` })
 
-  await guess(page, `Croc`, `Crocodiles`)
+  await guess(page, `Flow`, `Flowering plants`)
   await expect(card).toContainText(`Hint 1 of 5: They hunt mostly at night.`)
+  await guess(page, `Croc`, `Crocodiles`)
+  await expect(page.getByText(`250 Mya`).first()).toBeVisible()
+  await expect(card).toContainText(`Hint 1 of 5`)
   await guess(page, `Parr`, `Parrots`)
 
   await expect(card).toContainText(

@@ -17,11 +17,12 @@ import {
   readVerdicts,
   readWikipediaArticles,
 } from '../pipeline/files/data-files.ts'
-import { GAME_DATA_PATH } from '../pipeline/files/paths.ts'
+import { GAME_DATA_PATH, TAXONOMY_PATH } from '../pipeline/files/paths.ts'
 import { buildGameData } from '../pipeline/game-data.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
 import { listUnjudgedNames } from '../pipeline/names/name-grammar.ts'
 import { listUnreviewedTaxonNames } from '../pipeline/names/reviewed-taxon-names.ts'
+import { readTaxonLineages } from '../pipeline/tree/taxon-lineages.ts'
 
 /**
  * Days within which to deploy the data. Until then the deployed data serves
@@ -48,6 +49,10 @@ const { data, droppedAliases } = buildGameData({
   verdicts,
   grammar,
   answerFacts: readAnswerFacts(),
+  taxonLineages: await readTaxonLineages(
+    TAXONOMY_PATH,
+    verdicts.map(({ ott }) => ott),
+  ),
   articles: new Map(
     readWikipediaArticles()
       .entries()

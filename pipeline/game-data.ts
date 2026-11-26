@@ -25,6 +25,7 @@ export const buildGameData = ({
   articles = new Map(),
   grammar = new Map(),
   answerFacts = new Map(),
+  taxonLineages = new Map(),
   previous,
   keepThrough,
   randomInt,
@@ -41,6 +42,8 @@ export const buildGameData = ({
   grammar?: ReadonlyMap<string, NameGrammar>
   /** Each Answer's Answer facts, by OTT */
   answerFacts?: ReadonlyMap<number, string[]>
+  /** The OTTs of the taxonomy's groups each taxon is in, by its OTT */
+  taxonLineages?: ReadonlyMap<number, number[]>
   previous?: Pick<GameData, `schedule`>
   /** The last Puzzle whose Answer the previous schedule keeps */
   keepThrough: number
@@ -126,6 +129,7 @@ export const buildGameData = ({
       accepted,
       articles,
       answerFacts,
+      ott => listDisputedGroups(gameTree, ott, taxonLineages.get(ott) ?? []),
     ),
     schedule,
   }
@@ -288,6 +292,7 @@ const describeAnswers = (
   verdicts: ReadonlyMap<number, AcceptedVerdict>,
   articles: ReadonlyMap<number, string>,
   answerFacts: ReadonlyMap<number, string[]>,
+  disputedGroupsOf: (ott: number) => number[],
 ): GameData[`answers`] => {
   const photos = choosePhotos(
     tree,
@@ -307,8 +312,30 @@ const describeAnswers = (
       ),
       rank: candidate?.rank ?? ``,
       facts: answerFacts.get(ott) ?? [],
+      disputedGroups: disputedGroupsOf(ott),
     }
   })
+}
+
+/**
+ * The tree's Clades that a taxon's lineage in the taxonomy holds but that don't
+ * hold it in the tree, as where a Broken taxon's Placement is only close
+ */
+const listDisputedGroups = (
+  tree: GameTree,
+  ott: number,
+  lineage: readonly number[],
+): number[] => {
+  const holders = new Set<number>()
+  for (
+    let node = tree.otts.indexOf(ott);
+    node !== -1;
+    node = tree.parents[node]!
+  ) {
+    holders.add(tree.otts[node]!)
+  }
+  const pool = new Set(tree.otts)
+  return lineage.filter(group => pool.has(group) && !holders.has(group))
 }
 
 /**

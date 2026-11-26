@@ -2,11 +2,12 @@ import { listChildren, ROOT } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
 /**
- * Returns a function that lists well-known Clades of a group for the player to
- * guess, outside every ruled-out Clade and not yet guessed. They come in turn
- * from the group's oldest branches, best known first, so they show its breadth.
- * The whole tree's also come from its top Clades, such as bacteria, and its big
- * groups, such as animals, which its branches leave out
+ * Returns a function that shortlists well-known Clades of a group for the
+ * player to guess, outside every ruled-out Clade and not yet guessed. They
+ * take turns among the group's oldest branches, best known first, so they show
+ * its breadth. The whole tree's start with its top Clades, such as bacteria,
+ * and also come from its big groups, such as animals, which its branches leave
+ * out
  */
 export const createIdeaLister = (
   tree: GameTree,
@@ -80,27 +81,53 @@ export const createIdeaLister = (
         .toSorted(
           (first, second) => fameRanks.get(first)! - fameRanks.get(second)!,
         )
-        .slice(0, IDEA_COUNT)
+        .slice(0, SHORTLIST_COUNT)
     const ranked = branches
       .toSorted((first, second) => counts.get(second)! - counts.get(first)!)
       .slice(0, BRANCH_COUNT)
       .map(branch => listBestKnown(listDescendants(branch)))
-    if (group === ROOT) {
-      ranked.unshift(
-        listBestKnown(listTopClades(group)),
-        listBestKnown(splitClades),
-      )
-    }
-    const inTurn = ranked
+    const inTurn = [
+      ...(group === ROOT ? [listBestKnown(splitClades)] : []),
+      ...ranked,
+    ]
       .flatMap(clades => clades.map((node, turn) => ({ node, turn })))
       .toSorted((first, second) => first.turn - second.turn)
       .map(({ node }) => node)
-    return [...new Set(inTurn)].slice(0, IDEA_COUNT)
+    const topClades = group === ROOT ? listBestKnown(listTopClades(group)) : []
+    return [...new Set([...topClades, ...inTurn])].slice(0, SHORTLIST_COUNT)
   }
 }
 
-/** The most Guess ideas to list */
-const IDEA_COUNT = 12
+/**
+ * Draws the Guess ideas to show from a shortlist, as if at random, since
+ * showing its best would make choosing the first each time a strategy. The
+ * same Guesses draw the same ideas, so a reload keeps them, and the Answer
+ * plays no part
+ */
+export const drawIdeas = (
+  shortlist: number[],
+  guessOtts: readonly number[],
+): number[] =>
+  shortlist
+    .map(node => ({ node, key: hash([...guessOtts, node].join(` `)) }))
+    .toSorted((first, second) => first.key - second.key)
+    .slice(0, IDEA_COUNT)
+    .map(({ node }) => node)
+
+/** An FNV-1a hash of the text */
+const hash = (text: string): number => {
+  let value = 0x811c9dc5
+  for (const character of text) {
+    value = Math.imul(value ^ character.codePointAt(0)!, 0x01000193) >>> 0
+  }
+  return value
+}
+
+/** The most Clades to shortlist */
+const SHORTLIST_COUNT = 12
+
+/** The most Guess ideas to show */
+export const IDEA_COUNT = 3
 
 /** The most branches of a group to take Guess ideas from */
 const BRANCH_COUNT = 4

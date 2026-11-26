@@ -159,12 +159,14 @@ again. `data:facts` also rewrites facts that use a name their Answer gained.
   **Miss** itself when the group is larger. An **Uncounted guess** joins the
   **Chronogram** dashed, and gets the same **Clue** about itself. The guess
   count, the **Share text**, and **Stats** leave it out
-- Outside **Hard mode**, each counted **Miss** reveals the next of the
-  **Answer**'s five **Answer facts**. Send the client only those revealed
-- Outside **Hard mode**, a **Clue** comes with **Guess ideas**, unless the
-  **Answer** includes the **Miss**. Choose them from what the **Clues** said
-  alone, never from the **Answer**, and don't show a list that skips the
-  **Answer**'s relatives, which would point to its branch
+- Outside **Hard mode**, the 1st, 3rd, 5th, 8th, and 11th counted **Miss** each
+  reveal the next of the **Answer**'s five **Answer facts**. Send the client
+  only those revealed
+- Outside **Hard mode**, a **Clue** comes with **Guess ideas**. Choose them from
+  what the **Clues** said alone, never from the **Answer**, and don't show a
+  list that skips the **Answer**'s relatives, which would point to its branch
+- Never rule out a group the taxonomy puts the **Answer** in, though the tree
+  puts it outside, since a **Broken taxon**'s **Placement** is only close
 
 ## Conventions
 

@@ -1,10 +1,11 @@
+import { countRevealedFacts } from '../puzzle/answer-facts.ts'
 import { findClosestMiss } from '../puzzle/closeness.ts'
 import type { Mode } from '../puzzle/mode.ts'
 import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
 import { writeThumbnailUrl } from './commons.server.ts'
-import { createIdeaLister } from './guess-ideas.ts'
+import { createIdeaLister, drawIdeas, IDEA_COUNT } from './guess-ideas.ts'
 import {
   computeDepths,
   findCommonAncestor,
@@ -26,10 +27,10 @@ export const createGame = (data: GameData): Game => {
     scientific,
     articlesByOtt,
   })
-  const listIdeas = createIdeaLister(
-    tree,
-    new Map(data.fame.map((ott, rank) => [nodesByOtt.get(ott)!, rank])),
+  const fameRanks = new Map(
+    data.fame.map((ott, rank) => [nodesByOtt.get(ott)!, rank]),
   )
+  const listIdeas = createIdeaLister(tree, fameRanks)
 
   /**
    * Places the Guesses that name a Clade in the pool, in order. It skips
@@ -92,52 +93,39 @@ export const createGame = (data: GameData): Game => {
       ancestor === node ? node : findNamedGroup(ancestor)
     /**
      * The largest named Clade that holds the Guess and splits from the Answer
-     * at `split`, all of which the Answer is outside
+     * at `split`, all of which the Answer is outside. Leaves out a Clade the
+     * taxonomy puts the Answer in, since the tree may have its members wrong.
+     * Null when none is left
      */
-    const findRuledOut = (node: number, split: number): number => {
-      let largest = node
-      for (
-        let clade = tree.parents[node]!;
-        clade !== split;
-        clade = tree.parents[clade]!
-      ) {
-        if (tree.otts[clade]) {
+    const findRuledOut = (node: number, split: number): number | null => {
+      let largest: number | null = null
+      for (let clade = node; clade !== split; clade = tree.parents[clade]!) {
+        const ott = tree.otts[clade]!
+        if (ott && !answer.disputedGroups.has(ott)) {
           largest = clade
         }
       }
       return largest
     }
     /**
-     * Guess ideas from the group the closest Miss's Clue names, or from the
-     * whole tree when it names none, outside every Clade a Clue has ruled out.
-     * They depend on the Answer only through what the Clues said, so they may
-     * include it
+     * Guess ideas, which depend on the Answer only through what the Clues said,
+     * so they may include it. Null in Hard mode
      */
     const findGuessIdeas = (
       closest: MissRecord,
       misses: MissRecord[],
     ): GuessIdeas | null => {
-      if (closest.isInsideAnswer || mode === `hard`) {
+      if (mode === `hard`) {
         return null
       }
-      const group = findClueGroup(closest)
-      const ideas = listIdeas({
-        group: group ?? ROOT,
-        ruledOut: new Set(
-          misses
-            .filter(
-              ({ node, ancestor, isInsideAnswer }) =>
-                !isInsideAnswer && ancestor !== node,
-            )
-            .map(({ node, ancestor }) => findRuledOut(node, ancestor)),
-        ),
-        guessed: new Set(misses.map(({ node }) => node)),
-      })
-      return ideas.length === 0
+      const { from, nodes } = closest.isInsideAnswer
+        ? { from: { kind: `bigger` } as const, nodes: listBiggerGroups(misses) }
+        : listMemberIdeas(closest, misses)
+      return nodes.length === 0
         ? null
         : {
-            group: group === null ? null : writeInSentence(group),
-            clades: ideas.map(node => ({
+            from,
+            clades: nodes.map(node => ({
               ott: tree.otts[node]!,
               name: tree.names[node]!,
               isScientific: scientific.has(tree.otts[node]!),
@@ -145,11 +133,82 @@ export const createGame = (data: GameData): Game => {
           }
     }
     /**
+     * Ideas from the group the closest Miss's Clue names, or from the whole
+     * tree when it names none, outside every Clade a Clue has ruled out
+     */
+    const listMemberIdeas = (
+      closest: MissRecord,
+      misses: MissRecord[],
+    ): { from: GuessIdeas[`from`]; nodes: number[] } => {
+      const group = findClueGroup(closest)
+      const shortlist = listIdeas({
+        group: group ?? ROOT,
+        ruledOut: new Set(
+          misses
+            .filter(
+              ({ node, ancestor, isInsideAnswer }) =>
+                !isInsideAnswer && ancestor !== node,
+            )
+            .map(({ node, ancestor }) => findRuledOut(node, ancestor))
+            .filter(clade => clade !== null),
+        ),
+        guessed: new Set(misses.map(({ node }) => node)),
+      })
+      return {
+        from:
+          group === null
+            ? { kind: `tree` }
+            : { kind: `group`, group: writeInSentence(group) },
+        nodes: drawIdeas(
+          shortlist,
+          misses.map(({ node }) => tree.otts[node]!),
+        ),
+      }
+    }
+    /**
+     * The best-known groups holding every Guess the Answer includes and none
+     * of the others, from the smallest
+     */
+    const listBiggerGroups = (misses: MissRecord[]): number[] => {
+      const holdsOther = (clade: number): boolean =>
+        misses.some(
+          ({ node, isInsideAnswer }) =>
+            !isInsideAnswer &&
+            findCommonAncestor(tree, depths, clade, node) === clade,
+        )
+      const groups: number[] = []
+      for (
+        let clade = misses
+          .filter(({ isInsideAnswer }) => isInsideAnswer)
+          .map(({ node }) => node)
+          .reduce((first, second) =>
+            findCommonAncestor(tree, depths, first, second),
+          );
+        clade !== ROOT && !holdsOther(clade);
+        clade = tree.parents[clade]!
+      ) {
+        if (tree.otts[clade] && misses.every(({ node }) => node !== clade)) {
+          groups.push(clade)
+        }
+      }
+      const best = new Set(
+        groups
+          .toSorted(
+            (first, second) => fameRanks.get(first)! - fameRanks.get(second)!,
+          )
+          .slice(0, IDEA_COUNT),
+      )
+      return groups.filter(clade => best.has(clade))
+    }
+    /**
      * The ruled-out Clade's name, with the Guess it holds when it's larger, or
      * null for a species, which says little
      */
-    const describeRuledOut = (clade: number, guess: number): RuledOut | null =>
-      species.has(tree.otts[clade]!)
+    const describeRuledOut = (
+      clade: number | null,
+      guess: number,
+    ): RuledOut | null =>
+      clade === null || species.has(tree.otts[clade]!)
         ? null
         : {
             clade: writeInSentence(clade),
@@ -221,7 +280,9 @@ export const createGame = (data: GameData): Game => {
       uncountedGuess:
         last && !last.counts ? describeUncountedGuess(last) : null,
       answerFacts:
-        mode === `hard` ? [] : answer.facts.slice(0, countedMisses.length),
+        mode === `hard`
+          ? []
+          : answer.facts.slice(0, countRevealedFacts(countedMisses.length)),
     }
   }
 
@@ -289,7 +350,13 @@ const resolveSchedule = (
   }
   const resolved = new Map(
     answers.map(
-      ({ ott, photo, facts, ...details }): [number, ScheduledAnswer] => {
+      ({
+        ott,
+        photo,
+        facts,
+        disputedGroups,
+        ...details
+      }): [number, ScheduledAnswer] => {
         const node = nodesByOtt.get(ott)
         if (node === undefined) {
           throw new Error(`The Game tree lacks the Answer with OTT ${ott}`)
@@ -299,6 +366,7 @@ const resolveSchedule = (
           {
             node,
             facts,
+            disputedGroups: new Set(disputedGroups),
             details: {
               ...details,
               photo: photo && {
@@ -386,7 +454,13 @@ const listGuessNames = ({ tree, aliases }: GameData): GuessName[] => {
 const sortByName = (names: GuessName[]): GuessName[] =>
   names.sort(([first], [second]) => first.localeCompare(second))
 
-type ScheduledAnswer = { node: number; facts: string[]; details: AnswerView }
+type ScheduledAnswer = {
+  node: number
+  facts: string[]
+  /** The OTTs of the groups the taxonomy puts it in but the tree doesn't */
+  disputedGroups: ReadonlySet<number>
+  details: AnswerView
+}
 
 /**
  * A Miss as the server places it: its node, and its common ancestor with the
@@ -429,7 +503,7 @@ export type PuzzleView = {
        * to telling
        */
       answerFacts: string[]
-      /** Null in Hard mode, when the Answer holds the closest Miss, or with none left */
+      /** Null in Hard mode or with none left */
       guessIdeas: GuessIdeas | null
     }
   | {
@@ -482,8 +556,11 @@ export type UncountedGuess = { name: string } & Exclude<
 
 /** Well-known Clades for the player to guess */
 export type GuessIdeas = {
-  /** The group the Clue names, which holds them, or null for the whole tree */
-  group: NameInSentence | null
+  /**
+   * Where they're from: the group the Clue names, the whole tree, or the
+   * groups bigger than a Guess the Answer includes
+   */
+  from: { kind: `group`; group: NameInSentence } | { kind: `tree` | `bigger` }
   clades: {
     ott: number
     name: string
@@ -549,6 +626,8 @@ export type GameData = {
     ott: number
     /** Its Answer facts, from vague to telling */
     facts: string[]
+    /** The Guess pool's groups the taxonomy puts it in but the tree doesn't */
+    disputedGroups: number[]
   } & AnswerDetails)[]
   /**
    * Each Puzzle's Answer by OTT: Puzzle n's is entry n - 1.

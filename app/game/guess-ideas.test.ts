@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { parseGameTree } from '../../test/game-tree.ts'
-import { createIdeaLister } from './guess-ideas.ts'
+import { createIdeaLister, drawIdeas } from './guess-ideas.ts'
 import { indexNodesByOtt } from './tree.ts'
 
 const listIdeas = ({
@@ -99,4 +99,23 @@ test(`ideas from the whole tree include a top group too small to be a branch`, (
   })
 
   expect(ideas).toContain(1)
+})
+
+test(`three ideas are drawn, the same ones for the same guesses`, () => {
+  const shortlist = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+  const ideas = drawIdeas(shortlist, [100, 200])
+
+  expect(ideas).toHaveLength(3)
+  expect(drawIdeas(shortlist, [100, 200])).toStrictEqual(ideas)
+})
+
+test(`different guesses draw different ideas`, () => {
+  const shortlist = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+  const draws = [1, 2, 3, 4, 5].map(guess =>
+    drawIdeas(shortlist, [guess]).join(` `),
+  )
+
+  expect(new Set(draws).size).toBeGreaterThan(1)
 })

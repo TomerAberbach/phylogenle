@@ -129,6 +129,7 @@ test(`the answer pool is the accepted clades marked as answers, with their detai
       taxonName: `Strigiformes`,
       rank: `order`,
       facts: [`They hunt at night.`],
+      disputedGroups: [],
     },
   ])
 })
@@ -416,4 +417,19 @@ test(`the dropped aliases are those two clades share or that repeat another clad
     { alias: `owls`, clades: [`Owls`, `Eagles`] },
     { alias: `raptor`, clades: [`Owls`, `Eagles`] },
   ])
+})
+
+test(`an answer's disputed groups are those the taxonomy puts it in but the tree doesn't`, () => {
+  const {
+    data: { answers },
+  } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [candidate(3, { age: 20, speciesCount: 2 })],
+    verdicts: [accept(3, `Owls`, { answer: true }), accept(4, `Eagles`)],
+    // Eagles don't hold owls in the tree, and 99 isn't in the Guess pool
+    taxonLineages: new Map([[3, [4, 99]]]),
+  })
+
+  expect(answers).toMatchObject([{ ott: 3, disputedGroups: [4] }])
 })

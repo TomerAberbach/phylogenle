@@ -41,6 +41,7 @@ test(`an answer's name that differs from the tree's is unreviewed until reviewed
       taxonName: `Spoderman`,
       rank: ``,
       facts: [],
+      disputedGroups: [],
     },
     {
       ott: 2,
@@ -49,6 +50,7 @@ test(`an answer's name that differs from the tree's is unreviewed until reviewed
       taxonName: `Homo sapiens`,
       rank: ``,
       facts: [],
+      disputedGroups: [],
     },
     {
       ott: 3,
@@ -57,6 +59,7 @@ test(`an answer's name that differs from the tree's is unreviewed until reviewed
       taxonName: `Vulpes`,
       rank: ``,
       facts: [],
+      disputedGroups: [],
     },
   ]
 
