@@ -12,6 +12,9 @@ export type GameTree = {
   names: string[]
 }
 
+/** The root's node, since every parent comes before its children */
+export const ROOT = 0
+
 export const computeDepths = (tree: Tree): Int32Array => {
   const depths = new Int32Array(tree.parents.length)
   for (let node = 1; node < tree.parents.length; node++) {

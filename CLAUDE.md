@@ -161,9 +161,10 @@ again. `data:facts` also rewrites facts that use a name their Answer gained.
   count, the **Share text**, and **Stats** leave it out
 - Outside **Hard mode**, each counted **Miss** reveals the next of the
   **Answer**'s five **Answer facts**. Send the client only those revealed
-- Outside **Hard mode**, a **Clue** comes with **Guess ideas**. Choose them from
-  what the **Clues** said alone, never from the **Answer**, and don't show a
-  list that skips the **Answer**'s relatives, which would point to its branch
+- Outside **Hard mode**, a **Clue** comes with **Guess ideas**, unless the
+  **Answer** includes the **Miss**. Choose them from what the **Clues** said
+  alone, never from the **Answer**, and don't show a list that skips the
+  **Answer**'s relatives, which would point to its branch
 
 ## Conventions
 

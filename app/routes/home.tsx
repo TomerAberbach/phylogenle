@@ -105,7 +105,7 @@ const LoadingPuzzle = () => (
     <div className='h-4.5 w-44 rounded-md bg-era-alt' />
     <div className='h-23 rounded-2xl bg-era' />
     <div className='h-75 rounded-2xl bg-era' />
-    <p className='mt-1 text-center text-sm text-muted'>Growing today’s tree…</p>
+    <p className='mt-1 text-center text-sm text-muted'>Growing the tree…</p>
   </div>
 )
 

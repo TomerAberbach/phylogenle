@@ -44,9 +44,9 @@ test(`ideas come from each of the group's oldest branches first`, () => {
 
 test(`a branch gives its best-known members in order`, () => {
   const ideas = listIdeas({
-    newick: `((Lion_ott1:5,Tiger_ott2:5)Big_cats_ott3:10,Lynxes_ott4:15,Ocelot_ott5:15,Caracal_ott6:15)Cat_family_ott7;`,
+    newick: `(((Lion_ott1:5,Tiger_ott2:5)Big_cats_ott3:10,Lynxes_ott4:15,Ocelot_ott5:15,Caracal_ott6:15)Cat_family_ott7:20,Dogs_ott8:35)Carnivorans_ott9;`,
     group: 7,
-    fame: [2, 3, 1, 4, 5, 6, 7],
+    fame: [2, 3, 1, 4, 5, 6, 7, 8, 9],
   })
 
   expect(ideas.filter(ott => ott <= 3)).toStrictEqual([2, 3, 1])
@@ -84,4 +84,19 @@ test(`ideas from the whole tree start with the big groups`, () => {
   })
 
   expect(ideas[0]).toBe(8)
+})
+
+test(`ideas from the whole tree include a top group too small to be a branch`, () => {
+  const branchOf = (first: number) =>
+    `(${Array.from({ length: 60 }, (_, index) => `S${first + index}_ott${first + index}:10`).join(`,`)})G${first + 60}_ott${first + 60}:20`
+  const fame = Array.from({ length: 122 }, (_, index) => 100 + index)
+
+  const ideas = listIdeas({
+    newick: `(Archaea_ott1:30,(${branchOf(100)},${branchOf(161)})Eukaryotes_ott2:10)Life_ott3;`,
+    group: 3,
+    // The small group is also the least known
+    fame: [...fame, 2, 3, 1],
+  })
+
+  expect(ideas).toContain(1)
 })

@@ -4,8 +4,13 @@ import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
 import { writeThumbnailUrl } from './commons.server.ts'
-import { createIdeaLister, ROOT } from './guess-ideas.ts'
-import { computeDepths, findCommonAncestor, indexNodesByOtt } from './tree.ts'
+import { createIdeaLister } from './guess-ideas.ts'
+import {
+  computeDepths,
+  findCommonAncestor,
+  indexNodesByOtt,
+  ROOT,
+} from './tree.ts'
 import type { GameTree } from './tree.ts'
 
 export const createGame = (data: GameData): Game => {
@@ -79,21 +84,12 @@ export const createGame = (data: GameData): Game => {
         : { kind: `shared`, clade: writeInSentence(group), rulesOut }
     }
     /**
-     * The group a Clue about a Miss names, which holds the Answer: the Miss's
-     * own Clade when it holds the Answer, or else the narrowest named Clade
-     * holding both. Null in Hard mode, when the Answer holds the Miss, and
-     * when only the whole tree holds both
+     * The group a Clue about a Miss outside the Answer names, which holds the
+     * Answer: the Miss's own Clade when it holds the Answer, or else the
+     * narrowest named Clade holding both. Null when only the whole tree does
      */
-    const findClueGroup = ({
-      node,
-      ancestor,
-      isInsideAnswer,
-    }: MissRecord): number | null => {
-      if (isInsideAnswer || mode === `hard`) {
-        return null
-      }
-      return ancestor === node ? node : findNamedGroup(ancestor)
-    }
+    const findClueGroup = ({ node, ancestor }: MissRecord): number | null =>
+      ancestor === node ? node : findNamedGroup(ancestor)
     /**
      * The largest named Clade that holds the Guess and splits from the Answer
      * at `split`, all of which the Answer is outside
@@ -115,7 +111,7 @@ export const createGame = (data: GameData): Game => {
      * Guess ideas from the group the closest Miss's Clue names, or from the
      * whole tree when it names none, outside every Clade a Clue has ruled out.
      * They depend on the Answer only through what the Clues said, so they may
-     * include it. Null in Hard mode and when the Answer holds the Miss
+     * include it
      */
     const findGuessIdeas = (
       closest: MissRecord,
@@ -235,10 +231,10 @@ export const createGame = (data: GameData): Game => {
    */
   const findNamedGroup = (node: number): number | null => {
     let clade = node
-    while (!tree.otts[clade] && tree.parents[clade] !== -1) {
+    while (!tree.otts[clade] && clade !== ROOT) {
       clade = tree.parents[clade]!
     }
-    return tree.otts[clade] && tree.parents[clade] !== -1 ? clade : null
+    return tree.otts[clade] && clade !== ROOT ? clade : null
   }
 
   return { viewPuzzle, guessNames: listGuessNames(data) }

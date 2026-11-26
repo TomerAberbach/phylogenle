@@ -116,8 +116,11 @@ test(`a vertical column name shows only while its column has room`, async ({
 
   await guess(page, `Flow`, `Flowering plants`)
 
-  const name = page.getByText(`Cenozoic`, { exact: true }).last()
-  expect((await name.boundingBox())?.width ?? 0).toBe(0)
+  const name = page
+    .getByText(`Cenozoic`, { exact: true })
+    .and(page.locator(`[style*="vertical-rl"]`))
+  await expect(name).toHaveCount(1)
+  await expect(name).toHaveCSS(`font-size`, `0px`)
 })
 
 test(`a guess idea makes a guess and drops out of the ideas`, async ({
@@ -258,7 +261,7 @@ test(`after a guess, the server renders the puzzle with it`, async ({
   const html = await (await page.request.get(`/`)).text()
 
   expect(html).toContain(`Closest relative so far`)
-  expect(html).not.toContain(`Growing today’s tree`)
+  expect(html).not.toContain(`Growing the tree`)
 })
 
 /** Types into the guess box and picks the matching name */

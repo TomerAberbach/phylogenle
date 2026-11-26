@@ -1,10 +1,12 @@
-import { listChildren } from './tree.ts'
+import { listChildren, ROOT } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
 /**
  * Returns a function that lists well-known Clades of a group for the player to
  * guess, outside every ruled-out Clade and not yet guessed. They come in turn
- * from the group's oldest branches, best known first, so they show its breadth
+ * from the group's oldest branches, best known first, so they show its breadth.
+ * The whole tree's also come from its top Clades, such as bacteria, and its big
+ * groups, such as animals, which its branches leave out
  */
 export const createIdeaLister = (
   tree: GameTree,
@@ -67,30 +69,35 @@ export const createIdeaLister = (
       splitClades.push(oldest)
       branches = [...branches.filter(branch => branch !== oldest), ...split]
     }
+    /** The nearest named Clades below a node */
+    const listTopClades = (node: number): number[] =>
+      openChildren(node).flatMap(child =>
+        tree.otts[child] ? child : listTopClades(child),
+      )
     const listBestKnown = (nodes: number[]): number[] =>
       nodes
         .filter(isCandidate)
         .toSorted(
           (first, second) => fameRanks.get(first)! - fameRanks.get(second)!,
         )
-    return [
-      // A guess that shares only the whole tree needs the biggest groups, such
-      // as bacteria, which splitting passed over
-      listBestKnown(group === ROOT ? splitClades : []),
-      ...branches
-        .toSorted((first, second) => counts.get(second)! - counts.get(first)!)
-        .slice(0, BRANCH_COUNT)
-        .map(branch => listBestKnown(listDescendants(branch))),
-    ]
+        .slice(0, IDEA_COUNT)
+    const ranked = branches
+      .toSorted((first, second) => counts.get(second)! - counts.get(first)!)
+      .slice(0, BRANCH_COUNT)
+      .map(branch => listBestKnown(listDescendants(branch)))
+    if (group === ROOT) {
+      ranked.unshift(
+        listBestKnown(listTopClades(group)),
+        listBestKnown(splitClades),
+      )
+    }
+    const inTurn = ranked
       .flatMap(clades => clades.map((node, turn) => ({ node, turn })))
       .toSorted((first, second) => first.turn - second.turn)
-      .slice(0, IDEA_COUNT)
       .map(({ node }) => node)
+    return [...new Set(inTurn)].slice(0, IDEA_COUNT)
   }
 }
-
-/** The whole tree's node */
-export const ROOT = 0
 
 /** The most Guess ideas to list */
 const IDEA_COUNT = 12
