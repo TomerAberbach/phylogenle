@@ -160,7 +160,7 @@ const Puzzle = ({
     fetcher.state !== `idle` && typeof submittedName === `string`
       ? submittedName
       : null
-  const names = useGuessNames()
+  const guessNames = useGuessNames()
   const [scale, setScale] = useState<TimeScale>(timeScale)
   // Follows the setting when a load brings a new one, such as the browser's
   // after a first render without the cookie
@@ -195,7 +195,7 @@ const Puzzle = ({
       {view.status === `solved` ? null : (
         <div className='mt-auto bg-paper pt-1'>
           <GuessInput
-            names={names}
+            guessNames={guessNames}
             guessedOtts={guessedOtts}
             ideas={view.status === `playing` ? view.guessIdeas : null}
             status={

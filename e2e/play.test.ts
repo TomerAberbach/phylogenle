@@ -262,6 +262,47 @@ test(`a puzzle that fails to load can be tried again`, async ({ page }) => {
   ).toBeVisible()
 })
 
+test(`text typed before the names load matches once they do`, async ({
+  page,
+}) => {
+  const namesMayLoad = Promise.withResolvers<null>()
+  await page.route(`**/api/names`, async route => {
+    await namesMayLoad.promise
+    await route.continue()
+  })
+  await page.goto(`/`)
+  const box = page.getByRole(`textbox`, { name: `Guess a clade` })
+
+  // Typing before hydration is lost
+  await expect(async () => {
+    await box.fill(``)
+    await box.fill(`Croc`)
+    await expect(page.getByText(`Loading names…`)).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await expect(page.getByText(`No clade called`)).toBeHidden()
+  namesMayLoad.resolve(null)
+
+  await expect(page.getByRole(`option`, { name: `Crocodiles` })).toBeVisible()
+})
+
+test(`names that fail to load can be loaded again`, async ({ page }) => {
+  await page.route(`**/api/names`, route => route.abort())
+  await page.goto(`/`)
+  const box = page.getByRole(`textbox`, { name: `Guess a clade` })
+  await expect(async () => {
+    await box.fill(``)
+    await box.fill(`Croc`)
+    await expect(page.getByText(`Couldn’t load the names.`)).toBeVisible({
+      timeout: 6000,
+    })
+  }).toPass()
+
+  await page.unroute(`**/api/names`)
+  await page.getByRole(`button`, { name: `Try again` }).click()
+
+  await expect(page.getByRole(`option`, { name: `Crocodiles` })).toBeVisible()
+})
+
 test(`after a guess, the server renders the puzzle with it`, async ({
   page,
 }) => {
