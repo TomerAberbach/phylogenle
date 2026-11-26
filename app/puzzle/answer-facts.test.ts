@@ -21,15 +21,12 @@ test.each([
 )
 
 test.each([
-  { guesses: 1, next: 3 },
-  { guesses: 2, next: 3 },
-  { guesses: 3, next: 5 },
-  { guesses: 5, next: 8 },
-  { guesses: 10, next: 11 },
-  { guesses: 11, next: null },
+  { facts: 1, next: 3 },
+  { facts: 4, next: 11 },
+  { facts: 5, next: null },
 ])(
-  `after $guesses counted guesses, guess $next reveals the next answer fact`,
-  ({ guesses, next }) => {
-    expect(findNextFactGuess(guesses)).toBe(next)
+  `with $facts answer facts revealed, guess $next reveals the next`,
+  ({ facts, next }) => {
+    expect(findNextFactGuess(facts)).toBe(next)
   },
 )

@@ -101,21 +101,38 @@ test(`ideas from the whole tree include a top group too small to be a branch`, (
   expect(ideas).toContain(1)
 })
 
-test(`three ideas are drawn, the same ones for the same guesses`, () => {
-  const shortlist = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+/** Twelve nodes */
+const SHORTLIST = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+const OTTS = SHORTLIST.map(node => 1000 + node)
 
-  const ideas = drawIdeas(shortlist, [100, 200])
+test(`three ideas are drawn, the same ones for the same guesses`, () => {
+  const draw = () =>
+    drawIdeas({ shortlist: SHORTLIST, otts: OTTS, guessOtts: [100, 200] })
+
+  const ideas = draw()
 
   expect(ideas).toHaveLength(3)
-  expect(drawIdeas(shortlist, [100, 200])).toStrictEqual(ideas)
+  expect(draw()).toStrictEqual(ideas)
 })
 
 test(`different guesses draw different ideas`, () => {
-  const shortlist = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-
   const draws = [1, 2, 3, 4, 5].map(guess =>
-    drawIdeas(shortlist, [guess]).join(` `),
+    drawIdeas({ shortlist: SHORTLIST, otts: OTTS, guessOtts: [guess] }).join(
+      ` `,
+    ),
   )
 
   expect(new Set(draws).size).toBeGreaterThan(1)
+})
+
+test(`a clade's node doesn't change which ideas are drawn`, () => {
+  const draw = (nodes: number[], otts: number[]) =>
+    drawIdeas({ shortlist: nodes, otts, guessOtts: [100] }).map(
+      node => otts[node]!,
+    )
+  const shifted = SHORTLIST.map(node => node + 1)
+
+  const ideas = draw(SHORTLIST, OTTS)
+
+  expect(draw(shifted, [999, ...OTTS])).toStrictEqual(ideas)
 })

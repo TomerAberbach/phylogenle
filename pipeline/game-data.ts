@@ -73,6 +73,7 @@ export const buildGameData = ({
     guessPool.filter(isScientificDisplayName).map(({ ott }) => ott),
   )
   const gameTree = toGameTree(subtree, displayNames)
+  const gameNodesByOtt = indexNodesByOtt(gameTree.otts)
   const schedule = scheduleAnswers({
     pool: guessPool
       .filter(
@@ -129,7 +130,13 @@ export const buildGameData = ({
       accepted,
       articles,
       answerFacts,
-      ott => listDisputedGroups(gameTree, ott, taxonLineages.get(ott) ?? []),
+      ott =>
+        listDisputedGroups(
+          gameTree,
+          gameNodesByOtt,
+          ott,
+          taxonLineages.get(ott) ?? [],
+        ),
     ),
     schedule,
   }
@@ -323,19 +330,19 @@ const describeAnswers = (
  */
 const listDisputedGroups = (
   tree: GameTree,
+  nodesByOtt: ReadonlyMap<number, number>,
   ott: number,
   lineage: readonly number[],
 ): number[] => {
   const holders = new Set<number>()
   for (
-    let node = tree.otts.indexOf(ott);
+    let node = nodesByOtt.get(ott)!;
     node !== -1;
     node = tree.parents[node]!
   ) {
     holders.add(tree.otts[node]!)
   }
-  const pool = new Set(tree.otts)
-  return lineage.filter(group => pool.has(group) && !holders.has(group))
+  return lineage.filter(group => nodesByOtt.has(group) && !holders.has(group))
 }
 
 /**

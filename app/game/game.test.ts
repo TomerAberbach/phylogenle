@@ -484,7 +484,13 @@ test.each([
 })
 
 test(`a guess that shares no named group gets ideas from the whole tree, without what it rules out`, () => {
-  const { viewPuzzle } = createGame(DATA)
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    tree: parseGameTree(
+      `((Owls_ott1:64,Parrots_ott4:64)Land_birds_ott5:186,(Alligators_ott6:90,Caimans_ott9:90)Crocodilians_ott8:160)Archosaurs_ott7;`,
+    ),
+    fame: [1, 4, 5, 6, 8, 9, 7],
+  })
 
   const view = viewPuzzle(FIRST_PUZZLE, [6], `default`)
 
@@ -586,16 +592,30 @@ test.each([
   expect(listIdeaNames(view)).toStrictEqual(new Set(ideas))
 })
 
-test(`a clue never rules out a group the taxonomy puts the answer in`, () => {
-  const { viewPuzzle } = createGame({
-    ...DATA,
-    answers: [{ ...DATA.answers[0]!, disputedGroups: [4] }],
-  })
+test.each([
+  { scenario: `the disputed group itself`, guess: 4, rulesOut: null },
+  {
+    scenario: `a member of the disputed group`,
+    guess: 3,
+    rulesOut: { clade: { text: `keas` } },
+  },
+])(
+  `a guess of $scenario rules out neither it nor the group above`,
+  ({ guess, rulesOut }) => {
+    const { viewPuzzle } = createGame({
+      ...DATA,
+      tree: parseGameTree(
+        `((Owls_ott1:64,((Keas_ott3:10,Lories_ott8:10)Parrots_ott4:40,Songbirds_ott9:50)Parrots_and_songbirds_ott10:14)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
+      ),
+      fame: [1, 3, 8, 4, 9, 10, 5, 6, 7],
+      answers: [{ ...DATA.answers[0]!, disputedGroups: [4] }],
+    })
 
-  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+    const view = viewPuzzle(FIRST_PUZZLE, [guess], `default`)
 
-  expect(view).toMatchObject({ clue: { kind: `shared`, rulesOut: null } })
-})
+    expect(view).toMatchObject({ clue: { kind: `shared`, rulesOut } })
+  },
+)
 
 test.each([
   { kind: `group`, changes: {}, text: `keas` },

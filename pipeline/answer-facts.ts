@@ -97,7 +97,7 @@ export type FactSubject = {
 const MAX_INTRO_LENGTH = 2000
 
 /** What to write about each clade, before the list of clades */
-const FACT_INSTRUCTIONS = `Write ${FACTS_PER_ANSWER} facts about each clade below for a daily guessing game. The player is trying to name the hidden clade and gets one more fact after each guess, so order them from vague to telling:
+const FACT_INSTRUCTIONS = `Write ${FACTS_PER_ANSWER} facts about each clade below for a daily guessing game. The player is trying to name the hidden clade and gets one more fact every few guesses, so order them from vague to telling:
 1. Broad: what kind of living thing it is in everyday words, such as an animal, a plant, a fungus, or a microbe, and where it lives. Name no group smaller than that
 2. What it looks like in general terms: its size, shape, or color, leaving out the features it's best known for
 3. Where or how it lives, more specifically

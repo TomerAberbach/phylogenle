@@ -108,7 +108,7 @@ export const LastGuess = ({ view }: { view: PlayingView }) => {
  */
 export const ClosestCard = ({ view }: { view: PlayingView }) => {
   const closest = findClosestCountedMiss(view.misses)
-  const guessCount = countGuesses(view.misses)
+  const guessCount = view.misses.filter(({ counts }) => counts).length
   const uncountedCount = view.misses.length - guessCount
   return (
     <section
@@ -148,7 +148,7 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
  * Answer's in the Chronogram
  */
 const MysteryPanel = ({
-  view: { clue, answerFacts, misses },
+  view: { clue, answerFacts },
 }: {
   view: PlayingView
 }) => {
@@ -182,10 +182,7 @@ const MysteryPanel = ({
       )}
       {answerFacts.length > 0 && (
         <PanelLine icon={<LightbulbIcon />}>
-          <AnswerFacts
-            facts={answerFacts}
-            nextGuess={findNextFactGuess(countGuesses(misses))}
-          />
+          <AnswerFacts facts={answerFacts} />
         </PanelLine>
       )}
     </div>
@@ -212,13 +209,8 @@ const PanelLine = ({
  * The newest Answer fact. Its number opens all those revealed, and the counted
  * guess that reveals the next
  */
-const AnswerFacts = ({
-  facts,
-  nextGuess,
-}: {
-  facts: string[]
-  nextGuess: number | null
-}) => {
+const AnswerFacts = ({ facts }: { facts: string[] }) => {
+  const nextGuess = findNextFactGuess(facts.length)
   const number = `Hint ${facts.length} of ${FACTS_PER_ANSWER}`
   return (
     <>
@@ -253,10 +245,6 @@ const AnswerFacts = ({
     </>
   )
 }
-
-/** How many of the Misses count */
-const countGuesses = (misses: PlayingView[`misses`]): number =>
-  misses.filter(({ counts }) => counts).length
 
 /** The closest of the Misses that count, which every Clue is about */
 const findClosestCountedMiss = (misses: PlayingView[`misses`]) =>

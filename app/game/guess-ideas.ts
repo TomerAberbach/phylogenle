@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { listChildren, ROOT } from './tree.ts'
 import type { GameTree } from './tree.ts'
 
@@ -104,24 +105,25 @@ export const createIdeaLister = (
  * same Guesses draw the same ideas, so a reload keeps them, and the Answer
  * plays no part
  */
-export const drawIdeas = (
-  shortlist: number[],
-  guessOtts: readonly number[],
-): number[] =>
+export const drawIdeas = ({
+  shortlist,
+  otts,
+  guessOtts,
+}: {
+  /** The nodes to draw from */
+  shortlist: number[]
+  /** Each node's OTT */
+  otts: GameTree[`otts`]
+  guessOtts: readonly number[]
+}): number[] =>
   shortlist
-    .map(node => ({ node, key: hash([...guessOtts, node].join(` `)) }))
-    .toSorted((first, second) => first.key - second.key)
+    .map(node => ({ node, key: hash([...guessOtts, otts[node]!].join(` `)) }))
+    .toSorted((first, second) => first.key.localeCompare(second.key))
     .slice(0, IDEA_COUNT)
     .map(({ node }) => node)
 
-/** An FNV-1a hash of the text */
-const hash = (text: string): number => {
-  let value = 0x811c9dc5
-  for (const character of text) {
-    value = Math.imul(value ^ character.codePointAt(0)!, 0x01000193) >>> 0
-  }
-  return value
-}
+const hash = (text: string): string =>
+  createHash(`sha256`).update(text).digest(`hex`)
 
 /** The most Clades to shortlist */
 const SHORTLIST_COUNT = 12

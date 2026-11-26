@@ -99,15 +99,18 @@ export const createGame = (data: GameData): Game => {
       ancestor === node ? node : findNamedGroup(ancestor)
     /**
      * The largest named Clade that holds the Guess and splits from the Answer
-     * at `split`, all of which the Answer is outside. Leaves out a Clade the
-     * taxonomy puts the Answer in, since the tree may have its members wrong.
-     * Null when none is left
+     * at `split`, all of which the Answer is outside. Stops below the first
+     * Clade the taxonomy puts the Answer in, since the tree may have its members
+     * wrong. Null when none is left
      */
     const findRuledOut = (node: number, split: number): number | null => {
       let largest: number | null = null
       for (let clade = node; clade !== split; clade = tree.parents[clade]!) {
         const ott = tree.otts[clade]!
-        if (ott && !answer.disputedGroups.has(ott)) {
+        if (answer.disputedGroups.has(ott)) {
+          break
+        }
+        if (ott) {
           largest = clade
         }
       }
@@ -154,10 +157,7 @@ export const createGame = (data: GameData): Game => {
         group: group ?? ROOT,
         ruledOut: new Set(
           misses
-            .filter(
-              ({ node, ancestor, isInsideAnswer }) =>
-                !isInsideAnswer && ancestor !== node,
-            )
+            .filter(({ isInsideAnswer }) => !isInsideAnswer)
             .map(({ node, ancestor }) => findRuledOut(node, ancestor))
             .filter(clade => clade !== null),
         ),
@@ -168,10 +168,11 @@ export const createGame = (data: GameData): Game => {
           group === null
             ? { kind: `tree` }
             : { kind: `group`, group: writeInSentence(group) },
-        nodes: drawIdeas(
+        nodes: drawIdeas({
           shortlist,
-          misses.map(({ node }) => tree.otts[node]!),
-        ),
+          otts: tree.otts,
+          guessOtts: misses.map(({ node }) => tree.otts[node]!),
+        }),
       }
     }
     /**
@@ -179,21 +180,23 @@ export const createGame = (data: GameData): Game => {
      * of the others, from the smallest
      */
     const listBiggerGroups = (misses: MissRecord[]): number[] => {
-      const holdsOther = (clade: number): boolean =>
-        misses.some(
-          ({ node, isInsideAnswer }) =>
-            !isInsideAnswer &&
-            findCommonAncestor(tree, depths, clade, node) === clade,
-        )
+      const inside = misses.filter(({ isInsideAnswer }) => isInsideAnswer)
+      // Going up, the first Clade to hold another Guess is its common ancestor
+      // with the Answer
+      const otherHolders = new Set(
+        misses
+          .filter(({ isInsideAnswer }) => !isInsideAnswer)
+          .map(({ ancestor }) => ancestor),
+      )
       const groups: number[] = []
+      let clade = inside
+        .map(({ node }) => node)
+        .reduce((first, second) =>
+          findCommonAncestor(tree, depths, first, second),
+        )
       for (
-        let clade = misses
-          .filter(({ isInsideAnswer }) => isInsideAnswer)
-          .map(({ node }) => node)
-          .reduce((first, second) =>
-            findCommonAncestor(tree, depths, first, second),
-          );
-        clade !== ROOT && !holdsOther(clade);
+        ;
+        clade !== ROOT && !otherHolders.has(clade);
         clade = tree.parents[clade]!
       ) {
         if (tree.otts[clade] && misses.every(({ node }) => node !== clade)) {
@@ -508,8 +511,8 @@ export type PuzzleView = {
       /** The last Guess, when it was an Uncounted guess */
       uncountedGuess: UncountedGuess | null
       /**
-       * Outside Hard mode, one Answer fact for each counted Miss, from vague
-       * to telling
+       * Outside Hard mode, the Answer facts the counted Misses have revealed,
+       * from vague to telling
        */
       answerFacts: string[]
       /** Null in Hard mode or with too few left */
@@ -547,8 +550,8 @@ type Clue =
   | { kind: `none`; rulesOut: RuledOut | null }
 
 /**
- * The largest named Clade holding a Guess that the Answer is outside, and the
- * Guess, unless it's the Clade itself
+ * The largest named Clade holding a Guess that the Answer is outside, below any
+ * the taxonomy puts the Answer in, and the Guess, unless it's the Clade itself
  */
 export type RuledOut = { clade: NameInSentence; guess: NameInSentence | null }
 
