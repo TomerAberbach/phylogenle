@@ -14059,6 +14059,10 @@
   "isCapitalized": false,
   "form": "plural"
  },
+ "Even-toed ungulates and whales": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
  "Evening grosbeak": {
   "isCapitalized": false,
   "form": "singular"
@@ -38968,6 +38972,10 @@
   "form": "singular"
  },
  "Ungulates": {
+  "isCapitalized": false,
+  "form": "plural"
+ },
+ "Ungulates and whales": {
   "isCapitalized": false,
   "form": "plural"
  },
