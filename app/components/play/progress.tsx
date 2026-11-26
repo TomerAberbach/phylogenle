@@ -206,22 +206,19 @@ const PanelLine = ({
 )
 
 /**
- * The newest Answer fact, which the latest counted guess revealed, with the
- * earlier ones a tap away
+ * The newest Answer fact, which the latest counted guess revealed. Once there
+ * are earlier ones, its number opens them all
  */
-const AnswerFacts = ({ facts }: { facts: string[] }) => (
-  <>
-    <span className='font-semibold'>
-      Hint {facts.length} of {FACTS_PER_ANSWER}:
-    </span>
-    {` `}
-    {facts.at(-1)}
-    {facts.length > 1 && (
-      <>
-        {` `}
+const AnswerFacts = ({ facts }: { facts: string[] }) => {
+  const number = `Hint ${facts.length} of ${FACTS_PER_ANSWER}`
+  return (
+    <>
+      {facts.length === 1 ? (
+        <span className='font-semibold'>{number}</span>
+      ) : (
         <DialogTrigger>
-          <Button className='font-semibold underline underline-offset-2 focus-ring'>
-            All hints
+          <Button className='rounded-sm font-semibold underline underline-offset-2 focus-ring'>
+            {number}
           </Button>
           <Popover placement='bottom' className={`max-w-80 ${POPOVER_CLASSES}`}>
             <Dialog className='flex flex-col gap-1.5 outline-none'>
@@ -236,10 +233,13 @@ const AnswerFacts = ({ facts }: { facts: string[] }) => (
             </Dialog>
           </Popover>
         </DialogTrigger>
-      </>
-    )}
-  </>
-)
+      )}
+      <span className='font-semibold'>:</span>
+      {` `}
+      {facts.at(-1)}
+    </>
+  )
+}
 
 /** The closest of the Misses that count, which every Clue is about */
 const findClosestCountedMiss = (misses: PlayingView[`misses`]) =>
