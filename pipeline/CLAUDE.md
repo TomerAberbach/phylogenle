@@ -35,14 +35,17 @@ the pipeline the same way.
   node
 - A common-name item linked to two taxa is dropped. To drop a wrong statement
   instead, such as "snake" naming the legless lizard _Anniella_, list it in
-  `data/ignored-common-names.json`, then run `pnpm data:wikidata --relink` and
-  the rest of the pipeline. Don't delete `data/raw/wikidata-links.tsv` by hand,
-  because the rows fetched for its links would then mark their nodes linked
+  `data/ignored-common-names.json`, then run `pnpm data:wikidata` and the rest
+  of the pipeline. Don't delete `data/raw/wikidata-links.tsv` by hand, because
+  the rows fetched for its links would then mark their nodes linked
+- `data:wikidata` saves every answer in `data/raw/wikidata-statements/` and asks
+  only about what it hasn't asked about, so running it after a Tree patch is
+  quick. Pass `--rescan` to ask about every tip and link again, such as to find
+  articles written since. It takes over half an hour, so do it rarely
 - `data/tree-patches.json` adds taxa the Dated tree lacks, such as the dog and
   the Tasmanian devil, and relabels tips it labels as another taxon. Give each
   added tip's age a source. An added tip leaves every other node's age as it
-  was. After a change, run `pnpm data:wikidata --relink` and the rest of the
-  pipeline
+  was. After a change, run `pnpm data:wikidata` and the rest of the pipeline
 - Claude runs through `askClaude` in `sources/claude.ts`, on the user's
   subscription. Ask about many items with `askInBatches`, which retries a failed
   batch and passes each reply on to be saved

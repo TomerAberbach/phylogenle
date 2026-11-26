@@ -1,3 +1,9 @@
+import {
+  appendSavedStatements,
+  readSavedStatements,
+} from '../files/data-files.ts'
+import { queryMissing } from './query-missing.ts'
+import type { Statement } from './query-missing.ts'
 import { forEachQueryBatch, querySparql } from './sparql.ts'
 
 /** Every English common name of an item with an Open Tree Taxonomy ID */
@@ -67,7 +73,7 @@ export const fetchTaxonDetails = async (
 
 /** The items with the OTTs, each with its OTT */
 export const findItemsByOtt = (otts: string[]): Promise<Statement[]> =>
-  queryStatements(`P9157`, { values: otts })
+  queryStatements(`otts`, `P9157`, { values: otts })
 
 /**
  * The items with the OTTs that have an English Wikipedia article, each with
@@ -75,6 +81,7 @@ export const findItemsByOtt = (otts: string[]): Promise<Statement[]> =>
  */
 export const findItemsWithArticles = (otts: string[]): Promise<Statement[]> =>
   queryStatements(
+    `articles`,
     `P9157`,
     { values: otts },
     `?article schema:about ?item ;
@@ -90,6 +97,7 @@ export const findOttlessItemsBySourceId = (
   ids: string[],
 ): Promise<Statement[]> =>
   queryStatements(
+    `source-ids-${property}`,
     property,
     { values: ids },
     `FILTER NOT EXISTS { ?item wdt:P9157 [] }`,
@@ -97,7 +105,7 @@ export const findOttlessItemsBySourceId = (
 
 /** The scientific names of the items, each with its item */
 export const fetchTaxonNames = (items: string[]): Promise<Statement[]> =>
-  queryStatements(`P225`, { items })
+  queryStatements(`taxon-names`, `P225`, { items })
 
 /**
  * Every item for a common name, such as "snake", that has no OTT, with each
@@ -193,29 +201,36 @@ const labelRanks = async (ranks: string[]): Promise<void> => {
 }
 
 /**
- * Queries the statements of a property whose items or values are among the
- * given ones, in batches, and returns each item with its value
+ * The statements of a property whose items or values are among the given
+ * ones, each an item with its value. Asks Wikidata only about those that
+ * `cacheName`'s saved answers lack
  */
-const queryStatements = async (
+const queryStatements = (
+  cacheName: string,
   property: string,
   bound: { items: string[] } | { values: string[] },
   filter = ``,
 ): Promise<Statement[]> => {
-  const [variable, values, formatValues] =
+  const [variable, keys, formatValues, keyIndex] =
     `items` in bound
-      ? [`item`, bound.items, formatItemValues]
-      : [`value`, bound.values, formatStringValues]
-  const statements: Statement[] = []
-  await forEachQueryBatch(values, `${property} ${variable}s`, async batch => {
-    const rows = await querySparql(`
+      ? ([`item`, bound.items, formatItemValues, 0] as const)
+      : ([`value`, bound.values, formatStringValues, 1] as const)
+  return queryMissing({
+    keys,
+    saved: readSavedStatements(cacheName),
+    keyOf: statement => statement[keyIndex],
+    query: async batch => {
+      console.log(`${cacheName}: asking about ${batch.length} ${variable}s`)
+      const rows = await querySparql(`
       SELECT ?item ?value WHERE {
         VALUES ?${variable} { ${formatValues(batch)} }
         ?item wdt:${property} ?value .
         ${filter}
       }`)
-    statements.push(...rows.map(([item, value]): Statement => [item!, value!]))
+      return rows.map(([item, value]): Statement => [item!, value!])
+    },
+    save: answers => appendSavedStatements(cacheName, answers),
   })
-  return statements
 }
 
 /** The items, such as `Q140`, as the values of a VALUES clause */
@@ -225,9 +240,6 @@ const formatItemValues = (items: readonly string[]): string =>
 /** The strings as the values of a VALUES clause */
 const formatStringValues = (values: readonly string[]): string =>
   values.map(value => `"${value}"`).join(` `)
-
-/** A Wikidata item, such as `Q140`, and a value of one of its statements */
-type Statement = [item: string, value: string]
 
 /** A Wikidata item, such as `Q140`, and an OTT it has or a Link gives it */
 export type ItemOtt = { item: string; ott: number }

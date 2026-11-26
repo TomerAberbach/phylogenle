@@ -1,9 +1,12 @@
 import {
   appendFileSync,
   existsSync,
+  mkdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
+import { join } from 'node:path'
 import {
   readJsonFile,
   writeJsonFile,
@@ -17,6 +20,7 @@ import { applyReviewedTaxonNames } from '../names/reviewed-taxon-names.ts'
 import { applyVerdictOverrides } from '../names/verdict-overrides.ts'
 import type { VerdictOverride } from '../names/verdict-overrides.ts'
 import type { AcceptedVerdict, Verdict } from '../names/verdicts.ts'
+import type { Statement } from '../sources/query-missing.ts'
 import type {
   ItemOtt,
   WikidataCommonName,
@@ -35,10 +39,10 @@ import {
   TREE_PATCHES_PATH,
   VERDICT_OVERRIDES_PATH,
   VERDICTS_PATH,
-  WIKIDATA_ARTICLE_OTTS_PATH,
   WIKIDATA_FETCHED_OTTS_PATH,
   WIKIDATA_LINKS_PATH,
   WIKIDATA_NAMES_PATH,
+  WIKIDATA_STATEMENTS_DIRECTORY,
   WIKIDATA_TAXA_PATH,
   WIKIPEDIA_ARTICLES_PATH,
 } from './paths.ts'
@@ -291,17 +295,48 @@ export const appendFetchedOtts = (otts: readonly number[]): void => {
 }
 
 /**
- * The OTTs of tips whose items have an English Wikipedia article, or null
- * before they're found
+ * The saved answers of one kind of query, by the item or value asked about.
+ * One without statements has an empty answer
  */
-export const readArticleOtts = (): number[] | null =>
-  existsSync(WIKIDATA_ARTICLE_OTTS_PATH)
-    ? readOtts(WIKIDATA_ARTICLE_OTTS_PATH)
-    : null
-
-export const writeArticleOtts = (otts: Iterable<number>): void => {
-  writeFileSync(WIKIDATA_ARTICLE_OTTS_PATH, [...new Set(otts)].join(`\n`))
+export const readSavedStatements = (
+  cacheName: string,
+): Map<string, Statement[]> => {
+  const path = statementsPath(cacheName)
+  const answers = new Map<string, Statement[]>()
+  for (const [key, item, value] of existsSync(path) ? readTsv(path) : []) {
+    const statements = answers.get(key!) ?? []
+    answers.set(key!, statements)
+    if (item) {
+      statements.push([item, value!])
+    }
+  }
+  return answers
 }
+
+/** Adds answers, by the item or value asked about */
+export const appendSavedStatements = (
+  cacheName: string,
+  answers: ReadonlyMap<string, Statement[]>,
+): void => {
+  mkdirSync(WIKIDATA_STATEMENTS_DIRECTORY, { recursive: true })
+  appendTsv(
+    statementsPath(cacheName),
+    [`asked`, `item`, `value`],
+    [...answers].flatMap(([key, statements]) =>
+      statements.length === 0
+        ? [[key, ``, ``]]
+        : statements.map(([item, value]) => [key, item, value]),
+    ),
+  )
+}
+
+/** Forgets every saved answer, so each is asked for again */
+export const deleteSavedStatements = (): void => {
+  rmSync(WIKIDATA_STATEMENTS_DIRECTORY, { recursive: true, force: true })
+}
+
+const statementsPath = (cacheName: string): string =>
+  join(WIKIDATA_STATEMENTS_DIRECTORY, `${cacheName}.tsv`)
 
 /** Reads a file of one OTT per line, or none when it's missing */
 const readOtts = (path: string): number[] =>

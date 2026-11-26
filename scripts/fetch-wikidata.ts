@@ -4,9 +4,10 @@
 // named internal node of the Dated tree. Internal nodes are fetched whether or
 // not they have a common name, because Wikidata lacks one for many well-known
 // clades, such as owls. Then fetches the items findLinks links to nodes that
-// no item has the OTT of. Fetches only the taxa it hasn't fetched before.
-// Delete the files to fetch again. After the tree or its patches
-// change, pass --relink to find the tips with an article and link again
+// no item has the OTT of. Asks only about what it hasn't asked about before,
+// such as the tips a Tree patch adds, and fetches only new taxa and links.
+// With --rescan, asks about every tip and link again, to find what Wikidata
+// gained since, such as an article about a tip
 import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
@@ -14,13 +15,12 @@ import {
   appendFetchedOtts,
   appendWikidataCommonNames,
   appendWikidataTaxa,
-  readArticleOtts,
+  deleteSavedStatements,
   readFetchedOtts,
   readWikidataCommonNames,
   readWikidataLinks,
   readWikidataTaxa,
   removeLinkedRows,
-  writeArticleOtts,
   writeWikidataLinks,
 } from '../pipeline/files/data-files.ts'
 import { RAW_DIRECTORY, WIKIDATA_NAMES_PATH } from '../pipeline/files/paths.ts'
@@ -34,22 +34,24 @@ import {
   fetchTaxonDetails,
   findItemsWithArticles,
 } from '../pipeline/sources/wikidata.ts'
+import type { ItemOtt } from '../pipeline/sources/wikidata.ts'
 import { markParents } from '../pipeline/tree/dated-tree.ts'
 import type { DatedTree } from '../pipeline/tree/dated-tree.ts'
 
 const main = async (): Promise<void> => {
   await mkdir(RAW_DIRECTORY, { recursive: true })
   // Throws on an unknown flag
-  const isRelinking = parseArgs({
-    options: { relink: { type: `boolean`, default: false } },
-  }).values.relink
+  const { rescan } = parseArgs({
+    options: { rescan: { type: `boolean`, default: false } },
+  }).values
+  if (rescan) {
+    deleteSavedStatements()
+  }
   await fetchCommonNames()
   const tree = await loadDatedTree()
   const hasChildren = markParents(tree)
-  // The tips and the nodes to link depend on the tree, so linking again finds
-  // them again
-  await fetchNewDetails(await listOttsToFetch(tree, hasChildren, isRelinking))
-  await relink(tree, hasChildren, isRelinking)
+  await fetchNewDetails(await listOttsToFetch(tree, hasChildren))
+  await updateLinks(tree, hasChildren)
   await fetchLinkedItems()
   console.log(`Done`)
 }
@@ -70,7 +72,6 @@ const fetchCommonNames = async (): Promise<void> => {
 const listOttsToFetch = async (
   tree: DatedTree,
   hasChildren: Uint8Array,
-  isRelinking: boolean,
 ): Promise<number[]> => {
   const otts = new Set(readWikidataCommonNames().map(({ ott }) => ott))
   for (const [node, ott] of tree.otts.entries()) {
@@ -78,12 +79,7 @@ const listOttsToFetch = async (
       otts.add(ott)
     }
   }
-  for (const ott of await readTipsWithArticles(
-    tree,
-    hasChildren,
-    otts,
-    isRelinking,
-  )) {
+  for (const ott of await findTipsWithArticles(tree, hasChildren, otts)) {
     otts.add(ott)
   }
   return [...otts.difference(readFetchedOtts())]
@@ -91,29 +87,20 @@ const listOttsToFetch = async (
 
 /**
  * The OTTs of tips whose items have an English Wikipedia article, such as the
- * cheetah's, though Wikidata gives them no English common name. Finds them
- * when relinking or the first time, leaving out the OTTs in `known`, and reads
- * the saved ones after
+ * cheetah's, though Wikidata gives them no English common name, leaving out
+ * the OTTs in `known`
  */
-const readTipsWithArticles = async (
+const findTipsWithArticles = async (
   tree: DatedTree,
   hasChildren: Uint8Array,
   known: ReadonlySet<number>,
-  isRelinking: boolean,
 ): Promise<number[]> => {
-  const saved = readArticleOtts()
-  if (saved && !isRelinking) {
-    return saved
-  }
-  console.log(`Finding tips with an English Wikipedia article`)
   const tips = tree.otts
     .filter((ott, node) => ott && !hasChildren[node] && !known.has(ott))
     .values()
     .map(String)
     .toArray()
-  const otts = (await findItemsWithArticles(tips)).map(([, ott]) => Number(ott))
-  writeArticleOtts(otts)
-  return otts
+  return (await findItemsWithArticles(tips)).map(([, ott]) => Number(ott))
 }
 
 const fetchNewDetails = async (pending: number[]): Promise<void> => {
@@ -125,24 +112,31 @@ const fetchNewDetails = async (pending: number[]): Promise<void> => {
 }
 
 /**
- * Links items to the nodes that no fetched item has the OTT of, when relinking
- * or when no links exist. Relinking first forgets the rows fetched for the
- * previous links
+ * Links items to the nodes that no fetched item has the OTT of, and forgets
+ * the rows fetched for links that are gone
  */
-const relink = async (
+const updateLinks = async (
   tree: DatedTree,
   hasChildren: Uint8Array,
-  isRelinking: boolean,
 ): Promise<void> => {
-  const links = readWikidataLinks()
-  if (links && !isRelinking) {
-    return
+  const previous = readWikidataLinks() ?? []
+  const toKey = ({ item, ott }: ItemOtt) => `${item} ${ott}`
+  const previousKeys = new Set(previous.map(toKey))
+  const linkedOtts = new Set(
+    readWikidataTaxa()
+      .filter(taxon => !previousKeys.has(toKey(taxon)))
+      .map(({ ott }) => ott),
+  )
+  const links = await findLinks(tree, hasChildren, linkedOtts)
+  const keys = new Set(links.map(toKey))
+  const gone = previous.filter(link => !keys.has(toKey(link)))
+  console.log(
+    `${gone.length} links are gone, and ${keys.difference(previousKeys).size} are new`,
+  )
+  if (gone.length > 0) {
+    removeLinkedRows(gone)
   }
-  if (links) {
-    removeLinkedRows(links)
-  }
-  const linkedOtts = new Set(readWikidataTaxa().map(({ ott }) => ott))
-  writeWikidataLinks(await findLinks(tree, hasChildren, linkedOtts))
+  writeWikidataLinks(links)
 }
 
 /**
