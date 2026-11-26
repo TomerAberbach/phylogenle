@@ -129,6 +129,12 @@ const SHORTLIST_COUNT = 12
 /** The most Guess ideas to show */
 export const IDEA_COUNT = 3
 
+/** The fewest members of a group to show as Guess ideas */
+export const MIN_MEMBER_IDEAS = 3
+
+/** The fewest bigger groups to show as Guess ideas */
+export const MIN_BIGGER_IDEAS = 2
+
 /** The most branches of a group to take Guess ideas from */
 const BRANCH_COUNT = 4
 

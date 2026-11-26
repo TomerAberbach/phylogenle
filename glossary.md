@@ -100,5 +100,6 @@ for the **Answer**. "Game" alone means the whole app and its data.
   the pipeline can't place it
 - A **Saved puzzle** belongs to exactly one **Puzzle**
 - An **Answer** has exactly five **Answer facts**
-- Outside **Hard mode**, a **Clue** comes with **Guess ideas**, which may
-  include the **Answer**
+- Outside **Hard mode**, a **Clue** comes with three **Guess ideas**, which may
+  include the **Answer**. With fewer left it comes with none, except that two
+  bigger groups are enough

@@ -5,7 +5,13 @@ import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { buildChronogram } from './chronogram.ts'
 import type { Chronogram } from './chronogram.ts'
 import { writeThumbnailUrl } from './commons.server.ts'
-import { createIdeaLister, drawIdeas, IDEA_COUNT } from './guess-ideas.ts'
+import {
+  createIdeaLister,
+  drawIdeas,
+  IDEA_COUNT,
+  MIN_BIGGER_IDEAS,
+  MIN_MEMBER_IDEAS,
+} from './guess-ideas.ts'
 import {
   computeDepths,
   findCommonAncestor,
@@ -109,7 +115,8 @@ export const createGame = (data: GameData): Game => {
     }
     /**
      * Guess ideas, which depend on the Answer only through what the Clues said,
-     * so they may include it. Null in Hard mode
+     * so they may include it. Null in Hard mode, and with too few left, since
+     * the last would be the Answer
      */
     const findGuessIdeas = (
       closest: MissRecord,
@@ -121,7 +128,9 @@ export const createGame = (data: GameData): Game => {
       const { from, nodes } = closest.isInsideAnswer
         ? { from: { kind: `bigger` } as const, nodes: listBiggerGroups(misses) }
         : listMemberIdeas(closest, misses)
-      return nodes.length === 0
+      const minimum =
+        from.kind === `bigger` ? MIN_BIGGER_IDEAS : MIN_MEMBER_IDEAS
+      return nodes.length < minimum
         ? null
         : {
             from,
@@ -503,7 +512,7 @@ export type PuzzleView = {
        * to telling
        */
       answerFacts: string[]
-      /** Null in Hard mode or with none left */
+      /** Null in Hard mode or with too few left */
       guessIdeas: GuessIdeas | null
     }
   | {

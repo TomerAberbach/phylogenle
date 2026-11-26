@@ -16,7 +16,7 @@ import type {
   RuledOut,
   UncountedGuess,
 } from '~/game/game.ts'
-import { FACTS_PER_ANSWER } from '~/puzzle/answer-facts.ts'
+import { FACTS_PER_ANSWER, findNextFactGuess } from '~/puzzle/answer-facts.ts'
 import { closenessOf, findClosestMiss } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
 
@@ -108,7 +108,7 @@ export const LastGuess = ({ view }: { view: PlayingView }) => {
  */
 export const ClosestCard = ({ view }: { view: PlayingView }) => {
   const closest = findClosestCountedMiss(view.misses)
-  const guessCount = view.misses.filter(({ counts }) => counts).length
+  const guessCount = countGuesses(view.misses)
   const uncountedCount = view.misses.length - guessCount
   return (
     <section
@@ -148,7 +148,7 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
  * Answer's in the Chronogram
  */
 const MysteryPanel = ({
-  view: { clue, answerFacts },
+  view: { clue, answerFacts, misses },
 }: {
   view: PlayingView
 }) => {
@@ -182,7 +182,10 @@ const MysteryPanel = ({
       )}
       {answerFacts.length > 0 && (
         <PanelLine icon={<LightbulbIcon />}>
-          <AnswerFacts facts={answerFacts} />
+          <AnswerFacts
+            facts={answerFacts}
+            nextGuess={findNextFactGuess(countGuesses(misses))}
+          />
         </PanelLine>
       )}
     </div>
@@ -206,41 +209,43 @@ const PanelLine = ({
 )
 
 /**
- * The newest Answer fact, which the latest counted guess revealed. Once there
- * are earlier ones, its number opens them all
+ * The newest Answer fact. Its number opens all those revealed, and the counted
+ * guess that reveals the next
  */
-const AnswerFacts = ({ facts }: { facts: string[] }) => {
+const AnswerFacts = ({
+  facts,
+  nextGuess,
+}: {
+  facts: string[]
+  nextGuess: number | null
+}) => {
   const number = `Hint ${facts.length} of ${FACTS_PER_ANSWER}`
   return (
     <>
       <span className='font-semibold'>
-        {facts.length === 1 ? (
-          number
-        ) : (
-          <DialogTrigger>
-            <Button
-              aria-label={`${number}, show all hints`}
-              className='rounded-sm underline underline-offset-2 focus-ring'
-            >
-              {number}
-            </Button>
-            <Popover
-              placement='bottom'
-              className={`max-w-80 ${POPOVER_CLASSES}`}
-            >
-              <Dialog className='flex flex-col gap-1.5 outline-none'>
-                <Heading slot='title' className='font-semibold'>
-                  Hints about the mystery clade
-                </Heading>
-                <ol className='flex list-decimal flex-col gap-1 pl-5'>
-                  {facts.map(fact => (
-                    <li key={fact}>{fact}</li>
-                  ))}
-                </ol>
-              </Dialog>
-            </Popover>
-          </DialogTrigger>
-        )}
+        <DialogTrigger>
+          <Button
+            aria-label={`${number}, show all hints`}
+            className='rounded-sm underline underline-offset-2 focus-ring'
+          >
+            {number}
+          </Button>
+          <Popover placement='bottom' className={`max-w-80 ${POPOVER_CLASSES}`}>
+            <Dialog className='flex flex-col gap-1.5 outline-none'>
+              <Heading slot='title' className='font-semibold'>
+                Hints about the mystery clade
+              </Heading>
+              <ol className='flex list-decimal flex-col gap-1 pl-5'>
+                {facts.map(fact => (
+                  <li key={fact}>{fact}</li>
+                ))}
+              </ol>
+              {nextGuess !== null && (
+                <p className='text-muted'>Next hint after guess {nextGuess}</p>
+              )}
+            </Dialog>
+          </Popover>
+        </DialogTrigger>
         :
       </span>
       {` `}
@@ -248,6 +253,10 @@ const AnswerFacts = ({ facts }: { facts: string[] }) => {
     </>
   )
 }
+
+/** How many of the Misses count */
+const countGuesses = (misses: PlayingView[`misses`]): number =>
+  misses.filter(({ counts }) => counts).length
 
 /** The closest of the Misses that count, which every Clue is about */
 const findClosestCountedMiss = (misses: PlayingView[`misses`]) =>

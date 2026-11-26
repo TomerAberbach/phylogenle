@@ -32,7 +32,16 @@ const DATA: GameData = {
   schedule: [1],
 }
 
-/** The same tree, with Land birds, which holds owls, eagles, and parrots, as the Answer */
+/** The same tree with kestrels, so three Clades are left once parrots are ruled out */
+const KESTRELS_DATA: GameData = {
+  ...DATA,
+  tree: parseGameTree(
+    `(((Owls_ott1:62,Eagles_ott2:62,Kestrels_ott8:62)mrcaott1ott2:2,Parrots_ott4:64)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
+  ),
+  fame: [2, 4, 1, 6, 5, 7, 8],
+}
+
+/** The same tree as `DATA`'s, with Land birds, which holds owls, eagles, and parrots, as the Answer */
 const LAND_BIRDS_DATA: GameData = {
   ...DATA,
   answers: [{ ...DATA.answers[0]!, ott: 5 }],
@@ -443,21 +452,30 @@ test(`players can type a clade's name or any of its aliases`, () => {
 test.each([
   {
     scenario: `a shared group leave out what's ruled out`,
+    data: KESTRELS_DATA,
     guesses: [4],
-    ideas: [`Eagles`, `Owls`],
+    ideas: [`Eagles`, `Kestrels`, `Owls`],
   },
   {
     scenario: `a guess holding the answer may include the answer`,
+    data: DATA,
     guesses: [5],
     ideas: [`Eagles`, `Parrots`, `Owls`],
   },
   {
     scenario: `the closest guess leave out what an uncounted guess rules out`,
+    data: {
+      ...DATA,
+      tree: parseGameTree(
+        `(((Owls_ott1:62,Eagles_ott2:62,Kestrels_ott8:62,Hornbills_ott9:62)mrcaott1ott2:2,Parrots_ott4:64)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
+      ),
+      fame: [2, 4, 1, 6, 5, 7, 8, 9],
+    },
     guesses: [2, 4],
-    ideas: [`Owls`],
+    ideas: [`Hornbills`, `Kestrels`, `Owls`],
   },
-])(`the guess ideas of $scenario`, ({ guesses, ideas }) => {
-  const { viewPuzzle } = createGame(DATA)
+])(`the guess ideas of $scenario`, ({ data, guesses, ideas }) => {
+  const { viewPuzzle } = createGame(data)
 
   const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
 
@@ -480,7 +498,10 @@ test(`a guess that shares no named group gets ideas from the whole tree, without
 })
 
 test(`a guess idea says whether its name is scientific`, () => {
-  const { viewPuzzle } = createGame({ ...DATA, scientificNames: [2] })
+  const { viewPuzzle } = createGame({
+    ...KESTRELS_DATA,
+    scientificNames: [2],
+  })
 
   const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
 
@@ -497,7 +518,7 @@ test(`guess ideas are the same for every answer the clues allow`, () => {
   const ideasFor = (answer: number) =>
     listIdeaNames(
       createGame({
-        ...DATA,
+        ...KESTRELS_DATA,
         answers: [{ ...DATA.answers[0]!, ott: answer }],
         schedule: [answer],
       }).viewPuzzle(FIRST_PUZZLE, [4], `default`),
@@ -506,8 +527,33 @@ test(`guess ideas are the same for every answer the clues allow`, () => {
   expect(ideasFor(2)).toStrictEqual(ideasFor(1))
 })
 
+test.each([
+  { scenario: `two members of a shared group`, data: DATA, guesses: [4] },
+  { scenario: `one bigger group`, data: LAND_BIRDS_DATA, guesses: [1] },
+])(`$scenario left gives no guess ideas`, ({ data, guesses }) => {
+  const { viewPuzzle } = createGame(data)
+
+  const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
+
+  expect(view).toMatchObject({ status: `playing`, guessIdeas: null })
+})
+
+test(`two bigger groups left are guess ideas`, () => {
+  const { viewPuzzle } = createGame({
+    ...LAND_BIRDS_DATA,
+    tree: parseGameTree(
+      `(((Owls_ott1:62,Eagles_ott2:62)Raptors_ott8:2,Parrots_ott4:64)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
+    ),
+    fame: [2, 4, 1, 6, 8, 5, 7],
+  })
+
+  const view = viewPuzzle(FIRST_PUZZLE, [1], `default`)
+
+  expect(listIdeaNames(view)).toStrictEqual(new Set([`Raptors`, `Land birds`]))
+})
+
 test(`there are no guess ideas in hard mode`, () => {
-  const { viewPuzzle } = createGame(DATA)
+  const { viewPuzzle } = createGame(KESTRELS_DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, [4], `hard`)
 
@@ -516,17 +562,23 @@ test(`there are no guess ideas in hard mode`, () => {
 
 test.each([
   {
-    scenario: `a guess inside the answer gets the groups holding it`,
+    scenario: `a guess inside the answer gets the best-known groups holding it`,
     guesses: [1],
-    ideas: [`Land birds`],
+    ideas: [`Raptors`, `Land birds`, `Reptiles`],
   },
   {
     scenario: `a group holding a guess outside the answer isn't an idea`,
     guesses: [6, 1],
-    ideas: [`Land birds`],
+    ideas: [`Raptors`, `Land birds`, `Birds`],
   },
 ])(`$scenario`, ({ guesses, ideas }) => {
-  const { viewPuzzle } = createGame(LAND_BIRDS_DATA)
+  const { viewPuzzle } = createGame({
+    ...LAND_BIRDS_DATA,
+    tree: parseGameTree(
+      `(((((Owls_ott1:62,Eagles_ott2:62)Raptors_ott8:2,Parrots_ott4:64)Land_birds_ott5:6,Ducks_ott9:70)Birds_ott10:180,Crocodiles_ott6:250)Reptiles_ott11:100,Sharks_ott7:350)Vertebrates_ott12;`,
+    ),
+    fame: [11, 8, 5, 10, 1, 2, 4, 9, 6, 7, 12],
+  })
 
   const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
 

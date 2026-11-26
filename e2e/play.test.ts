@@ -84,6 +84,14 @@ test(`the first and third counted guesses each reveal a hint about the answer`, 
 
   await guess(page, `Flow`, `Flowering plants`)
   await expect(card).toContainText(`Hint 1 of 5: They hunt mostly at night.`)
+  const hints = page.getByRole(`dialog`, {
+    name: `Hints about the mystery clade`,
+  })
+  await card
+    .getByRole(`button`, { name: `Hint 1 of 5, show all hints` })
+    .click()
+  await expect(hints).toContainText(`Next hint after guess 3`)
+  await page.keyboard.press(`Escape`)
   await guess(page, `Croc`, `Crocodiles`)
   await expect(page.getByText(`250 Mya`).first()).toBeVisible()
   await expect(card).toContainText(`Hint 1 of 5`)
@@ -95,9 +103,8 @@ test(`the first and third counted guesses each reveal a hint about the answer`, 
   await card
     .getByRole(`button`, { name: `Hint 2 of 5, show all hints` })
     .click()
-  await expect(
-    page.getByRole(`dialog`, { name: `Hints about the mystery clade` }),
-  ).toContainText(`They hunt mostly at night.`)
+  await expect(hints).toContainText(`They hunt mostly at night.`)
+  await expect(hints).toContainText(`Next hint after guess 5`)
 })
 
 test(`a guess that shares no named group with the answer still gets ideas`, async ({

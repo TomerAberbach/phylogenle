@@ -164,7 +164,9 @@ again. `data:facts` also rewrites facts that use a name their Answer gained.
   only those revealed
 - Outside **Hard mode**, a **Clue** comes with **Guess ideas**. Choose them from
   what the **Clues** said alone, never from the **Answer**, and don't show a
-  list that skips the **Answer**'s relatives, which would point to its branch
+  list that skips the **Answer**'s relatives, which would point to its branch.
+  Show none with fewer than three members of a group left, or fewer than two
+  bigger groups, since a lone one is the **Answer**
 - Never rule out a group the taxonomy puts the **Answer** in, though the tree
   puts it outside, since a **Broken taxon**'s **Placement** is only close
 
