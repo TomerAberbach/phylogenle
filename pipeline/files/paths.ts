@@ -109,6 +109,12 @@ export const IGNORED_COMMON_NAMES_PATH = join(
 )
 
 /**
+ * Photos not to show, such as collages. Committed, so each one's reason shows
+ * up in review
+ */
+export const IGNORED_PHOTOS_PATH = join(DATA_DIRECTORY, `ignored-photos.json`)
+
+/**
  * The Verdicts decided by hand, which replace the review's and the audit's.
  * Committed, so each override and its reason show up in review
  */

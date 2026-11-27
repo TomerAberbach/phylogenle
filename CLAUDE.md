@@ -88,7 +88,7 @@ pnpm data:wikidata    # Names and details of taxa, and links to items that lack 
 pnpm data:sitelinks   # How many Wikimedia sites cover each taxon
 pnpm data:candidates  # Candidates, best known first
 pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes a count, and `--rejected` to review rejected Candidates again
-pnpm data:articles    # Wikipedia articles, by name, for accepted Candidates whose items have none
+pnpm data:articles    # Wikipedia articles, by name, and their sitelinks, for accepted Candidates whose items have none
 pnpm data:grammar     # How each Display name reads mid-sentence: its capital, and whether it's plural, collective, singular, or a mass noun, and what one member is, such as "an owl", through `claude -p`
 pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for Well-known groups the game lacks, and for groups near its well-known Clades
@@ -147,7 +147,9 @@ also rewrites facts that use a name their Answer gained or start with a pronoun.
   Answer pool apart. An override keeps its review's mark. Change it with
   `pnpm data:override-answer <ott> yes|no|review`, then run `data:game`
 - `data:game` writes `data/photos.json`, each Clade's Photo. Anyone can change a
-  Photo on Wikidata, so read its diff before a deploy
+  Photo on Wikidata, so read its diff before a deploy. List a Photo not to show,
+  such as a collage, in `data/ignored-photos.json`, with a reason, then run
+  `data:candidates` and `data:game`
 - A Verdict records the names it judged, and `data:review` reviews a Candidate
   again when its names change
 - `pnpm data:game` keeps the Answers of every Puzzle through 30 days from now,

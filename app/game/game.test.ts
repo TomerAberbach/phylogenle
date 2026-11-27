@@ -31,6 +31,7 @@ const DATA: GameData = {
     ],
   ],
   fame: [2, 4, 1, 6, 5, 7],
+  bestKnown: [2, 4, 1, 6, 5, 7],
   answers: [
     {
       ott: 1,
@@ -678,4 +679,19 @@ test.each([0, 999])(`nothing explains OTT %i, outside the pool`, ott => {
   const { explain } = createGame(DATA)
 
   expect(explain(ott)).toBeNull()
+})
+
+test(`the guess names list the best-known clades first, and aliases last`, () => {
+  const { guessNames } = createGame(DATA)
+
+  expect(guessNames.map(([name]) => name)).toStrictEqual([
+    `Eagles`,
+    `Parrots`,
+    `Owls`,
+    `Crocodiles`,
+    `Land birds`,
+    `Archosaurs`,
+    `owl`,
+    `Strigiformes`,
+  ])
 })

@@ -1,5 +1,5 @@
 import { FACTS_PER_ANSWER } from '../app/puzzle/answer-facts.ts'
-import { spellings } from '../app/puzzle/spellings.ts'
+import { containsName } from './names/contains-name.ts'
 import type { AskClaude } from './sources/claude.ts'
 
 /**
@@ -68,7 +68,6 @@ export const mentionsName = (
   fact: string,
   answer: Pick<FactSubject, `name` | `otherNames` | `taxonName`>,
 ): boolean => {
-  const words = fact.toLowerCase()
   const genus = genusOf(answer.taxonName)
   return [
     answer.name,
@@ -77,10 +76,7 @@ export const mentionsName = (
     genus.length >= MIN_CHECKED_GENUS_LENGTH ? genus : ``,
   ]
     .filter(Boolean)
-    .flatMap(spellings)
-    .some(spelling =>
-      new RegExp(String.raw`\b${RegExp.escape(spelling)}\b`, `u`).test(words),
-    )
+    .some(name => containsName(fact, name))
 }
 
 /** The scientific name's first word, which is a species' genus */

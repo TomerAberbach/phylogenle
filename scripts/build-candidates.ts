@@ -3,6 +3,7 @@
 // its accepted Display name, so build again after a review
 import { mkdir } from 'node:fs/promises'
 import {
+  readIgnoredPhotos,
   readReviewedTaxonNames,
   readSitelinks,
   readSuggestedNames,
@@ -16,10 +17,13 @@ import { loadDatedTree } from '../pipeline/load-tree.ts'
 import { buildCandidates } from '../pipeline/names/candidates.ts'
 
 const tree = await loadDatedTree()
+const ignoredPhotos = readIgnoredPhotos()
 const candidates = buildCandidates({
   tree,
   commonNames: readWikidataCommonNames(),
-  taxa: readWikidataTaxa(),
+  taxa: readWikidataTaxa().map(taxon =>
+    ignoredPhotos.has(taxon.photo) ? { ...taxon, photo: `` } : taxon,
+  ),
   sitelinks: readSitelinks(),
   suggestedNames: readSuggestedNames(),
   reviewedTaxonNames: readReviewedTaxonNames(),

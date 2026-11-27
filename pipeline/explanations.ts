@@ -1,5 +1,6 @@
 import { indexNodesByOtt } from '../app/game/tree.ts'
 import type { GameTree } from '../app/game/tree.ts'
+import { containsName } from './names/contains-name.ts'
 import type { AskClaude } from './sources/claude.ts'
 
 /**
@@ -25,7 +26,9 @@ export const askForExplanations = async (
   const written = new Map<number, Explanation>()
   for (const { ott, name, members } of subjects) {
     const explanation = reply.clades.find(clade => clade.ott === ott)
-    const problem = explanation ? findProblem(explanation, members) : `no reply`
+    const problem = explanation
+      ? findProblem(explanation, { name, members })
+      : `no reply`
     if (problem === null) {
       const { sentence, shortText, photoMembers } = explanation!
       written.set(ott, { sentence, shortText, photoMembers })
@@ -75,7 +78,7 @@ export const listBestKnownMembers = (
 /** Why an Explanation can't be shown, or null when it can */
 const findProblem = (
   { sentence, shortText, photoMembers }: Explanation,
-  members: ExplanationSubject[`members`],
+  { name, members }: Pick<ExplanationSubject, `name` | `members`>,
 ): string | null => {
   const allowed = new Set(members.map(({ ott }) => ott))
   if (!sentence.trim() || !shortText.trim()) {
@@ -86,6 +89,9 @@ const findProblem = (
   }
   if (shortText.length > MAX_SHORT_TEXT_LENGTH) {
     return `short text of ${shortText.length} characters`
+  }
+  if (containsName(shortText, name)) {
+    return `short text that repeats the name`
   }
   return photoMembers.every(ott => allowed.has(ott))
     ? null
@@ -129,8 +135,8 @@ const MAX_SHORT_TEXT_LENGTH = 34
 
 /** What to write about each Clade, before the list of Clades */
 const INSTRUCTIONS = `Explain each clade below to an adult who never studied biology and doesn't recognize its name. For each, write:
-- sentence: one plain sentence, at most 14 words and 100 characters, saying what it is. Start with a noun phrase, such as "Fish with skeletons of cartilage instead of bone." Say what sets it apart from related groups, and claim nothing that's also true of those. Use no scientific term or group name a newcomer wouldn't know
-- shortText: at most 30 characters, lowercase except proper nouns, no final period. For a group, its two or three most familiar everyday members, such as "turkeys, chickens, quails", spread across its breadth, none of them inside another, as birds are inside dinosaurs. Use only members a newcomer pictures at once. If fewer than two are that familiar, instead say what it looks like or lives like, such as "tiny pond animals". For a species, what it is, such as "spotted wild cat". Never repeat the clade's name, or only reword it
+- sentence: one plain sentence, at most 14 words and 100 characters, saying what it is. Start with a noun phrase, such as "Fish with skeletons of cartilage instead of bone." Help the reader picture it. When what sets it apart shows only in anatomy, embryos, cells, or DNA, name its most familiar members instead, such as "Starfish, sea urchins, sharks, birds, and all other animals with backbones." Otherwise say what sets it apart from related groups. Either way, claim nothing that's also true of those. Use no scientific term or group name a newcomer wouldn't know
+- shortText: at most 30 characters, lowercase except proper nouns, no final period. For a group, its two or three most familiar everyday members, such as "turkeys, chickens, quails", spread across its breadth, none of them inside another, as birds are inside dinosaurs. Use only members a newcomer pictures at once. If fewer than two are that familiar, instead say what it looks like or lives like, such as "tiny pond animals". For a species, what it is, such as "spotted wild cat". Never use the clade's name, in the singular or the plural, or a word that means the same, so a chip for Butter bean never says "butter bean"
 - photoMembers: for a group, the otts of up to three clades from its members list that a newcomer would recognize, as different from each other as possible. Never pick one inside another. For a species, or when none is recognizable, leave it empty
 
 Be accurate: every example must belong to the clade. Base the text on its Wikipedia introduction, adding only what you're sure of. Reply with every clade, by its ott.`

@@ -24,6 +24,7 @@ export const buildGameData = ({
   candidates,
   verdicts,
   articles = new Map(),
+  articleSitelinks = new Map(),
   grammar = new Map(),
   answerFacts = new Map(),
   explanations = new Map(),
@@ -40,6 +41,11 @@ export const buildGameData = ({
    * name, by OTT
    */
   articles?: ReadonlyMap<number, string>
+  /**
+   * The sitelinks of those articles, by OTT, which say how well known a
+   * Candidate without an item is
+   */
+  articleSitelinks?: ReadonlyMap<number, number>
   /** How each English Display name reads mid-sentence, by name */
   grammar?: ReadonlyMap<string, NameGrammar>
   /** Each Answer's Answer facts, by OTT */
@@ -100,6 +106,17 @@ export const buildGameData = ({
     .map(({ ott, displayName }) => ({ ott, ...grammar.get(displayName) }))
   const listNamesOfForm = (form: NameGrammar[`form`]): number[] =>
     namesWithGrammar.filter(name => name.form === form).map(({ ott }) => ott)
+  // An item for a synonym can have few sitelinks beside its article's item
+  const knownnessOf = (ott: number): number =>
+    Math.max(sitelinksOf(ott), articleSitelinks.get(ott) ?? 0)
+  const bestKnown = gameTree.otts
+    .filter(Boolean)
+    .toSorted((first, second) => knownnessOf(second) - knownnessOf(first))
+  const fame = rankByFame(gameTree, {
+    sitelinksOf: knownnessOf,
+    isSpecies: ott => isSpecies(candidatesByOtt.get(ott)),
+    isScientific: ott => scientificOtts.has(ott),
+  })
   const data: GameData = {
     tree: gameTree,
     aliases,
@@ -116,11 +133,8 @@ export const buildGameData = ({
     species: guessPool
       .filter(({ ott }) => isSpecies(candidatesByOtt.get(ott)))
       .map(({ ott }) => ott),
-    fame: rankByFame(gameTree, {
-      sitelinksOf,
-      isSpecies: ott => isSpecies(candidatesByOtt.get(ott)),
-      isScientific: ott => scientificOtts.has(ott),
-    }),
+    fame,
+    bestKnown,
     articles: guessPool
       .map(({ ott }): [number, string] => [
         ott,
@@ -131,6 +145,7 @@ export const buildGameData = ({
       gameTree,
       gameNodesByOtt,
       explanations,
+      bestKnown,
       ott => candidatesByOtt.get(ott)?.photo ?? ``,
     ),
     answers: describeAnswers(
@@ -157,14 +172,16 @@ export const buildGameData = ({
 /**
  * Gives each Clade's Explanation its Photos: those of its photo members when
  * two or more are left, and otherwise the Clade's own, or else a lone
- * member's. Drops a member that's no longer inside the Clade, that's inside
- * another, or whose Photo repeats one. Leaves out an Explanation written for
- * another Display name
+ * member's, or its best-known member's. Drops a member that's no longer inside
+ * the Clade, that's inside another, or whose Photo repeats one. Leaves out an
+ * Explanation written for another Display name
  */
 const illustrateExplanations = (
   tree: GameTree,
   nodesByOtt: ReadonlyMap<number, number>,
   explanations: ReadonlyMap<number, SavedExplanation>,
+  /** The Clades' OTTs, best known first */
+  bestKnown: readonly number[],
   photoOf: (ott: number) => string,
 ): GameData[`explanations`] => {
   const depths = computeDepths(tree)
@@ -183,7 +200,19 @@ const illustrateExplanations = (
     )
       .values()
       .toArray()
-    return members.length < 2 && photoOf(ott) ? [ott] : members
+    if (members.length >= 2) {
+      return members
+    }
+    if (photoOf(ott)) {
+      return [ott]
+    }
+    return members.length > 0
+      ? members
+      : bestKnown
+          .values()
+          .filter(other => photoOf(other) && contains(ott, other))
+          .take(1)
+          .toArray()
   }
   const illustrated: GameData[`explanations`] = []
   for (const [node, ott] of tree.otts.entries()) {

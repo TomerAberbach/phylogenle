@@ -2,12 +2,18 @@ import { PLURAL_ENDINGS, toPluralStem } from '~/puzzle/spellings.ts'
 
 /**
  * Indexes the Guess names for `findMatches`, each with its text lowercased and
- * without accents, so "é" matches "e"
+ * without accents, so "é" matches "e". A Clade's first name is its Display name
  */
 export const toSearchable = (
   names: readonly (readonly [name: string, ott: number])[],
-): SearchableName[] =>
-  names.map(([name, ott]) => ({ name, ott, key: normalize(name) }))
+): SearchableName[] => {
+  const seen = new Set<number>()
+  return names.map(([name, ott]) => {
+    const isAlias = seen.has(ott)
+    seen.add(ott)
+    return { name, ott, isAlias, key: normalize(name) }
+  })
+}
 
 /** The typed text, prepared to match the keys of `toSearchable` */
 export const normalizeQuery = (text: string): string => normalize(text.trim())
@@ -19,7 +25,8 @@ export const normalizeQuery = (text: string): string => normalize(text.trim())
  * singular or the plural, than where it starts a word, and last where it's
  * inside a word. Of two such matches, the one at the name's start ranks higher,
  * so "rose" offers Roses before Alpine rose, and "carp" offers Common carp
- * before Carpenter ants. Names of a rank keep their order in `searchable`,
+ * before Carpenter ants. An alias other than the query ranks after the Display
+ * names with a word it starts. Names of a rank keep their order in `searchable`,
  * which lists Display names first, so a Clade shows its Display name when that
  * ranks as high as an alias. Without any match, it's the first guessed Clade's
  * name that matches
@@ -37,7 +44,7 @@ export const findMatches = (
   // Each Clade's best match, by OTT, in the order of `searchable`
   const best = new Map<number, Ranked & { index: number }>()
   let guessed: string | null = null
-  for (const [index, { name, ott, key }] of searchable.entries()) {
+  for (const [index, { name, ott, isAlias, key }] of searchable.entries()) {
     const current = best.get(ott)
     const matching = variants.filter(variant => key.includes(variant))
     if (current?.rank === 0 || matching.length === 0) {
@@ -48,7 +55,7 @@ export const findMatches = (
       continue
     }
     for (const variant of matching) {
-      const ranked = rankMatch(key, variant)
+      const ranked = rankMatch(key, variant, isAlias)
       const kept = best.get(ott)
       if (!kept || ranked.rank < kept.rank) {
         best.set(ott, { ...ranked, index })
@@ -84,7 +91,7 @@ const MAX_SUGGESTIONS = 8
  * The best place the query occurs in the key, which holds it, and its rank
  * there, lower first
  */
-const rankMatch = (key: string, query: string): Ranked => {
+const rankMatch = (key: string, query: string, isAlias: boolean): Ranked => {
   let best: Ranked = { rank: Infinity, start: -1, length: query.length }
   for (
     let start = key.indexOf(query);
@@ -98,8 +105,10 @@ const rankMatch = (key: string, query: string): Ranked => {
     const rank = isWholeName
       ? 0
       : startsWord
-        ? (isWholeWord ? 1 : 3) + (start === 0 ? 0 : 1)
-        : 5
+        ? (isWholeWord ? 1 : 3) + (start === 0 ? 0 : 1) + (isAlias ? 4 : 0)
+        : isAlias
+          ? 10
+          : 9
     if (rank < best.rank) {
       best = { rank, start, length: query.length }
     }
@@ -124,7 +133,12 @@ const normalize = (text: string): string =>
     .toLowerCase()
 
 /** A searchable Guess name, with its normalized text */
-export type SearchableName = { name: string; ott: number; key: string }
+export type SearchableName = {
+  name: string
+  ott: number
+  isAlias: boolean
+  key: string
+}
 
 /** What the typed text matches */
 export type Matches =

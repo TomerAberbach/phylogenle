@@ -53,6 +53,7 @@ assertJudged(listNamesWithoutMembers(verdicts, grammar), `have no member`)
 
 const candidates = readCandidates()
 const explanations = readExplanations()
+const wikipediaArticles = readWikipediaArticles()
 const tree = await loadDatedTree()
 const { data, droppedAliases } = buildGameData({
   tree,
@@ -66,10 +67,13 @@ const { data, droppedAliases } = buildGameData({
     verdicts.map(({ ott }) => ott),
   ),
   articles: new Map(
-    readWikipediaArticles()
+    wikipediaArticles
       .entries()
       .filter(([, { article }]) => article)
       .map(([ott, { article }]) => [ott, article]),
+  ),
+  articleSitelinks: new Map(
+    wikipediaArticles.entries().map(([ott, { sitelinks }]) => [ott, sitelinks]),
   ),
   previous: existsSync(GAME_DATA_PATH)
     ? readGameData(GAME_DATA_PATH)

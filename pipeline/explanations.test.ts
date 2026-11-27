@@ -35,6 +35,7 @@ test(`a fitting explanation is kept`, async () => {
 test.each([
   [`a long sentence`, { sentence: `a`.repeat(111) }],
   [`a blank sentence`, { sentence: ` ` }],
+  [`short text that repeats its name`, { shortText: `an owl of the night` }],
   [`long short text`, { shortText: `a`.repeat(35) }],
   [`a member that wasn't offered`, { photoMembers: [3] }],
 ])(`an explanation with %s is left out`, async (_problem, fields) => {

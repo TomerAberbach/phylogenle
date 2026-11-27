@@ -28,6 +28,26 @@ describe(`findMatches`, () => {
       expected: [`Common carp`, `Carpenter ants`],
     },
     {
+      scenario: `a Display name with a word the query starts before an alias with it as a whole word`,
+      names: [
+        [`Butterflies`, 1],
+        [`Lima bean`, 2],
+        [`Butter bean`, 2],
+      ],
+      typed: `butter`,
+      expected: [`Butterflies`, `Butter bean`],
+    },
+    {
+      scenario: `an alias that is the query first`,
+      names: [
+        [`Pumapards`, 1],
+        [`Cougar`, 2],
+        [`Puma`, 2],
+      ],
+      typed: `puma`,
+      expected: [`Puma`, `Pumapards`],
+    },
+    {
       scenario: `a whole word in the plural`,
       names: [
         [`Antelopes`, 1],

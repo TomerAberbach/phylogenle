@@ -466,10 +466,18 @@ const hasMisses = (
 ): misses is [...PlacedMiss[], PlacedMiss] => misses.length > 0
 
 /**
- * Each named Clade's Display name, then every Alias, each group sorted
- * alphabetically
+ * Each named Clade's Display name, then every Alias, best-known Clades first
  */
-const listGuessNames = ({ tree, aliases }: GameData): GuessName[] => {
+const listGuessNames = ({
+  tree,
+  aliases,
+  bestKnown,
+}: GameData): GuessName[] => {
+  const ranks = new Map(bestKnown.map((ott, rank) => [ott, rank]))
+  const rankOf = (ott: number) => ranks.get(ott) ?? bestKnown.length
+  // Stable, so a Clade's aliases keep their order
+  const sortByKnownness = (names: GuessName[]): GuessName[] =>
+    names.sort(([, first], [, second]) => rankOf(first) - rankOf(second))
   const displayNames: GuessName[] = []
   for (const [node, ott] of tree.otts.entries()) {
     if (ott) {
@@ -479,12 +487,8 @@ const listGuessNames = ({ tree, aliases }: GameData): GuessName[] => {
   const aliasNames = aliases.flatMap(([ott, cladeAliases]) =>
     cladeAliases.map((alias): GuessName => [alias, ott]),
   )
-  return [...sortByName(displayNames), ...sortByName(aliasNames)]
+  return [...sortByKnownness(displayNames), ...sortByKnownness(aliasNames)]
 }
-
-/** Sorts the names in place, alphabetically */
-const sortByName = (names: GuessName[]): GuessName[] =>
-  names.sort(([first], [second]) => first.localeCompare(second))
 
 type ScheduledAnswer = {
   node: number
@@ -508,7 +512,7 @@ export type Game = {
   ) => PuzzleView
   /**
    * Every name players can type: the Display names, then the Aliases, each
-   * group sorted alphabetically
+   * group with the best-known Clades first
    */
   guessNames: GuessName[]
   /** A Clade's Explanation, or null for an OTT outside the Guess pool */
@@ -696,6 +700,8 @@ export type GameData = {
   ][]
   /** Every named Clade's OTT, in the order to suggest them as Guess ideas */
   fame: number[]
+  /** Every named Clade's OTT, by how well known it is alone, best first */
+  bestKnown: number[]
   /** Each Answer in the schedule, sorted by OTT */
   answers: ({
     ott: number

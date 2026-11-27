@@ -34,6 +34,7 @@ import {
   CANDIDATES_PATH,
   EXPLANATIONS_PATH,
   IGNORED_COMMON_NAMES_PATH,
+  IGNORED_PHOTOS_PATH,
   NAME_GRAMMAR_PATH,
   OVERRIDE_ANSWERS_PATH,
   PHOTO_LIST_PATH,
@@ -54,6 +55,14 @@ import { appendTsv, readTsv, removeTsvRows, writeTsv } from './tsv.ts'
 
 export const readCandidates = (): Candidate[] =>
   readJson<Candidate[]>(CANDIDATES_PATH)
+
+/** The Commons files not to show, such as collages */
+export const readIgnoredPhotos = (): Set<string> =>
+  new Set(
+    readJson<{ file: string; reason: string }[]>(IGNORED_PHOTOS_PATH).map(
+      ({ file }) => file,
+    ),
+  )
 
 /** As compact JSON, since the file is too large to review */
 export const writeCandidates = (candidates: Candidate[]): void => {
@@ -238,18 +247,18 @@ export const readTreePatches = (): TreePatch[] =>
 
 /**
  * By OTT, the names each looked-up Candidate tried, joined by `|`, and the
- * article they led to, or an empty string
+ * article they led to, or an empty string, with its item's sitelinks, or 0
  */
 export const readWikipediaArticles = (): Map<
   number,
-  { titles: string; article: string }
+  { titles: string; article: string; sitelinks: number }
 > =>
   new Map(
     existsSync(WIKIPEDIA_ARTICLES_PATH)
       ? readTsv(WIKIPEDIA_ARTICLES_PATH).map(
-          ([ott, titles = ``, article = ``]) => [
+          ([ott, titles = ``, article = ``, sitelinks = ``]) => [
             Number(ott),
-            { titles, article },
+            { titles, article, sitelinks: Number(sitelinks) },
           ],
         )
       : [],

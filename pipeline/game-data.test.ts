@@ -539,3 +539,44 @@ test(`the data lists names by form, and what one member of each is`, () => {
     members: [[3, `an owl`]],
   })
 })
+
+test(`a clade without an item is as well known as its article`, () => {
+  const { data } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [candidate(3, { sitelinks: 10 }), candidate(4)],
+    verdicts: [accept(3, `Owls`), accept(4, `Eagles`)],
+    articleSitelinks: new Map([[4, 50]]),
+  })
+
+  expect(data.fame).toStrictEqual([4, 3])
+})
+
+test(`an explanation without a photo or photo members shows its best-known member`, () => {
+  const { data } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [
+      candidate(1, { photo: `1.jpg`, sitelinks: 5 }),
+      candidate(4, { photo: `4.jpg`, sitelinks: 9 }),
+      candidate(5),
+    ],
+    verdicts: [1, 4, 5].map(ott => accept(ott, `Clade ${ott}`)),
+    explanations: new Map([
+      [
+        5,
+        {
+          ott: 5,
+          name: `Clade 5`,
+          sentence: `Birds.`,
+          shortText: `birds`,
+          photoMembers: [],
+        },
+      ],
+    ]),
+  })
+
+  expect(data.explanations).toMatchObject([
+    [5, { photos: [{ ott: 4, file: `4.jpg` }] }],
+  ])
+})
