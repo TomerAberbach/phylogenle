@@ -58,7 +58,7 @@ export const CladeName = ({
             }
           }}
           onPointerLeave={closeSoon}
-          className='cursor-pointer rounded-sm underline decoration-dotted decoration-2 underline-offset-3 outline-none focus-visible:ring-2 focus-visible:ring-accent'
+          className='cursor-pointer rounded-sm underline decoration-current/40 decoration-dotted decoration-1 underline-offset-3 outline-none focus-visible:ring-2 focus-visible:ring-accent'
         >
           {children}
         </span>

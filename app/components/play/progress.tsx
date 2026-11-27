@@ -10,21 +10,20 @@ import { CladeName } from '../ui/clade-name.tsx'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { CheckIcon, CloseIcon, LightbulbIcon } from '../ui/icons.tsx'
 import { POPOVER_CLASSES } from '../ui/popover-classes.ts'
-import { MemberOf, NameText, SentenceName } from './member-of.tsx'
-import type {
-  NameInSentence,
-  PuzzleView,
-  RuledOut,
-  UncountedGuess,
-} from '~/game/game.ts'
+import {
+  GroupOf,
+  MemberOf,
+  NameWithThe,
+  SubjectWithVerb,
+} from './member-of.tsx'
+import type { PuzzleView, UncountedGuess } from '~/game/game.ts'
 import { FACTS_PER_ANSWER, findNextFactGuess } from '~/puzzle/answer-facts.ts'
 import { closenessOf, findClosestMiss } from '~/puzzle/closeness.ts'
 import { formatMya } from '~/puzzle/format.ts'
 
 /**
- * Names the closest Miss, which an Uncounted guess wasn't closer than, and
- * what the Uncounted guess says about the Answer. The lines wrap, so nothing
- * is cut off
+ * An Uncounted guess, and what it adds to what the closest Miss's card says
+ * about the Answer
  */
 export const UncountedGuessNote = ({
   guess,
@@ -32,57 +31,60 @@ export const UncountedGuessNote = ({
 }: {
   guess: UncountedGuess
   view: PlayingView
-}) => (
-  <output className='flex min-w-0 flex-col px-1 text-sm text-pretty'>
-    <span>
-      <MissName miss={guess} /> isn’t closer than{` `}
-      <MissName miss={findClosestCountedMiss(view.misses)} />, so it’s free.
-    </span>
-    <span>
-      <UncountedGuessClue guess={guess} />
-    </span>
-  </output>
-)
-
-/** What an Uncounted guess says about the Answer */
-const UncountedGuessClue = ({ guess }: { guess: UncountedGuess }) => {
-  switch (guess.kind) {
-    case `one-of`:
-      return (
-        <>
-          The mystery clade is <MemberOf name={guess.clade} />.
-        </>
-      )
-    case `shared`:
-      return guess.rulesOut ? (
-        <>
-          The mystery clade is <MemberOf name={guess.clade} />, but not{` `}
-          <MemberOf name={guess.rulesOut.clade} />
-          <GuessInRuledOut ruledOut={guess.rulesOut} />.
-        </>
-      ) : (
-        <>
-          <MissName miss={guess} /> and the mystery clade are both{` `}
-          <InGroup name={guess.clade} />.
-        </>
-      )
-    case `none`:
-      return guess.rulesOut ? (
-        <RuledOutText ruledOut={guess.rulesOut} />
-      ) : (
-        `Try a closer relative.`
-      )
-  }
+}) => {
+  // The closest Miss's Clue names a group inside this one, unless it only
+  // says the Answer includes the Miss
+  const group =
+    view.clue.kind === `includes` && guess.kind !== `none` ? guess.clade : null
+  // The tree shows that the Answer is outside the guess itself
+  const ruledOut =
+    `rulesOut` in guess && guess.rulesOut?.ott !== guess.name.ott
+      ? guess.rulesOut
+      : null
+  return (
+    <output className='flex min-w-0 flex-col px-1 text-sm text-pretty text-muted'>
+      <span>
+        {ruledOut ? (
+          <>
+            Not closer, so it’s free. <SubjectWithVerb name={guess.name} />
+            {` `}
+            <GroupOf subject={guess.name} group={ruledOut} />, but the mystery
+            clade isn’t.
+          </>
+        ) : (
+          <>
+            <SubjectWithVerb name={guess.name} isNegated /> closer, so it’s
+            free.
+          </>
+        )}
+      </span>
+      {group && (
+        <PanelLine icon={<CheckIcon />}>
+          <MemberOf name={group} startsLine />
+        </PanelLine>
+      )}
+    </output>
+  )
 }
 
-/** The latest Miss, and how it compares with the closest */
+/**
+ * The latest Miss, and how it compares with the closest. Only screen readers
+ * get it when it's the closest, which its card shows
+ */
 export const LastGuess = ({ view }: { view: PlayingView }) => {
   const latest = view.misses.at(-1)!
   const closest = findClosestCountedMiss(view.misses)
+  if (latest === closest) {
+    return (
+      <output className='sr-only'>
+        {latest.isInsideAnswer
+          ? `${latest.name}, inside the mystery clade`
+          : `${latest.name}, ${formatMya(latest.splitAge)} Mya, your closest yet`}
+      </output>
+    )
+  }
   const note = latest.isInsideAnswer ? (
     `inside the mystery clade`
-  ) : latest === closest ? (
-    `your closest yet`
   ) : latest.splitAge === closest.splitAge ? (
     <>
       as close as <MissName miss={closest} />
@@ -176,8 +178,7 @@ const MysteryPanel = ({
         <PanelLine icon={<CheckIcon />}>
           {clue.kind === `includes` ? (
             <>
-              Includes {clue.clade.isCollective && `the `}
-              <SentenceName name={clue.clade} />. Try a bigger group.
+              Includes <NameWithThe name={clue.clade} />. Try a bigger group.
             </>
           ) : (
             <>
@@ -189,8 +190,7 @@ const MysteryPanel = ({
       )}
       {rulesOut && (
         <PanelLine icon={<CloseIcon />}>
-          Not <MemberOf name={rulesOut.clade} />
-          <GuessInRuledOut ruledOut={rulesOut} />
+          Not <MemberOf name={rulesOut} />
         </PanelLine>
       )}
       {answerFacts.length > 0 && (
@@ -262,43 +262,6 @@ const AnswerFacts = ({ facts }: { facts: string[] }) => {
 /** The closest of the Misses that count, which every Clue is about */
 const findClosestCountedMiss = (misses: PlayingView[`misses`]) =>
   findClosestMiss(misses.filter(({ counts }) => counts))
-
-/** The sentence that says the Answer is outside a group a guess rules out */
-const RuledOutText = ({ ruledOut }: { ruledOut: RuledOut }) => (
-  <>
-    The mystery clade isn’t <MemberOf name={ruledOut.clade} />
-    <GuessInRuledOut ruledOut={ruledOut} />.
-  </>
-)
-
-/**
- * The Guess a ruled-out group holds, after the group's name, such as ", which
- * include birds", so the player sees why the group came up
- */
-const GuessInRuledOut = ({
-  ruledOut: { clade, guess },
-}: {
-  ruledOut: RuledOut
-}) =>
-  guess && (
-    <>
-      , which {clade.isCollective ? `includes` : `include`}
-      {` `}
-      <CladeName ott={guess.ott} title={guess.title}>
-        <NameText name={guess} />
-      </CladeName>
-    </>
-  )
-
-/**
- * A Clade's name after "are", such as "owls" or "in the beech family"
- */
-const InGroup = ({ name }: { name: NameInSentence }) => (
-  <>
-    {name.isCollective && `in the `}
-    <SentenceName name={name} />
-  </>
-)
 
 /** A guessed Clade's name, which opens its Explanation */
 const MissName = ({

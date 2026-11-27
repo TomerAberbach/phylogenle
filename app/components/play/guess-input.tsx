@@ -82,7 +82,7 @@ export const GuessInput = ({
          * It grows for a status longer than the chips' row, such as an
          * Uncounted guess's, and the tree gives up the room
          */}
-        <div className='flex min-h-13 flex-col justify-center'>
+        <div className='flex min-h-11 flex-col justify-center'>
           {matches.kind === `blank` ? (
             <div className='flex flex-col gap-2'>
               {status}
@@ -252,7 +252,7 @@ const MatchedName = ({
   return (
     <span>
       {name.slice(0, start)}
-      <strong className='font-semibold'>{name.slice(start, end)}</strong>
+      <strong className='font-bold'>{name.slice(start, end)}</strong>
       {name.slice(end)}
     </span>
   )

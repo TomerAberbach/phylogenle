@@ -1,3 +1,4 @@
+import type { NameForm as GameNameForm } from '../../app/game/game.ts'
 import type { AskClaude } from '../sources/claude.ts'
 import { isScientificDisplayName } from './verdicts.ts'
 import type { AcceptedVerdict, Verdict } from './verdicts.ts'
@@ -10,17 +11,7 @@ import type { AcceptedVerdict, Verdict } from './verdicts.ts'
 export const listUnjudgedNames = (
   verdicts: Iterable<Verdict>,
   grammar: ReadonlyMap<string, NameGrammar>,
-): string[] => [
-  ...new Set(
-    Iterator.from(verdicts)
-      .filter(
-        (verdict): verdict is AcceptedVerdict =>
-          verdict.accept && !isScientificDisplayName(verdict),
-      )
-      .map(({ displayName }) => displayName)
-      .filter(name => !grammar.has(name)),
-  ),
-]
+): string[] => listEnglishNames(verdicts).filter(name => !grammar.has(name))
 
 /**
  * Asks Claude how each English name reads in the middle of a sentence, and
@@ -65,18 +56,82 @@ export const judgeGrammar = async (
   )
 }
 
+/** The plural and mass names in the game whose members haven't been judged */
+export const listNamesWithoutMembers = (
+  verdicts: Iterable<Verdict>,
+  grammar: ReadonlyMap<string, NameGrammar>,
+): string[] =>
+  listEnglishNames(verdicts).filter(name => {
+    const { form, member } = grammar.get(name) ?? {}
+    return (form === `plural` || form === `mass`) && member === undefined
+  })
+
+/** Each English Display name of the accepted Verdicts, once */
+const listEnglishNames = (verdicts: Iterable<Verdict>): string[] => [
+  ...new Set(
+    Iterator.from(verdicts)
+      .filter(
+        (verdict): verdict is AcceptedVerdict =>
+          verdict.accept && !isScientificDisplayName(verdict),
+      )
+      .map(({ displayName }) => displayName),
+  ),
+]
+
+/**
+ * Asks Claude what one member of each name is, and which of the names are mass
+ * nouns. Leaves out a name whose member doesn't start with "a" or "an", which a
+ * later run asks about again. Throws when the reply misses a name
+ */
+export const judgeMembers = async (
+  names: string[],
+  ask: AskClaude,
+): Promise<Map<string, { form: NameForm; member: string | null }>> => {
+  const reply = (await ask(
+    `${MEMBER_INSTRUCTIONS}\n\nNames:\n${JSON.stringify(names, null, 1)}`,
+    MEMBER_REPLY_SCHEMA,
+  )) as { names: { name: string; member: string; isMass: boolean }[] }
+  const judged = new Map(reply.names.map(entry => [entry.name, entry]))
+  const missing = names.filter(name => !judged.has(name))
+  if (missing.length > 0) {
+    throw new Error(`The reply misses names: ${missing.join(`, `)}`)
+  }
+  const members = new Map<string, { form: NameForm; member: string | null }>()
+  for (const name of names) {
+    const { member, isMass } = judged.get(name)!
+    if (member === `` || /^an? \S/u.test(member)) {
+      members.set(name, {
+        form: isMass ? `mass` : `plural`,
+        member: member || null,
+      })
+    } else {
+      console.warn(`Left out the member of ${name}: ${member}`)
+    }
+  }
+  return members
+}
+
 /**
  * How an English Display name reads in the middle of a sentence: whether its
  * first word keeps its capital, as in "American crow", and its form
  */
-export type NameGrammar = { isCapitalized: boolean; form: NameForm }
+export type NameGrammar = {
+  isCapitalized: boolean
+  form: NameForm
+  /**
+   * What one member of a plural or mass name is, such as "an owl", or null
+   * when there's no natural way to say it. Undefined until judged
+   */
+  member?: string | null
+}
 
 /**
  * How a name reads as a noun: a plural for several organisms, such as "Owls",
- * a singular noun for a group as a whole, such as "Beech family", or a
- * singular noun for one organism, such as "Lion"
+ * a singular noun for a group as a whole, such as "Beech family", a
+ * singular noun for one organism, such as "Lion", or a mass noun, such as
+ * "Cotton"
  */
-type NameForm = `plural` | `collective` | `singular`
+type NameForm = Exclude<GameNameForm, `scientific`>
 
 const GRAMMAR_INSTRUCTIONS = `A daily guessing game about the tree of life puts the English names of groups and species of living things in the middle of sentences, such as "Both are stinging wasps", "The mystery clade is one of the owls", or "Both are in the beech family". Each name below is written in sentence case, so its first letter is always capitalized.
 
@@ -95,5 +150,31 @@ const REPLY_SCHEMA = {
     singular: { type: `array`, items: { type: `string` } },
   },
   required: [`capitalized`, `collective`, `singular`],
+  additionalProperties: false,
+}
+
+const MEMBER_INSTRUCTIONS = `A daily guessing game about the tree of life says what one organism is, such as "The lion is a mammal". Each name below is a group of living things, written in sentence case. For each, give:
+- name: the name, copied exactly
+- member: one member of the group, as it reads after "is", with "a" or "an": "Owls" gives "an owl", "Butterflies and moths" gives "a butterfly or moth", "Cartilaginous fishes" gives "a cartilaginous fish", "Grasses" gives "a grass", "Old World monkeys" gives "an Old World monkey". Lowercase every word but proper nouns. For a mass noun, name one plant or animal of it when that's natural, so "Cotton" gives "a cotton plant". Keep the group's meaning exactly, neither wider nor narrower. Leave it empty when no natural phrase exists
+- isMass: whether the name is a mass noun that takes "is", such as "Cotton", "Rye", or "Vanilla", and not a plural that takes "are", such as "Owls" or "Deer"`
+
+const MEMBER_REPLY_SCHEMA = {
+  type: `object`,
+  properties: {
+    names: {
+      type: `array`,
+      items: {
+        type: `object`,
+        properties: {
+          name: { type: `string` },
+          member: { type: `string` },
+          isMass: { type: `boolean` },
+        },
+        required: [`name`, `member`, `isMass`],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: [`names`],
   additionalProperties: false,
 }

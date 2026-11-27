@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest'
-import { askForAnswerFacts, mentionsName } from './answer-facts.ts'
+import {
+  askForAnswerFacts,
+  mentionsName,
+  startsWithPronoun,
+} from './answer-facts.ts'
 import type { FactSubject } from './answer-facts.ts'
 
 const SNOW_LEOPARD: FactSubject = {
@@ -12,11 +16,11 @@ const SNOW_LEOPARD: FactSubject = {
 }
 
 const FACTS = [
-  `It lives high in the mountains.`,
-  `It has thick grey fur with dark rosettes.`,
-  `It hunts wild sheep and goats on steep cliffs.`,
-  `It appears on the flags of several Central Asian cities.`,
-  `It wraps its very long tail around its face to keep warm.`,
+  `An animal of high mountains.`,
+  `Thick grey fur with dark rosettes.`,
+  `A hunter of wild sheep and goats on steep cliffs.`,
+  `A symbol on the flags of several Central Asian cities.`,
+  `A very long tail that wraps around the face for warmth.`,
 ]
 
 test.each([
@@ -58,3 +62,15 @@ test(`an answer whose facts keep its names out gets them, and the others are lef
 
   expect(facts).toStrictEqual(new Map([[1, FACTS]]))
 })
+
+test.each([
+  { fact: `They hunt at night.`, expected: true },
+  { fact: `Its fur is thick.`, expected: true },
+  { fact: `Italian hillsides are its home.`, expected: false },
+  { fact: `Mostly nocturnal hunters.`, expected: false },
+])(
+  `whether "$fact" starts with a pronoun is $expected`,
+  ({ fact, expected }) => {
+    expect(startsWithPronoun(fact)).toBe(expected)
+  },
+)

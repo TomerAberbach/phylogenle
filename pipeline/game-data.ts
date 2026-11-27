@@ -94,24 +94,25 @@ export const buildGameData = ({
   const scheduled = [...new Set(schedule)].toSorted(
     (first, second) => first - second,
   )
+  // Scientific names have no grammar
+  const namesWithGrammar = guessPool
+    .filter(verdict => !isScientificDisplayName(verdict))
+    .map(({ ott, displayName }) => ({ ott, ...grammar.get(displayName) }))
+  const listNamesOfForm = (form: NameGrammar[`form`]): number[] =>
+    namesWithGrammar.filter(name => name.form === form).map(({ ott }) => ott)
   const data: GameData = {
     tree: gameTree,
     aliases,
-    capitalizedNames: guessPool
-      .filter(
-        verdict =>
-          !isScientificDisplayName(verdict) &&
-          grammar.get(verdict.displayName)?.isCapitalized === true,
-      )
+    capitalizedNames: namesWithGrammar
+      .filter(({ isCapitalized }) => isCapitalized)
       .map(({ ott }) => ott),
     scientificNames: [...scientificOtts],
-    collectiveNames: guessPool
-      .filter(
-        verdict =>
-          !isScientificDisplayName(verdict) &&
-          grammar.get(verdict.displayName)?.form === `collective`,
-      )
-      .map(({ ott }) => ott),
+    collectiveNames: listNamesOfForm(`collective`),
+    singularNames: listNamesOfForm(`singular`),
+    massNames: listNamesOfForm(`mass`),
+    members: namesWithGrammar.flatMap(({ ott, member }) =>
+      member ? [[ott, member] as [number, string]] : [],
+    ),
     species: guessPool
       .filter(({ ott }) => isSpecies(candidatesByOtt.get(ott)))
       .map(({ ott }) => ott),

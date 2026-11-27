@@ -36,7 +36,7 @@ export const askForAnswerFacts = async (
     const facts = factsByOtt.get(answer.ott)
     const problem =
       facts?.length === FACTS_PER_ANSWER
-        ? facts.find(fact => mentionsName(fact, answer))
+        ? facts.find(fact => !isUsableFact(fact, answer))
         : `${facts?.length ?? 0} facts`
     if (problem === undefined) {
       written.set(answer.ott, facts!)
@@ -46,6 +46,19 @@ export const askForAnswerFacts = async (
   }
   return written
 }
+
+/** Whether the game can show the fact, without its Answer's names or a pronoun */
+export const isUsableFact = (
+  fact: string,
+  answer: Parameters<typeof mentionsName>[1],
+): boolean => !startsWithPronoun(fact) && !mentionsName(fact, answer)
+
+/**
+ * Whether a fact starts with a pronoun for the Answer, which is a group or a
+ * species, so neither "it" nor "they" suits every one
+ */
+export const startsWithPronoun = (fact: string): boolean =>
+  /^(?:it|its|they|their)\b/iu.test(fact)
 
 /**
  * Whether a fact uses one of the Answer's names, in the singular or the
@@ -104,7 +117,7 @@ const FACT_INSTRUCTIONS = `Write ${FACTS_PER_ANSWER} facts about each clade belo
 4. Why people know it: its uses, foods, diseases, or place in culture
 5. The most telling: a surprising trait that nearly gives it away
 
-Write each fact as one plain sentence of at most 15 words, for an adult who never studied biology. Start with "It" for a species and "They" for a group. Never use the clade's name or any name in its neverUse list, even as a nickname or inside another word, since players can guess with those names. Also never use the name of a group it belongs to that would give it away, such as its genus or family, or the name of any of its members. Name no group it belongs to before fact 4. Each of facts 1 to 3 must also fit many other clades, so save anything that would let a player name it, such as a famous feature, for facts 4 and 5. Base the facts on its Wikipedia introduction, adding only what you're sure of. Reply with every clade, by its ott.`
+Write each fact as one plain phrase of at most 15 words, with a capital and a period, for an adult who never studied biology. Leave out its subject, which the game shows above it, and start with a noun phrase, such as "Small animals that live mostly in warm places." or "Mostly nocturnal hunters.", or "A symbol of wisdom in many cultures." Never start with "It", "They", or a verb, which reads as an instruction. For a group, use plural nouns, and for a species, singular ones. Never use the clade's name or any name in its neverUse list, even as a nickname or inside another word, since players can guess with those names. Also never use the name of a group it belongs to that would give it away, such as its genus or family, or the name of any of its members. Name no group it belongs to before fact 4. Each of facts 1 to 3 must also fit many other clades, so save anything that would let a player name it, such as a famous feature, for facts 4 and 5. Base the facts on its Wikipedia introduction, adding only what you're sure of. Reply with every clade, by its ott.`
 
 /** The JSON schema of Claude's reply */
 const REPLY_SCHEMA = {

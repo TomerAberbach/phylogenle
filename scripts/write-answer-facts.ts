@@ -1,8 +1,8 @@
 // Asks Claude for Answer facts about each Answer, from its English Wikipedia
 // article's introduction, and saves them to data/answer-facts.json.enc. Saves
 // after every batch, so a rerun asks only about Answers without facts,
-// or whose facts use a name they've gained since
-import { askForAnswerFacts, mentionsName } from '../pipeline/answer-facts.ts'
+// or whose facts start with a pronoun or use a name they've gained since
+import { askForAnswerFacts, isUsableFact } from '../pipeline/answer-facts.ts'
 import {
   readAnswerFacts,
   readCandidates,
@@ -39,7 +39,7 @@ const pending = listPossibleAnswers(readVerdicts().values())
   }))
   .filter(
     answer =>
-      facts.get(answer.ott)?.some(fact => mentionsName(fact, answer)) ?? true,
+      facts.get(answer.ott)?.some(fact => !isUsableFact(fact, answer)) ?? true,
   )
 const intros = await fetchIntros(
   pending.map(({ article }) => article).filter(Boolean),

@@ -23,7 +23,10 @@ import {
 import { GAME_DATA_PATH, TAXONOMY_PATH } from '../pipeline/files/paths.ts'
 import { buildGameData, listPhotos } from '../pipeline/game-data.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
-import { listUnjudgedNames } from '../pipeline/names/name-grammar.ts'
+import {
+  listNamesWithoutMembers,
+  listUnjudgedNames,
+} from '../pipeline/names/name-grammar.ts'
 import { listUnreviewedTaxonNames } from '../pipeline/names/reviewed-taxon-names.ts'
 import { readTaxonLineages } from '../pipeline/tree/taxon-lineages.ts'
 
@@ -38,12 +41,15 @@ const LISTED_UNJUDGED_NAMES = 5
 
 const verdicts = readVerdicts().values().toArray()
 const grammar = readNameGrammar()
-const unjudged = listUnjudgedNames(verdicts, grammar)
-if (unjudged.length > 0) {
-  throw new Error(
-    `${unjudged.length} English Display names have no entry in data/name-grammar.json, such as ${unjudged.slice(0, LISTED_UNJUDGED_NAMES).join(`, `)}. Run \`pnpm data:grammar\``,
-  )
+const assertJudged = (names: string[], problem: string): void => {
+  if (names.length > 0) {
+    throw new Error(
+      `${names.length} English Display names ${problem} in data/name-grammar.json, such as ${names.slice(0, LISTED_UNJUDGED_NAMES).join(`, `)}. Run \`pnpm data:grammar\``,
+    )
+  }
 }
+assertJudged(listUnjudgedNames(verdicts, grammar), `have no entry`)
+assertJudged(listNamesWithoutMembers(verdicts, grammar), `have no member`)
 
 const candidates = readCandidates()
 const explanations = readExplanations()

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, RefObject } from 'react'
+import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components'
 import { TitledExplanation } from '../ui/clade-explanation.tsx'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
@@ -25,9 +25,12 @@ import type { TimeScale } from '~/puzzle/time-scale.ts'
 export const ChronogramView = ({
   view,
   scale,
+  scaleToggle,
 }: {
   view: PuzzleView
   scale: TimeScale
+  /** Goes beside the axis's unit */
+  scaleToggle: ReactNode
 }) => {
   const { chronogram } = view
   const { eras, nodes, rows } = useMemo(
@@ -92,7 +95,10 @@ export const ChronogramView = ({
         <MoreCladesHint />
       </div>
       <TickLabels eras={eras} />
-      <p className='text-2xs text-muted'>Million years ago (Mya)</p>
+      <div className='flex items-center justify-between'>
+        <p className='text-2xs text-muted'>Million years ago (Mya)</p>
+        {scaleToggle}
+      </div>
     </div>
   )
 }

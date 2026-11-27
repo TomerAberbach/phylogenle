@@ -58,6 +58,9 @@
  "scientificNames": [],
  "species": [],
  "collectiveNames": [],
+ "singularNames": [],
+ "massNames": [],
+ "members": [[7, "an archosaur"], [6, "a crocodile"], [4, "a parrot"], [8, "a flowering plant"]],
  "articles": [[4, "Parrot"]],
  "explanations": [
   [7, { "sentence": "Crocodiles, birds, and their closest relatives.", "shortText": "crocodiles, birds", "photos": [] }],
@@ -75,11 +78,11 @@
    "rank": "order",
    "disputedGroups": [],
    "facts": [
-    "They hunt mostly at night.",
-    "They have large forward-facing eyes and soft feathers.",
-    "They swallow small prey whole and cough up pellets.",
-    "They are a symbol of wisdom in many cultures.",
-    "They can turn their heads about three-quarters of the way around."
+    "Mostly nocturnal hunters.",
+    "Large forward-facing eyes and soft feathers.",
+    "Hunters that swallow small prey whole and cough up pellets.",
+    "A symbol of wisdom in many cultures.",
+    "Heads that can turn about three-quarters of the way around."
    ]
   }
  ]

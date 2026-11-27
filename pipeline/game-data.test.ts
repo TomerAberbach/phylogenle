@@ -518,3 +518,24 @@ test(`the photo list has the guess pool's clades with photos, by name`, () => {
     [`Owls`, `Owl.jpg`],
   ])
 })
+
+test(`the data lists names by form, and what one member of each is`, () => {
+  const { data } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [],
+    verdicts: [accept(3, `Owls`), accept(4, `Eagle`), accept(6, `Cotton`)],
+    grammar: new Map([
+      [`Owls`, { isCapitalized: false, form: `plural`, member: `an owl` }],
+      [`Eagle`, { isCapitalized: false, form: `singular` }],
+      [`Cotton`, { isCapitalized: false, form: `mass`, member: null }],
+    ]),
+  })
+
+  expect(data).toMatchObject({
+    singularNames: [4],
+    massNames: [6],
+    collectiveNames: [],
+    members: [[3, `an owl`]],
+  })
+})

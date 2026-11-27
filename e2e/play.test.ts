@@ -20,7 +20,7 @@ test(`a player closes in on the answer and copies the share text`, async ({
   await expect(page.getByText(`Mystery clade`, { exact: true })).toBeVisible()
   await expect(
     page.getByRole(`region`, { name: `Closest relative so far` }),
-  ).toContainText(`split 250 Mya? Mystery cladeOne of the archosaurs`)
+  ).toContainText(`split 250 Mya? Mystery cladeAn archosaur`)
 
   await guess(page, `Strig`, `Strigiformes`)
 
@@ -83,7 +83,7 @@ test(`the first and third counted guesses each reveal a hint about the answer`, 
   const card = page.getByRole(`region`, { name: `Closest relative so far` })
 
   await guess(page, `Flow`, `Flowering plants`)
-  await expect(card).toContainText(`Hint 1 of 5: They hunt mostly at night.`)
+  await expect(card).toContainText(`Hint 1 of 5: Mostly nocturnal hunters.`)
   const hints = page.getByRole(`dialog`, {
     name: `Hints about the mystery clade`,
   })
@@ -98,12 +98,12 @@ test(`the first and third counted guesses each reveal a hint about the answer`, 
   await guess(page, `Parr`, `Parrots`)
 
   await expect(card).toContainText(
-    `Hint 2 of 5: They have large forward-facing eyes and soft feathers.`,
+    `Hint 2 of 5: Large forward-facing eyes and soft feathers.`,
   )
   await card
     .getByRole(`button`, { name: `Hint 2 of 5, show all hints` })
     .click()
-  await expect(hints).toContainText(`They hunt mostly at night.`)
+  await expect(hints).toContainText(`Mostly nocturnal hunters.`)
   await expect(hints).toContainText(`Next hint after guess 5`)
 })
 
@@ -114,9 +114,7 @@ test(`a guess that shares no named group with the answer still gets ideas`, asyn
 
   await guess(page, `Flow`, `Flowering plants`)
 
-  await expect(
-    page.getByText(`Need an idea? Guess one of these:`),
-  ).toBeVisible()
+  await expect(page.getByRole(`list`, { name: `Ideas` })).toBeVisible()
 })
 
 test(`a vertical column name shows only while its column has room`, async ({
@@ -140,9 +138,7 @@ test(`a guess idea makes a guess and drops out of the ideas`, async ({
 }) => {
   await page.goto(`/`)
   await guess(page, `Croc`, `Crocodiles`)
-  await expect(
-    page.getByText(`Need an idea? Guess one of the archosaurs:`),
-  ).toBeVisible()
+  await expect(page.getByRole(`list`, { name: `Ideas` })).toBeVisible()
   const idea = page
     .getByRole(`listitem`)
     .getByRole(`button`, { name: `Parrots`, exact: true })
@@ -183,7 +179,7 @@ test(`while a guess is placed, the row above the box names it`, async ({
   await expect(page.getByRole(`status`)).toHaveText(`Placing Crocodiles…`)
   release(undefined)
   await expect(page.getByRole(`status`)).toContainText(
-    `Crocodiles isn’t closer than Parrots`,
+    `Crocodiles aren’t closer, so it’s free.`,
   )
 })
 
@@ -212,8 +208,7 @@ test(`a guess no closer than an earlier miss joins the tree but doesn't count`, 
   await guess(page, `Croc`, `Crocodiles`)
 
   await expect(page.getByRole(`status`)).toHaveText(
-    `Crocodiles isn’t closer than Parrots, so it’s free.` +
-      `The mystery clade is one of the archosaurs, but not one of the crocodiles.`,
+    `Crocodiles aren’t closer, so it’s free.`,
   )
   await expect(
     page.getByRole(`button`, {
@@ -338,7 +333,7 @@ test(`a name in a clue opens its explanation`, async ({ page }) => {
   await page.goto(`/`)
   await guess(page, `Croc`, `Crocodiles`)
 
-  await page.getByRole(`button`, { name: `archosaurs` }).first().click()
+  await page.getByRole(`button`, { name: `archosaur` }).first().click()
 
   await expect(page.getByRole(`dialog`, { name: `Archosaurs` })).toContainText(
     `Crocodiles, birds, and their closest relatives.`,
@@ -356,7 +351,7 @@ test(`resting the pointer on a name explains it without taking the focus`, async
     `Crocodiles, birds, and their closest relatives.`,
   )
 
-  await page.getByRole(`button`, { name: `archosaurs` }).first().hover()
+  await page.getByRole(`button`, { name: `archosaur` }).first().hover()
 
   await expect(explanation).toBeVisible()
   await expect(box).toBeFocused()
@@ -376,7 +371,10 @@ test(`an explanation near the bottom of the screen opens above its name at once`
   })
   await page.goto(`/`)
   await guess(page, `Croc`, `Crocodiles`)
-  const name = page.getByRole(`button`, { name: `archosaurs` }).last()
+  await guess(page, `Flow`, `Flowering plants`)
+  const name = page
+    .getByRole(`status`)
+    .getByRole(`button`, { name: `Flowering plants` })
 
   await name.hover()
 
@@ -385,9 +383,31 @@ test(`an explanation near the bottom of the screen opens above its name at once`
   const loadingBox = (await loading.boundingBox())!
   expect(loadingBox.y).toBeLessThan((await name.boundingBox())!.y)
   mayLoad.resolve(null)
+  await expect(loading).toBeHidden()
+})
+
+test(`the card says what the mystery clade isn't, as one member`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+
+  await guess(page, `Croc`, `Crocodiles`)
+
   await expect(
-    page.getByText(`Crocodiles, birds, and their closest relatives.`),
-  ).toBeVisible()
+    page.getByRole(`region`, { name: `Closest relative so far` }),
+  ).toContainText(`Not a crocodile`)
+})
+
+test(`a new closest guess is announced though its card shows it`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+
+  await guess(page, `Parr`, `Parrots`)
+
+  await expect(page.getByRole(`status`)).toHaveText(
+    `Parrots, 64 Mya, your closest yet`,
+  )
 })
 
 test(`an explanation links to its Wikipedia article`, async ({ page }) => {
@@ -408,7 +428,7 @@ test(`Escape closes an explanation the pointer opened`, async ({ page }) => {
   const explanation = page.getByText(
     `Crocodiles, birds, and their closest relatives.`,
   )
-  await page.getByRole(`button`, { name: `archosaurs` }).first().hover()
+  await page.getByRole(`button`, { name: `archosaur` }).first().hover()
   await expect(explanation).toBeVisible()
 
   await page.keyboard.press(`Escape`)
@@ -422,7 +442,7 @@ test(`an explanation that fails to load can be loaded again`, async ({
   await page.route(`**/api/clades/**`, route => route.abort())
   await page.goto(`/`)
   await guess(page, `Croc`, `Crocodiles`)
-  await page.getByRole(`button`, { name: `archosaurs` }).first().click()
+  await page.getByRole(`button`, { name: `archosaur` }).first().click()
   const dialog = page.getByRole(`dialog`, { name: `Archosaurs` })
   await expect(dialog).toContainText(`Couldn’t load this.`)
 
@@ -453,7 +473,7 @@ test(`on a touch screen, a name opens its explanation in a sheet that closes`, a
   await page.goto(`/`)
   await guess(page, `Croc`, `Crocodiles`)
 
-  await page.getByRole(`button`, { name: `archosaurs` }).first().tap()
+  await page.getByRole(`button`, { name: `archosaur` }).first().tap()
 
   const sheet = page.getByRole(`dialog`, { name: `Archosaurs` })
   await expect(sheet).toContainText(

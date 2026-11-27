@@ -89,7 +89,7 @@ pnpm data:sitelinks   # How many Wikimedia sites cover each taxon
 pnpm data:candidates  # Candidates, best known first
 pnpm data:review      # Verdicts through `claude -p` on the subscription. Takes a count, and `--rejected` to review rejected Candidates again
 pnpm data:articles    # Wikipedia articles, by name, for accepted Candidates whose items have none
-pnpm data:grammar     # How each Display name reads mid-sentence: its capital, and whether it's plural, collective, or singular, through `claude -p`
+pnpm data:grammar     # How each Display name reads mid-sentence: its capital, and whether it's plural, collective, singular, or a mass noun, and what one member is, such as "an owl", through `claude -p`
 pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for Well-known groups the game lacks, and for groups near its well-known Clades
 pnpm data:audit       # Corrections to accepted names. `--members` rejects groups placed by members whose node holds outsiders
@@ -104,7 +104,7 @@ After `data:gaps` suggests names, run `data:candidates`, `data:review`,
 and `data:game` again. `data:game` stops when a scheduled Answer has no Answer
 facts. After `data:audit`, run `data:articles`, `data:grammar`, `data:facts`,
 and `data:game` again, then `data:explanations` and `data:game`. `data:facts`
-also rewrites facts that use a name their Answer gained.
+also rewrites facts that use a name their Answer gained or start with a pronoun.
 
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
@@ -170,10 +170,10 @@ also rewrites facts that use a name their Answer gained.
   relative card says when the **Answer** includes the closest **Miss**, and
   outside **Hard mode**, when the **Answer** is one of it or the narrowest named
   group holding both. The **Clue** also names the largest named group holding
-  the **Miss** that the **Answer** is outside, unless that's a species, and the
-  **Miss** itself when the group is larger. An **Uncounted guess** joins the
-  **Chronogram** dashed, and gets the same **Clue** about itself. The guess
-  count, the **Share text**, and **Stats** leave it out
+  the **Miss** that the **Answer** is outside, unless that's a species. An
+  **Uncounted guess** joins the **Chronogram** dashed, and gets the same
+  **Clue** about itself. The guess count, the **Share text**, and **Stats**
+  leave it out
 - Outside **Hard mode**, the 1st, 3rd, 5th, 8th, and 11th counted **Miss** each
   reveal the next of the **Answer**'s five **Answer facts**. Send the client
   only those revealed

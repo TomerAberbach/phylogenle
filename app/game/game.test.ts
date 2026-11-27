@@ -16,6 +16,9 @@ const DATA: GameData = {
   scientificNames: [],
   species: [],
   collectiveNames: [],
+  singularNames: [],
+  massNames: [],
+  members: [[5, `a land bird`]],
   articles: [[4, `Parrot`]],
   explanations: [
     [
@@ -208,7 +211,7 @@ test.each([
     guesses: [4],
     clue: {
       kind: `shared`,
-      clade: { text: `land birds`, isScientific: false },
+      clade: { text: `land birds`, form: `plural` },
     },
   },
   {
@@ -216,7 +219,7 @@ test.each([
     guesses: [2],
     clue: {
       kind: `shared`,
-      clade: { text: `land birds`, isScientific: false },
+      clade: { text: `land birds`, form: `plural` },
     },
   },
   {
@@ -224,7 +227,7 @@ test.each([
     guesses: [5],
     clue: {
       kind: `one-of`,
-      clade: { text: `land birds`, isScientific: false },
+      clade: { text: `land birds`, form: `plural` },
     },
   },
   {
@@ -246,8 +249,8 @@ test.each([
     guesses: [2, 4],
     uncountedGuess: {
       kind: `shared`,
-      name: `Parrots`,
-      clade: { text: `land birds`, isScientific: false },
+      name: { title: `Parrots` },
+      clade: { text: `land birds`, form: `plural` },
     },
   },
   {
@@ -255,14 +258,14 @@ test.each([
     guesses: [2, 5],
     uncountedGuess: {
       kind: `one-of`,
-      name: `Land birds`,
-      clade: { text: `land birds`, isScientific: false },
+      name: { title: `Land birds` },
+      clade: { text: `land birds`, form: `plural` },
     },
   },
   {
     case: `a guess sharing only the root`,
     guesses: [4, 6],
-    uncountedGuess: { kind: `none`, name: `Crocodiles` },
+    uncountedGuess: { kind: `none`, name: { title: `Crocodiles` } },
   },
 ])(
   `an uncounted guess of $case gets its clue`,
@@ -279,7 +282,7 @@ test.each([
   {
     case: `a group sharing a named group with the answer rules itself out`,
     species: [],
-    rulesOut: { clade: { text: `parrots`, isScientific: false }, guess: null },
+    rulesOut: { text: `parrots`, form: `plural` },
   },
   {
     case: `a species rules out nothing`,
@@ -291,7 +294,9 @@ test.each([
 
   const view = viewPuzzle(FIRST_PUZZLE, [2, 4], `default`)
 
-  expect(view).toMatchObject({ uncountedGuess: { name: `Parrots`, rulesOut } })
+  expect(view).toMatchObject({
+    uncountedGuess: { name: { title: `Parrots` }, rulesOut },
+  })
 })
 
 test(`only the last guess is reported when it's uncounted`, () => {
@@ -310,7 +315,7 @@ test(`in hard mode, only a guess inside the answer gets a clue`, () => {
   const sister = viewOwls(FIRST_PUZZLE, [4], `hard`)
 
   expect(inside).toMatchObject({
-    clue: { kind: `includes`, clade: { text: `owls`, isScientific: false } },
+    clue: { kind: `includes`, clade: { text: `owls`, form: `plural` } },
   })
   expect(sister).toMatchObject({ clue: { kind: `none` } })
 })
@@ -326,7 +331,7 @@ test(`a name that starts with a proper noun keeps its capital`, () => {
   expect(view).toMatchObject({
     clue: {
       kind: `shared`,
-      clade: { text: `Land birds`, isScientific: false },
+      clade: { text: `Land birds`, form: `plural` },
     },
   })
 })
@@ -337,7 +342,7 @@ test(`a clue marks a group named with a singular noun as collective`, () => {
   const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
 
   expect(view).toMatchObject({
-    clue: { kind: `shared`, clade: { text: `land birds`, isCollective: true } },
+    clue: { kind: `shared`, clade: { text: `land birds`, form: `collective` } },
   })
 })
 
@@ -348,10 +353,10 @@ test(`a counted guess rules out the largest named group holding it that the answ
   const none = viewPuzzle(FIRST_PUZZLE, [6], `default`)
 
   expect(shared).toMatchObject({
-    clue: { kind: `shared`, rulesOut: { clade: { text: `parrots` } } },
+    clue: { kind: `shared`, rulesOut: { text: `parrots` } },
   })
   expect(none).toMatchObject({
-    clue: { kind: `none`, rulesOut: { clade: { text: `crocodiles` } } },
+    clue: { kind: `none`, rulesOut: { text: `crocodiles` } },
   })
 })
 
@@ -481,7 +486,7 @@ test.each([
 
   const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
 
-  expect(view).toMatchObject({ guessIdeas: { from: { kind: `group` } } })
+  expect(view).toMatchObject({ guessIdeas: { from: `members` } })
   expect(listIdeaNames(view)).toStrictEqual(new Set(ideas))
 })
 
@@ -498,7 +503,7 @@ test(`a guess that shares no named group gets ideas from the whole tree, without
 
   expect(view).toMatchObject({
     clue: { kind: `none` },
-    guessIdeas: { from: { kind: `tree` } },
+    guessIdeas: { from: `members` },
   })
   expect(listIdeaNames(view)).toStrictEqual(
     new Set([`Land birds`, `Parrots`, `Owls`]),
@@ -590,7 +595,7 @@ test.each([
 
   const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
 
-  expect(view).toMatchObject({ guessIdeas: { from: { kind: `bigger` } } })
+  expect(view).toMatchObject({ guessIdeas: { from: `bigger` } })
   expect(listIdeaNames(view)).toStrictEqual(new Set(ideas))
 })
 
@@ -599,7 +604,7 @@ test.each([
   {
     scenario: `a member of the disputed group`,
     guess: 3,
-    rulesOut: { clade: { text: `keas` } },
+    rulesOut: { text: `keas` },
   },
 ])(
   `a guess of $scenario rules out neither it nor the group above`,
@@ -619,33 +624,27 @@ test.each([
   },
 )
 
-test.each([
-  { kind: `group`, changes: {}, text: `keas` },
-  { kind: `species`, changes: { species: [3] }, text: `the keas` },
-  {
-    kind: `species with a scientific name`,
-    changes: { species: [3], scientificNames: [3] },
-    text: `Keas`,
-  },
-])(
-  `a ruled-out group larger than a guessed $kind names it`,
-  ({ changes, text }) => {
-    const { viewPuzzle } = createGame({
-      ...DATA,
-      ...changes,
-      tree: parseGameTree(
-        `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,(Parrots_ott4:30,Keas_ott3:30)True_parrots_ott8:34)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
-      ),
-      fame: [2, 4, 3, 1, 6, 8, 5, 7],
-    })
+test(`a ruled-out group can be larger than the guess`, () => {
+  const { viewPuzzle } = createGame({
+    ...DATA,
+    tree: parseGameTree(
+      `(((Owls_ott1:62,Eagles_ott2:62)mrcaott1ott2:2,(Parrots_ott4:30,Keas_ott3:30)True_parrots_ott8:34)Land_birds_ott5:186,Crocodiles_ott6:250)Archosaurs_ott7;`,
+    ),
+    fame: [2, 4, 3, 1, 6, 8, 5, 7],
+  })
 
-    const view = viewPuzzle(FIRST_PUZZLE, [3], `default`)
+  const view = viewPuzzle(FIRST_PUZZLE, [3], `default`)
 
-    expect(view).toMatchObject({
-      clue: { rulesOut: { clade: { text: `true parrots` }, guess: { text } } },
-    })
-  },
-)
+  expect(view).toMatchObject({ clue: { rulesOut: { text: `true parrots` } } })
+})
+
+test(`a clue's group says what one member is`, () => {
+  const { viewPuzzle } = createGame(DATA)
+
+  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
+
+  expect(view).toMatchObject({ clue: { clade: { member: `a land bird` } } })
+})
 
 /** The names of a Puzzle's Guess ideas */
 const listIdeaNames = (view: PuzzleView): Set<string> =>

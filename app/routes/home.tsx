@@ -278,7 +278,7 @@ const PuzzleHeading = ({
   </div>
 )
 
-/** The Chronogram under its heading and the Time scale toggle */
+/** The Chronogram, with the Time scale toggle beside its axis's unit */
 const ChronogramCard = ({
   view,
   scale,
@@ -290,19 +290,22 @@ const ChronogramCard = ({
 }) => (
   <section
     aria-labelledby='tree-heading'
-    className='flex flex-1 flex-col gap-1.5 rounded-2xl border border-line bg-white px-3 py-2.5'
+    className='flex flex-1 flex-col rounded-2xl border border-line bg-white px-3 py-2.5'
   >
-    <div className='flex items-center justify-between'>
-      <h2 id='tree-heading' className='text-sm font-semibold'>
-        Your phylogeny
-      </h2>
-      <TimeScaleToggle
-        aria-label='Time axis'
-        scale={scale}
-        onChange={onScaleChange}
-      />
-    </div>
-    <ChronogramView view={view} scale={scale} />
+    <h2 id='tree-heading' className='sr-only'>
+      Your phylogeny
+    </h2>
+    <ChronogramView
+      view={view}
+      scale={scale}
+      scaleToggle={
+        <TimeScaleToggle
+          aria-label='Time axis'
+          scale={scale}
+          onChange={onScaleChange}
+        />
+      }
+    />
   </section>
 )
 

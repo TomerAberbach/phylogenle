@@ -29,10 +29,7 @@ export const createGame = (data: GameData): Game => {
   const scientific = new Set(data.scientificNames)
   const articlesByOtt = new Map(data.articles)
   const explanationsByOtt = new Map(data.explanations)
-  const writeInSentence = createSentenceNamer(data, {
-    species,
-    scientific,
-  })
+  const writeInSentence = createSentenceNamer(data, { species, scientific })
   const fameRanks = new Map(
     data.fame.map((ott, rank) => [nodesByOtt.get(ott)!, rank]),
   )
@@ -58,13 +55,14 @@ export const createGame = (data: GameData): Game => {
     }
     /** An Uncounted guess and its Clue */
     const describeUncountedGuess = (guess: MissRecord): UncountedGuess => {
-      const name = tree.names[guess.node]!
       const clue = findClue(guess)
       if (clue.kind === `includes`) {
         // A Guess inside the Answer always counts
-        throw new Error(`The Uncounted guess ${name} is inside the Answer`)
+        throw new Error(
+          `The Uncounted guess ${tree.names[guess.node]!} is inside the Answer`,
+        )
       }
-      return { ott: tree.otts[guess.node]!, name, ...clue }
+      return { name: writeInSentence(guess.node), ...clue }
     }
     /**
      * How a Guess's Clade relates to the Answer. In every mode, the player
@@ -85,7 +83,7 @@ export const createGame = (data: GameData): Game => {
       if (group === node) {
         return { kind: `one-of`, clade: writeInSentence(node) }
       }
-      const rulesOut = describeRuledOut(findRuledOut(node, ancestor), node)
+      const rulesOut = describeRuledOut(findRuledOut(node, ancestor))
       return group === null
         ? { kind: `none`, rulesOut }
         : { kind: `shared`, clade: writeInSentence(group), rulesOut }
@@ -128,11 +126,12 @@ export const createGame = (data: GameData): Game => {
       if (mode === `hard`) {
         return null
       }
-      const { from, nodes } = closest.isInsideAnswer
-        ? { from: { kind: `bigger` } as const, nodes: listBiggerGroups(misses) }
-        : listMemberIdeas(closest, misses)
-      const minimum =
-        from.kind === `bigger` ? MIN_BIGGER_IDEAS : MIN_MEMBER_IDEAS
+      const from = closest.isInsideAnswer ? `bigger` : `members`
+      const nodes =
+        from === `bigger`
+          ? listBiggerGroups(misses)
+          : listMemberIdeas(closest, misses)
+      const minimum = from === `bigger` ? MIN_BIGGER_IDEAS : MIN_MEMBER_IDEAS
       return nodes.length < minimum
         ? null
         : {
@@ -153,7 +152,7 @@ export const createGame = (data: GameData): Game => {
     const listMemberIdeas = (
       closest: MissRecord,
       misses: MissRecord[],
-    ): { from: GuessIdeas[`from`]; nodes: number[] } => {
+    ): number[] => {
       const group = findClueGroup(closest)
       const shortlist = listIdeas({
         group: group ?? ROOT,
@@ -165,17 +164,11 @@ export const createGame = (data: GameData): Game => {
         ),
         guessed: new Set(misses.map(({ node }) => node)),
       })
-      return {
-        from:
-          group === null
-            ? { kind: `tree` }
-            : { kind: `group`, group: writeInSentence(group) },
-        nodes: drawIdeas({
-          shortlist,
-          otts: tree.otts,
-          guessOtts: misses.map(({ node }) => tree.otts[node]!),
-        }),
-      }
+      return drawIdeas({
+        shortlist,
+        otts: tree.otts,
+        guessOtts: misses.map(({ node }) => tree.otts[node]!),
+      })
     }
     /**
      * The best-known groups holding every Guess the Answer includes and none
@@ -214,23 +207,11 @@ export const createGame = (data: GameData): Game => {
       )
       return groups.filter(clade => best.has(clade))
     }
-    /**
-     * The ruled-out Clade's name, with the Guess it holds when it's larger, or
-     * null for a species, which says little
-     */
-    const describeRuledOut = (
-      clade: number | null,
-      guess: number,
-    ): RuledOut | null =>
+    /** The ruled-out Clade's name, or null for a species, which says little */
+    const describeRuledOut = (clade: number | null): NameInSentence | null =>
       clade === null || species.has(tree.otts[clade]!)
         ? null
-        : {
-            clade: writeInSentence(clade),
-            guess:
-              clade === guess
-                ? null
-                : writeInSentence(guess, { withThe: true }),
-          }
+        : writeInSentence(clade)
     const relate = (node: number): MissRecord => {
       const ancestor = findCommonAncestor(tree, depths, node, answer.node)
       return {
@@ -345,35 +326,45 @@ export const createGame = (data: GameData): Game => {
 
 /**
  * Writes a Clade's Display name as it reads in the middle of a sentence:
- * lowercased, unless it starts with a proper noun or is a scientific name. With
- * `withThe`, a species' singular name starts with "the"
+ * lowercased, unless it starts with a proper noun or is a scientific name
  */
 const createSentenceNamer = (
-  { tree, capitalizedNames, collectiveNames }: GameData,
+  {
+    tree,
+    capitalizedNames,
+    collectiveNames,
+    singularNames,
+    massNames,
+    members,
+  }: GameData,
   {
     species,
     scientific,
-  }: {
-    species: ReadonlySet<number>
-    scientific: ReadonlySet<number>
-  },
-): ((node: number, options?: { withThe?: boolean }) => NameInSentence) => {
+  }: { species: ReadonlySet<number>; scientific: ReadonlySet<number> },
+): ((node: number) => NameInSentence) => {
   const capitalized = new Set(capitalizedNames)
-  const collective = new Set(collectiveNames)
-  return (node, { withThe = false } = {}) => {
+  const membersByOtt = new Map(members)
+  const forms = new Map<number, NameForm>([
+    ...collectiveNames.map(ott => [ott, `collective`] as const),
+    ...singularNames.map(ott => [ott, `singular`] as const),
+    ...massNames.map(ott => [ott, `mass`] as const),
+    ...Array.from(scientific, ott => [ott, `scientific`] as const),
+  ])
+  return node => {
     const ott = tree.otts[node]!
     const name = tree.names[node]!
-    const isScientific = scientific.has(ott)
+    const form = forms.get(ott) ?? `plural`
     const text =
-      isScientific || capitalized.has(ott)
+      form === `scientific` || capitalized.has(ott)
         ? name
         : `${name.charAt(0).toLowerCase()}${name.slice(1)}`
     return {
       ott,
       title: name,
-      text: withThe && !isScientific && species.has(ott) ? `the ${text}` : text,
-      isScientific,
-      isCollective: collective.has(ott),
+      text,
+      form,
+      isSpecies: species.has(ott),
+      member: membersByOtt.get(ott) ?? null,
     }
   }
 }
@@ -592,14 +583,16 @@ type PlacedMiss = {
 type Clue =
   | { kind: `includes`; clade: NameInSentence }
   | { kind: `one-of`; clade: NameInSentence }
-  | { kind: `shared`; clade: NameInSentence; rulesOut: RuledOut | null }
-  | { kind: `none`; rulesOut: RuledOut | null }
-
-/**
- * The largest named Clade holding a Guess that the Answer is outside, below any
- * the taxonomy puts the Answer in, and the Guess, unless it's the Clade itself
- */
-export type RuledOut = { clade: NameInSentence; guess: NameInSentence | null }
+  | {
+      kind: `shared`
+      clade: NameInSentence
+      /**
+       * The largest named Clade holding the Guess that the Answer is outside,
+       * below any the taxonomy puts the Answer in
+       */
+      rulesOut: NameInSentence | null
+    }
+  | { kind: `none`; rulesOut: NameInSentence | null }
 
 /**
  * An Uncounted guess, and how it relates to the Answer: the Answer is one of it,
@@ -607,7 +600,7 @@ export type RuledOut = { clade: NameInSentence; guess: NameInSentence | null }
  * guess holds the Answer, `rulesOut` is the largest named Clade holding the
  * guess that the Answer is outside, as on a Clue
  */
-export type UncountedGuess = { ott: number; name: string } & Exclude<
+export type UncountedGuess = { name: NameInSentence } & Exclude<
   Clue,
   { kind: `includes` }
 >
@@ -615,10 +608,10 @@ export type UncountedGuess = { ott: number; name: string } & Exclude<
 /** Well-known Clades for the player to guess */
 export type GuessIdeas = {
   /**
-   * Where they're from: the group the Clue names, the whole tree, or the
-   * groups bigger than a Guess the Answer includes
+   * Where they're from: the members of the group the Clue names, or of the
+   * whole tree, or the groups bigger than a Guess the Answer includes
    */
-  from: { kind: `group`; group: NameInSentence } | { kind: `tree` | `bigger` }
+  from: `members` | `bigger`
   clades: {
     ott: number
     name: string
@@ -635,13 +628,20 @@ export type NameInSentence = {
   /** The Display name, as it reads on its own */
   title: string
   text: string
-  isScientific: boolean
-  /**
-   * Whether it's a singular noun for the group, such as "beech family", which
-   * reads as "in the beech family" where a plural reads as "owls"
-   */
-  isCollective: boolean
+  form: NameForm
+  /** Whether it's one species, whatever its form */
+  isSpecies: boolean
+  /** What one member is, such as "an owl", or null without a natural phrase */
+  member: string | null
 }
+
+/**
+ * How a name reads as a noun: a plural, such as "owls", a singular noun for a
+ * group as a whole, such as "beech family", a singular noun for one organism,
+ * such as "lion", a mass noun, such as "cotton", or a scientific name
+ */
+export type NameForm =
+  `plural` | `collective` | `singular` | `mass` | `scientific`
 
 /** How a Guess's Clade relates to the Answer */
 type Relation = {
@@ -673,10 +673,13 @@ export type GameData = {
    * such as Beech family, which a sentence puts after "in the"
    */
   collectiveNames: number[]
-  /**
-   * The Clades that are species, whose English Display names are singular,
-   * such as Common raven, so a sentence gives them an article
-   */
+  /** The Clades whose English Display names are singular, such as Lion */
+  singularNames: number[]
+  /** The Clades whose English Display names are mass nouns, such as Cotton */
+  massNames: number[]
+  /** What one member of each plural or mass name is, such as "an owl" */
+  members: [ott: number, member: string][]
+  /** The Clades that are species, which a Clue never rules out */
   species: number[]
   /** Each Clade's English Wikipedia article's title, for those with one */
   articles: [ott: number, article: string][]
