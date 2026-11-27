@@ -364,6 +364,32 @@ test(`resting the pointer on a name explains it without taking the focus`, async
   await expect(explanation).toBeHidden()
 })
 
+test(`an explanation near the bottom of the screen opens above its name at once`, async ({
+  page,
+}) => {
+  // A short popover fits below the name, and a whole explanation doesn't
+  await page.setViewportSize({ width: 1280, height: 1000 })
+  const mayLoad = Promise.withResolvers<null>()
+  await page.route(`**/api/clades/**`, async route => {
+    await mayLoad.promise
+    await route.continue()
+  })
+  await page.goto(`/`)
+  await guess(page, `Croc`, `Crocodiles`)
+  const name = page.getByRole(`button`, { name: `archosaurs` }).last()
+
+  await name.hover()
+
+  const loading = page.getByText(`Loading…`)
+  await expect(loading).toBeVisible()
+  const loadingBox = (await loading.boundingBox())!
+  expect(loadingBox.y).toBeLessThan((await name.boundingBox())!.y)
+  mayLoad.resolve(null)
+  await expect(
+    page.getByText(`Crocodiles, birds, and their closest relatives.`),
+  ).toBeVisible()
+})
+
 test(`Escape closes an explanation the pointer opened`, async ({ page }) => {
   await page.goto(`/`)
   await guess(page, `Croc`, `Crocodiles`)

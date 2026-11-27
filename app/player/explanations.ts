@@ -15,7 +15,10 @@ type LoadedExplanation =
 
 /** Loads the Explanation of the Clade the component mounts with */
 export const useExplanation = (ott: number): LoadedExplanation => {
-  const [explanation, setExplanation] = useState<LoadedExplanation>(LOADING)
+  const [explanation, setExplanation] = useState<LoadedExplanation>(() => {
+    const view = loadedExplanations.get(ott)
+    return view ? { status: `loaded`, view } : LOADING
+  })
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     loadExplanation(ott).then(
@@ -49,13 +52,21 @@ const loadExplanation = (ott: number): Promise<ExplanationView> => {
     href(`/api/clades/:ott`, { ott: String(ott) }),
   )
   explanations.set(ott, fetched)
-  fetched.catch(() => {
-    explanations.delete(ott)
-  })
+  fetched.then(
+    view => {
+      loadedExplanations.set(ott, view)
+    },
+    () => {
+      explanations.delete(ott)
+    },
+  )
   return fetched
 }
 
 const explanations = new Map<number, Promise<ExplanationView>>()
+
+/** Those that have loaded, so they show in full on the first render */
+const loadedExplanations = new Map<number, ExplanationView>()
 
 /**
  * Each Clade's short text, by OTT, or an empty map until it loads. A failure

@@ -34,7 +34,7 @@ const LoadedExplanation = ({ ott }: { ott: number }) => {
   const explanation = useExplanation(ott)
   switch (explanation.status) {
     case `loading`:
-      return <p className='text-muted'>Loading…</p>
+      return <LoadingExplanation />
     case `failed`:
       return (
         <p>
@@ -48,6 +48,18 @@ const LoadedExplanation = ({ ott }: { ott: number }) => {
       return <ExplanationBody explanation={explanation.view} />
   }
 }
+
+/**
+ * As tall as most Explanations, so a popover opens on the side that has room
+ * for one instead of jumping there once it loads
+ */
+const LoadingExplanation = () => (
+  <div aria-busy className='flex flex-col gap-2.5'>
+    <p className='h-10 text-muted'>Loading…</p>
+    <div className='h-24 rounded-lg bg-era' />
+    <div className='h-15' />
+  </div>
+)
 
 const ExplanationBody = ({
   explanation: { sentence, photos, article },
