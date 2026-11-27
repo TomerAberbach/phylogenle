@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Button } from 'react-aria-components'
 import { PRIMARY_BUTTON_CLASSES } from '../ui/button-classes.ts'
 import { CheckIcon, ExternalLinkIcon, ShareIcon } from '../ui/icons.tsx'
-import { writeWikipediaUrl } from '../ui/wikipedia.ts'
+import { writeCommonsUrl, writeWikipediaUrl } from '../ui/wikipedia.ts'
 import type { AnswerView, PuzzleView } from '~/game/game.ts'
 import type { Clock } from '~/player/load-puzzle.ts'
 import { minutesUntilNextPuzzle, toMinute } from '~/puzzle/puzzles.ts'
@@ -109,7 +109,7 @@ const AnswerPhoto = ({
     />
     <figcaption className='truncate text-center text-2xs'>
       <a
-        href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.file)}`}
+        href={writeCommonsUrl(photo.file)}
         aria-label='Photo credit and license, on Wikimedia Commons'
         className='text-closeness-2'
       >

@@ -1,24 +1,22 @@
-import { gzipSync } from 'node:zlib'
 import type { Mode } from '../puzzle/mode.ts'
 import { newestPuzzleNumber } from '../puzzle/puzzles.ts'
 import type { PuzzleNumber } from '../puzzle/puzzles.ts'
 import { readGameData } from './game-data-file.server.ts'
 import { createGame } from './game.ts'
 import type { Game, PuzzleView } from './game.ts'
+import { serializeJson } from './serialized-json.server.ts'
+import type { SerializedJson } from './serialized-json.server.ts'
 
-/**
- * Every name players can type, serialized and compressed once since it's the
- * same for every request
- */
-export const loadGuessNamesJson = (): {
-  plain: string
-  gzipped: Uint8Array<ArrayBuffer>
-} => {
-  if (!guessNamesJson) {
-    const plain = JSON.stringify(loadGame().guessNames)
-    guessNamesJson = { plain, gzipped: new Uint8Array(gzipSync(plain)) }
-  }
+/** Every name players can type, serialized once */
+export const loadGuessNamesJson = (): SerializedJson => {
+  guessNamesJson ??= serializeJson(loadGame().guessNames)
   return guessNamesJson
+}
+
+/** Every Clade's short text, serialized once */
+export const loadShortTextsJson = (): SerializedJson => {
+  shortTextsJson ??= serializeJson(loadGame().shortTexts)
+  return shortTextsJson
 }
 
 /**
@@ -47,5 +45,5 @@ export const loadGame = (): Game => {
 const GAME_DATA_PATH = process.env.GAME_DATA_PATH ?? `data/game/game.json.enc`
 
 let game: Game | undefined
-let guessNamesJson:
-  { plain: string; gzipped: Uint8Array<ArrayBuffer> } | undefined
+let guessNamesJson: SerializedJson | undefined
+let shortTextsJson: SerializedJson | undefined

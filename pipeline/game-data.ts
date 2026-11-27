@@ -3,6 +3,7 @@ import { computeDepths, indexNodesByOtt } from '../app/game/tree.ts'
 import type { GameTree } from '../app/game/tree.ts'
 import { spellings } from '../app/puzzle/spellings.ts'
 import { scheduleAnswers } from './answer-schedule.ts'
+import type { SavedExplanation } from './explanations.ts'
 import { rankByFame } from './fame.ts'
 import { isSpecies } from './names/candidates.ts'
 import type { Candidate } from './names/candidates.ts'
@@ -25,6 +26,7 @@ export const buildGameData = ({
   articles = new Map(),
   grammar = new Map(),
   answerFacts = new Map(),
+  explanations = new Map(),
   taxonLineages = new Map(),
   previous,
   keepThrough,
@@ -42,6 +44,8 @@ export const buildGameData = ({
   grammar?: ReadonlyMap<string, NameGrammar>
   /** Each Answer's Answer facts, by OTT */
   answerFacts?: ReadonlyMap<number, string[]>
+  /** Each Clade's Explanation, by OTT */
+  explanations?: ReadonlyMap<number, SavedExplanation>
   /** The OTTs of the taxonomy's groups each taxon is in, by its OTT */
   taxonLineages?: ReadonlyMap<number, number[]>
   previous?: Pick<GameData, `schedule`>
@@ -122,6 +126,12 @@ export const buildGameData = ({
         findArticle(ott, candidatesByOtt, articles),
       ])
       .filter(([, article]) => article),
+    explanations: illustrateExplanations(
+      gameTree,
+      gameNodesByOtt,
+      explanations,
+      ott => candidatesByOtt.get(ott)?.photo ?? ``,
+    ),
     answers: describeAnswers(
       tree,
       scheduled,
@@ -141,6 +151,58 @@ export const buildGameData = ({
     schedule,
   }
   return { data, droppedAliases }
+}
+
+/**
+ * Gives each Clade's Explanation its Photos: those of its photo members when
+ * two or more are left, and otherwise the Clade's own, or else a lone
+ * member's. Drops a member that's no longer inside the Clade, that's inside
+ * another, or whose Photo repeats one. Leaves out an Explanation written for
+ * another Display name
+ */
+const illustrateExplanations = (
+  tree: GameTree,
+  nodesByOtt: ReadonlyMap<number, number>,
+  explanations: ReadonlyMap<number, SavedExplanation>,
+  photoOf: (ott: number) => string,
+): GameData[`explanations`] => {
+  const depths = computeDepths(tree)
+  const contains = (outer: number, inner: number): boolean =>
+    outer !== inner &&
+    isAncestor(tree, depths, nodesByOtt.get(outer)!, nodesByOtt.get(inner)!)
+  const choosePhotoClades = (ott: number, photoMembers: number[]): number[] => {
+    const inside = photoMembers.filter(
+      member =>
+        nodesByOtt.has(member) && photoOf(member) && contains(ott, member),
+    )
+    const members = new Map(
+      inside
+        .filter(member => !inside.some(other => contains(other, member)))
+        .map(member => [photoOf(member), member]),
+    )
+      .values()
+      .toArray()
+    return members.length < 2 && photoOf(ott) ? [ott] : members
+  }
+  const illustrated: GameData[`explanations`] = []
+  for (const [node, ott] of tree.otts.entries()) {
+    const explanation = explanations.get(ott)
+    if (explanation?.name === tree.names[node]) {
+      const { sentence, shortText, photoMembers } = explanation!
+      illustrated.push([
+        ott,
+        {
+          sentence,
+          shortText,
+          photos: choosePhotoClades(ott, photoMembers).map(clade => ({
+            ott: clade,
+            file: photoOf(clade),
+          })),
+        },
+      ])
+    }
+  }
+  return illustrated
 }
 
 /**

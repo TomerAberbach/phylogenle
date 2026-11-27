@@ -16,12 +16,19 @@ import { CloseIcon } from './icons.tsx'
 export const Sheet = ({
   title,
   children,
+  isOpen,
+  onOpenChange,
 }: {
   title: string
   children: ReactNode
+  /** Whether it's open, unless a `DialogTrigger` around it says */
+  isOpen?: boolean
+  onOpenChange?: (isOpen: boolean) => void
 }) => (
   <ModalOverlay
     isDismissable
+    isOpen={isOpen}
+    onOpenChange={onOpenChange}
     className='fixed inset-0 z-10 flex items-end justify-center bg-ink/45 pt-12 sm:items-center sm:p-6'
   >
     <Modal className='max-h-full w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-4 pt-4 pb-6 sm:max-w-lg sm:rounded-3xl sm:px-5 sm:pb-5'>

@@ -28,10 +28,10 @@ export const createGame = (data: GameData): Game => {
   const species = new Set(data.species)
   const scientific = new Set(data.scientificNames)
   const articlesByOtt = new Map(data.articles)
+  const explanationsByOtt = new Map(data.explanations)
   const writeInSentence = createSentenceNamer(data, {
     species,
     scientific,
-    articlesByOtt,
   })
   const fameRanks = new Map(
     data.fame.map((ott, rank) => [nodesByOtt.get(ott)!, rank]),
@@ -64,7 +64,7 @@ export const createGame = (data: GameData): Game => {
         // A Guess inside the Answer always counts
         throw new Error(`The Uncounted guess ${name} is inside the Answer`)
       }
-      return { name, ...clue }
+      return { ott: tree.otts[guess.node]!, name, ...clue }
     }
     /**
      * How a Guess's Clade relates to the Answer. In every mode, the player
@@ -141,6 +141,8 @@ export const createGame = (data: GameData): Game => {
               ott: tree.otts[node]!,
               name: tree.names[node]!,
               isScientific: scientific.has(tree.otts[node]!),
+              shortText:
+                explanationsByOtt.get(tree.otts[node]!)?.shortText ?? ``,
             })),
           }
     }
@@ -249,7 +251,6 @@ export const createGame = (data: GameData): Game => {
       ({ node, ancestor, splitAge, isInsideAnswer, counts }): PlacedMiss => ({
         ott: tree.otts[node]!,
         name: tree.names[node]!,
-        article: articlesByOtt.get(tree.otts[node]!) ?? ``,
         splitAge,
         isInsideAnswer,
         holdsAnswer: mode !== `hard` && ancestor === node,
@@ -310,7 +311,36 @@ export const createGame = (data: GameData): Game => {
     return tree.otts[clade] && clade !== ROOT ? clade : null
   }
 
-  return { viewPuzzle, guessNames: listGuessNames(data) }
+  /**
+   * A Clade's Explanation, or null for an OTT outside the Guess pool. It takes
+   * no Puzzle, so it can't depend on an Answer
+   */
+  const explain = (ott: number): ExplanationView | null => {
+    if (!nodesByOtt.has(ott)) {
+      return null
+    }
+    const { sentence = ``, photos = [] } = explanationsByOtt.get(ott) ?? {}
+    return {
+      sentence,
+      article: articlesByOtt.get(ott) ?? ``,
+      photos: photos.map(photo => ({
+        file: photo.file,
+        thumbnailUrl: writeThumbnailUrl(photo.file),
+        name: tree.names[nodesByOtt.get(photo.ott)!]!,
+        isScientific: scientific.has(photo.ott),
+      })),
+    }
+  }
+
+  return {
+    viewPuzzle,
+    explain,
+    guessNames: listGuessNames(data),
+    shortTexts: data.explanations.map(([ott, { shortText }]) => [
+      ott,
+      shortText,
+    ]),
+  }
 }
 
 /**
@@ -323,11 +353,9 @@ const createSentenceNamer = (
   {
     species,
     scientific,
-    articlesByOtt,
   }: {
     species: ReadonlySet<number>
     scientific: ReadonlySet<number>
-    articlesByOtt: ReadonlyMap<number, string>
   },
 ): ((node: number, options?: { withThe?: boolean }) => NameInSentence) => {
   const capitalized = new Set(capitalizedNames)
@@ -341,10 +369,11 @@ const createSentenceNamer = (
         ? name
         : `${name.charAt(0).toLowerCase()}${name.slice(1)}`
     return {
+      ott,
+      title: name,
       text: withThe && !isScientific && species.has(ott) ? `the ${text}` : text,
       isScientific,
       isCollective: collective.has(ott),
-      article: articlesByOtt.get(ott) ?? ``,
     }
   }
 }
@@ -491,6 +520,25 @@ export type Game = {
    * group sorted alphabetically
    */
   guessNames: GuessName[]
+  /** A Clade's Explanation, or null for an OTT outside the Guess pool */
+  explain: (ott: number) => ExplanationView | null
+  /** Each Clade's short text, for those with an Explanation */
+  shortTexts: [ott: number, shortText: string][]
+}
+
+/** A Clade's Explanation as players see it */
+export type ExplanationView = {
+  /** One plain sentence about the Clade, or an empty string */
+  sentence: string
+  /** The English Wikipedia article's title, or an empty string */
+  article: string
+  /** Its Photos, each named for the Clade it shows */
+  photos: {
+    file: string
+    thumbnailUrl: string
+    name: string
+    isScientific: boolean
+  }[]
 }
 
 /** A Puzzle with the player's Guesses placed */
@@ -531,8 +579,6 @@ export type PuzzleView = {
 type PlacedMiss = {
   ott: number
   name: string
-  /** The English Wikipedia article's title, or an empty string */
-  article: string
   /** Whether the Answer is one of it. Always false in Hard mode, which hides it */
   holdsAnswer: boolean
   /** Whether it counts, or is an Uncounted guess */
@@ -561,7 +607,7 @@ export type RuledOut = { clade: NameInSentence; guess: NameInSentence | null }
  * guess holds the Answer, `rulesOut` is the largest named Clade holding the
  * guess that the Answer is outside, as on a Clue
  */
-export type UncountedGuess = { name: string } & Exclude<
+export type UncountedGuess = { ott: number; name: string } & Exclude<
   Clue,
   { kind: `includes` }
 >
@@ -578,11 +624,16 @@ export type GuessIdeas = {
     name: string
     /** Whether the Display name is a scientific name */
     isScientific: boolean
+    /** Its Explanation's short text, or an empty string */
+    shortText: string
   }[]
 }
 
 /** A Clade's name as it reads in the middle of a sentence */
 export type NameInSentence = {
+  ott: number
+  /** The Display name, as it reads on its own */
+  title: string
   text: string
   isScientific: boolean
   /**
@@ -590,8 +641,6 @@ export type NameInSentence = {
    * reads as "in the beech family" where a plural reads as "owls"
    */
   isCollective: boolean
-  /** The English Wikipedia article's title, or an empty string */
-  article: string
 }
 
 /** How a Guess's Clade relates to the Answer */
@@ -631,6 +680,17 @@ export type GameData = {
   species: number[]
   /** Each Clade's English Wikipedia article's title, for those with one */
   articles: [ott: number, article: string][]
+  /** Each Clade's Explanation, for those with one */
+  explanations: [
+    ott: number,
+    explanation: {
+      sentence: string
+      /** The few words under its name on a chip */
+      shortText: string
+      /** Commons files, each with the OTT of the Clade it shows */
+      photos: { ott: number; file: string }[]
+    },
+  ][]
   /** Every named Clade's OTT, in the order to suggest them as Guess ideas */
   fame: number[]
   /** Each Answer in the schedule, sorted by OTT */

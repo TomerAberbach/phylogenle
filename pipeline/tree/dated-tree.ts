@@ -85,7 +85,7 @@ export const findTipAncestors = (
 
 /** Whether `ancestor` is `node` or contains it */
 export const isAncestor = (
-  tree: DatedTree,
+  tree: Parameters<typeof findCommonAncestor>[0],
   depths: Int32Array,
   ancestor: number,
   node: number,

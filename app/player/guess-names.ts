@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { href } from 'react-router'
 import type { GuessName } from '../game/game.ts'
+import { fetchJson, ResponseError } from './fetch-json.ts'
 
 /** Every name players can type, once loaded */
 export type GuessNames =
@@ -59,7 +60,7 @@ const fetchNamesWithRetries = async (): Promise<GuessName[]> => {
     try {
       return await fetchNames()
     } catch (error) {
-      if (error instanceof Response && error.status < 500) {
+      if (error instanceof ResponseError && error.status < 500) {
         throw error
       }
       await new Promise(resolve => {
@@ -73,11 +74,5 @@ const fetchNamesWithRetries = async (): Promise<GuessName[]> => {
 /** How long to wait before each retry, in milliseconds */
 const RETRY_DELAYS = [1000, 3000]
 
-/** Fetches the names once. Throws the response when it's an error */
-const fetchNames = async (): Promise<GuessName[]> => {
-  const response = await fetch(href(`/api/names`))
-  if (!response.ok) {
-    throw new Response(null, { status: response.status })
-  }
-  return (await response.json()) as GuessName[]
-}
+const fetchNames = (): Promise<GuessName[]> =>
+  fetchJson<GuessName[]>(href(`/api/names`))

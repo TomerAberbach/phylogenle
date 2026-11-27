@@ -9,9 +9,11 @@ import {
 } from '../app/game/game-data-file.server.ts'
 import { FACTS_PER_ANSWER } from '../app/puzzle/answer-facts.ts'
 import { newestPuzzleNumber } from '../app/puzzle/puzzles.ts'
+import { listUnexplained } from '../pipeline/explanations.ts'
 import {
   readAnswerFacts,
   readCandidates,
+  readExplanations,
   readNameGrammar,
   readReviewedTaxonNames,
   readVerdicts,
@@ -42,6 +44,7 @@ if (unjudged.length > 0) {
   )
 }
 
+const explanations = readExplanations()
 const tree = await loadDatedTree()
 const { data, droppedAliases } = buildGameData({
   tree,
@@ -49,6 +52,7 @@ const { data, droppedAliases } = buildGameData({
   verdicts,
   grammar,
   answerFacts: readAnswerFacts(),
+  explanations,
   taxonLineages: await readTaxonLineages(
     TAXONOMY_PATH,
     verdicts.map(({ ott }) => ott),
@@ -78,6 +82,16 @@ writeGameData(GAME_DATA_PATH, data)
 console.log(
   `Saved ${data.tree.otts.filter(Boolean).length} clades in a tree of ${data.tree.parents.length} nodes, with ${data.answers.length} Answers scheduled through Puzzle ${data.schedule.length}`,
 )
+
+const unexplained = listUnexplained(data.tree, explanations)
+if (unexplained.length > 0) {
+  console.log(
+    `\n${unexplained.length} Clades lack an Explanation of their Display name. Run \`pnpm data:explanations\`, then this again:`,
+  )
+  for (const node of unexplained) {
+    console.log(`  ${data.tree.names[node]}`)
+  }
+}
 
 if (droppedAliases.length > 0) {
   console.log(

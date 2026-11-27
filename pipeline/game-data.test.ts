@@ -433,3 +433,66 @@ test(`an answer's disputed groups are those the taxonomy puts it in but the tree
 
   expect(answers).toMatchObject([{ ott: 3, disputedGroups: [4] }])
 })
+
+test.each([
+  [`members apart from each other`, [1, 4], [1, 4]],
+  [`its own over a lone member`, [1], [5]],
+  [`no member inside another`, [1, 3, 4], [3, 4]],
+  [`no member outside the clade`, [1, 4, 6], [1, 4]],
+  [`each member once`, [1, 1, 4], [1, 4]],
+])(`an explanation's photos show %s`, (_case, photoMembers, shown) => {
+  const otts = [1, 3, 4, 5, 6]
+
+  const { data } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: otts.map(ott => candidate(ott, { photo: `${ott}.jpg` })),
+    verdicts: otts.map(ott => accept(ott, `Clade ${ott}`)),
+    explanations: new Map([
+      [
+        5,
+        {
+          ott: 5,
+          name: `Clade 5`,
+          sentence: `Birds.`,
+          shortText: `birds`,
+          photoMembers,
+        },
+      ],
+    ]),
+  })
+
+  expect(data.explanations).toStrictEqual([
+    [
+      5,
+      {
+        sentence: `Birds.`,
+        shortText: `birds`,
+        photos: shown.map(ott => ({ ott, file: `${ott}.jpg` })),
+      },
+    ],
+  ])
+})
+
+test(`an explanation written for another display name is left out`, () => {
+  const { data } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [],
+    verdicts: [accept(3, `Owls`)],
+    explanations: new Map([
+      [
+        3,
+        {
+          ott: 3,
+          name: `Night birds`,
+          sentence: `Birds.`,
+          shortText: `birds`,
+          photoMembers: [],
+        },
+      ],
+    ]),
+  })
+
+  expect(data.explanations).toStrictEqual([])
+})

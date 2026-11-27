@@ -32,7 +32,7 @@ export const setContentSecurityPolicy = ({
       connectSrc: [`'self'`, ...(isDevelopment ? [`ws:`] : [])],
       formAction: [`'self'`],
       frameAncestors: [`'none'`],
-      // The solved Puzzle's photo, a thumbnail on the Commons upload host
+      // Photos, thumbnails on the Commons upload host
       imgSrc: [`'self'`, `data:`, `https://upload.wikimedia.org`],
       objectSrc: [`'none'`],
       // The hash allows the inline script that sets the time zone cookie

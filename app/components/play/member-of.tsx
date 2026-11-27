@@ -1,4 +1,4 @@
-import { writeWikipediaUrl } from '../ui/wikipedia.ts'
+import { CladeName } from '../ui/clade-name.tsx'
 import type { NameInSentence } from '~/game/game.ts'
 
 /**
@@ -27,26 +27,16 @@ export const MemberOf = ({
 )
 
 /**
- * A Clade's name in a sentence, in italics when it's a scientific name, and
- * linking to its Wikipedia article when it has one
+ * A Clade's name in a sentence, in italics when it's a scientific name, which
+ * opens its Explanation
  */
-export const SentenceName = ({ name }: { name: NameInSentence }) => {
-  const text = <NameText name={name} />
-  return (
-    <strong>
-      {name.article ? (
-        <a
-          href={writeWikipediaUrl(name.article)}
-          className='rounded-sm text-inherit focus-ring'
-        >
-          {text}
-        </a>
-      ) : (
-        text
-      )}
-    </strong>
-  )
-}
+export const SentenceName = ({ name }: { name: NameInSentence }) => (
+  <strong>
+    <CladeName ott={name.ott} title={name.title}>
+      <NameText name={name} />
+    </CladeName>
+  </strong>
+)
 
 /** A name in a sentence, in italics when it's a scientific name */
 export const NameText = ({ name }: { name: NameInSentence }) =>

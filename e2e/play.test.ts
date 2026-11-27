@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { devices, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 // The fixture data's only Answer is owls
@@ -143,7 +143,9 @@ test(`a guess idea makes a guess and drops out of the ideas`, async ({
   await expect(
     page.getByText(`Need an idea? Guess one of the archosaurs:`),
   ).toBeVisible()
-  const idea = page.getByRole(`button`, { name: `Parrots`, exact: true })
+  const idea = page
+    .getByRole(`listitem`)
+    .getByRole(`button`, { name: `Parrots`, exact: true })
 
   await idea.click()
 
@@ -330,6 +332,126 @@ test(`after a guess, the server renders the puzzle with it`, async ({
 
   expect(html).toContain(`Closest relative so far`)
   expect(html).not.toContain(`Growing the tree`)
+})
+
+test(`a name in a clue opens its explanation`, async ({ page }) => {
+  await page.goto(`/`)
+  await guess(page, `Croc`, `Crocodiles`)
+
+  await page.getByRole(`button`, { name: `archosaurs` }).first().click()
+
+  await expect(page.getByRole(`dialog`, { name: `Archosaurs` })).toContainText(
+    `Crocodiles, birds, and their closest relatives.`,
+  )
+})
+
+test(`resting the pointer on a name explains it without taking the focus`, async ({
+  page,
+}) => {
+  await page.goto(`/`)
+  await guess(page, `Croc`, `Crocodiles`)
+  const box = page.getByRole(`textbox`, { name: `Guess a clade` })
+  await box.focus()
+  const explanation = page.getByText(
+    `Crocodiles, birds, and their closest relatives.`,
+  )
+
+  await page.getByRole(`button`, { name: `archosaurs` }).first().hover()
+
+  await expect(explanation).toBeVisible()
+  await expect(box).toBeFocused()
+  await page.mouse.move(0, 0)
+  await expect(explanation).toBeHidden()
+})
+
+test(`Escape closes an explanation the pointer opened`, async ({ page }) => {
+  await page.goto(`/`)
+  await guess(page, `Croc`, `Crocodiles`)
+  const explanation = page.getByText(
+    `Crocodiles, birds, and their closest relatives.`,
+  )
+  await page.getByRole(`button`, { name: `archosaurs` }).first().hover()
+  await expect(explanation).toBeVisible()
+
+  await page.keyboard.press(`Escape`)
+
+  await expect(explanation).toBeHidden()
+})
+
+test(`an explanation that fails to load can be loaded again`, async ({
+  page,
+}) => {
+  await page.route(`**/api/clades/**`, route => route.abort())
+  await page.goto(`/`)
+  await guess(page, `Croc`, `Crocodiles`)
+  await page.getByRole(`button`, { name: `archosaurs` }).first().click()
+  const dialog = page.getByRole(`dialog`, { name: `Archosaurs` })
+  await expect(dialog).toContainText(`Couldn’t load this.`)
+
+  await page.unroute(`**/api/clades/**`)
+  await dialog.getByRole(`button`, { name: `Try again` }).click()
+
+  await expect(dialog).toContainText(`Crocodiles, birds`)
+})
+
+test(`a matching name shows a few words about its clade`, async ({ page }) => {
+  await page.goto(`/`)
+
+  await typeInGuessBox(page, `Croc`)
+
+  await expect(page.getByRole(`option`, { name: `Crocodiles` })).toContainText(
+    `armored river reptiles`,
+  )
+})
+
+test(`on a touch screen, a name opens its explanation in a sheet that closes`, async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    ...devices[`Pixel 7`],
+    timezoneId: `UTC`,
+  })
+  const page = await context.newPage()
+  await page.goto(`/`)
+  await guess(page, `Croc`, `Crocodiles`)
+
+  await page.getByRole(`button`, { name: `archosaurs` }).first().tap()
+
+  const sheet = page.getByRole(`dialog`, { name: `Archosaurs` })
+  await expect(sheet).toContainText(
+    `Crocodiles, birds, and their closest relatives.`,
+  )
+  await sheet.getByRole(`button`, { name: `Close` }).first().tap()
+  await expect(sheet).toBeHidden()
+  await context.close()
+})
+
+test(`tapping a guess in the tree explains it`, async ({ page }) => {
+  await page.goto(`/`)
+  await guess(page, `Parr`, `Parrots`)
+
+  await page.getByRole(`button`, { name: /^Parrots, split/u }).click()
+
+  await expect(page.getByRole(`dialog`, { name: `Parrots` })).toContainText(
+    `Bright birds that can mimic speech.`,
+  )
+})
+
+test(`a guess idea shows a few words about its clade`, async ({ page }) => {
+  await page.goto(`/`)
+  await guess(page, `Croc`, `Crocodiles`)
+
+  await expect(
+    page
+      .getByRole(`listitem`)
+      .getByRole(`button`, { name: `Parrots`, exact: true }),
+  ).toHaveAccessibleDescription(`macaws, parakeets`)
+})
+
+test(`a clade outside the game has no explanation`, async ({ request }) => {
+  const response = await request.get(`/api/clades/999`)
+
+  expect(response.status()).toBe(404)
 })
 
 /** Types into the guess box and picks the matching name */

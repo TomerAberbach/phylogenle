@@ -1,16 +1,9 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
-import {
-  Button,
-  Dialog,
-  DialogTrigger,
-  Link,
-  Popover,
-} from 'react-aria-components'
+import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components'
+import { TitledExplanation } from '../ui/clade-explanation.tsx'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
-import { ExternalLinkIcon } from '../ui/icons.tsx'
-import { POPOVER_CLASSES } from '../ui/popover-classes.ts'
-import { writeWikipediaUrl } from '../ui/wikipedia.ts'
+import { EXPLANATION_POPOVER_CLASSES } from '../ui/popover-classes.ts'
 import { layOutHeader, layOutTicks } from './axis-labels.ts'
 import { layOutChronogram } from './layout.ts'
 import type { Era, PlacedNode } from './layout.ts'
@@ -391,35 +384,23 @@ const Tip = ({
           {miss.name}
         </span>
       </Button>
-      <Popover placement='top end' className={`max-w-64 ${POPOVER_CLASSES}`}>
-        <Dialog
-          aria-label={miss.name}
-          className='flex flex-col gap-1 outline-none'
-        >
-          <span className='font-semibold'>{miss.name}</span>
-          <span>
-            {relation}
-            {` `}
-            <span className='font-mono font-medium'>
-              {formatMya(miss.splitAge)}
+      <Popover placement='top end' className={EXPLANATION_POPOVER_CLASSES}>
+        <Dialog aria-label={miss.name} className='outline-none'>
+          <TitledExplanation ott={miss.ott} title={miss.name}>
+            <span>
+              {relation}
+              {` `}
+              <span className='font-mono font-medium'>
+                {formatMya(miss.splitAge)}
+              </span>
+              {` `}Mya
             </span>
-            {` `}Mya
-          </span>
-          {miss.counts ? null : (
-            <span className='text-muted'>
-              Not closer than an earlier guess, so it was free
-            </span>
-          )}
-          {miss.article && (
-            <Link
-              href={writeWikipediaUrl(miss.article)}
-              target='_blank'
-              className='inline-flex items-center gap-1 self-start font-semibold text-accent underline underline-offset-2 focus-ring'
-            >
-              Wikipedia
-              <ExternalLinkIcon />
-            </Link>
-          )}
+            {miss.counts ? null : (
+              <span className='text-muted'>
+                Not closer than an earlier guess, so it was free
+              </span>
+            )}
+          </TitledExplanation>
         </Dialog>
       </Popover>
     </DialogTrigger>

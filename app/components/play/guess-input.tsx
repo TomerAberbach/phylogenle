@@ -6,14 +6,21 @@ import {
   Input,
   ListBox,
   ListBoxItem,
+  Text,
   TextField,
 } from 'react-aria-components'
+import { TEXT_BUTTON_CLASSES } from '../ui/button-classes.ts'
 import { ArrowRightIcon } from '../ui/icons.tsx'
-import { CHIP_CLASSES, CHIP_ROW_CLASSES } from './chip-classes.ts'
+import {
+  CHIP_CLASSES,
+  CHIP_ROW_CLASSES,
+  CHIP_SHORT_TEXT_CLASSES,
+} from './chip-classes.ts'
 import { GuessIdeas } from './guess-ideas.tsx'
 import { findMatches, normalizeQuery, toSearchable } from './match-names.ts'
 import type { GuessNameOption } from './match-names.ts'
 import type { GuessIdeas as Ideas } from '~/game/game.ts'
+import { useShortTexts } from '~/player/explanations.ts'
 import type { GuessNames } from '~/player/guess-names.ts'
 
 /**
@@ -48,6 +55,7 @@ export const GuessInput = ({
     [guessNames],
   )
   const query = normalizeQuery(inputValue)
+  const shortTexts = useShortTexts()
 
   const matches = useMemo(
     () => findMatches(searchable, query, guessedOtts),
@@ -74,7 +82,7 @@ export const GuessInput = ({
          * It grows for a status longer than the chips' row, such as an
          * Uncounted guess's, and the tree gives up the room
          */}
-        <div className='flex min-h-11 flex-col justify-center'>
+        <div className='flex min-h-13 flex-col justify-center'>
           {matches.kind === `blank` ? (
             <div className='flex flex-col gap-2'>
               {status}
@@ -87,7 +95,11 @@ export const GuessInput = ({
                 guessedName={matches.guessedName}
               />
             ) : (
-              <MatchChips matchingNames={matches.options} onGuess={guess} />
+              <MatchChips
+                matchingNames={matches.options}
+                shortTexts={shortTexts}
+                onGuess={guess}
+              />
             )
           ) : (
             <NamesMessage
@@ -147,7 +159,7 @@ const NamesMessage = ({
           guessNames.retry()
           onRetry()
         }}
-        className='rounded-sm font-semibold text-accent underline underline-offset-2 focus-ring'
+        className={TEXT_BUTTON_CLASSES}
       >
         Try again
       </Button>
@@ -189,15 +201,19 @@ const NoMatchMessage = ({
 /** The matching names as one row of chips, each of which makes a Guess */
 const MatchChips = ({
   matchingNames,
+  shortTexts,
   onGuess,
 }: {
   matchingNames: GuessNameOption[]
+  /** Each Clade's short text, by OTT */
+  shortTexts: ReadonlyMap<number, string>
   onGuess: (option: GuessNameOption) => void
 }) => (
   <ListBox<GuessNameOption>
     aria-label='Matching names'
     orientation='horizontal'
     items={matchingNames}
+    dependencies={[shortTexts]}
     onAction={key => {
       const option = matchingNames.find(({ id }) => id === key)
       if (option) {
@@ -212,7 +228,12 @@ const MatchChips = ({
         textValue={option.name}
         className={`${CHIP_CLASSES} outline-none data-focused:border-accent data-focused:bg-accent-soft data-focused:ring-1 data-focused:ring-accent data-focused:ring-inset`}
       >
-        <MatchedName name={option.name} match={option.match} />
+        <Text slot='label'>
+          <MatchedName name={option.name} match={option.match} />
+        </Text>
+        <Text slot='description' className={CHIP_SHORT_TEXT_CLASSES}>
+          {shortTexts.get(option.ott)}
+        </Text>
       </ListBoxItem>
     )}
   </ListBox>

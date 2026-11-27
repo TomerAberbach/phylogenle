@@ -79,7 +79,8 @@ stays plain JSON. Losing the key loses the schedule.
 
 Run the steps in order. Each skips work it has done. The steps cache
 intermediate output in `data/raw/` and `data/work/`, both gitignored. Review,
-grammar, gaps, audit, and game write the committed files in `data/`.
+grammar, gaps, audit, explanations, and game write the committed files in
+`data/`.
 
 ```sh
 pnpm data:download    # The Dated tree, the synthesis tree, its Broken taxa, and the taxonomy
@@ -93,14 +94,16 @@ pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for Well-known groups the game lacks, and for groups near its well-known Clades
 pnpm data:audit       # Corrections to accepted names. `--members` rejects groups placed by members whose node holds outsiders
 pnpm data:facts       # Five Answer facts about each Answer, from its Wikipedia introduction, through `claude -p`
+pnpm data:explanations # Explanations of the game data's Clades, through `claude -p`. Run `data:game` again after it
 pnpm data:answers     # The game data's Answers, relatives together, to read with `less`
 ```
 
 After `data:gaps` suggests names, run `data:candidates`, `data:review`,
-`data:articles`, `data:grammar`, `data:facts`, and `data:game` again.
-`data:game` stops when a scheduled Answer has no Answer facts. After
-`data:audit`, run `data:articles`, `data:grammar`, `data:facts`, and `data:game`
-again. `data:facts` also rewrites facts that use a name their Answer gained.
+`data:articles`, `data:grammar`, `data:facts`, `data:game`, `data:explanations`,
+and `data:game` again. `data:game` stops when a scheduled Answer has no Answer
+facts. After `data:audit`, run `data:articles`, `data:grammar`, `data:facts`,
+and `data:game` again, then `data:explanations` and `data:game`. `data:facts`
+also rewrites facts that use a name their Answer gained.
 
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
@@ -130,6 +133,11 @@ again. `data:facts` also rewrites facts that use a name their Answer gained.
   Answer facts would tell the Answer pool apart. `data:answers` prints them.
   Read a sample before a deploy, for facts that name the Answer or give it away
   in its first hint
+- `data:explanations` reads the game's data, so run `data:game` before and after
+  it when a Clade is added or renamed. It covers the whole Guess pool, so having
+  an Explanation doesn't tell the Answer pool apart. `data:game` lists the
+  Clades without one. Read the diff of `data/explanations.json`, and delete an
+  entry to have it written again
 - `data/verdicts.json` leaves out each accepted Verdict's `answer` and `reason`,
   which would tell the Answer pool apart. They're in
   `data/answer-judgments.json.enc`, encrypted like the game's data, and
@@ -168,6 +176,8 @@ again. `data:facts` also rewrites facts that use a name their Answer gained.
   list that skips the **Answer**'s relatives, which would point to its branch.
   Show none with fewer than three members of a group left, or fewer than two
   bigger groups, since a lone one is the **Answer**
+- Explain every **Clade** the same way on every **Puzzle**, in **Hard mode**
+  too. Serve **Explanations** by OTT alone, so none can depend on the **Answer**
 - Never rule out a group the taxonomy puts the **Answer** in, though the tree
   puts it outside, since a **Broken taxon**'s **Placement** is only close
 

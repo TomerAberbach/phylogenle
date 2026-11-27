@@ -6,6 +6,7 @@ import {
   Heading,
   Popover,
 } from 'react-aria-components'
+import { CladeName } from '../ui/clade-name.tsx'
 import { CLOSENESS_CLASSES } from '../ui/closeness-classes.ts'
 import { CheckIcon, CloseIcon, LightbulbIcon } from '../ui/icons.tsx'
 import { POPOVER_CLASSES } from '../ui/popover-classes.ts'
@@ -34,8 +35,8 @@ export const UncountedGuessNote = ({
 }) => (
   <output className='flex min-w-0 flex-col px-1 text-sm text-pretty'>
     <span>
-      <strong>{guess.name}</strong> isn’t closer than{` `}
-      <strong>{findClosestCountedMiss(view.misses).name}</strong>, so it’s free.
+      <MissName miss={guess} /> isn’t closer than{` `}
+      <MissName miss={findClosestCountedMiss(view.misses)} />, so it’s free.
     </span>
     <span>
       <UncountedGuessClue guess={guess} />
@@ -61,7 +62,7 @@ const UncountedGuessClue = ({ guess }: { guess: UncountedGuess }) => {
         </>
       ) : (
         <>
-          <strong>{guess.name}</strong> and the mystery clade are both{` `}
+          <MissName miss={guess} /> and the mystery clade are both{` `}
           <InGroup name={guess.clade} />.
         </>
       )
@@ -78,13 +79,19 @@ const UncountedGuessClue = ({ guess }: { guess: UncountedGuess }) => {
 export const LastGuess = ({ view }: { view: PlayingView }) => {
   const latest = view.misses.at(-1)!
   const closest = findClosestCountedMiss(view.misses)
-  const note = latest.isInsideAnswer
-    ? `inside the mystery clade`
-    : latest === closest
-      ? `your closest yet`
-      : latest.splitAge === closest.splitAge
-        ? `as close as ${closest.name}`
-        : `${closest.name} is still closest`
+  const note = latest.isInsideAnswer ? (
+    `inside the mystery clade`
+  ) : latest === closest ? (
+    `your closest yet`
+  ) : latest.splitAge === closest.splitAge ? (
+    <>
+      as close as <MissName miss={closest} />
+    </>
+  ) : (
+    <>
+      <MissName miss={closest} /> is still closest
+    </>
+  )
   return (
     <output className='flex items-center gap-2 px-1 text-sm whitespace-nowrap text-muted'>
       <span
@@ -92,7 +99,9 @@ export const LastGuess = ({ view }: { view: PlayingView }) => {
         className={`size-3.5 shrink-0 rounded ${CLOSENESS_CLASSES[closenessOf(latest.splitAge)]}`}
       />
       <span className='truncate'>
-        <strong className='text-ink'>{latest.name}</strong>
+        <span className='text-ink'>
+          <MissName miss={latest} />
+        </span>
         {` · `}
         <span className='font-mono'>{formatMya(latest.splitAge)}</span> Mya
         {` · `}
@@ -133,7 +142,11 @@ export const ClosestCard = ({ view }: { view: PlayingView }) => {
         </span>
       </div>
       <span className='flex items-baseline gap-2'>
-        <span className='truncate text-xl font-bold'>{closest.name}</span>
+        <span className='truncate text-xl font-bold'>
+          <CladeName ott={closest.ott} title={closest.name}>
+            {closest.name}
+          </CladeName>
+        </span>
         {(view.clue.kind === `shared` || view.clue.kind === `none`) && (
           <SplitAge splitAge={closest.splitAge} />
         )}
@@ -271,7 +284,9 @@ const GuessInRuledOut = ({
     <>
       , which {clade.isCollective ? `includes` : `include`}
       {` `}
-      <NameText name={guess} />
+      <CladeName ott={guess.ott} title={guess.title}>
+        <NameText name={guess} />
+      </CladeName>
     </>
   )
 
@@ -283,6 +298,19 @@ const InGroup = ({ name }: { name: NameInSentence }) => (
     {name.isCollective && `in the `}
     <SentenceName name={name} />
   </>
+)
+
+/** A guessed Clade's name, which opens its Explanation */
+const MissName = ({
+  miss: { ott, name },
+}: {
+  miss: { ott: number; name: string }
+}) => (
+  <strong>
+    <CladeName ott={ott} title={name}>
+      {name}
+    </CladeName>
+  </strong>
 )
 
 /** When the closest Miss and the Answer split, such as "split 652 Mya" */

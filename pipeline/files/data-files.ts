@@ -11,6 +11,7 @@ import {
   readJsonFile,
   writeJsonFile,
 } from '../../app/game/game-data-file.server.ts'
+import type { SavedExplanation } from '../explanations.ts'
 import type { Candidate } from '../names/candidates.ts'
 import type { SuggestedName } from '../names/gaps.ts'
 import type { Link } from '../names/link-items.ts'
@@ -31,6 +32,7 @@ import {
   ANSWER_FACTS_PATH,
   ANSWER_JUDGMENTS_PATH,
   CANDIDATES_PATH,
+  EXPLANATIONS_PATH,
   IGNORED_COMMON_NAMES_PATH,
   NAME_GRAMMAR_PATH,
   REVIEWED_TAXON_NAMES_PATH,
@@ -159,6 +161,28 @@ export const writeNameGrammar = (
     Object.fromEntries(
       [...grammar].sort(([first], [second]) => first.localeCompare(second)),
     ),
+  )
+}
+
+/** Each Clade's Explanation, by OTT */
+export const readExplanations = (): Map<number, SavedExplanation> =>
+  new Map(
+    readJson<SavedExplanation[]>(EXPLANATIONS_PATH, []).map(explanation => [
+      explanation.ott,
+      explanation,
+    ]),
+  )
+
+/** In OTT order, so a change shows up as a small diff */
+export const writeExplanations = (
+  explanations: ReadonlyMap<number, SavedExplanation>,
+): void => {
+  writeJson(
+    EXPLANATIONS_PATH,
+    explanations
+      .values()
+      .toArray()
+      .sort((first, second) => first.ott - second.ott),
   )
 }
 

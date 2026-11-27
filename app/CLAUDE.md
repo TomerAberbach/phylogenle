@@ -9,7 +9,7 @@ app
 ├── routes/           # One module per route
 ├── game/             # The server's rules and data: the Game, the Chronogram, and the encrypted data file
 ├── puzzle/           # Rules the browser and the server share: Puzzle numbers and dates, modes, Time scales, Closeness, the Share text
-├── player/           # The browser's side of play: Saved puzzles, settings, the cookie the server renders from, and loading Puzzles and Guess names
+├── player/           # The browser's side of play: Saved puzzles, settings, the cookie the server renders from, and loading Puzzles, Guess names, and Explanations
 └── components/       # UI built on React Aria Components
     ├── ui/           # Building blocks: the sheet, icons, shared classes
     ├── chronogram/   # The Chronogram's view, layout, and Time scale toggle
@@ -26,6 +26,9 @@ app
 - Use Tailwind's scales, not arbitrary values such as `text-[13px]`. When a
   scale lacks a value, add it to the theme in `app.css`
 - Build interactive controls on React Aria Components
+- Show a Clade's name in running text through `CladeName`, which opens its
+  Explanation. A chip shows the Explanation's short text instead, since tapping
+  it makes a Guess
 - Mark keyboard focus with the `focus-ring` utility from `app.css`
 - Give each page a `PageTitle`, which sets both its heading and its tab title,
   instead of a `meta` export. The root layout puts `SiteHeader` above every

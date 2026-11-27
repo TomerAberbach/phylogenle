@@ -16,7 +16,17 @@ const DATA: GameData = {
   scientificNames: [],
   species: [],
   collectiveNames: [],
-  articles: [],
+  articles: [[4, `Parrot`]],
+  explanations: [
+    [
+      4,
+      {
+        sentence: `Bright birds that can mimic speech.`,
+        shortText: `macaws, parakeets`,
+        photos: [{ ott: 4, file: `Parrot.jpg` }],
+      },
+    ],
+  ],
   fame: [2, 4, 1, 6, 5, 7],
   answers: [
     {
@@ -345,15 +355,15 @@ test(`a counted guess rules out the largest named group holding it that the answ
   })
 })
 
-test(`a clue's group names its Wikipedia article`, () => {
-  const { viewPuzzle } = createGame({ ...DATA, articles: [[5, `Land_bird`]] })
+test(`a clue's group says which clade it is`, () => {
+  const { viewPuzzle } = createGame(DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
 
   expect(view).toMatchObject({
     clue: {
       kind: `shared`,
-      clade: { text: `land birds`, article: `Land_bird` },
+      clade: { text: `land birds`, ott: 5, title: `Land birds` },
     },
   })
 })
@@ -384,14 +394,6 @@ test(`in hard mode, guesses reveal no answer facts`, () => {
   const view = viewPuzzle(FIRST_PUZZLE, [6, 4], `hard`)
 
   expect(view).toMatchObject({ status: `playing`, answerFacts: [] })
-})
-
-test(`a miss names its Wikipedia article`, () => {
-  const { viewPuzzle } = createGame({ ...DATA, articles: [[4, `Parrot`]] })
-
-  const view = viewPuzzle(FIRST_PUZZLE, [4], `default`)
-
-  expect(view.misses).toMatchObject([{ name: `Parrots`, article: `Parrot` }])
 })
 
 test(`each Puzzle's answer is its entry in the schedule`, () => {
@@ -514,7 +516,7 @@ test(`a guess idea says whether its name is scientific`, () => {
   expect(view).toMatchObject({
     guessIdeas: {
       clades: expect.arrayContaining([
-        { ott: 2, name: `Eagles`, isScientific: true },
+        { ott: 2, name: `Eagles`, isScientific: true, shortText: `` },
       ]) as unknown,
     },
   })
@@ -652,3 +654,29 @@ const listIdeaNames = (view: PuzzleView): Set<string> =>
       ? view.guessIdeas?.clades.map(({ name }) => name)
       : [],
   )
+
+test(`a clade's explanation has its photos and article`, () => {
+  const { explain } = createGame(DATA)
+
+  expect(explain(4)).toMatchObject({
+    sentence: `Bright birds that can mimic speech.`,
+    article: `Parrot`,
+    photos: [{ name: `Parrots`, file: `Parrot.jpg` }],
+  })
+})
+
+test(`a clade without an explanation still has an article and no photos`, () => {
+  const { explain } = createGame({ ...DATA, explanations: [] })
+
+  expect(explain(4)).toStrictEqual({
+    sentence: ``,
+    article: `Parrot`,
+    photos: [],
+  })
+})
+
+test.each([0, 999])(`nothing explains OTT %i, outside the pool`, ott => {
+  const { explain } = createGame(DATA)
+
+  expect(explain(ott)).toBeNull()
+})

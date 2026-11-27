@@ -87,6 +87,9 @@ export const ANSWER_FACTS_PATH = join(DATA_DIRECTORY, `answer-facts.json.enc`)
  */
 export const NAME_GRAMMAR_PATH = join(DATA_DIRECTORY, `name-grammar.json`)
 
+/** Each Clade's Explanation. Committed, so Claude's text shows up in review */
+export const EXPLANATIONS_PATH = join(DATA_DIRECTORY, `explanations.json`)
+
 /** Committed, so the names Claude suggested show up in review */
 export const SUGGESTED_NAMES_PATH = join(DATA_DIRECTORY, `suggested-names.json`)
 
