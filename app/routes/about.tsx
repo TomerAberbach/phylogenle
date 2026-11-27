@@ -81,7 +81,8 @@ const SOURCES = [
     description: (
       <>
         From <a href='https://commons.wikimedia.org/'>Wikimedia Commons</a>.
-        Each photo links to its page, which credits its author and license.
+        Each photo links to its page, which credits its author and license. Your
+        browser loads photos from Wikimedia, which sees your IP address.
       </>
     ),
   },
