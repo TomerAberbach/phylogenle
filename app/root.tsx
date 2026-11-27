@@ -79,7 +79,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
         {/* React Aria links navigate through the router */}
         <RouterProvider
           navigate={(href, options) => void navigate(href, options)}
-          useHref={useHref}
+          useHref={useLinkHref}
         >
           <div
             className={`mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col px-4 pt-2 ${fillsScreen ? `pb-2.5` : `pb-6`}`}
@@ -93,6 +93,12 @@ export const Layout = ({ children }: { children: ReactNode }) => {
       </body>
     </html>
   )
+}
+
+/** Resolves a link within the app, and leaves one to another site as it is */
+const useLinkHref = (to: string): string => {
+  const href = useHref(to)
+  return URL.canParse(to) ? to : href
 }
 
 const App = () => <Outlet />

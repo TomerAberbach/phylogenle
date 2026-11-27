@@ -390,6 +390,18 @@ test(`an explanation near the bottom of the screen opens above its name at once`
   ).toBeVisible()
 })
 
+test(`an explanation links to its Wikipedia article`, async ({ page }) => {
+  await page.goto(`/`)
+  await guess(page, `Parr`, `Parrots`)
+
+  await page.getByRole(`button`, { name: /^Parrots, split/u }).click()
+
+  await expect(page.getByRole(`link`, { name: `Wikipedia` })).toHaveAttribute(
+    `href`,
+    `https://en.wikipedia.org/wiki/Parrot`,
+  )
+})
+
 test(`Escape closes an explanation the pointer opened`, async ({ page }) => {
   await page.goto(`/`)
   await guess(page, `Croc`, `Crocodiles`)
