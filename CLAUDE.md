@@ -95,6 +95,7 @@ pnpm data:gaps        # Suggested names for Well-known groups the game lacks, an
 pnpm data:audit       # Corrections to accepted names. `--members` rejects groups placed by members whose node holds outsiders
 pnpm data:facts       # Five Answer facts about each Answer, from its Wikipedia introduction, through `claude -p`
 pnpm data:explanations # Explanations of the game data's Clades, through `claude -p`. Run `data:game` again after it
+pnpm data:override-answer # Whether a Verdict override's Clade is an Answer
 pnpm data:answers     # The game data's Answers, relatives together, to read with `less`
 ```
 
@@ -142,6 +143,11 @@ also rewrites facts that use a name their Answer gained.
   which would tell the Answer pool apart. They're in
   `data/answer-judgments.json.enc`, encrypted like the game's data, and
   `data:answers` prints each Answer's reason
+- `data/verdict-overrides.json` holds no marks as Answers, which would tell the
+  Answer pool apart. An override keeps its review's mark. Change it with
+  `pnpm data:override-answer <ott> yes|no|review`, then run `data:game`
+- `data:game` writes `data/photos.json`, each Clade's Photo. Anyone can change a
+  Photo on Wikidata, so read its diff before a deploy
 - A Verdict records the names it judged, and `data:review` reviews a Candidate
   again when its names change
 - `pnpm data:game` keeps the Answers of every Puzzle through 30 days from now,

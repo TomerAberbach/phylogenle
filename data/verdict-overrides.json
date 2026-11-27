@@ -1,0 +1,109 @@
+[
+ {
+  "ott": 563159,
+  "accept": true,
+  "displayName": "Cat family",
+  "aliases": [
+   "Cats",
+   "Felidae",
+   "cat",
+   "felids",
+   "felid",
+   "felines",
+   "feline"
+  ],
+  "reason": "\"Cat family\" keeps Felidae beside the domestic cat, whose Display name \"Cat\" would otherwise merge with \"Cats\""
+ },
+ {
+  "ott": 730013,
+  "accept": true,
+  "displayName": "Pig",
+  "aliases": [
+   "pigs",
+   "domestic pig",
+   "domestic pigs",
+   "swine",
+   "domestic swine",
+   "wild boar",
+   "boar",
+   "Eurasian wild boar"
+  ],
+  "reason": "Players type \"wild boar\" and \"boar\" for the pig, which the alias audit missed. \"Hog\" and \"hogs\" also name the pig family and genus, so they're left out"
+ },
+ {
+  "ott": 749769,
+  "accept": true,
+  "displayName": "Flatfishes",
+  "aliases": [
+   "flatfish",
+   "Pleuronectoidei"
+  ],
+  "reason": "In this tree the flatfishes' common ancestor also holds the billfishes, so the name goes on Pleuronectoidei, every flatfish but the three spiny turbots."
+ },
+ {
+  "ott": 100000040,
+  "accept": true,
+  "displayName": "Chili peppers",
+  "aliases": [
+   "chili pepper",
+   "chilli peppers",
+   "chile peppers",
+   "chilli pepper",
+   "chile pepper",
+   "chilies",
+   "chillies",
+   "chiles",
+   "chili",
+   "chilli",
+   "chile",
+   "Capsicum"
+  ],
+  "reason": "The members audit flagged only a vandalized name on Capsicum chacoense, which is a chili pepper"
+ },
+ {
+  "ott": 474506,
+  "accept": true,
+  "displayName": "E. coli",
+  "aliases": [
+   "Escherichia coli",
+   "E coli",
+   "ecoli"
+  ],
+  "reason": "A review dropped the unpunctuated spelling \"ecoli\", which players type"
+ },
+ {
+  "ott": 458402,
+  "accept": true,
+  "displayName": "Lobe-finned vertebrates",
+  "aliases": [
+   "Lobe-finned fishes",
+   "Sarcopterygii",
+   "sarcopterygians",
+   "lobe-finned fishes and tetrapods"
+  ],
+  "reason": "\"Lobe-finned fishes\" commonly leaves out the land vertebrates, which the Clade includes"
+ },
+ {
+  "ott": 100000228,
+  "accept": true,
+  "displayName": "Ungulates and whales",
+  "aliases": [
+   "Ungulates",
+   "Euungulata",
+   "ungulate"
+  ],
+  "reason": "\"Ungulates\" commonly leaves out whales, which the Clade includes"
+ },
+ {
+  "ott": 622916,
+  "accept": true,
+  "displayName": "Even-toed ungulates and whales",
+  "aliases": [
+   "Even-toed ungulates",
+   "Artiodactyla",
+   "Cetartiodactyla",
+   "artiodactyls"
+  ],
+  "reason": "\"Even-toed ungulates\" commonly leaves out whales, which the Clade includes"
+ }
+]

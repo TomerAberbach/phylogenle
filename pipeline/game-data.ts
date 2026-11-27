@@ -205,6 +205,22 @@ const illustrateExplanations = (
   return illustrated
 }
 
+/** The Photo of each Clade in the Guess pool with its own, sorted by name */
+export const listPhotos = (
+  tree: GameTree,
+  candidates: Pick<Candidate, `ott` | `photo`>[],
+): [name: string, file: string][] => {
+  const files = new Map(candidates.map(({ ott, photo }) => [ott, photo]))
+  const photos: [string, string][] = []
+  for (const [node, ott] of tree.otts.entries()) {
+    const file = files.get(ott)
+    if (file) {
+      photos.push([tree.names[node]!, file])
+    }
+  }
+  return photos.sort(([first], [second]) => first.localeCompare(second))
+}
+
 /**
  * The accepted Verdicts that may become Answers: those marked as Answers, and
  * their namesakes, since the game keeps only the best known of namesakes and

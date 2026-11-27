@@ -27,7 +27,6 @@ test(`an override replaces a verdict's judgment and keeps its reviewed names`, (
       accept: true,
       displayName: `Cat family`,
       aliases: [`Cats`, `Felidae`],
-      answer: false,
       reason: `Kept apart from the cat`,
     },
   ])
@@ -39,7 +38,7 @@ test(`an override replaces a verdict's judgment and keeps its reviewed names`, (
     accept: true,
     displayName: `Cat family`,
     aliases: [`Cats`, `Felidae`],
-    answer: false,
+    answer: true,
     audited: true,
     reason: `Override: Kept apart from the cat`,
   })
@@ -65,4 +64,22 @@ test(`an override without a verdict to replace throws`, () => {
       { ott: 2, accept: false, reason: `Wrong node` },
     ]),
   ).toThrow(`OTT 2`)
+})
+
+test(`an override's mark as an answer replaces the review's`, () => {
+  const verdicts = applyVerdictOverrides(
+    reviewed(),
+    [
+      {
+        ott: 1,
+        accept: true,
+        displayName: `Cat family`,
+        aliases: [],
+        reason: `Kept apart from the cat`,
+      },
+    ],
+    new Map([[1, false]]),
+  )
+
+  expect(verdicts.get(1)).toMatchObject({ answer: false })
 })

@@ -35,6 +35,7 @@
     "data:audit": "node --env-file-if-exists=.env scripts/audit-names.ts",
     "data:facts": "node --env-file-if-exists=.env scripts/write-answer-facts.ts",
     "data:explanations": "node --env-file-if-exists=.env scripts/write-explanations.ts",
+    "data:override-answer": "node --env-file-if-exists=.env scripts/override-answer.ts",
     "data:answers": "node --env-file-if-exists=.env scripts/list-answers.ts"
   },
   "dependencies": {

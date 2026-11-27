@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { candidate } from '../test/candidate.ts'
-import { buildGameData, listPossibleAnswers } from './game-data.ts'
+import { buildGameData, listPhotos, listPossibleAnswers } from './game-data.ts'
 import type { AcceptedVerdict } from './names/verdicts.ts'
 import { parseDatedTree } from './tree/newick.ts'
 
@@ -495,4 +495,26 @@ test(`an explanation written for another display name is left out`, () => {
   })
 
   expect(data.explanations).toStrictEqual([])
+})
+
+test(`the photo list has the guess pool's clades with photos, by name`, () => {
+  const candidates = [
+    candidate(3, { photo: `Owl.jpg` }),
+    candidate(4, { photo: `Eagle.jpg` }),
+    candidate(5),
+    candidate(6, { photo: `Robin.jpg` }),
+  ]
+  const { data } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates,
+    verdicts: [accept(3, `Owls`), accept(4, `Eagles`), accept(5, `Birds`)],
+  })
+
+  const photos = listPhotos(data.tree, candidates)
+
+  expect(photos).toStrictEqual([
+    [`Eagles`, `Eagle.jpg`],
+    [`Owls`, `Owl.jpg`],
+  ])
 })

@@ -18,9 +18,10 @@ import {
   readReviewedTaxonNames,
   readVerdicts,
   readWikipediaArticles,
+  writePhotoList,
 } from '../pipeline/files/data-files.ts'
 import { GAME_DATA_PATH, TAXONOMY_PATH } from '../pipeline/files/paths.ts'
-import { buildGameData } from '../pipeline/game-data.ts'
+import { buildGameData, listPhotos } from '../pipeline/game-data.ts'
 import { loadDatedTree } from '../pipeline/load-tree.ts'
 import { listUnjudgedNames } from '../pipeline/names/name-grammar.ts'
 import { listUnreviewedTaxonNames } from '../pipeline/names/reviewed-taxon-names.ts'
@@ -44,11 +45,12 @@ if (unjudged.length > 0) {
   )
 }
 
+const candidates = readCandidates()
 const explanations = readExplanations()
 const tree = await loadDatedTree()
 const { data, droppedAliases } = buildGameData({
   tree,
-  candidates: readCandidates(),
+  candidates,
   verdicts,
   grammar,
   answerFacts: readAnswerFacts(),
@@ -79,6 +81,7 @@ if (withoutFacts > 0) {
 }
 mkdirSync(dirname(GAME_DATA_PATH), { recursive: true })
 writeGameData(GAME_DATA_PATH, data)
+writePhotoList(listPhotos(data.tree, candidates))
 console.log(
   `Saved ${data.tree.otts.filter(Boolean).length} clades in a tree of ${data.tree.parents.length} nodes, with ${data.answers.length} Answers scheduled through Puzzle ${data.schedule.length}`,
 )

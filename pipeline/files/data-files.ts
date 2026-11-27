@@ -35,6 +35,8 @@ import {
   EXPLANATIONS_PATH,
   IGNORED_COMMON_NAMES_PATH,
   NAME_GRAMMAR_PATH,
+  OVERRIDE_ANSWERS_PATH,
+  PHOTO_LIST_PATH,
   REVIEWED_TAXON_NAMES_PATH,
   SITELINKS_PATH,
   SUGGESTED_NAMES_PATH,
@@ -67,7 +69,26 @@ export const readVerdicts = (): Map<number, Verdict> =>
   applyVerdictOverrides(
     readStoredVerdicts(),
     readJson<VerdictOverride[]>(VERDICT_OVERRIDES_PATH, []),
+    readOverrideAnswers(),
   )
+
+/** The overrides' marks as Answers that differ from the review's, by OTT */
+export const readOverrideAnswers = (): Map<number, boolean> =>
+  new Map(
+    existsSync(OVERRIDE_ANSWERS_PATH)
+      ? (readJsonFile(OVERRIDE_ANSWERS_PATH) as [number, boolean][])
+      : [],
+  )
+
+/** In OTT order, encrypted */
+export const writeOverrideAnswers = (
+  answers: ReadonlyMap<number, boolean>,
+): void => {
+  writeJsonFile(
+    OVERRIDE_ANSWERS_PATH,
+    [...answers].sort(([first], [second]) => first - second),
+  )
+}
 
 /**
  * The Verdicts that review and audit wrote, by OTT, with the reviewed
@@ -184,6 +205,13 @@ export const writeExplanations = (
       .toArray()
       .sort((first, second) => first.ott - second.ott),
   )
+}
+
+/** Each Clade's own Photo file, by Display name, for review */
+export const writePhotoList = (
+  photos: readonly (readonly [name: string, file: string])[],
+): void => {
+  writeJson(PHOTO_LIST_PATH, Object.fromEntries(photos))
 }
 
 export const readSuggestedNames = (): SuggestedName[] =>

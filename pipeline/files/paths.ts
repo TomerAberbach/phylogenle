@@ -118,6 +118,22 @@ export const VERDICT_OVERRIDES_PATH = join(
 )
 
 /**
+ * The Verdict overrides' marks as Answers that differ from the review's,
+ * committed but encrypted with GAME_DATA_KEY, since they'd tell the Answer pool
+ * apart
+ */
+export const OVERRIDE_ANSWERS_PATH = join(
+  DATA_DIRECTORY,
+  `override-answers.json.enc`,
+)
+
+/**
+ * Each Clade's own Photo. Committed, so a changed file name shows up in review,
+ * since anyone can edit Wikidata
+ */
+export const PHOTO_LIST_PATH = join(DATA_DIRECTORY, `photos.json`)
+
+/**
  * The scientific name and rank of each Clade whose Wikidata name differed from
  * the Dated tree's. Committed, so each name and its reason show up in review
  */
