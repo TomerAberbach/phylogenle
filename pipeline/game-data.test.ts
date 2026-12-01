@@ -599,6 +599,21 @@ test(`an answer that lost its trial leaves the schedule, though not the guess po
   expect(tree.otts).toContain(1)
 })
 
+test(`an answer marked yes by hand stays though it lost its trial`, () => {
+  const {
+    data: { schedule },
+  } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [],
+    verdicts: [1, 2].map(ott => accept(ott, `Clade ${ott}`, { answer: true })),
+    trials: new Map([[1, { name: `Clade 1`, votesAgainst: 3 }]]),
+    overrideAnswers: new Map([[1, true]]),
+  })
+
+  expect(new Set(schedule)).toStrictEqual(new Set([1, 2]))
+})
+
 test(`a kept answer that lost its trial is replaced only after the puzzles that may be served`, () => {
   const {
     data: { schedule },

@@ -17,6 +17,7 @@ import {
   readCandidates,
   readExplanations,
   readNameGrammar,
+  readOverrideAnswers,
   readReviewedTaxonNames,
   readVerdicts,
   readWikipediaArticles,
@@ -93,6 +94,7 @@ const { data, droppedAliases } = buildGameData({
   answerFacts: readAnswerFacts(),
   explanations,
   trials,
+  overrideAnswers: readOverrideAnswers(),
   taxonLineages: await readTaxonLineages(
     TAXONOMY_PATH,
     verdicts.map(({ ott }) => ott),

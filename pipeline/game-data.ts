@@ -31,6 +31,7 @@ export const buildGameData = ({
   answerFacts = new Map(),
   explanations = new Map(),
   trials = new Map(),
+  overrideAnswers = new Map(),
   taxonLineages = new Map(),
   previous,
   keepThrough,
@@ -56,6 +57,11 @@ export const buildGameData = ({
   answerFacts?: ReadonlyMap<number, string[]>
   /** How each possible Answer's trial went, by OTT */
   trials?: ReadonlyMap<number, AnswerTrial>
+  /**
+   * The marks as Answers decided by hand, by OTT. A mark of yes outranks a lost
+   * Trial
+   */
+  overrideAnswers?: ReadonlyMap<number, boolean>
   /** Each Clade's Explanation, by OTT */
   explanations?: ReadonlyMap<number, SavedExplanation>
   /** The OTTs of the taxonomy's groups each taxon is in, by its OTT */
@@ -95,14 +101,15 @@ export const buildGameData = ({
   )
   const gameTree = toGameTree(subtree, displayNames)
   const gameNodesByOtt = indexNodesByOtt(gameTree.otts)
-  const lost = (verdict: AcceptedVerdict): boolean => lostTrial(verdict, trials)
+  const isBarred = (verdict: AcceptedVerdict): boolean =>
+    overrideAnswers.get(verdict.ott) !== true && lostTrial(verdict, trials)
   const schedule = scheduleAnswers({
     pool: guessPool
       .filter(
         verdict =>
           verdict.answer &&
           isWellKnownEnough(candidatesByOtt.get(verdict.ott)) &&
-          !lost(verdict),
+          !isBarred(verdict),
       )
       .map(({ ott }) => ott),
     previous: previous?.schedule ?? [],
@@ -110,7 +117,7 @@ export const buildGameData = ({
     servedThrough,
     mustReplace: ott => {
       const verdict = accepted.get(ott)
-      return verdict !== undefined && lost(verdict)
+      return verdict !== undefined && isBarred(verdict)
     },
     isGuessable: ott => displayNames.has(ott),
     randomInt,

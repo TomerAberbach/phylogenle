@@ -158,7 +158,7 @@ name their Answer gained or start with a pronoun.
   Answer pool apart. `data:game` stops when a possible Answer hasn't been tried
   under its Display name. It replaces an Answer of the next 30 days that lost
   its Trial, from the day after tomorrow on, and then prints the Puzzle to
-  deploy before. A Trial outranks a mark as an Answer
+  deploy before. A mark of yes from `data:override-answer` outranks a lost Trial
 - A Verdict records the names it judged, and `data:review` reviews a Candidate
   again when its names change
 - `pnpm data:game` keeps the Answers of every Puzzle through 30 days from now,
