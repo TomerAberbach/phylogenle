@@ -79,8 +79,8 @@ stays plain JSON. Losing the key loses the schedule.
 
 Run the steps in order. Each skips work it has done. The steps cache
 intermediate output in `data/raw/` and `data/work/`, both gitignored. Review,
-grammar, gaps, audit, explanations, and game write the committed files in
-`data/`.
+grammar, gaps, audit, trials, explanations, and game write the committed files
+in `data/`.
 
 ```sh
 pnpm data:download    # The Dated tree, the synthesis tree, its Broken taxa, and the taxonomy
@@ -94,17 +94,19 @@ pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for Well-known groups the game lacks, and for groups near its well-known Clades
 pnpm data:audit       # Corrections to accepted names. `--members` rejects groups placed by members whose node holds outsiders
 pnpm data:facts       # Five Answer facts about each Answer, from its Wikipedia introduction, through `claude -p`
+pnpm data:trials      # Whether each possible Answer is fair, by Claude arguing both sides and judging, through `claude -p`
 pnpm data:explanations # Explanations of the game data's Clades, through `claude -p`. Run `data:game` again after it
 pnpm data:override-answer # Whether a Verdict override's Clade is an Answer
 pnpm data:answers     # The game data's Answers, relatives together, to read with `less`
 ```
 
 After `data:gaps` suggests names, run `data:candidates`, `data:review`,
-`data:articles`, `data:grammar`, `data:facts`, `data:game`, `data:explanations`,
-and `data:game` again. `data:game` stops when a scheduled Answer has no Answer
-facts. After `data:audit`, run `data:articles`, `data:grammar`, `data:facts`,
-and `data:game` again, then `data:explanations` and `data:game`. `data:facts`
-also rewrites facts that use a name their Answer gained or start with a pronoun.
+`data:articles`, `data:grammar`, `data:facts`, `data:trials`, `data:game`,
+`data:explanations`, and `data:game` again. `data:game` stops when a scheduled
+Answer has no Answer facts. After `data:audit`, run `data:articles`,
+`data:grammar`, `data:facts`, `data:trials`, and `data:game` again, then
+`data:explanations` and `data:game`. `data:facts` also rewrites facts that use a
+name their Answer gained or start with a pronoun.
 
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
@@ -145,17 +147,25 @@ also rewrites facts that use a name their Answer gained or start with a pronoun.
   `data:answers` prints each Answer's reason
 - `data/verdict-overrides.json` holds no marks as Answers, which would tell the
   Answer pool apart. An override keeps its review's mark. Change it with
-  `pnpm data:override-answer <ott> yes|no|review`, then run `data:game`
+  `pnpm data:override-answer <ott> yes|no|review`, then run `data:facts`,
+  `data:trials`, and `data:game`
 - `data:game` writes `data/photos.json`, each Clade's Photo. Anyone can change a
   Photo on Wikidata, so read its diff before a deploy. List a Photo not to show,
   such as a collage, in `data/ignored-photos.json`, with a reason, then run
   `data:candidates` and `data:game`
+- A Clade that lost its **Trial** is never scheduled, though players can still
+  guess it. `data/answer-trials.json.enc` is encrypted, since it would tell the
+  Answer pool apart. `data:game` stops when a possible Answer hasn't been tried
+  under its Display name. It replaces an Answer of the next 30 days that lost
+  its Trial, from the day after tomorrow on, and then prints the Puzzle to
+  deploy before. A Trial outranks a mark as an Answer
 - A Verdict records the names it judged, and `data:review` reviews a Candidate
   again when its names change
 - `pnpm data:game` keeps the Answers of every Puzzle through 30 days from now,
-  and schedules the rest again in a random order, new Answers first. Deploy
-  within those 30 days, so no Puzzle the deployed data served changes its
-  Answer. The build stops if one of the kept Answers left the Guess pool
+  but those that lost their Trials, and schedules the rest again in a random
+  order, new Answers first. Deploy within those 30 days, so no Puzzle the
+  deployed data served changes its Answer. The build stops if one of the kept
+  Answers left the Guess pool
 
 ## Game rules
 

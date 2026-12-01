@@ -1,5 +1,6 @@
 /**
- * Keeps the Answers of Puzzles that may have been played, then schedules the
+ * Keeps the Answers of Puzzles that may have been played, but those it must
+ * replace, then schedules the
  * pool for years ahead. The first pass puts Answers never scheduled first,
  * then those scheduled longest ago. Each later pass is in its own random order
  */
@@ -7,6 +8,8 @@ export const scheduleAnswers = ({
   pool,
   previous,
   keepThrough,
+  servedThrough,
+  mustReplace,
   isGuessable,
   randomInt,
 }: {
@@ -14,6 +17,12 @@ export const scheduleAnswers = ({
   previous: number[]
   /** The last Puzzle whose Answer the previous schedule keeps */
   keepThrough: number
+  /**
+   * The last Puzzle that may be served before the schedule deploys. After it,
+   * kept Answers can be replaced
+   */
+  servedThrough: number
+  mustReplace: (ott: number) => boolean
   isGuessable: (ott: number) => boolean
   /** Cryptographically random */
   randomInt: (max: number) => number
@@ -28,13 +37,16 @@ export const scheduleAnswers = ({
   }
   const sorted = pool.toSorted((first, second) => first - second)
   const lastScheduled = new Map(kept.map((ott, index) => [ott, index]))
-  const schedule = [
-    ...kept,
-    ...shuffle(sorted, randomInt).toSorted(
-      (first, second) =>
-        (lastScheduled.get(first) ?? -1) - (lastScheduled.get(second) ?? -1),
-    ),
-  ]
+  const firstPass = shuffle(sorted, randomInt).toSorted(
+    (first, second) =>
+      (lastScheduled.get(first) ?? -1) - (lastScheduled.get(second) ?? -1),
+  )
+  const schedule = kept.map((ott, index) =>
+    index >= servedThrough && mustReplace(ott)
+      ? (firstPass.shift() ?? ott)
+      : ott,
+  )
+  schedule.push(...firstPass)
   while (pool.length > 0 && schedule.length < kept.length + PUZZLES_AHEAD) {
     schedule.push(...shuffle(sorted, randomInt))
   }

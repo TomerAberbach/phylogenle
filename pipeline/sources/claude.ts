@@ -99,7 +99,7 @@ const runConcurrently = async <T>(
   await Promise.all(Array.from({ length: CONCURRENCY }, work))
 }
 
-/** How many calls to Claude run at once */
+/** How many batches to ask about at once, each of which may call more than once */
 const CONCURRENCY = 4
 
 const runFile = promisify(execFile)

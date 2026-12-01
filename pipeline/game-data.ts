@@ -3,6 +3,8 @@ import { computeDepths, indexNodesByOtt } from '../app/game/tree.ts'
 import type { GameTree } from '../app/game/tree.ts'
 import { spellings } from '../app/puzzle/spellings.ts'
 import { scheduleAnswers } from './answer-schedule.ts'
+import { lostTrial } from './answer-trials.ts'
+import type { AnswerTrial } from './answer-trials.ts'
 import type { SavedExplanation } from './explanations.ts'
 import { rankByFame } from './fame.ts'
 import { isSpecies } from './names/candidates.ts'
@@ -28,9 +30,11 @@ export const buildGameData = ({
   grammar = new Map(),
   answerFacts = new Map(),
   explanations = new Map(),
+  trials = new Map(),
   taxonLineages = new Map(),
   previous,
   keepThrough,
+  servedThrough = keepThrough,
   randomInt,
 }: {
   tree: DatedTree
@@ -50,13 +54,20 @@ export const buildGameData = ({
   grammar?: ReadonlyMap<string, NameGrammar>
   /** Each Answer's Answer facts, by OTT */
   answerFacts?: ReadonlyMap<number, string[]>
+  /** How each possible Answer's trial went, by OTT */
+  trials?: ReadonlyMap<number, AnswerTrial>
   /** Each Clade's Explanation, by OTT */
   explanations?: ReadonlyMap<number, SavedExplanation>
   /** The OTTs of the taxonomy's groups each taxon is in, by its OTT */
   taxonLineages?: ReadonlyMap<number, number[]>
-  previous?: Pick<GameData, `schedule`>
+  previous?: Pick<GameData, `schedule` | `deployBefore`>
   /** The last Puzzle whose Answer the previous schedule keeps */
   keepThrough: number
+  /**
+   * The last Puzzle that may be served before the data deploys, through which
+   * it keeps even an Answer that lost its trial
+   */
+  servedThrough?: number
   /**
    * Cryptographically random, so no one can work out the schedule from the
    * pool
@@ -84,15 +95,23 @@ export const buildGameData = ({
   )
   const gameTree = toGameTree(subtree, displayNames)
   const gameNodesByOtt = indexNodesByOtt(gameTree.otts)
+  const lost = (verdict: AcceptedVerdict): boolean => lostTrial(verdict, trials)
   const schedule = scheduleAnswers({
     pool: guessPool
       .filter(
-        ({ ott, answer }) =>
-          answer && isWellKnownEnough(candidatesByOtt.get(ott)),
+        verdict =>
+          verdict.answer &&
+          isWellKnownEnough(candidatesByOtt.get(verdict.ott)) &&
+          !lost(verdict),
       )
       .map(({ ott }) => ott),
     previous: previous?.schedule ?? [],
     keepThrough,
+    servedThrough,
+    mustReplace: ott => {
+      const verdict = accepted.get(ott)
+      return verdict !== undefined && lost(verdict)
+    },
     isGuessable: ott => displayNames.has(ott),
     randomInt,
   })
@@ -165,8 +184,35 @@ export const buildGameData = ({
         ),
     ),
     schedule,
+    deployBefore: findDeployDeadline(previous, schedule, {
+      keepThrough,
+      servedThrough,
+    }),
   }
   return { data, droppedAliases }
+}
+
+/**
+ * The first Puzzle whose kept Answer the schedule replaces, now or in an earlier
+ * build that may not have deployed yet, or null
+ */
+const findDeployDeadline = (
+  previous: Pick<GameData, `schedule` | `deployBefore`> | undefined,
+  schedule: number[],
+  {
+    keepThrough,
+    servedThrough,
+  }: { keepThrough: number; servedThrough: number },
+): number | null => {
+  const firstReplaced =
+    previous?.schedule
+      .slice(0, keepThrough)
+      .findIndex((ott, index) => schedule[index] !== ott) ?? -1
+  const pending = [
+    firstReplaced === -1 ? null : firstReplaced + 1,
+    previous?.deployBefore ?? null,
+  ].filter(puzzle => puzzle !== null && puzzle >= servedThrough)
+  return pending.length > 0 ? Math.min(...pending.map(Number)) : null
 }
 
 /**
@@ -266,6 +312,15 @@ export const listPossibleAnswers = (
   )
     .filter(namesakes => namesakes.some(({ answer }) => answer))
     .flat()
+
+/** The possible Answers known well enough to schedule */
+export const listSchedulable = (
+  verdicts: Iterable<Verdict>,
+  candidates: ReadonlyMap<number, Candidate>,
+): AcceptedVerdict[] =>
+  listPossibleAnswers(verdicts).filter(({ ott }) =>
+    isWellKnownEnough(candidates.get(ott)),
+  )
 
 /**
  * Whether a Clade marked as an Answer is known well enough to schedule. Naming

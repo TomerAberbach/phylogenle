@@ -11,6 +11,7 @@ import {
   readJsonFile,
   writeJsonFile,
 } from '../../app/game/game-data-file.server.ts'
+import type { AnswerTrial } from '../answer-trials.ts'
 import type { SavedExplanation } from '../explanations.ts'
 import type { Candidate } from '../names/candidates.ts'
 import type { SuggestedName } from '../names/gaps.ts'
@@ -31,6 +32,7 @@ import type { TreePatch } from '../tree/tree-patches.ts'
 import {
   ANSWER_FACTS_PATH,
   ANSWER_JUDGMENTS_PATH,
+  ANSWER_TRIALS_PATH,
   CANDIDATES_PATH,
   EXPLANATIONS_PATH,
   IGNORED_COMMON_NAMES_PATH,
@@ -171,6 +173,24 @@ export const writeAnswerFacts = (
   writeJsonFile(
     ANSWER_FACTS_PATH,
     [...facts].sort(([first], [second]) => first - second),
+  )
+}
+
+/** How each possible Answer's trial went, by OTT */
+export const readAnswerTrials = (): Map<number, AnswerTrial> =>
+  new Map(
+    existsSync(ANSWER_TRIALS_PATH)
+      ? (readJsonFile(ANSWER_TRIALS_PATH) as [number, AnswerTrial][])
+      : [],
+  )
+
+/** In OTT order, encrypted */
+export const writeAnswerTrials = (
+  trials: ReadonlyMap<number, AnswerTrial>,
+): void => {
+  writeJsonFile(
+    ANSWER_TRIALS_PATH,
+    [...trials].sort(([first], [second]) => first - second),
   )
 }
 

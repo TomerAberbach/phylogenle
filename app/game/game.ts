@@ -716,6 +716,11 @@ export type GameData = {
    * the Answers of Puzzles that may have been played
    */
   schedule: number[]
+  /**
+   * The Puzzle to deploy before, since the data replaces its Answer and players
+   * may otherwise play the old one, or null
+   */
+  deployBefore: number | null
 }
 
 /** An Answer's details as the solved Puzzle shows them */

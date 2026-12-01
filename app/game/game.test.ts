@@ -44,6 +44,7 @@ const DATA: GameData = {
     },
   ],
   schedule: [1],
+  deployBefore: null,
 }
 
 /** The same tree with kestrels, so three Clades are left once parrots are ruled out */

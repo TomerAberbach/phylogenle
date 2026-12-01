@@ -232,7 +232,7 @@ test(`the schedule keeps played answers, then puts never scheduled ones first`, 
     tree: TREE,
     candidates: [],
     verdicts,
-    previous: { schedule: [4, 1, 4, 2] },
+    previous: { schedule: [4, 1, 4, 2], deployBefore: null },
   })
 
   expect(schedule.slice(0, 3)).toStrictEqual([4, 1, 4])
@@ -266,7 +266,7 @@ test(`a played answer that left the guess pool stops the build`, () => {
       tree: TREE,
       candidates: [],
       verdicts: [accept(1, `Bubo`, { answer: true })],
-      previous: { schedule: [2] },
+      previous: { schedule: [2], deployBefore: null },
     })
 
   expect(build).toThrow(`left the Guess pool`)
@@ -580,3 +580,81 @@ test(`an explanation without a photo or photo members shows its best-known membe
     [5, { photos: [{ ott: 4, file: `4.jpg` }] }],
   ])
 })
+
+test(`an answer that lost its trial leaves the schedule, though not the guess pool`, () => {
+  const {
+    data: { schedule, tree },
+  } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [],
+    verdicts: [1, 2].map(ott => accept(ott, `Clade ${ott}`, { answer: true })),
+    trials: new Map([
+      [1, { name: `Clade 1`, votesAgainst: 2 }],
+      [2, { name: `Clade 2`, votesAgainst: 1 }],
+    ]),
+  })
+
+  expect(new Set(schedule)).toStrictEqual(new Set([2]))
+  expect(tree.otts).toContain(1)
+})
+
+test(`a kept answer that lost its trial is replaced only after the puzzles that may be served`, () => {
+  const {
+    data: { schedule },
+  } = buildGameData({
+    ...SCHEDULING,
+    keepThrough: 3,
+    servedThrough: 1,
+    tree: TREE,
+    candidates: [],
+    verdicts: [1, 2, 3, 4].map(ott =>
+      accept(ott, `Clade ${ott}`, { answer: true }),
+    ),
+    previous: { schedule: [1, 1, 2], deployBefore: null },
+    trials: new Map([[1, { name: `Clade 1`, votesAgainst: 3 }]]),
+  })
+
+  expect(schedule[0]).toBe(1)
+  expect([3, 4]).toContain(schedule[1])
+  expect(schedule[2]).toBe(2)
+})
+
+test.each([
+  {
+    scenario: `replaced now`,
+    votesAgainst: 3,
+    deployBefore: null,
+    expected: 2,
+  },
+  {
+    scenario: `replaced by an earlier build`,
+    votesAgainst: 0,
+    deployBefore: 3,
+    expected: 3,
+  },
+  {
+    scenario: `replaced and already served`,
+    votesAgainst: 0,
+    deployBefore: 0,
+    expected: null,
+  },
+])(
+  `with an answer $scenario, the data is to deploy before puzzle $expected`,
+  ({ votesAgainst, deployBefore, expected }) => {
+    const { data } = buildGameData({
+      ...SCHEDULING,
+      keepThrough: 3,
+      servedThrough: 1,
+      tree: TREE,
+      candidates: [],
+      verdicts: [1, 2, 3].map(ott =>
+        accept(ott, `Clade ${ott}`, { answer: true }),
+      ),
+      previous: { schedule: [1, 1, 2], deployBefore },
+      trials: new Map([[1, { name: `Clade 1`, votesAgainst }]]),
+    })
+
+    expect(data.deployBefore).toBe(expected)
+  },
+)
