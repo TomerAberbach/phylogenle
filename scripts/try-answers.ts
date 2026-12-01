@@ -1,7 +1,7 @@
 // Tries whether each possible Answer known well enough to schedule is fair, by
 // Claude arguing both sides and judging, and saves the votes to
 // data/answer-trials.json.enc. Saves after every batch, so a rerun tries only
-// those never tried, or renamed since
+// those never tried, renamed since, or that lost and whose aliases have changed
 import { listUntried, tryAnswers } from '../pipeline/answer-trials.ts'
 import {
   readAnswerTrials,
@@ -28,13 +28,20 @@ await askInBatches({
   ).map(({ ott, displayName, aliases }) => ({
     ott,
     name: displayName,
-    aliases: aliases.slice(0, MAX_ALIASES),
+    aliases,
   })),
   batchSize: BATCH_SIZE,
-  ask: batch => tryAnswers(batch, askClaude),
+  ask: batch =>
+    tryAnswers(
+      batch.map(subject => ({
+        ...subject,
+        aliases: subject.aliases.slice(0, MAX_ALIASES),
+      })),
+      askClaude,
+    ),
   onBatch: (votes, batch) => {
-    for (const { ott, name } of batch) {
-      trials.set(ott, { name, votesAgainst: votes.get(ott)! })
+    for (const { ott, name, aliases } of batch) {
+      trials.set(ott, { name, aliases, votesAgainst: votes.get(ott)! })
     }
     writeAnswerTrials(trials)
   },

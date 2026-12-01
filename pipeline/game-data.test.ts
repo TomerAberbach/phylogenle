@@ -590,8 +590,8 @@ test(`an answer that lost its trial leaves the schedule, though not the guess po
     candidates: [],
     verdicts: [1, 2].map(ott => accept(ott, `Clade ${ott}`, { answer: true })),
     trials: new Map([
-      [1, { name: `Clade 1`, votesAgainst: 2 }],
-      [2, { name: `Clade 2`, votesAgainst: 1 }],
+      [1, { name: `Clade 1`, aliases: [], votesAgainst: 2 }],
+      [2, { name: `Clade 2`, aliases: [], votesAgainst: 1 }],
     ]),
   })
 
@@ -607,7 +607,7 @@ test(`an answer marked yes by hand stays though it lost its trial`, () => {
     tree: TREE,
     candidates: [],
     verdicts: [1, 2].map(ott => accept(ott, `Clade ${ott}`, { answer: true })),
-    trials: new Map([[1, { name: `Clade 1`, votesAgainst: 3 }]]),
+    trials: new Map([[1, { name: `Clade 1`, aliases: [], votesAgainst: 3 }]]),
     overrideAnswers: new Map([[1, true]]),
   })
 
@@ -627,7 +627,7 @@ test(`a kept answer that lost its trial is replaced only after the puzzles that 
       accept(ott, `Clade ${ott}`, { answer: true }),
     ),
     previous: { schedule: [1, 1, 2], deployBefore: null },
-    trials: new Map([[1, { name: `Clade 1`, votesAgainst: 3 }]]),
+    trials: new Map([[1, { name: `Clade 1`, aliases: [], votesAgainst: 3 }]]),
   })
 
   expect(schedule[0]).toBe(1)
@@ -667,7 +667,7 @@ test.each([
         accept(ott, `Clade ${ott}`, { answer: true }),
       ),
       previous: { schedule: [1, 1, 2], deployBefore },
-      trials: new Map([[1, { name: `Clade 1`, votesAgainst }]]),
+      trials: new Map([[1, { name: `Clade 1`, aliases: [], votesAgainst }]]),
     })
 
     expect(data.deployBefore).toBe(expected)

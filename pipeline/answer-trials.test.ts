@@ -64,26 +64,40 @@ test.each([
 ])(
   `a clade with $scenario lost its trial: $lost`,
   ({ name, votesAgainst, lost }) => {
-    const trials = new Map([[2, { name, votesAgainst }]])
+    const trials = new Map([[2, { name, aliases: [], votesAgainst }]])
 
     expect(lostTrial({ ott: 2, displayName: `Limes` }, trials)).toBe(lost)
   },
 )
 
-test(`clades never tried, or renamed since, are untried`, () => {
-  const untried = listUntried(
-    [
-      { ott: 1, displayName: `Owls` },
-      { ott: 2, displayName: `Limes` },
-      { ott: 3, displayName: `Oaks` },
-    ],
-    new Map([
-      [1, { name: `Owls`, votesAgainst: 0 }],
-      [2, { name: `Persian lime`, votesAgainst: 2 }],
-    ]),
-  )
+test.each([
+  { scenario: `never tried`, trial: undefined, expected: true },
+  {
+    scenario: `renamed since`,
+    trial: { name: `Persian lime`, aliases: [`Lime`], votesAgainst: 0 },
+    expected: true,
+  },
+  {
+    scenario: `that lost under other aliases`,
+    trial: { name: `Limes`, aliases: [], votesAgainst: 2 },
+    expected: true,
+  },
+  {
+    scenario: `that lost under its aliases`,
+    trial: { name: `Limes`, aliases: [`Lime`], votesAgainst: 2 },
+    expected: false,
+  },
+  {
+    scenario: `that won under other aliases`,
+    trial: { name: `Limes`, aliases: [], votesAgainst: 1 },
+    expected: false,
+  },
+])(`a clade $scenario is untried: $expected`, ({ trial, expected }) => {
+  const clade = { ott: 2, displayName: `Limes`, aliases: [`Lime`] }
 
-  expect(untried.map(({ ott }) => ott)).toStrictEqual([2, 3])
+  const untried = listUntried([clade], new Map(trial ? [[2, trial]] : []))
+
+  expect(untried).toStrictEqual(expected ? [clade] : [])
 })
 
 /** A Claude that gives the replies in order, whatever it's asked */

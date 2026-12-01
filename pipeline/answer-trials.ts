@@ -29,11 +29,23 @@ export const tryAnswers = async (
   )
 }
 
-/** The Clades never tried, or renamed since */
-export const listUntried = <T extends TriedClade>(
+/**
+ * The Clades never tried, renamed since, or that lost and whose aliases have
+ * changed since
+ */
+export const listUntried = <T extends TriedClade & { aliases: string[] }>(
   clades: T[],
   trials: ReadonlyMap<number, AnswerTrial>,
-): T[] => clades.filter(clade => findTrial(clade, trials) === undefined)
+): T[] =>
+  clades.filter(clade => {
+    const trial = findTrial(clade, trials)
+    return (
+      trial === undefined ||
+      (lostTrial(clade, trials) &&
+        new Set(trial.aliases).symmetricDifference(new Set(clade.aliases))
+          .size > 0)
+    )
+  })
 
 /**
  * Whether the Clade lost its Trial: most judges voted against it. One never
@@ -116,8 +128,13 @@ const replySchema = (property: Record<string, object>): object => ({
   additionalProperties: false,
 })
 
-/** How a Clade's trial went, with the Display name it was tried under */
-export type AnswerTrial = { name: string; votesAgainst: number }
+/** How a Clade's Trial went, with the names it was tried under */
+export type AnswerTrial = {
+  /** Its Display name */
+  name: string
+  aliases: string[]
+  votesAgainst: number
+}
 
 /** A Clade that may have been tried */
 type TriedClade = { ott: number; displayName: string }
