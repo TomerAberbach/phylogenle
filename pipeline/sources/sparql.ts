@@ -46,6 +46,10 @@ export const querySparql = (query: string): Promise<string[][]> =>
  * appends when a query runs out of time after its results began
  */
 export const parseSparqlJson = (json: string): string[][] | undefined => {
+  type SparqlResults = {
+    head: { vars: string[] }
+    results: { bindings: Record<string, { type: string; value: string }>[] }
+  }
   let results: SparqlResults
   try {
     results = JSON.parse(json) as SparqlResults
@@ -72,11 +76,6 @@ const readTerm = (
   return type === `uri`
     ? decodeURIComponent(value.slice(value.lastIndexOf(`/`) + 1))
     : value
-}
-
-type SparqlResults = {
-  head: { vars: string[] }
-  results: { bindings: Record<string, { type: string; value: string }>[] }
 }
 
 const ENDPOINT = `https://query.wikidata.org/sparql`

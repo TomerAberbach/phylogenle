@@ -452,9 +452,9 @@ export const appendSitelinks = (
  * missing
  */
 export const readJson = <T>(path: string, fallback?: T): T =>
-  fallback !== undefined && !existsSync(path)
-    ? fallback
-    : (JSON.parse(readFileSync(path, `utf8`)) as T)
+  fallback === undefined || existsSync(path)
+    ? (JSON.parse(readFileSync(path, `utf8`)) as T)
+    : fallback
 
 /** One value per line, so a change shows up as a small diff */
 export const writeJson = (path: string, value: unknown): void => {

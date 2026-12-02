@@ -21,6 +21,8 @@ export const CladeName = ({
   children: ReactNode
 }) => {
   const triggerRef = useRef<HTMLSpanElement>(null)
+  /** What shows about the Clade. A `peek` closes when the pointer leaves */
+  type Shown = `nothing` | `peek` | `popover` | `sheet`
   const [shown, setShown] = useState<Shown>(`nothing`)
   const { start, cancel } = useDelay()
   const close = () => {
@@ -126,9 +128,6 @@ const useDelay = () => {
     cancel,
   }
 }
-
-/** What shows about the Clade. A `peek` closes when the pointer leaves */
-type Shown = `nothing` | `peek` | `popover` | `sheet`
 
 /** How long the pointer rests on a name before it opens, in milliseconds */
 const OPEN_DELAY = 400

@@ -8,15 +8,12 @@ export const createNonce: RequestHandler = (_req, res, next) => {
 }
 
 export const readNonce = (res: ServerResponse): string => {
+  // Stored on the response, not in module state, because the server build
+  // bundles its own copy of this module
+  type ResponseWithNonce = ServerResponse & { locals?: { nonce?: string } }
   const nonce = (res as ResponseWithNonce).locals?.nonce
   if (!nonce) {
     throw new Error(`Run createNonce before reading the nonce`)
   }
   return nonce
 }
-
-/**
- * Stored on the response, not in module state, because the server build
- * bundles its own copy of this module
- */
-type ResponseWithNonce = ServerResponse & { locals?: { nonce?: string } }
