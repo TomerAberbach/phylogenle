@@ -160,6 +160,10 @@ name their Answer gained or start with a pronoun.
   the next 30 days that lost its Trial, from the day after tomorrow on, and then
   prints the Puzzle to deploy before. A mark of yes from `data:override-answer`
   outranks a lost Trial
+- A Clade holding at least 300 others of the Guess pool is too broad to be an
+  Answer, and is barred and replaced as one that lost its Trial is. The count is
+  low where the game has few members, as with fungi, so bar such a Clade with
+  `data:override-answer`
 - A Verdict records the names it judged, and `data:review` reviews a Candidate
   again when its names change
 - `pnpm data:game` keeps the Answers of every Puzzle through 30 days from now,

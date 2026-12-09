@@ -599,6 +599,36 @@ test(`an answer that lost its trial leaves the schedule, though not the guess po
   expect(tree.otts).toContain(1)
 })
 
+test.each([
+  { cladesInside: 299, mark: undefined, isAnswer: true },
+  { cladesInside: 300, mark: undefined, isAnswer: false },
+  { cladesInside: 300, mark: true, isAnswer: true },
+])(
+  `a clade holding $cladesInside others and marked $mark by hand is an answer: $isAnswer`,
+  ({ cladesInside, mark, isAnswer }) => {
+    const members = Array.from(
+      { length: cladesInside },
+      (_, index) => index + 1,
+    )
+    const tips = members.map(ott => `Tip_ott${ott}:1`).join(`,`)
+
+    const {
+      data: { schedule },
+    } = buildGameData({
+      ...SCHEDULING,
+      tree: parseDatedTree(`(${tips})Plantae_ott1000;`),
+      candidates: [],
+      verdicts: [
+        accept(1000, `Plants`, { answer: true }),
+        ...members.map(ott => accept(ott, `Plant ${ott}`)),
+      ],
+      overrideAnswers: new Map(mark === undefined ? [] : [[1000, mark]]),
+    })
+
+    expect(schedule.includes(1000)).toBe(isAnswer)
+  },
+)
+
 test(`an answer marked yes by hand stays though it lost its trial`, () => {
   const {
     data: { schedule },

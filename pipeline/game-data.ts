@@ -59,7 +59,7 @@ export const buildGameData = ({
   trials?: ReadonlyMap<number, AnswerTrial>
   /**
    * The marks as Answers decided by hand, by OTT. A mark of yes outranks a lost
-   * Trial
+   * Trial and a Clade's breadth
    */
   overrideAnswers?: ReadonlyMap<number, boolean>
   /** Each Clade's Explanation, by OTT */
@@ -71,7 +71,7 @@ export const buildGameData = ({
   keepThrough: number
   /**
    * The last Puzzle that may be served before the data deploys, through which
-   * it keeps even an Answer that lost its trial
+   * it keeps even an Answer barred from the Answer pool
    */
   servedThrough?: number
   /**
@@ -101,8 +101,10 @@ export const buildGameData = ({
   )
   const gameTree = toGameTree(subtree, displayNames)
   const gameNodesByOtt = indexNodesByOtt(gameTree.otts)
+  const broadOtts = listBroadClades(gameTree)
   const isBarred = (verdict: AcceptedVerdict): boolean =>
-    overrideAnswers.get(verdict.ott) !== true && lostTrial(verdict, trials)
+    overrideAnswers.get(verdict.ott) !== true &&
+    (broadOtts.has(verdict.ott) || lostTrial(verdict, trials))
   const schedule = scheduleAnswers({
     pool: guessPool
       .filter(
@@ -198,6 +200,21 @@ export const buildGameData = ({
   }
   return { data, droppedAliases }
 }
+
+/** The OTTs of the Clades that hold too many others to be Answers */
+const listBroadClades = ({ parents, otts }: GameTree): Set<number> => {
+  const cladesInside = otts.map(() => 0)
+  // Children come after their parents
+  for (let node = otts.length - 1; node > 0; node--) {
+    cladesInside[parents[node]!]! += cladesInside[node]! + (otts[node] ? 1 : 0)
+  }
+  return new Set(
+    otts.filter((ott, node) => ott && cladesInside[node]! >= BROAD_CLADE_SIZE),
+  )
+}
+
+/** The fewest Clades of the Guess pool inside one too broad to be an Answer */
+const BROAD_CLADE_SIZE = 300
 
 /**
  * The first Puzzle whose kept Answer the schedule replaces, now or in an earlier

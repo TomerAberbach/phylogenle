@@ -45,7 +45,7 @@ const DEPLOY_MARGIN = 30
 
 /**
  * Days within which to deploy data that replaces a kept Answer. Until then the
- * deployed data serves the Answer that lost its trial
+ * deployed data serves the Answer barred from the Answer pool
  */
 const REPLACEMENT_MARGIN = 1
 
@@ -130,7 +130,7 @@ console.log(
 
 if (data.deployBefore !== null) {
   console.log(
-    `\nThe data replaces an Answer that lost its Trial. Deploy before Puzzle ${data.deployBefore} starts anywhere on Earth, ${data.deployBefore - newestPuzzle} Puzzles from the newest`,
+    `\nThe data replaces an Answer barred from the Answer pool. Deploy before Puzzle ${data.deployBefore} starts anywhere on Earth, ${data.deployBefore - newestPuzzle} Puzzles from the newest`,
   )
 }
 
