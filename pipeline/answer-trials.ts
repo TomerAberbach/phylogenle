@@ -3,15 +3,21 @@ import type { AskClaude } from './sources/claude.ts'
 /**
  * Tries whether each Clade is a fair Answer. One side argues that it isn't and
  * one that it is, and then judges read both and vote, each on a question of its
- * own. Returns how many voted against each. Throws when a reply misses a Clade
+ * own. Other judges vote on whether a plainer name would feel right. Returns the
+ * votes on each. Throws when a reply misses a Clade
  */
 export const tryAnswers = async (
   subjects: TrialSubject[],
   ask: AskClaude,
-): Promise<Map<number, number>> => {
-  const [prosecutions, defenses] = await Promise.all([
+): Promise<Map<number, TrialVotes>> => {
+  const [prosecutions, defenses, plainerNameBallots] = await Promise.all([
     argue(PROSECUTION, subjects, ask),
     argue(DEFENSE, subjects, ask),
+    Promise.all(
+      Array.from({ length: PLAINER_NAME_JUDGES }, () =>
+        vote(PLAINER_NAME, subjects, ask),
+      ),
+    ),
   ])
   const cases = subjects.map(subject => ({
     ...subject,
@@ -19,15 +25,21 @@ export const tryAnswers = async (
     defense: defenses.get(subject.ott)!,
   }))
   const ballots = await Promise.all(
-    QUESTIONS.map(question => vote(question, cases, ask)),
+    QUESTIONS.map(question => vote(`${JUDGMENT} ${question}`, cases, ask)),
   )
   return new Map(
     subjects.map(({ ott }) => [
       ott,
-      ballots.filter(ballot => ballot.get(ott)).length,
+      {
+        votesAgainst: countVotes(ballots, ott),
+        votesForPlainerName: countVotes(plainerNameBallots, ott),
+      },
     ]),
   )
 }
+
+const countVotes = (ballots: Map<number, boolean>[], ott: number): number =>
+  ballots.filter(ballot => ballot.get(ott)).length
 
 /**
  * The Clades never tried, renamed since, or that lost and whose aliases have
@@ -48,15 +60,20 @@ export const listUntried = <T extends TriedClade & { aliases: string[] }>(
   })
 
 /**
- * Whether the Clade lost its Trial: most judges voted against it. One never
- * tried, or renamed since, has no Trial to lose
+ * Whether the Clade lost its Trial: most judges voted against it, or that a
+ * plainer name would feel right. One never tried, or renamed since, has no Trial
+ * to lose
  */
 export const lostTrial = (
   clade: TriedClade,
   trials: ReadonlyMap<number, AnswerTrial>,
 ): boolean => {
   const trial = findTrial(clade, trials)
-  return trial !== undefined && trial.votesAgainst * 2 > QUESTIONS.length
+  return (
+    trial !== undefined &&
+    (trial.votesAgainst * 2 > QUESTIONS.length ||
+      trial.votesForPlainerName * 2 > PLAINER_NAME_JUDGES)
+  )
 }
 
 /** The Clade's Trial under its Display name */
@@ -84,19 +101,19 @@ const argue = async (
   )
 }
 
-/** Whether a judge votes against each Clade, by OTT */
+/** Whether a judge votes yes on each Clade, by OTT */
 const vote = async (
-  question: string,
-  cases: TrialCase[],
+  instructions: string,
+  subjects: TrialSubject[],
   ask: AskClaude,
 ): Promise<Map<number, boolean>> => {
   const reply = (await ask(
-    `${SETTING} ${JUDGMENT} ${question} isAgainst: true when yes.\n\nAnswers:\n${JSON.stringify(cases)}`,
-    replySchema({ isAgainst: { type: `boolean` } }),
-  )) as { answers: { ott: number; isAgainst: boolean }[] }
+    `${SETTING} ${instructions} Reply for every answer. isYes: true when yes.\n\nAnswers:\n${JSON.stringify(subjects)}`,
+    replySchema({ isYes: { type: `boolean` } }),
+  )) as { answers: { ott: number; isYes: boolean }[] }
   return requireAll(
-    cases,
-    new Map(reply.answers.map(answer => [answer.ott, answer.isAgainst])),
+    subjects,
+    new Map(reply.answers.map(answer => [answer.ott, answer.isYes])),
   )
 }
 
@@ -129,11 +146,20 @@ const replySchema = (property: Record<string, object>): object => ({
 })
 
 /** How a Clade's Trial went, with the names it was tried under */
-export type AnswerTrial = {
+export type AnswerTrial = TrialVotes & {
   /** Its Display name */
   name: string
   aliases: string[]
+}
+
+/** How the judges voted on a Clade */
+type TrialVotes = {
   votesAgainst: number
+  /**
+   * The votes that a player who typed a plainer name, such as "iguana" for
+   * "Green iguana", would feel cheated to be told it's wrong
+   */
+  votesForPlainerName: number
 }
 
 /** A Clade that may have been tried */
@@ -147,15 +173,13 @@ export type TrialSubject = {
   aliases: string[]
 }
 
-type TrialCase = TrialSubject & { prosecution: string; defense: string }
-
 const SETTING = `A daily guessing game hides one group or species of living things from typical English-speaking adults who never studied biology. They see which groups it is in and not in, and five hints, and type names until one is right.`
 
 const PROSECUTION = `You are the prosecutor. For each answer, give the strongest true and concrete case, in at most 35 words, that it is a bad answer: that people do not know it, know it by another name, or would only ever say a plainer name, as with "Persian lime" for lime. Do not exaggerate.`
 
 const DEFENSE = `You are the defender. For each answer, give the strongest true and concrete case, in at most 35 words, that it is a fair answer: where ordinary people meet this name, such as food, gardens, pets, news, films, or school. Do not exaggerate.`
 
-const JUDGMENT = `You are an impartial judge. Read both sides, decide on the facts and not on eloquence, and reply for every answer.`
+const JUDGMENT = `You are an impartial judge. Read both sides, and decide on the facts and not on eloquence.`
 
 /** What each judge decides */
 const QUESTIONS = [
@@ -163,3 +187,10 @@ const QUESTIONS = [
   `Question: would nearly all players only think of a plainer or broader name, so that this exact name or an alias would not come to mind even after good hints?`,
   `Question: after good hints, would fewer than 30 of 100 players manage to type this name or an alias within about 15 guesses?`,
 ]
+
+/** How many judges vote on {@link PLAINER_NAME} */
+const PLAINER_NAME_JUDGES = 3
+
+const PLAINER_NAME = `Only the answer's name or one of its aliases, singular or plural, wins. A player who types a plainer name, such as the name without its first word, is told it's wrong, though close.
+
+Question: would that player feel cheated, because in everyday speech the plainer name already means this thing? "Green iguana" cheats: people picture one when they say "iguana" and don't tell kinds of iguana apart. So does "Persian lime", which is what people call a lime. "Red panda" doesn't: it's a different animal from a panda. "Polar bear" doesn't: everyone knows it as a kind of bear of its own. When ordinary people don't tell this kind apart from others under the plainer name, the answer is yes, even if they've heard the full name. It's no when they think of it as its own thing and would expect to have to name it fully, when the plainer name is one of the aliases, and when no plainer name is in use.`

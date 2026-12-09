@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest'
 import { candidate } from '../test/candidate.ts'
-import { buildGameData, listPhotos, listPossibleAnswers } from './game-data.ts'
+import {
+  buildGameData,
+  listPhotos,
+  listPossibleAnswers,
+  listSchedulable,
+} from './game-data.ts'
 import type { AcceptedVerdict } from './names/verdicts.ts'
 import { parseDatedTree } from './tree/newick.ts'
 
@@ -145,6 +150,41 @@ test(`an answer's namesakes may become answers, and other clades may not`, () =>
 
   expect(possible.toSorted((first, second) => first - second)).toStrictEqual([
     1, 3,
+  ])
+})
+
+test(`a schedulable answer's aliases leave out those another clade has in the singular or plural`, () => {
+  const verdicts = [
+    accept(1, `Atlantic herring`, {
+      answer: true,
+      aliases: [`herring`, `Clupea harengus`],
+    }),
+    accept(2, `Herrings`),
+  ]
+
+  const schedulable = listSchedulable(
+    verdicts,
+    new Map([[1, candidate(1, { rank: `genus` })]]),
+  )
+
+  expect(schedulable.map(({ aliases }) => aliases)).toStrictEqual([
+    [`Clupea harengus`],
+  ])
+})
+
+test(`a schedulable answer keeps an alias it shares with a namesake`, () => {
+  const verdicts = [
+    accept(1, `Pandas`, { answer: true, aliases: [`bamboo bear`] }),
+    accept(2, `Panda`, { aliases: [`bamboo bear`] }),
+  ]
+
+  const schedulable = listSchedulable(
+    verdicts,
+    new Map([[1, candidate(1, { rank: `genus` })]]),
+  )
+
+  expect(schedulable.find(({ ott }) => ott === 1)?.aliases).toStrictEqual([
+    `bamboo bear`,
   ])
 })
 
@@ -590,8 +630,24 @@ test(`an answer that lost its trial leaves the schedule, though not the guess po
     candidates: [],
     verdicts: [1, 2].map(ott => accept(ott, `Clade ${ott}`, { answer: true })),
     trials: new Map([
-      [1, { name: `Clade 1`, aliases: [], votesAgainst: 2 }],
-      [2, { name: `Clade 2`, aliases: [], votesAgainst: 1 }],
+      [
+        1,
+        {
+          name: `Clade 1`,
+          aliases: [],
+          votesAgainst: 2,
+          votesForPlainerName: 0,
+        },
+      ],
+      [
+        2,
+        {
+          name: `Clade 2`,
+          aliases: [],
+          votesAgainst: 1,
+          votesForPlainerName: 0,
+        },
+      ],
     ]),
   })
 
@@ -600,12 +656,16 @@ test(`an answer that lost its trial leaves the schedule, though not the guess po
 })
 
 test.each([
-  { cladesInside: 299, mark: undefined, isAnswer: true },
-  { cladesInside: 300, mark: undefined, isAnswer: false },
-  { cladesInside: 300, mark: true, isAnswer: true },
-])(
-  `a clade holding $cladesInside others and marked $mark by hand is an answer: $isAnswer`,
-  ({ cladesInside, mark, isAnswer }) => {
+  { cladesInside: 299, marks: [], isAnswer: true },
+  { cladesInside: 300, marks: [], isAnswer: false },
+  { cladesInside: 300, marks: [[1000, true]], isAnswer: true },
+] satisfies {
+  cladesInside: number
+  marks: [number, boolean][]
+  isAnswer: boolean
+}[])(
+  `a clade holding $cladesInside others with marks $marks by hand is an answer: $isAnswer`,
+  ({ cladesInside, marks, isAnswer }) => {
     const members = Array.from(
       { length: cladesInside },
       (_, index) => index + 1,
@@ -622,7 +682,7 @@ test.each([
         accept(1000, `Plants`, { answer: true }),
         ...members.map(ott => accept(ott, `Plant ${ott}`)),
       ],
-      overrideAnswers: new Map(mark === undefined ? [] : [[1000, mark]]),
+      overrideAnswers: new Map<number, boolean>(marks),
     })
 
     expect(schedule.includes(1000)).toBe(isAnswer)
@@ -637,7 +697,17 @@ test(`an answer marked yes by hand stays though it lost its trial`, () => {
     tree: TREE,
     candidates: [],
     verdicts: [1, 2].map(ott => accept(ott, `Clade ${ott}`, { answer: true })),
-    trials: new Map([[1, { name: `Clade 1`, aliases: [], votesAgainst: 3 }]]),
+    trials: new Map([
+      [
+        1,
+        {
+          name: `Clade 1`,
+          aliases: [],
+          votesAgainst: 3,
+          votesForPlainerName: 0,
+        },
+      ],
+    ]),
     overrideAnswers: new Map([[1, true]]),
   })
 
@@ -657,7 +727,17 @@ test(`a kept answer that lost its trial is replaced only after the puzzles that 
       accept(ott, `Clade ${ott}`, { answer: true }),
     ),
     previous: { schedule: [1, 1, 2], deployBefore: null },
-    trials: new Map([[1, { name: `Clade 1`, aliases: [], votesAgainst: 3 }]]),
+    trials: new Map([
+      [
+        1,
+        {
+          name: `Clade 1`,
+          aliases: [],
+          votesAgainst: 3,
+          votesForPlainerName: 0,
+        },
+      ],
+    ]),
   })
 
   expect(schedule[0]).toBe(1)
@@ -697,7 +777,17 @@ test.each([
         accept(ott, `Clade ${ott}`, { answer: true }),
       ),
       previous: { schedule: [1, 1, 2], deployBefore },
-      trials: new Map([[1, { name: `Clade 1`, aliases: [], votesAgainst }]]),
+      trials: new Map([
+        [
+          1,
+          {
+            name: `Clade 1`,
+            aliases: [],
+            votesAgainst,
+            votesForPlainerName: 0,
+          },
+        ],
+      ]),
     })
 
     expect(data.deployBefore).toBe(expected)

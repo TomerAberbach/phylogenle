@@ -337,14 +337,51 @@ export const listPossibleAnswers = (
     .filter(namesakes => namesakes.some(({ answer }) => answer))
     .flat()
 
-/** The possible Answers known well enough to schedule */
+/**
+ * The possible Answers known well enough to schedule, each with only the aliases
+ * that no accepted Clade but its namesakes has in the singular or the plural.
+ * Typing another alias may mean that other Clade
+ */
 export const listSchedulable = (
-  verdicts: Iterable<Verdict>,
+  verdicts: Verdict[],
   candidates: ReadonlyMap<number, Candidate>,
-): AcceptedVerdict[] =>
-  listPossibleAnswers(verdicts).filter(({ ott }) =>
-    isWellKnownEnough(candidates.get(ott)),
+): AcceptedVerdict[] => {
+  const isShared = createSharedNameTest(
+    verdicts.filter((verdict): verdict is AcceptedVerdict => verdict.accept),
   )
+  return listPossibleAnswers(verdicts)
+    .filter(({ ott }) => isWellKnownEnough(candidates.get(ott)))
+    .map(verdict => ({
+      ...verdict,
+      aliases: verdict.aliases.filter(alias => !isShared(alias, verdict.ott)),
+    }))
+}
+
+/**
+ * Returns a test of whether a Clade but the given one and its namesakes has a name,
+ * in the singular or the plural
+ */
+const createSharedNameTest = (
+  verdicts: AcceptedVerdict[],
+): ((name: string, ott: number) => boolean) => {
+  const groupsByOtt = new Map<number, AcceptedVerdict[]>()
+  const groupsByName = new Map<string, Set<AcceptedVerdict[]>>()
+  for (const group of groupNamesakes(verdicts)) {
+    for (const { ott, displayName, aliases } of group) {
+      groupsByOtt.set(ott, group)
+      for (const key of [displayName, ...aliases].map(toNameKey)) {
+        groupsByName.set(key, (groupsByName.get(key) ?? new Set()).add(group))
+      }
+    }
+  }
+  return (name, ott) =>
+    spellings(name).some(spelling =>
+      groupsByName
+        .get(spelling)
+        ?.values()
+        .some(group => group !== groupsByOtt.get(ott)),
+    )
+}
 
 /**
  * Whether a Clade marked as an Answer is known well enough to schedule. Naming

@@ -14,16 +14,13 @@ import { askClaude, askInBatches } from '../pipeline/sources/claude.ts'
 
 const BATCH_SIZE = 22
 
-/** The most aliases to show for each Clade */
-const MAX_ALIASES = 8
-
 const trials = readAnswerTrials()
 const candidates = new Map(
   readCandidates().map(candidate => [candidate.ott, candidate]),
 )
 await askInBatches({
   items: listUntried(
-    listSchedulable(readVerdicts().values(), candidates),
+    listSchedulable(readVerdicts().values().toArray(), candidates),
     trials,
   ).map(({ ott, displayName, aliases }) => ({
     ott,
@@ -31,17 +28,10 @@ await askInBatches({
     aliases,
   })),
   batchSize: BATCH_SIZE,
-  ask: batch =>
-    tryAnswers(
-      batch.map(subject => ({
-        ...subject,
-        aliases: subject.aliases.slice(0, MAX_ALIASES),
-      })),
-      askClaude,
-    ),
+  ask: batch => tryAnswers(batch, askClaude),
   onBatch: (votes, batch) => {
     for (const { ott, name, aliases } of batch) {
-      trials.set(ott, { name, aliases, votesAgainst: votes.get(ott)! })
+      trials.set(ott, { name, aliases, ...votes.get(ott)! })
     }
     writeAnswerTrials(trials)
   },
