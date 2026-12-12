@@ -3,6 +3,14 @@
 </h1>
 
 <div align="center">
+  A daily guessing game on the tree of life.
+</div>
+
+<h3 align="center">
+  <a href="https://phylogenle.com">Play at phylogenle.com</a>
+</h3>
+
+<div align="center">
   <a href="https://github.com/TomerAberbach/phylogenle/actions/workflows/ci.yml">
     <img src="https://github.com/TomerAberbach/phylogenle/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" />
   </a>
@@ -11,59 +19,30 @@
   </a>
 </div>
 
-<div align="center">
-  A daily puzzle on the tree of life.
-</div>
+<br />
 
 <div align="center">
-  <a href="#features">Features</a> •
-  <a href="#play">Play</a> •
-  <a href="#development">Development</a> •
-  <a href="#where-the-data-comes-from">Data</a>
+  <a href="https://phylogenle.com">
+    <img src=".github/screenshot.png" width="450" alt="A game in progress. Flowering plants, crocodiles, and eagles branch off a dated tree, each closer to the mystery clade than the last. Eagles, the closest, split from it 62 million years ago." />
+  </a>
 </div>
 
-## Features
+## How it works
 
-- **Daily:** each day there’s a mystery
-  [clade](https://en.wikipedia.org/wiki/Clade), like owls, roses, or mushrooms.
-  A clade is an ancestor and all its descendants. A new puzzle starts at
-  midnight in your time zone
-- **Dated:** each guess joins a
-  [phylogenetic tree](https://en.wikipedia.org/wiki/Phylogenetic_tree) at the
-  [most recent common ancestor](https://en.wikipedia.org/wiki/Most_recent_common_ancestor)
-  it shares with the mystery clade. The tree is dated in millions of years
-- **Zoomed:** the columns are eras and periods of the
-  [geologic time scale](https://en.wikipedia.org/wiki/Geologic_time_scale).
-  Zoomed widens the stretches of time where your guesses’ ancestors lived, so
-  ancestors that lived close together stay apart. To scale draws every million
-  years the same width
-- **Two modes:** only a closer relative than your best so far counts, unless you
-  turn on Hard mode in Settings. In Hard mode, every guess counts, even one that
-  isn’t a closer relative
-- **Past puzzles:** play any puzzle you missed. Past puzzles don’t count toward
-  your streak
+Each day there’s a mystery [clade](https://en.wikipedia.org/wiki/Clade), like
+owls, roses, or mushrooms. A clade is an ancestor and all its descendants.
 
-## Play
+1. Guess any clade. It joins the tree at the
+   [most recent common ancestor](https://en.wikipedia.org/wiki/Most_recent_common_ancestor)
+   it shares with the mystery clade, dated in millions of years
+2. Guess closer relatives. The more recent the split, the closer you are. Clues
+   and hints narrow it down
+3. Find the mystery clade in as few guesses as you can. Only a closer relative
+   than your best so far counts as a guess, or a clade inside the mystery clade
 
-Open [phylogenle.com](https://phylogenle.com).
-
-## Development
-
-```sh
-$ pnpm install
-
-# Put the key that decrypts the game's data in .env
-$ echo 'GAME_DATA_KEY=…' > .env
-
-# Start the app on http://localhost:3000
-$ pnpm dev
-
-# Run everything CI runs
-$ pnpm check
-```
-
-The steps in `scripts/`, run as `pnpm data:*`, build the game's data from the
-dated tree and Wikidata.
+Hard mode, in Settings, counts every guess and drops the hints. A new puzzle
+starts at midnight in your time zone, and you can play any past puzzle you
+missed.
 
 ## Where the data comes from
 
@@ -79,17 +58,46 @@ dated tree and Wikidata.
 - **Names:** common and scientific names from
   [Wikidata](https://www.wikidata.org/), CC0, ranked by how many Wikipedias
   cover each. Claude checked which names fit each clade
+- **Explanations and hints:** written by Claude from the introductions of
+  [Wikipedia](https://en.wikipedia.org/) articles,
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - **Photos:** from [Wikimedia Commons](https://commons.wikimedia.org/). Each
   photo links to its page, which credits its author and license
+
+## Development
+
+```sh
+$ pnpm install
+
+# Start the app on http://localhost:3000 with the test data, a small tree whose
+# only answer is owls
+$ GAME_DATA_PATH=e2e/fixtures/game.json pnpm dev
+
+# Run everything CI runs. The end-to-end tests need a browser
+$ pnpm exec playwright install chromium
+$ pnpm check
+```
+
+The real game’s data is encrypted because it holds the answers of future
+puzzles. With its key as `GAME_DATA_KEY` in `.env`, `pnpm dev` plays the real
+game.
+
+The steps in `scripts/`, run as `pnpm data:*`, build that data. See
+[`CLAUDE.md`](CLAUDE.md) for how the project is laid out and how the steps fit
+together, and [`glossary.md`](glossary.md) for its terms.
 
 ## Contributing
 
 Stars are always welcome!
 
-For bugs and feature requests,
+For bugs, feature requests, and wrong names, dates, or explanations,
 [create an issue](https://github.com/TomerAberbach/phylogenle/issues/new).
 
 ## License
 
-[MIT](https://github.com/TomerAberbach/phylogenle/blob/main/license) ©
-[Tomer Aberbach](https://github.com/TomerAberbach)
+The code is [MIT](license) © [Tomer Aberbach](https://github.com/TomerAberbach).
+
+The license excludes the data in `data/`, which is under
+[its sources’ terms](#where-the-data-comes-from). The explanations in
+`data/explanations.json` are based on Wikipedia, so they’re
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
