@@ -97,6 +97,7 @@ pnpm data:facts       # Five Answer facts about each Answer, from its Wikipedia 
 pnpm data:trials      # Whether each possible Answer is fair, by Claude arguing both sides and judging, through `claude -p`
 pnpm data:explanations # Explanations of the game data's Clades, through `claude -p`. Run `data:game` again after it
 pnpm data:override-answer # Whether a Verdict override's Clade is an Answer
+pnpm data:review-taxon-name # The Reviewed taxon names. Takes one to save, or an OTT and `remove`
 pnpm data:answers     # The game data's Answers, relatives together, to read with `less`
 ```
 
@@ -117,11 +118,13 @@ name their Answer gained or start with a pronoun.
   `pnpm -s data:answers | less` before a deploy
 - `pnpm data:game` lists the aliases it drops because another Clade has the same
   Display name or alias, and the Answers whose scientific name differs from the
-  Dated tree's. Give each such Answer an entry in
-  `data/reviewed-taxon-names.json`, with the name and rank to show, even when
-  they're Wikidata's, so a later Wikidata edit can't change them. Then run
-  `data:candidates` and the steps after it, since Candidates take the reviewed
-  names
+  Dated tree's. Give each such Answer a Reviewed taxon name with
+  `pnpm data:review-taxon-name <ott> <name> <rank> <reason> [article]`, even
+  when the name and rank are Wikidata's, so a later Wikidata edit can't change
+  them. Then run `data:candidates` and the steps after it, since Candidates take
+  the reviewed names
+- `data/reviewed-taxon-names.json.enc` is encrypted, since most Reviewed taxon
+  names are of Answers. `pnpm -s data:review-taxon-name` prints them
 - Of Clades whose Display names match or differ only as singular and plural,
   where one contains the other, the game keeps only the best known. To keep
   both, give one another Display name, as Felidae has "Cat family"

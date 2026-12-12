@@ -37,6 +37,7 @@
     "data:explanations": "node --env-file-if-exists=.env scripts/write-explanations.ts",
     "data:override-answer": "node --env-file-if-exists=.env scripts/override-answer.ts",
     "data:trials": "node --env-file-if-exists=.env scripts/try-answers.ts",
+    "data:review-taxon-name": "node --env-file-if-exists=.env scripts/review-taxon-name.ts",
     "data:answers": "node --env-file-if-exists=.env scripts/list-answers.ts"
   },
   "dependencies": {

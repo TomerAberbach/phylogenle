@@ -146,12 +146,12 @@ export const OVERRIDE_ANSWERS_PATH = join(
 export const PHOTO_LIST_PATH = join(DATA_DIRECTORY, `photos.json`)
 
 /**
- * The scientific name and rank of each Clade whose Wikidata name differed from
- * the Dated tree's. Committed, so each name and its reason show up in review
+ * The Reviewed taxon names, committed but encrypted with GAME_DATA_KEY. Most
+ * are of Answers, so the list would tell the Answer pool apart
  */
 export const REVIEWED_TAXON_NAMES_PATH = join(
   DATA_DIRECTORY,
-  `reviewed-taxon-names.json`,
+  `reviewed-taxon-names.json.enc`,
 )
 
 /**

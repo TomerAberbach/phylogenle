@@ -99,8 +99,8 @@ export const writeOverrideAnswers = (
 
 /**
  * The Verdicts that review and audit wrote, by OTT, with the reviewed
- * scientific names in data/reviewed-taxon-names.json. Throws when the
- * encrypted file lacks an accepted Verdict's `answer` and `reason`
+ * scientific names in data/reviewed-taxon-names.json.enc. Throws when
+ * data/answer-judgments.json.enc lacks an accepted Verdict's `answer` and `reason`
  */
 export const readStoredVerdicts = (): Map<number, Verdict> => {
   const judgments = readAnswerJudgments()
@@ -249,6 +249,16 @@ export type IgnoredCommonName = { item: string; taxon: string; reason: string }
 
 export const readReviewedTaxonNames = (): ReviewedTaxonName[] =>
   readJson<ReviewedTaxonName[]>(REVIEWED_TAXON_NAMES_PATH, [])
+
+/** In OTT order, encrypted */
+export const writeReviewedTaxonNames = (
+  names: readonly ReviewedTaxonName[],
+): void => {
+  writeJsonFile(
+    REVIEWED_TAXON_NAMES_PATH,
+    names.toSorted((first, second) => first.ott - second.ott),
+  )
+}
 
 export const readTreePatches = (): TreePatch[] =>
   readJson<TreePatch[]>(TREE_PATCHES_PATH)

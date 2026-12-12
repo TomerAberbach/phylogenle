@@ -160,7 +160,7 @@ const unreviewed = listUnreviewedTaxonNames(
 )
 if (unreviewed.length > 0) {
   console.log(
-    `\n${unreviewed.length} Answers have a scientific name that differs from the Dated tree's. Review each in data/reviewed-taxon-names.json:`,
+    `\n${unreviewed.length} Answers have a scientific name that differs from the Dated tree's. Review each with \`pnpm data:review-taxon-name\`:`,
   )
   for (const { ott, taxonName, treeName } of unreviewed) {
     console.log(`  ${ott}: ${taxonName}, which the tree calls ${treeName}`)
