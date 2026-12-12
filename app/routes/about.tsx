@@ -12,7 +12,7 @@ const About = () => (
       path={href(`/about`)}
     />
     <p>
-      A daily puzzle on the tree of life. Each guess joins a{` `}
+      A daily tree of life guessing game. Each guess joins a{` `}
       <a href='https://en.wikipedia.org/wiki/Phylogenetic_tree'>
         phylogenetic tree
       </a>
