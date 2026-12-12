@@ -85,11 +85,7 @@ export const readVerdicts = (): Map<number, Verdict> =>
 
 /** The overrides' marks as Answers that differ from the review's, by OTT */
 export const readOverrideAnswers = (): Map<number, boolean> =>
-  new Map(
-    existsSync(OVERRIDE_ANSWERS_PATH)
-      ? (readJsonFile(OVERRIDE_ANSWERS_PATH) as [number, boolean][])
-      : [],
-  )
+  new Map(readJson<[number, boolean][]>(OVERRIDE_ANSWERS_PATH, []))
 
 /** In OTT order, encrypted */
 export const writeOverrideAnswers = (
@@ -160,11 +156,7 @@ export const writeVerdicts = (verdicts: Map<number, Verdict>): void => {
 
 /** Each Answer's Answer facts, by OTT */
 export const readAnswerFacts = (): Map<number, string[]> =>
-  new Map(
-    existsSync(ANSWER_FACTS_PATH)
-      ? (readJsonFile(ANSWER_FACTS_PATH) as [number, string[]][])
-      : [],
-  )
+  new Map(readJson<[number, string[]][]>(ANSWER_FACTS_PATH, []))
 
 /** In OTT order, encrypted */
 export const writeAnswerFacts = (
@@ -178,11 +170,7 @@ export const writeAnswerFacts = (
 
 /** How each possible Answer's trial went, by OTT */
 export const readAnswerTrials = (): Map<number, AnswerTrial> =>
-  new Map(
-    existsSync(ANSWER_TRIALS_PATH)
-      ? (readJsonFile(ANSWER_TRIALS_PATH) as [number, AnswerTrial][])
-      : [],
-  )
+  new Map(readJson<[number, AnswerTrial][]>(ANSWER_TRIALS_PATH, []))
 
 /** In OTT order, encrypted */
 export const writeAnswerTrials = (
@@ -448,12 +436,12 @@ export const appendSitelinks = (
 }
 
 /**
- * Reads the file's JSON, or returns `fallback` when it's given and the file is
+ * Reads the file's JSON, decrypting it when its name ends in `.enc`, or returns `fallback` when it's given and the file is
  * missing
  */
 export const readJson = <T>(path: string, fallback?: T): T =>
   fallback === undefined || existsSync(path)
-    ? (JSON.parse(readFileSync(path, `utf8`)) as T)
+    ? (readJsonFile(path) as T)
     : fallback
 
 /** One value per line, so a change shows up as a small diff */
@@ -464,10 +452,10 @@ export const writeJson = (path: string, value: unknown): void => {
 /** The encrypted part of each accepted Verdict, by OTT */
 const readAnswerJudgments = (): Map<number, AnswerJudgment> =>
   new Map(
-    (existsSync(ANSWER_JUDGMENTS_PATH)
-      ? (readJsonFile(ANSWER_JUDGMENTS_PATH) as AnswerJudgment[])
-      : []
-    ).map(judgment => [judgment.ott, judgment]),
+    readJson<AnswerJudgment[]>(ANSWER_JUDGMENTS_PATH, []).map(judgment => [
+      judgment.ott,
+      judgment,
+    ]),
   )
 
 /** What an accepted Verdict keeps encrypted */
