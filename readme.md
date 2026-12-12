@@ -3,7 +3,7 @@
 </h1>
 
 <div align="center">
-  A daily guessing game on the tree of life.
+  A daily tree of life guessing game.
 </div>
 
 <h3 align="center">
@@ -27,22 +27,23 @@
   </a>
 </div>
 
-## How it works
+## How to play
 
 Each day there’s a mystery [clade](https://en.wikipedia.org/wiki/Clade), like
-owls, roses, or mushrooms. A clade is an ancestor and all its descendants.
+owls, roses, or mushrooms. A clade is an ancestor and all its descendants. Name
+other clades to close in on it.
 
-1. Guess any clade. It joins the tree at the
-   [most recent common ancestor](https://en.wikipedia.org/wiki/Most_recent_common_ancestor)
-   it shares with the mystery clade, dated in millions of years
-2. Guess closer relatives. The more recent the split, the closer you are. Clues
-   and hints narrow it down
-3. Find the mystery clade in as few guesses as you can. Only a closer relative
-   than your best so far counts as a guess, or a clade inside the mystery clade
-
-Hard mode, in Settings, counts every guess and drops the hints. A new puzzle
-starts at midnight in your time zone, and you can play any past puzzle you
-missed.
+- **Guesses:** each guess joins a
+  [phylogenetic tree](https://en.wikipedia.org/wiki/Phylogenetic_tree) at the
+  [most recent common ancestor](https://en.wikipedia.org/wiki/Most_recent_common_ancestor)
+  it shares with the mystery clade. The tree is dated in millions of years.
+  Further right means more recent, so a closer relative
+- **What counts:** only a closer relative than your best so far counts, or a
+  clade inside the mystery clade. Guesses are unlimited, and some reveal a hint
+- **Hard mode:** turn it on in Settings to play without hints. Every guess
+  counts, even one that isn’t a closer relative
+- **Past puzzles:** a new puzzle starts at midnight in your time zone. Play any
+  puzzle you missed
 
 ## Where the data comes from
 
