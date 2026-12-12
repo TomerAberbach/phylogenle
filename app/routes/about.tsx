@@ -77,6 +77,19 @@ const SOURCES = [
     ),
   },
   {
+    term: `Explanations and hints`,
+    description: (
+      <>
+        Written by Claude from the introductions of{` `}
+        <a href='https://en.wikipedia.org/'>Wikipedia</a> articles,{` `}
+        <a href='https://creativecommons.org/licenses/by-sa/4.0/'>
+          CC BY-SA 4.0
+        </a>
+        .
+      </>
+    ),
+  },
+  {
     term: `Photos`,
     description: (
       <>

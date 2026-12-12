@@ -112,6 +112,8 @@ name their Answer gained or start with a pronoun.
 - The **Dated tree** is OneZoom's median fully dated tree (CC BY 4.0,
   https://doi.org/10.5281/zenodo.19049120), built from Open Tree synthesis 16.1.
   Credit it on the about page
+- Explanations and Answer facts are based on Wikipedia introductions (CC BY-SA
+  4.0). Credit Wikipedia on the about page
 - Names come from Wikidata, which anyone can edit, and from Claude. Read the
   diffs of `data/verdicts.json`, `data/suggested-names.json`, and
   `data/name-grammar.json` before building the game, and read the Answers with
