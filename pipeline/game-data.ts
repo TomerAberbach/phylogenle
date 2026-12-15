@@ -89,6 +89,7 @@ export const buildGameData = ({
     tree,
     verdicts.filter((verdict): verdict is AcceptedVerdict => verdict.accept),
     sitelinksOf,
+    taxonLineages,
   )
   const subtree = induceSubtree(tree, node => accepted.has(tree.otts[node]!))
   // In the Game tree's order
@@ -426,17 +427,18 @@ const toGameTree = (
 
 /**
  * Keeps the best known of each set of Clades whose Display names match, or
- * differ only as singular and plural, where one contains another, such as
- * Celery for both the species and its genus, or Pig and Pigs. It also keeps
- * the best known where they share a scientific name, such as a species the
- * Dated tree holds under two spellings. The Clade kept in a dropped one's
- * place takes its names as aliases, and its mark as an Answer. Namesakes that are different taxa
- * apart in the tree, such as two unrelated robins, stay
+ * differ only as singular and plural, where the tree or the taxonomy puts one
+ * in another, such as Celery for both the species and its genus, or Pig and
+ * Pigs. It also keeps the best known where they share a scientific name, such
+ * as a species the Dated tree holds under two spellings. The Clade kept in a
+ * dropped one's place takes its names as aliases, and its mark as an Answer.
+ * Other namesakes, such as two unrelated robins, stay
  */
 const dropRedundantNamesakes = (
   tree: DatedTree,
   verdicts: AcceptedVerdict[],
   sitelinksOf: (ott: number) => number,
+  taxonLineages: ReadonlyMap<number, number[]>,
 ): Map<number, AcceptedVerdict> => {
   const nodesByOtt = indexNodesByOtt(tree.otts)
   const depths = computeDepths(tree)
@@ -446,7 +448,9 @@ const dropRedundantNamesakes = (
     return (
       ancestor !== undefined &&
       node !== undefined &&
-      isAncestor(tree, depths, ancestor, node)
+      // The tree can put a species beside its own genus
+      (isAncestor(tree, depths, ancestor, node) ||
+        (taxonLineages.get(ott)?.includes(ancestorOtt) ?? false))
     )
   }
   const dropped = new Set<number>()

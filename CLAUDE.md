@@ -123,8 +123,9 @@ name their Answer gained or start with a pronoun.
 - `data/reviewed-taxon-names.json.enc` is encrypted, since most Reviewed taxon
   names are of Answers. `pnpm -s data:review-taxon-name` prints them
 - Of Clades whose Display names match or differ only as singular and plural,
-  where one contains the other, the game keeps only the best known. To keep
-  both, give one another Display name, as Felidae has "Cat family"
+  where one contains the other in the tree or the taxonomy, the game keeps only
+  the best known. To keep both, give one another Display name, as Felidae has
+  "Cat family"
 - Decide a Verdict by hand only in `data/verdict-overrides.json`, with a reason.
   A review or an audit replaces a Verdict edited in `data/verdicts.json`.
   `readVerdicts` applies the overrides, so a step that writes Verdicts reads
