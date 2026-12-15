@@ -9317,6 +9317,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Cisticola family": {
+  "isCapitalized": false,
+  "form": "collective"
+ },
  "Cisticolas": {
   "isCapitalized": false,
   "form": "plural",
@@ -11529,6 +11533,10 @@
  "Crane hawk": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Crane order": {
+  "isCapitalized": false,
+  "form": "collective"
  },
  "Cranes": {
   "isCapitalized": false,
@@ -19903,6 +19911,10 @@
   "form": "plural",
   "member": "a hawk moth"
  },
+ "Hawk order": {
+  "isCapitalized": false,
+  "form": "collective"
+ },
  "Hawk owls": {
   "isCapitalized": false,
   "form": "plural",
@@ -25883,6 +25895,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Marten subfamily": {
+  "isCapitalized": false,
+  "form": "collective"
+ },
  "Martens": {
   "isCapitalized": false,
   "form": "plural",
@@ -30626,6 +30642,10 @@
   "isCapitalized": true,
   "form": "singular"
  },
+ "Pheasant family": {
+  "isCapitalized": false,
+  "form": "collective"
+ },
  "Pheasant-tailed jacana": {
   "isCapitalized": false,
   "form": "singular"
@@ -31931,6 +31951,10 @@
   "form": "plural",
   "member": "a pufferfish"
  },
+ "Pufferfish order": {
+  "isCapitalized": false,
+  "form": "collective"
+ },
  "Pufferfishes and relatives": {
   "isCapitalized": false,
   "form": "plural",
@@ -32369,6 +32393,10 @@
   "isCapitalized": false,
   "form": "plural",
   "member": "a raccoon dog"
+ },
+ "Raccoon family": {
+  "isCapitalized": false,
+  "form": "collective"
  },
  "Raccoons": {
   "isCapitalized": false,
@@ -33557,6 +33585,10 @@
  "Reed sweet-grass": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Reed warbler family": {
+  "isCapitalized": false,
+  "form": "collective"
  },
  "Reed warblers": {
   "isCapitalized": false,
@@ -38394,6 +38426,10 @@
   "form": "plural",
   "member": "a spiny eel"
  },
+ "Spiny lizard family": {
+  "isCapitalized": false,
+  "form": "collective"
+ },
  "Spiny lizards and relatives": {
   "isCapitalized": false,
   "form": "plural",
@@ -42562,6 +42598,10 @@
   "form": "plural",
   "member": "a water lily or relative"
  },
+ "Water lily order": {
+  "isCapitalized": false,
+  "form": "collective"
+ },
  "Water milfoil family": {
   "isCapitalized": false,
   "form": "collective"
@@ -42830,6 +42870,10 @@
  "Wax gourd": {
   "isCapitalized": false,
   "form": "singular"
+ },
+ "Waxbill family": {
+  "isCapitalized": false,
+  "form": "collective"
  },
  "Waxbills and relatives": {
   "isCapitalized": false,
@@ -44625,6 +44669,10 @@
   "isCapitalized": false,
   "form": "singular"
  },
+ "Woodpecker order": {
+  "isCapitalized": false,
+  "form": "collective"
+ },
  "Woodpeckers": {
   "isCapitalized": false,
   "form": "plural",
@@ -44766,6 +44814,10 @@
   "form": "singular"
  },
  "Yam family": {
+  "isCapitalized": false,
+  "form": "collective"
+ },
+ "Yam order": {
   "isCapitalized": false,
   "form": "collective"
  },

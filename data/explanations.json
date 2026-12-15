@@ -2740,9 +2740,9 @@
  },
  {
   "ott": 36216,
-  "name": "Pufferfishes and relatives",
-  "sentence": "Odd sea fish such as pufferfish, triggerfish, boxfishes, and the giant ocean sunfish.",
-  "shortText": "triggerfish, boxfish, sunfish",
+  "name": "Pufferfish order",
+  "sentence": "Pufferfish, triggerfish, giant ocean sunfish, and related fish, many oddly shaped.",
+  "shortText": "ocean sunfish, triggerfish",
   "photoMembers": [
    65336,
    457786,
@@ -4916,12 +4916,13 @@
  },
  {
   "ott": 67323,
-  "name": "Martens and relatives",
-  "sentence": "Bushy-tailed weasel relatives such as martens, wolverines, tayras, and fishers.",
-  "shortText": "wolverines and furry hunters",
+  "name": "Marten subfamily",
+  "sentence": "Wolverines, martens, and related furry, meat-eating cousins of weasels.",
+  "shortText": "wolverines, sables",
   "photoMembers": [
    178247,
-   532122
+   532122,
+   4697
   ]
  },
  {
@@ -19460,10 +19461,14 @@
  },
  {
   "ott": 275659,
-  "name": "Cisticolas and allies",
-  "sentence": "Tiny brown or grey songbirds of grassland and scrub, mostly in warm Old World regions.",
-  "shortText": "tiny grassland songbirds",
-  "photoMembers": []
+  "name": "Cisticola family",
+  "sentence": "Tailorbirds, which stitch leaves into nests, and other tiny, drab, warm-country songbirds.",
+  "shortText": "tiny drab songbirds",
+  "photoMembers": [
+   781934,
+   275658,
+   24061
+  ]
  },
  {
   "ott": 275660,
@@ -33351,12 +33356,13 @@
  },
  {
   "ott": 472432,
-  "name": "Woodpeckers and allies",
-  "sentence": "Tree-dwelling birds including woodpeckers and toucans, with two toes pointing forward and two back.",
-  "shortText": "woodpeckers, toucans",
+  "name": "Woodpecker order",
+  "sentence": "Woodpeckers, toucans, and related birds that mostly live in trees and nest in holes.",
+  "shortText": "toucans, honeyguides",
   "photoMembers": [
    1020138,
-   489463
+   489463,
+   815710
   ]
  },
  {
@@ -35859,13 +35865,13 @@
  },
  {
   "ott": 507124,
-  "name": "Waxbills and relatives",
-  "sentence": "Small, seed-eating finches of warm Old World regions, often kept as pet cagebirds.",
+  "name": "Waxbill family",
+  "sentence": "Zebra finches, Java sparrows, and related small, often colorful, seed-eating birds.",
   "shortText": "zebra finches, Java sparrows",
   "photoMembers": [
    708327,
    453058,
-   901156
+   465909
   ]
  },
  {
@@ -37960,11 +37966,13 @@
  },
  {
   "ott": 538762,
-  "name": "Yams and relatives",
-  "sentence": "Yams and their relatives, mostly climbing vines with starchy underground tubers.",
-  "shortText": "climbing vines with tubers",
+  "name": "Yam order",
+  "sentence": "Yams, black bryony, bog asphodel, and related flowering plants, including many climbing vines.",
+  "shortText": "mostly vines with starchy roots",
   "photoMembers": [
-   216462
+   216462,
+   319401,
+   285514
   ]
  },
  {
@@ -51146,13 +51154,13 @@
  },
  {
   "ott": 728070,
-  "name": "Pheasants and allies",
-  "sentence": "Plump ground birds including chickens, pheasants, turkeys, quails, and grouse.",
-  "shortText": "turkeys, peafowl, quails",
+  "name": "Pheasant family",
+  "sentence": "Chickens, turkeys, peacocks, pheasants, and related plump birds that live mostly on the ground.",
+  "shortText": "chickens, turkeys, peacocks",
   "photoMembers": [
    446481,
    453587,
-   1098759
+   153562
   ]
  },
  {
@@ -62006,9 +62014,9 @@
  },
  {
   "ott": 872571,
-  "name": "Raccoons and relatives",
-  "sentence": "Ringed-tailed, masked, mostly tree-climbing American mammals including raccoons and coatis.",
-  "shortText": "raccoons, coatis, kinkajous",
+  "name": "Raccoon family",
+  "sentence": "Raccoons, coatis, kinkajous, and related furry mammals native to the Americas.",
+  "shortText": "coatis, kinkajous, ringtails",
   "photoMembers": [
    348040,
    348030,
@@ -65322,12 +65330,13 @@
  },
  {
   "ott": 927972,
-  "name": "Water lilies and relatives",
-  "sentence": "Water plants with floating round leaves and showy flowers, including water lilies and giant waterlilies.",
-  "shortText": "pond lilies, giant waterlilies",
+  "name": "Water lily order",
+  "sentence": "Water lilies, fanworts, and related freshwater plants from an ancient branch of flowering plants.",
+  "shortText": "pond plants with floating pads",
   "photoMembers": [
-   583523,
-   10937
+   10937,
+   440936,
+   10943
   ]
  },
  {
@@ -67491,9 +67500,9 @@
  },
  {
   "ott": 967304,
-  "name": "Cranes, rails and allies",
-  "sentence": "Marsh and wetland birds including tall long-necked cranes and smaller coots, moorhens and rails.",
-  "shortText": "cranes, coots, moorhens",
+  "name": "Crane order",
+  "sentence": "Cranes, coots, moorhens, and related birds, many living in marshes or on the ground.",
+  "shortText": "coots, moorhens",
   "photoMembers": [
    446460,
    1041535,
@@ -79242,13 +79251,13 @@
  },
  {
   "ott": 4947835,
-  "name": "Hawks, eagles and kin",
-  "sentence": "Eagles, hawks, kites, ospreys, and vultures, the big daytime birds that hunt or scavenge.",
-  "shortText": "eagles, hawks, vultures",
+  "name": "Hawk order",
+  "sentence": "Eagles, hawks, vultures, and other hook-beaked hunting or scavenging birds, but not falcons.",
+  "shortText": "eagles, vultures, ospreys",
   "photoMembers": [
    263127,
-   509837,
-   263138
+   363021,
+   509837
   ]
  },
  {
@@ -79961,9 +79970,9 @@
  },
  {
   "ott": 7069486,
-  "name": "Spiny lizards and relatives",
-  "sentence": "North American desert and forest lizards, many spiny-scaled, ranging from Canada to Panama.",
-  "shortText": "horned lizards, spiny lizards",
+  "name": "Spiny lizard family",
+  "sentence": "Horned lizards and related North and Central American lizards, many living in deserts.",
+  "shortText": "horned lizards and their kin",
   "photoMembers": [
    160860
   ]
@@ -81562,10 +81571,14 @@
  },
  {
   "ott": 100000288,
-  "name": "Reed warblers and allies",
-  "sentence": "Medium-sized, plain olive-brown songbirds that live in reedbeds, tall grass, and open woodland.",
-  "shortText": "plain brown marsh songbirds",
-  "photoMembers": []
+  "name": "Reed warbler family",
+  "sentence": "Reed warblers, sedge warblers, and similar small songbirds, mostly plain brown and yellowish.",
+  "shortText": "plain brownish singing birds",
+  "photoMembers": [
+   726310,
+   1071378,
+   433851
+  ]
  },
  {
   "ott": 100000289,
