@@ -2,10 +2,10 @@
 // article's introduction, and saves them to data/answer-facts.json.enc. Saves
 // after every batch, so a rerun asks only about Answers without facts,
 // or whose facts start with a pronoun or use a name they've gained since. Then
-// Blind tests the second fact of each Answer known well enough to schedule,
-// unless it was tested before, and rewrites the ones that give their Answer away
+// Blind tests the first two facts of each Answer known well enough to schedule,
+// unless they were tested before, and rewrites those that give it away
 import { askForAnswerFacts, isUsableFact } from '../pipeline/answer-facts.ts'
-import { blindTestSecondFacts } from '../pipeline/blind-test.ts'
+import { blindTestOpeningFacts } from '../pipeline/blind-test.ts'
 import {
   readAnswerFacts,
   readArticleSitelinks,
@@ -85,7 +85,7 @@ await askInBatches({
       : []
   }),
   batchSize: BLIND_TEST_BATCH_SIZE,
-  ask: batch => blindTestSecondFacts(batch, askClaude),
+  ask: batch => blindTestOpeningFacts(batch, askClaude),
   onBatch: (results, batch) => {
     for (const { ott } of batch) {
       const { facts: tested, isGivenAway } = results.get(ott)!
