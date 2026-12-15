@@ -15569,12 +15569,12 @@
  },
  {
   "ott": 218578,
-  "name": "Hammerhead sharks (Sphyrna)",
-  "sentence": "Sharks with a head flattened and stretched sideways into a hammer or shovel shape.",
-  "shortText": "sharks with hammer-shaped heads",
+  "name": "Sphyrna",
+  "sentence": "Most hammerhead sharks, including the great, scalloped, and bonnethead sharks.",
+  "shortText": "sharks with flat, wide heads",
   "photoMembers": [
-   970843,
    970846,
+   450134,
    218666
   ]
  },
@@ -81917,5 +81917,16 @@
   "sentence": "Small to medium gulls, many with dark or chocolate-brown heads in the breeding season.",
   "shortText": "black-headed and Andean gulls",
   "photoMembers": []
+ },
+ {
+  "ott": 100000388,
+  "name": "Hammerhead sharks",
+  "sentence": "Sharks with wide, flat, hammer-shaped heads and an eye at each end.",
+  "shortText": "sharks with T-shaped heads",
+  "photoMembers": [
+   970846,
+   218666,
+   1021212
+  ]
  }
 ]

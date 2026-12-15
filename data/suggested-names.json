@@ -940,11 +940,6 @@
   "name": "She-oak family"
  },
  {
-  "ott": 218578,
-  "taxonName": "Sphyrna",
-  "name": "Hammerhead sharks"
- },
- {
   "ott": 219837,
   "taxonName": "Rhizopus stolonifer",
   "name": "Black bread mold"
@@ -8557,5 +8552,13 @@
    "Deutzia gracilis"
   ],
   "name": "Deutzias"
+ },
+ {
+  "ott": 100000388,
+  "members": [
+   "Sphyrna lewini",
+   "Eusphyra blochii"
+  ],
+  "name": "Hammerhead sharks"
  }
 ]

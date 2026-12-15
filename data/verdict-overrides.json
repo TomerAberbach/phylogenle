@@ -247,5 +247,10 @@
    "martens"
   ],
   "reason": "\"Martens and relatives\" repeats the name of a member that a Clue may rule out, as in \"A pufferfish or relative\" above \"Not a pufferfish\""
+ },
+ {
+  "ott": 561377,
+  "accept": false,
+  "reason": "This is Eusphyra, the winghead shark's genus. The taxonomy files the other hammerheads under requiem sharks, so it became the hammerhead family's node and took its names"
  }
 ]

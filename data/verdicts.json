@@ -32178,19 +32178,12 @@
   "ott": 218578,
   "taxonName": "Sphyrna",
   "names": [
-   "Hammerhead shark",
-   "Hammerhead sharks"
+   "Hammerhead shark"
   ],
   "accept": true,
-  "displayName": "Hammerhead sharks",
-  "aliases": [
-   "hammerhead shark",
-   "hammerheads",
-   "hammerhead",
-   "Sphyrna",
-   "Sphyrnidae"
-  ],
-  "audited": true
+  "displayName": "Sphyrna",
+  "aliases": [],
+  "audited": false
  },
  {
   "ott": 218596,
@@ -170221,5 +170214,22 @@
   ],
   "reason": "A subclade of Deutzia, so 'deutzias' doesn't cover it exactly.",
   "accept": false
+ },
+ {
+  "ott": 100000388,
+  "taxonName": "Clade of Sphyrna lewini and Eusphyra blochii",
+  "names": [
+   "Hammerhead sharks"
+  ],
+  "accept": true,
+  "displayName": "Hammerhead sharks",
+  "aliases": [
+   "Hammerhead shark",
+   "Hammerheads",
+   "Hammerhead",
+   "Sphyrnidae",
+   "Sphyrnids"
+  ],
+  "audited": false
  }
 ]
