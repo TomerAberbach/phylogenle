@@ -283,6 +283,14 @@ export const readWikipediaArticles = (): Map<
       : [],
   )
 
+/** The sitelinks of each Candidate's article in {@link readWikipediaArticles} */
+export const readArticleSitelinks = (): Map<number, number> =>
+  new Map(
+    readWikipediaArticles()
+      .entries()
+      .map(([ott, { sitelinks }]) => [ott, sitelinks]),
+  )
+
 /** Each fetched Wikidata item with one of its English common names */
 export const readWikidataCommonNames = (): WikidataCommonName[] =>
   existsSync(WIKIDATA_NAMES_PATH)

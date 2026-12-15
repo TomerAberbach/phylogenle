@@ -8,6 +8,7 @@ import { askForAnswerFacts, isUsableFact } from '../pipeline/answer-facts.ts'
 import { blindTestSecondFacts } from '../pipeline/blind-test.ts'
 import {
   readAnswerFacts,
+  readArticleSitelinks,
   readCandidates,
   readVerdicts,
   readWikipediaArticles,
@@ -72,7 +73,9 @@ await askInBatches({
 console.log(`${facts.size} Answers have facts`)
 
 const schedulable = new Set(
-  listSchedulable(verdicts, candidates).map(({ ott }) => ott),
+  listSchedulable(verdicts, candidates, readArticleSitelinks()).map(
+    ({ ott }) => ott,
+  ),
 )
 await askInBatches({
   items: answers.flatMap(answer => {

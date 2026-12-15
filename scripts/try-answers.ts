@@ -5,6 +5,7 @@
 import { listUntried, tryAnswers } from '../pipeline/answer-trials.ts'
 import {
   readAnswerTrials,
+  readArticleSitelinks,
   readCandidates,
   readVerdicts,
   writeAnswerTrials,
@@ -20,7 +21,11 @@ const candidates = new Map(
 )
 await askInBatches({
   items: listUntried(
-    listSchedulable(readVerdicts().values().toArray(), candidates),
+    listSchedulable(
+      readVerdicts().values().toArray(),
+      candidates,
+      readArticleSitelinks(),
+    ),
     trials,
   ).map(({ ott, displayName, aliases }) => ({
     ott,

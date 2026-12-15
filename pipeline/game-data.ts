@@ -117,7 +117,10 @@ export const buildGameData = ({
         verdict =>
           verdict.answer &&
           overrideAnswers.get(verdict.ott) !== false &&
-          isWellKnownEnough(candidatesByOtt.get(verdict.ott)) &&
+          isWellKnownEnough(
+            candidatesByOtt.get(verdict.ott),
+            knownnessOf(verdict.ott),
+          ) &&
           !isBarred(verdict),
       )
       .map(({ ott }) => ott),
@@ -367,12 +370,20 @@ export const listPossibleAnswers = (
 export const listSchedulable = (
   verdicts: Verdict[],
   candidates: ReadonlyMap<number, Candidate>,
+  /** The sitelinks of the articles Candidates without one lead to, by OTT */
+  articleSitelinks: ReadonlyMap<number, number>,
 ): AcceptedVerdict[] => {
   const isShared = createSharedNameTest(
     verdicts.filter((verdict): verdict is AcceptedVerdict => verdict.accept),
   )
   return listPossibleAnswers(verdicts)
-    .filter(({ ott }) => isWellKnownEnough(candidates.get(ott)))
+    .filter(({ ott }) => {
+      const candidate = candidates.get(ott)
+      return isWellKnownEnough(
+        candidate,
+        Math.max(candidate?.sitelinks ?? 0, articleSitelinks.get(ott) ?? 0),
+      )
+    })
     .map(verdict => ({
       ...verdict,
       aliases: verdict.aliases.filter(alias => !isShared(alias, verdict.ott)),
@@ -408,10 +419,14 @@ const createSharedNameTest = (
 /**
  * Whether a Clade marked as an Answer is known well enough to schedule. Naming
  * a species takes knowing it exists, so a species must be famous, like the
- * tiger or the red panda. A group is guessable by closing in on it
+ * tiger or the red panda. A group is guessable by closing in on it.
+ * `knownness` counts the sitelinks of the Clade's article, which can be more
+ * than its item's
  */
-const isWellKnownEnough = (candidate: Candidate | undefined): boolean =>
-  !isSpecies(candidate) || candidate.sitelinks >= MIN_SPECIES_SITELINKS
+const isWellKnownEnough = (
+  candidate: Candidate | undefined,
+  knownness: number,
+): boolean => !isSpecies(candidate) || knownness >= MIN_SPECIES_SITELINKS
 
 /** Keeps only the Clades of the Guess pool, with ages rounded to 0.01 Mya */
 const toGameTree = (

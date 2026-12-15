@@ -165,6 +165,7 @@ test(`a schedulable answer's aliases leave out those another clade has in the si
   const schedulable = listSchedulable(
     verdicts,
     new Map([[1, candidate(1, { rank: `genus` })]]),
+    new Map(),
   )
 
   expect(schedulable.map(({ aliases }) => aliases)).toStrictEqual([
@@ -181,6 +182,7 @@ test(`a schedulable answer keeps an alias it shares with a namesake`, () => {
   const schedulable = listSchedulable(
     verdicts,
     new Map([[1, candidate(1, { rank: `genus` })]]),
+    new Map(),
   )
 
   expect(schedulable.find(({ ott }) => ott === 1)?.aliases).toStrictEqual([
@@ -562,6 +564,20 @@ test(`a species is an answer only when it's famous, while a group needn't be`, (
   })
 
   expect(new Set(schedule)).toStrictEqual(new Set([1, 3]))
+})
+
+test(`a species whose article is famous is an answer though its item isn't`, () => {
+  const {
+    data: { schedule },
+  } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [candidate(1, { rank: `species`, sitelinks: 14 })],
+    verdicts: [accept(1, `Eagle-owl`, { answer: true })],
+    articleSitelinks: new Map([[1, 185]]),
+  })
+
+  expect(new Set(schedule)).toStrictEqual(new Set([1]))
 })
 
 test(`the dropped aliases are those two clades share or that repeat another clade's display name`, () => {

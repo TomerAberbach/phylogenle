@@ -14,6 +14,7 @@ import { listUnexplained } from '../pipeline/explanations.ts'
 import {
   readAnswerFacts,
   readAnswerTrials,
+  readArticleSitelinks,
   readCandidates,
   readExplanations,
   readNameGrammar,
@@ -77,6 +78,7 @@ const untried = listUntried(
   listSchedulable(
     verdicts,
     new Map(candidates.map(candidate => [candidate.ott, candidate])),
+    readArticleSitelinks(),
   ),
   trials,
 ).length
