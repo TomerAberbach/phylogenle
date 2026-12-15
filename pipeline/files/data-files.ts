@@ -11,6 +11,7 @@ import {
   readJsonFile,
   writeJsonFile,
 } from '../../app/game/game-data-file.server.ts'
+import type { SavedAnswerFacts } from '../answer-facts.ts'
 import type { AnswerTrial } from '../answer-trials.ts'
 import type { SavedExplanation } from '../explanations.ts'
 import type { Candidate } from '../names/candidates.ts'
@@ -155,12 +156,12 @@ export const writeVerdicts = (verdicts: Map<number, Verdict>): void => {
 }
 
 /** Each Answer's Answer facts, by OTT */
-export const readAnswerFacts = (): Map<number, string[]> =>
-  new Map(readJson<[number, string[]][]>(ANSWER_FACTS_PATH, []))
+export const readAnswerFacts = (): Map<number, SavedAnswerFacts> =>
+  new Map(readJson<[number, SavedAnswerFacts][]>(ANSWER_FACTS_PATH, []))
 
 /** In OTT order, encrypted */
 export const writeAnswerFacts = (
-  facts: ReadonlyMap<number, string[]>,
+  facts: ReadonlyMap<number, SavedAnswerFacts>,
 ): void => {
   writeJsonFile(
     ANSWER_FACTS_PATH,

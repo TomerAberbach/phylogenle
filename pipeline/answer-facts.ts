@@ -14,14 +14,12 @@ export const askForAnswerFacts = async (
 ): Promise<Map<number, string[]>> => {
   const reply = (await ask(
     `${FACT_INSTRUCTIONS}\n\nClades:\n${JSON.stringify(
-      answers.map(({ ott, name, otherNames, taxonName, isSpecies, intro }) => ({
-        ott,
-        name,
-        neverUse: [...otherNames, taxonName, genusOf(taxonName)].filter(
-          Boolean,
-        ),
-        kind: isSpecies ? `species` : `group`,
-        wikipedia: intro.slice(0, MAX_INTRO_LENGTH),
+      answers.map(answer => ({
+        ott: answer.ott,
+        name: answer.name,
+        neverUse: listForbiddenNames(answer),
+        kind: answer.isSpecies ? `species` : `group`,
+        wikipedia: answer.intro.slice(0, MAX_INTRO_LENGTH),
       })),
       null,
       1,
@@ -46,6 +44,13 @@ export const askForAnswerFacts = async (
   }
   return written
 }
+
+/** The names besides its Display name that an Answer's facts can't use */
+export const listForbiddenNames = ({
+  otherNames,
+  taxonName,
+}: Pick<FactSubject, `otherNames` | `taxonName`>): string[] =>
+  [...otherNames, taxonName, genusOf(taxonName)].filter(Boolean)
 
 /** Whether the game can show the fact, without its Answer's names or a pronoun */
 export const isUsableFact = (
@@ -102,13 +107,21 @@ export type FactSubject = {
   intro: string
 }
 
+/** An Answer's saved Answer facts */
+export type SavedAnswerFacts = {
+  /** From vague to telling */
+  facts: string[]
+  /** How the second fact's Blind test went */
+  blindTest: `untested` | `passed` | `givenAway`
+}
+
 /** The most characters of an introduction to send, enough for its facts */
 const MAX_INTRO_LENGTH = 2000
 
 /** What to write about each clade, before the list of clades */
 const FACT_INSTRUCTIONS = `Write ${FACTS_PER_ANSWER} facts about each clade below for a daily guessing game. The player is trying to name the hidden clade and gets one more fact every few guesses, so order them from vague to telling:
 1. Broad: what kind of living thing it is in everyday words, such as an animal, a plant, a fungus, or a microbe, and where it lives. Name no group smaller than that
-2. What it looks like in general terms: its size, shape, or color, leaving out the features it's best known for
+2. What it looks like in general terms: its size, shape, or color, leaving out the features it's best known for, so that many other things living in the same places match
 3. Where or how it lives, more specifically
 4. Why people know it: its uses, foods, diseases, or place in culture
 5. The most telling: a surprising trait that nearly gives it away

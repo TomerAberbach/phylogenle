@@ -88,7 +88,7 @@ pnpm data:grammar     # How each Display name reads mid-sentence: its capital, a
 pnpm data:game        # The game's data from the accepted Verdicts
 pnpm data:gaps        # Suggested names for Well-known groups the game lacks, and for groups near its well-known Clades
 pnpm data:audit       # Corrections to accepted names. `--members` rejects groups placed by members whose node holds outsiders
-pnpm data:facts       # Five Answer facts about each Answer, from its Wikipedia introduction, through `claude -p`
+pnpm data:facts       # Five Answer facts about each Answer, from its Wikipedia introduction, and Blind tests of the second, through `claude -p`
 pnpm data:trials      # Whether each possible Answer is fair, by Claude arguing both sides and judging, through `claude -p`
 pnpm data:explanations # Explanations of the game data's Clades, through `claude -p`. Run `data:game` again after it
 pnpm data:override-answer # Whether a Verdict override's Clade is an Answer
@@ -136,7 +136,8 @@ name their Answer gained or start with a pronoun.
 - `data/answer-facts.json.enc` is encrypted like the game's data, since its
   Answer facts would tell the Answer pool apart. `data:answers` prints them.
   Read a sample before a deploy, for facts that name the Answer or give it away
-  in its first hint
+  in its first hint. A **Blind test** rewrites only the second fact, and
+  `data:facts` lists the Answers the first two still give away
 - `data:explanations` reads the game's data, so run `data:game` before and after
   it when a Clade is added or renamed. It covers the whole Guess pool, so having
   an Explanation doesn't tell the Answer pool apart. `data:game` lists the

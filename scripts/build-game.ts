@@ -91,7 +91,11 @@ const { data, droppedAliases } = buildGameData({
   candidates,
   verdicts,
   grammar,
-  answerFacts: readAnswerFacts(),
+  answerFacts: new Map(
+    readAnswerFacts()
+      .entries()
+      .map(([ott, { facts }]) => [ott, facts]),
+  ),
   explanations,
   trials,
   overrideAnswers: readOverrideAnswers(),
