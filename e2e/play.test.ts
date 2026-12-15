@@ -221,7 +221,7 @@ test(`a guess no closer than an earlier miss joins the tree but doesn't count`, 
   await expect(guessBox).toHaveValue(``)
 })
 
-test(`in hard mode, a guess no closer than an earlier miss counts`, async ({
+test(`in hard mode, guesses get clues and ideas but no hints`, async ({
   page,
 }) => {
   await page.goto(`/`)
@@ -230,12 +230,13 @@ test(`in hard mode, a guess no closer than an earlier miss counts`, async ({
   await page.getByText(`Hard mode`, { exact: true }).click()
   await expect(page.getByRole(`switch`, { name: `Hard mode` })).toBeChecked()
   await page.keyboard.press(`Escape`)
-  await guess(page, `Parr`, `Parrots`)
-  await expect(page.getByText(`64 Mya`).first()).toBeVisible()
 
   await guess(page, `Croc`, `Crocodiles`)
 
-  await expect(page.getByText(`250 Mya`).first()).toBeVisible()
+  const card = page.getByRole(`region`, { name: `Closest relative so far` })
+  await expect(card).toContainText(`Not a crocodile`)
+  await expect(page.getByRole(`list`, { name: `Ideas` })).toBeVisible()
+  await expect(card).not.toContainText(`Hint`)
 })
 
 test(`a puzzle after anyone's today isn't served`, async ({ request }) => {

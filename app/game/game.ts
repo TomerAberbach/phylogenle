@@ -65,19 +65,16 @@ export const createGame = (data: GameData): Game => {
       return { name: writeInSentence(guess.node), ...clue }
     }
     /**
-     * How a Guess's Clade relates to the Answer. In every mode, the player
-     * learns when the Answer includes it. Outside Hard mode, the player also
-     * learns when the Answer is one of it, or else the narrowest named Clade
-     * holding both, except the whole tree, which says nothing, and the largest
-     * named Clade holding the Guess that the Answer is outside
+     * How a Guess's Clade relates to the Answer: the Answer includes it, is one
+     * of it, or else shares with it the narrowest named Clade holding both,
+     * except the whole tree, which says nothing. Unless one holds the other, the
+     * Clue also has the largest named Clade holding the Guess that the Answer is
+     * outside
      */
     const findClue = (miss: MissRecord): Clue => {
       const { node, ancestor, isInsideAnswer } = miss
       if (isInsideAnswer) {
         return { kind: `includes`, clade: writeInSentence(node) }
-      }
-      if (mode === `hard`) {
-        return { kind: `none`, rulesOut: null }
       }
       const group = findClueGroup(miss)
       if (group === node) {
@@ -116,16 +113,13 @@ export const createGame = (data: GameData): Game => {
     }
     /**
      * Guess ideas, which depend on the Answer only through what the Clues said,
-     * so they may include it. Null in Hard mode, and with too few left, since
-     * the last would be the Answer
+     * so they may include it. Null with too few left, since the last would be
+     * the Answer
      */
     const findGuessIdeas = (
       closest: MissRecord,
       misses: MissRecord[],
     ): GuessIdeas | null => {
-      if (mode === `hard`) {
-        return null
-      }
       const from = closest.isInsideAnswer ? `bigger` : `members`
       const nodes =
         from === `bigger`
@@ -226,7 +220,6 @@ export const createGame = (data: GameData): Game => {
       nodesByOtt,
       answerNode: answer.node,
       relate,
-      mode,
     })
     const placedMisses = misses.map(
       ({ node, ancestor, splitAge, isInsideAnswer, counts }): PlacedMiss => ({
@@ -234,7 +227,7 @@ export const createGame = (data: GameData): Game => {
         name: tree.names[node]!,
         splitAge,
         isInsideAnswer,
-        holdsAnswer: mode !== `hard` && ancestor === node,
+        holdsAnswer: ancestor === node,
         counts,
       }),
     )
@@ -261,8 +254,7 @@ export const createGame = (data: GameData): Game => {
     if (!hasMisses(placedMisses)) {
       return { ...view, status: `new`, misses: [] }
     }
-    const lastNode = nodesByOtt.get(guessOtts.at(-1)!)
-    const last = misses.find(({ node }) => node === lastNode)
+    const last = misses.at(-1)
     const countedMisses = misses.filter(({ counts }) => counts)
     const closest = findClosestMiss(countedMisses)
     return {
@@ -422,21 +414,19 @@ const resolveSchedule = (
 
 /**
  * Places the Guesses that name a Clade in the pool, in order, until one
- * solves the Puzzle, skipping repeats. Outside Hard mode, a Miss counts only
- * when it's closer than every earlier counted Miss or inside the Answer
+ * solves the Puzzle, skipping repeats. A Miss counts only when it's closer than
+ * every earlier counted Miss or inside the Answer
  */
 const placeGuesses = ({
   guessOtts,
   nodesByOtt,
   answerNode,
   relate,
-  mode,
 }: {
   guessOtts: number[]
   nodesByOtt: ReadonlyMap<number, number>
   answerNode: number
   relate: (node: number) => MissRecord
-  mode: Mode
 }): { misses: (MissRecord & { counts: boolean })[]; isSolved: boolean } => {
   const misses: (MissRecord & { counts: boolean })[] = []
   let closestAge = Infinity
@@ -449,10 +439,9 @@ const placeGuesses = ({
       continue
     }
     const miss = relate(node)
-    // Every Miss inside the Answer shares the Answer's own age, so the
-    // default mode counts each one, not only the first
-    const counts =
-      mode === `hard` || miss.isInsideAnswer || miss.splitAge < closestAge
+    // Every Miss inside the Answer shares the Answer's own age, so each one
+    // counts, not only the first
+    const counts = miss.isInsideAnswer || miss.splitAge < closestAge
     misses.push({ ...miss, counts })
     if (counts) {
       closestAge = Math.min(closestAge, miss.splitAge)
@@ -558,7 +547,7 @@ export type PuzzleView = {
        * from vague to telling
        */
       answerFacts: string[]
-      /** Null in Hard mode or with too few left */
+      /** Null with too few left */
       guessIdeas: GuessIdeas | null
     }
   | {
@@ -574,7 +563,7 @@ export type PuzzleView = {
 type PlacedMiss = {
   ott: number
   name: string
-  /** Whether the Answer is one of it. Always false in Hard mode, which hides it */
+  /** Whether the Answer is one of it */
   holdsAnswer: boolean
   /** Whether it counts, or is an Uncounted guess */
   counts: boolean

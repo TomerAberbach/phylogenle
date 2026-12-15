@@ -68,8 +68,8 @@ export const UncountedGuessNote = ({
 }
 
 /**
- * The latest Miss, and how it compares with the closest. Only screen readers
- * get it when it's the closest, which its card shows
+ * The latest Miss, which counts. Only screen readers get it when it's the
+ * closest, which its card shows. Any other is inside the Answer
  */
 export const LastGuess = ({ view }: { view: PlayingView }) => {
   const latest = view.misses.at(-1)!
@@ -83,17 +83,6 @@ export const LastGuess = ({ view }: { view: PlayingView }) => {
       </output>
     )
   }
-  const note = latest.isInsideAnswer ? (
-    `inside the mystery clade`
-  ) : latest.splitAge === closest.splitAge ? (
-    <>
-      as close as <MissName miss={closest} />
-    </>
-  ) : (
-    <>
-      <MissName miss={closest} /> is still closest
-    </>
-  )
   return (
     <output className='flex items-center gap-2 px-1 text-sm whitespace-nowrap text-muted'>
       <span
@@ -106,8 +95,7 @@ export const LastGuess = ({ view }: { view: PlayingView }) => {
         </span>
         {` · `}
         <span className='font-mono'>{formatMya(latest.splitAge)}</span> Mya
-        {` · `}
-        {note}
+        {` · inside the mystery clade`}
       </span>
     </output>
   )

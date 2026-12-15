@@ -40,8 +40,7 @@ other clades to close in on it.
   Further right means more recent, so a closer relative
 - **What counts:** only a closer relative than your best so far counts, or a
   clade inside the mystery clade. Guesses are unlimited, and some reveal a hint
-- **Hard mode:** turn it on in Settings to play without hints. Every guess
-  counts, even one that isn’t a closer relative
+- **Hard mode:** turn it on in Settings to play without hints
 - **Past puzzles:** a new puzzle starts at midnight in your time zone. Play any
   puzzle you missed
 

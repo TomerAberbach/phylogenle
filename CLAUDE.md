@@ -185,21 +185,20 @@ name their Answer gained or start with a pronoun.
   their own game
 - Show only what the player guessed. The chronogram never names a split or shows
   a clade the player didn't guess. Only the **Clue** names more: the closest
-  relative card says when the **Answer** includes the closest **Miss**, and
-  outside **Hard mode**, when the **Answer** is one of it or the narrowest named
-  group holding both. The **Clue** also names the largest named group holding
-  the **Miss** that the **Answer** is outside, unless that's a species. An
-  **Uncounted guess** joins the **Chronogram** dashed, and gets the same
-  **Clue** about itself. The guess count, the **Share text**, and **Stats**
-  leave it out
+  relative card says when the **Answer** includes the closest **Miss** or is one
+  of it, or else the narrowest named group holding both. The **Clue** also names
+  the largest named group holding the **Miss** that the **Answer** is outside,
+  unless that's a species. An **Uncounted guess** joins the **Chronogram**
+  dashed, and gets the same **Clue** about itself. The guess count, the **Share
+  text**, and **Stats** leave it out
 - Outside **Hard mode**, the 1st, 3rd, 5th, 8th, and 11th counted **Miss** each
   reveal the next of the **Answer**'s five **Answer facts**. Send the client
-  only those revealed
-- Outside **Hard mode**, a **Clue** comes with **Guess ideas**. Choose them from
-  what the **Clues** said alone, never from the **Answer**, and don't show a
-  list that skips the **Answer**'s relatives, which would point to its branch.
-  Show none with fewer than three members of a group left, or fewer than two
-  bigger groups, since a lone one is the **Answer**
+  only those revealed. **Hard mode** changes no other rule
+- A **Clue** comes with **Guess ideas**. Choose them from what the **Clues**
+  said alone, never from the **Answer**, and don't show a list that skips the
+  **Answer**'s relatives, which would point to its branch. Show none with fewer
+  than three members of a group left, or fewer than two bigger groups, since a
+  lone one is the **Answer**
 - Explain every **Clade** the same way on every **Puzzle**, in **Hard mode**
   too. Serve **Explanations** by OTT alone, so none can depend on the **Answer**
 - Never rule out a group the taxonomy puts the **Answer** in, though the tree

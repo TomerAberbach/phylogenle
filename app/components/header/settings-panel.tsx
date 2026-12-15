@@ -38,8 +38,7 @@ export const SettingsPanel = ({
           </span>
         </SwitchButton>
         <Text slot='description' className='text-sm text-muted'>
-          Every guess counts, even one that isn’t a closer relative. Turn it on
-          before your first guess of the day.
+          Play without hints. Turn it on before your first guess of the day.
         </Text>
       </SwitchField>
       <div className='flex items-center justify-between gap-3 rounded-2xl border border-line p-3'>

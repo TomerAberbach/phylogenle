@@ -146,26 +146,19 @@ test(`repeated and unknown guesses are skipped`, () => {
   expect(view.misses.map(({ ott }) => ott)).toStrictEqual([6])
 })
 
-test.each([
-  { mode: `default`, counts: [true, true, false] },
-  { mode: `hard`, counts: [true, true, true] },
-] as const)(
-  `in $mode mode, every guess is placed, and whether each counts is $counts`,
-  ({ mode, counts }) => {
-    const { viewPuzzle } = createGame(DATA)
+test(`a guess no closer than an earlier miss is placed but doesn't count`, () => {
+  const { viewPuzzle } = createGame(DATA)
 
-    const view = viewPuzzle(FIRST_PUZZLE, [6, 2, 4], mode)
+  const view = viewPuzzle(FIRST_PUZZLE, [6, 2, 4], `default`)
 
-    expect(view.misses.map(miss => [miss.name, miss.counts])).toStrictEqual(
-      [`Crocodiles`, `Eagles`, `Parrots`].map((name, index) => [
-        name,
-        counts[index],
-      ]),
-    )
-  },
-)
+  expect(view.misses.map(miss => [miss.name, miss.counts])).toStrictEqual([
+    [`Crocodiles`, true],
+    [`Eagles`, true],
+    [`Parrots`, false],
+  ])
+})
 
-test(`in default mode, a guess at the closest miss's split age doesn't count`, () => {
+test(`a guess at the closest miss's split age doesn't count`, () => {
   const { viewPuzzle } = createGame(DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, [4, 5], `default`)
@@ -195,7 +188,7 @@ test(`a guess inside the answer is marked inside and splits at the answer's own 
   ])
 })
 
-test(`in default mode, every guess inside the answer counts`, () => {
+test(`every guess inside the answer counts`, () => {
   const { viewPuzzle } = createGame(LAND_BIRDS_DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, [1, 2, 4], `default`)
@@ -237,7 +230,7 @@ test.each([
     guesses: [6],
     clue: { kind: `none` },
   },
-])(`in default mode, $case gets its clue`, ({ guesses, clue }) => {
+])(`$case gets its clue`, ({ guesses, clue }) => {
   const { viewPuzzle } = createGame(DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
@@ -301,25 +294,28 @@ test.each([
   })
 })
 
+test.each([
+  { scenario: `an unknown guess`, guesses: [4, 6, 999] },
+  { scenario: `a repeated guess`, guesses: [4, 6, 4] },
+])(
+  `an uncounted guess is still reported after $scenario, which is skipped`,
+  ({ guesses }) => {
+    const { viewPuzzle } = createGame(DATA)
+
+    const view = viewPuzzle(FIRST_PUZZLE, guesses, `default`)
+
+    expect(view).toMatchObject({
+      uncountedGuess: { name: { title: `Crocodiles` } },
+    })
+  },
+)
+
 test(`only the last guess is reported when it's uncounted`, () => {
   const { viewPuzzle } = createGame(DATA)
 
   const view = viewPuzzle(FIRST_PUZZLE, [4, 6, 2], `default`)
 
   expect(view).toMatchObject({ status: `playing`, uncountedGuess: null })
-})
-
-test(`in hard mode, only a guess inside the answer gets a clue`, () => {
-  const { viewPuzzle } = createGame(LAND_BIRDS_DATA)
-  const { viewPuzzle: viewOwls } = createGame(DATA)
-
-  const inside = viewPuzzle(FIRST_PUZZLE, [1], `hard`)
-  const sister = viewOwls(FIRST_PUZZLE, [4], `hard`)
-
-  expect(inside).toMatchObject({
-    clue: { kind: `includes`, clade: { text: `owls`, form: `plural` } },
-  })
-  expect(sister).toMatchObject({ clue: { kind: `none` } })
 })
 
 test(`a name that starts with a proper noun keeps its capital`, () => {
@@ -395,13 +391,23 @@ test.each([
   },
 )
 
-test(`in hard mode, guesses reveal no answer facts`, () => {
-  const { viewPuzzle } = createGame(DATA)
+test.each([
+  { scenario: `a closer guess`, guesses: [6, 4] },
+  { scenario: `an uncounted guess`, guesses: [4, 6] },
+  { scenario: `a guess holding the answer`, guesses: [5] },
+])(
+  `after $scenario, hard mode differs from default mode only in revealing no answer facts`,
+  ({ guesses }) => {
+    const { viewPuzzle } = createGame(KESTRELS_DATA)
 
-  const view = viewPuzzle(FIRST_PUZZLE, [6, 4], `hard`)
+    const hard = viewPuzzle(FIRST_PUZZLE, guesses, `hard`)
 
-  expect(view).toMatchObject({ status: `playing`, answerFacts: [] })
-})
+    expect(hard).toStrictEqual({
+      ...viewPuzzle(FIRST_PUZZLE, guesses, `default`),
+      answerFacts: [],
+    })
+  },
+)
 
 test(`each Puzzle's answer is its entry in the schedule`, () => {
   const { viewPuzzle } = createGame({
@@ -565,14 +571,6 @@ test(`two bigger groups left are guess ideas`, () => {
   const view = viewPuzzle(FIRST_PUZZLE, [1], `default`)
 
   expect(listIdeaNames(view)).toStrictEqual(new Set([`Raptors`, `Land birds`]))
-})
-
-test(`there are no guess ideas in hard mode`, () => {
-  const { viewPuzzle } = createGame(KESTRELS_DATA)
-
-  const view = viewPuzzle(FIRST_PUZZLE, [4], `hard`)
-
-  expect(view).toMatchObject({ guessIdeas: null })
 })
 
 test.each([

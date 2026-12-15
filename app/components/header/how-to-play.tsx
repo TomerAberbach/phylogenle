@@ -51,9 +51,9 @@ export const HowToPlay = () => (
         Common names, like <strong>sharks</strong>, or scientific ones, like
         {` `}
         <strong>Selachimorpha</strong>. Only a closer relative than your best so
-        far counts, or a clade inside the mystery clade, unless you turn on Hard
-        mode in Settings. Guesses are unlimited, and a new puzzle starts at
-        midnight in your time zone.
+        far counts, or a clade inside the mystery clade. Guesses are unlimited.
+        Some reveal a hint, unless you turn on Hard mode in Settings. A new
+        puzzle starts at midnight in your time zone.
       </p>
     </div>
     <Link href={href(`/about`)} className='text-sm font-semibold'>
