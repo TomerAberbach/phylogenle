@@ -102,6 +102,7 @@ export const buildGameData = ({
   const gameTree = toGameTree(subtree, displayNames)
   const gameNodesByOtt = indexNodesByOtt(gameTree.otts)
   const broadOtts = listBroadClades(gameTree)
+  const plantOtts = listPlants(tree)
   const isBarred = (verdict: AcceptedVerdict): boolean =>
     overrideAnswers.get(verdict.ott) !== true &&
     (broadOtts.has(verdict.ott) || lostTrial(verdict, trials))
@@ -122,6 +123,7 @@ export const buildGameData = ({
       return verdict !== undefined && isBarred(verdict)
     },
     isGuessable: ott => displayNames.has(ott),
+    isPlant: ott => plantOtts.has(ott),
     randomInt,
   })
   const { aliases, droppedAliases } = listUniqueAliases(guessPool, displayNames)
@@ -215,6 +217,23 @@ const listBroadClades = ({ parents, otts }: GameTree): Set<number> => {
 
 /** The fewest Clades of the Guess pool inside one too broad to be an Answer */
 const BROAD_CLADE_SIZE = 300
+
+/** The OTTs of Plants and every taxon inside it */
+const listPlants = ({ parents, otts }: DatedTree): Set<number> => {
+  const isPlantNode = new Uint8Array(parents.length)
+  const plantOtts = new Set<number>()
+  // Parents come before their children
+  for (let node = 0; node < parents.length; node++) {
+    if (otts[node] === PLANTS_OTT || isPlantNode[parents[node]!]) {
+      isPlantNode[node] = 1
+      plantOtts.add(otts[node]!)
+    }
+  }
+  return plantOtts
+}
+
+/** Plantae, which the Guess pool calls Plants */
+const PLANTS_OTT = 5_268_475
 
 /**
  * The first Puzzle whose kept Answer the schedule replaces, now or in an earlier

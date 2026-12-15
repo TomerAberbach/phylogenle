@@ -298,6 +298,25 @@ test(`every pass after the first schedules each answer once`, () => {
   expect(schedule.length).toBeGreaterThan(3000)
 })
 
+test(`clades inside plants are spread among the other answers, though plants isn't in the guess pool`, () => {
+  const tree = parseDatedTree(
+    `((Rosa_ott1:1,Quercus_ott2:1)Plantae_ott5268475:1,(Bubo_ott3:1,Strix_ott4:1)Strigiformes_ott5:1)Eukaryota_ott6;`,
+  )
+
+  const {
+    data: { schedule },
+  } = buildGameData({
+    ...SCHEDULING,
+    tree,
+    candidates: [],
+    verdicts: [1, 2, 3, 4].map(ott =>
+      accept(ott, `Clade ${ott}`, { answer: true }),
+    ),
+  })
+
+  expect(schedule.slice(0, 4)).toStrictEqual([3, 1, 4, 2])
+})
+
 test(`a played answer that left the guess pool stops the build`, () => {
   const build = () =>
     buildGameData({

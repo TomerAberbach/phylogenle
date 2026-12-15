@@ -76,7 +76,7 @@ for the **Answer**. "Game" alone means the whole app and its data.
 | **Guess pool**          | The **Clades** a player may guess: every **Candidate** whose **Verdict** accepts it                                                                                                                                                       | Vocabulary, dictionary              |
 | **Trial**               | Claude arguing for and against a **Clade** as an **Answer** and voting on it, which bars the **Clade** from the **Answer pool** when most votes are against or find that a plainer name would feel right                                  | Audit (for Answers), fairness check |
 | **Answer pool**         | The **Clades** a **Puzzle** may use as its **Answer**, a subset of the **Guess pool**                                                                                                                                                     | Answer list, solutions              |
-| **Answer schedule**     | Each **Puzzle**'s **Answer**, in **Puzzle** order, written years ahead in a random order                                                                                                                                                  |                                     |
+| **Answer schedule**     | Each **Puzzle**'s **Answer**, in **Puzzle** order, written years ahead in a random order that spreads plants evenly                                                                                                                       |                                     |
 
 ## Relationships
 

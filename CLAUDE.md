@@ -169,9 +169,9 @@ name their Answer gained or start with a pronoun.
   again when its names change
 - `pnpm data:game` keeps the Answers of every Puzzle through 30 days from now,
   but those that lost their Trials, and schedules the rest again in a random
-  order, new Answers first. Deploy within those 30 days, so no Puzzle the
-  deployed data served changes its Answer. The build stops if one of the kept
-  Answers left the Guess pool
+  order, new Answers first, with plants spread evenly among the others. Deploy
+  within those 30 days, so no Puzzle the deployed data served changes its
+  Answer. The build stops if one of the kept Answers left the Guess pool
 
 ## Game rules
 
