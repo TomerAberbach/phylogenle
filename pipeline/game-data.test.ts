@@ -370,6 +370,23 @@ test(`of clades whose names differ only as singular and plural, where one contai
   expect(data.aliases).toStrictEqual([[1, [`Eagle-owls`]]])
 })
 
+test(`the clade kept in place of a dropped namesake takes its aliases`, () => {
+  const { data } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [
+      candidate(3, { sitelinks: 20 }),
+      candidate(1, { sitelinks: 10 }),
+    ],
+    verdicts: [
+      accept(3, `Eagle-owls`),
+      accept(1, `Eagle-owl`, { aliases: [`Horned owl`] }),
+    ],
+  })
+
+  expect(data.aliases).toStrictEqual([[3, [`Eagle-owl`, `Horned owl`]]])
+})
+
 test(`the clade kept in place of a dropped answer is an answer`, () => {
   const {
     data: { schedule },

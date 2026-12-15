@@ -430,7 +430,7 @@ const toGameTree = (
  * Celery for both the species and its genus, or Pig and Pigs. It also keeps
  * the best known where they share a scientific name, such as a species the
  * Dated tree holds under two spellings. The Clade kept in a dropped one's
- * place takes its Display name as an alias, and its mark as an Answer. Namesakes that are different taxa
+ * place takes its names as aliases, and its mark as an Answer. Namesakes that are different taxa
  * apart in the tree, such as two unrelated robins, stay
  */
 const dropRedundantNamesakes = (
@@ -471,6 +471,7 @@ const dropRedundantNamesakes = (
         inheritedNames.set(repeated.ott, [
           ...(inheritedNames.get(repeated.ott) ?? []),
           verdict.displayName,
+          ...verdict.aliases,
         ])
         if (verdict.answer) {
           inheritedAnswers.add(repeated.ott)
