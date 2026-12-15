@@ -81244,6 +81244,17 @@
   ]
  },
  {
+  "ott": 100000235,
+  "name": "Redwoods",
+  "sentence": "Cone-bearing trees that include the tallest and largest trees on Earth.",
+  "shortText": "towering cone-bearing trees",
+  "photoMembers": [
+   538150,
+   810380,
+   47954
+  ]
+ },
+ {
   "ott": 100000236,
   "name": "Paenungulates",
   "sentence": "Elephants, manatees, dugongs, and small rock-dwelling hyraxes, all distant cousins.",
@@ -81609,6 +81620,17 @@
   "photoMembers": [
    589951,
    589955
+  ]
+ },
+ {
+  "ott": 100000298,
+  "name": "Cardinals",
+  "sentence": "Songbirds of the Americas with stout bills and often brightly colored males.",
+  "shortText": "bright, thick-billed songbirds",
+  "photoMembers": [
+   307364,
+   939942,
+   370813
   ]
  },
  {

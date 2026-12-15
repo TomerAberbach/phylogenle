@@ -422,6 +422,78 @@ test(`the clade kept in place of a dropped answer is an answer`, () => {
   expect(new Set(schedule)).toStrictEqual(new Set([1]))
 })
 
+test(`the clade kept in place of a dropped answer is no answer when an override says no`, () => {
+  const {
+    data: { schedule },
+  } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [
+      candidate(3, { sitelinks: 10 }),
+      candidate(1, { sitelinks: 20 }),
+    ],
+    verdicts: [
+      accept(3, `Eagle-owls`, { answer: true }),
+      accept(1, `Eagle-owl`),
+      accept(4, `Eagles`, { answer: true }),
+    ],
+    overrideAnswers: new Map([[1, false]]),
+  })
+
+  expect(new Set(schedule)).toStrictEqual(new Set([4]))
+})
+
+test(`the sitelinks of a clade's article count toward which namesake is the best known`, () => {
+  const {
+    data: { tree },
+  } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [
+      candidate(3, { sitelinks: 0 }),
+      candidate(1, { sitelinks: 10 }),
+    ],
+    verdicts: [accept(3, `Eagle-owls`), accept(1, `Eagle-owl`)],
+    articleSitelinks: new Map([[3, 80]]),
+  })
+
+  expect(tree.names.filter(Boolean)).toStrictEqual([`Eagle-owls`])
+})
+
+test(`of namesakes known equally well through one article, the one with its own item stays`, () => {
+  const {
+    data: { tree },
+  } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [
+      candidate(3, { sitelinks: 0 }),
+      candidate(1, { sitelinks: 80 }),
+    ],
+    verdicts: [accept(3, `Eagle-owls`), accept(1, `Eagle-owl`)],
+    articleSitelinks: new Map([[3, 80]]),
+  })
+
+  expect(tree.names.filter(Boolean)).toStrictEqual([`Eagle-owl`])
+})
+
+test(`a clade stays when its better-known namesake isn't in the tree`, () => {
+  const {
+    data: { tree },
+  } = buildGameData({
+    ...SCHEDULING,
+    tree: TREE,
+    candidates: [candidate(6, { sitelinks: 10 })],
+    verdicts: [
+      accept(6, `Robin`, { taxonName: `Erithacus` }),
+      accept(99, `Robin`, { taxonName: `Erithacus` }),
+    ],
+    articleSitelinks: new Map([[99, 80]]),
+  })
+
+  expect(tree.names.filter(Boolean)).toStrictEqual([`Robin`])
+})
+
 test(`of namesakes apart in the tree with one scientific name, only the best known stays`, () => {
   const {
     data: { tree },

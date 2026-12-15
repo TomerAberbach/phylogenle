@@ -85,9 +85,13 @@ export const buildGameData = ({
   )
   const sitelinksOf = (ott: number): number =>
     candidatesByOtt.get(ott)?.sitelinks ?? 0
+  // An item for a synonym can have few sitelinks beside its article's item
+  const knownnessOf = (ott: number): number =>
+    Math.max(sitelinksOf(ott), articleSitelinks.get(ott) ?? 0)
   const accepted = dropRedundantNamesakes(
     tree,
     verdicts.filter((verdict): verdict is AcceptedVerdict => verdict.accept),
+    knownnessOf,
     sitelinksOf,
     taxonLineages,
   )
@@ -112,6 +116,7 @@ export const buildGameData = ({
       .filter(
         verdict =>
           verdict.answer &&
+          overrideAnswers.get(verdict.ott) !== false &&
           isWellKnownEnough(candidatesByOtt.get(verdict.ott)) &&
           !isBarred(verdict),
       )
@@ -137,9 +142,6 @@ export const buildGameData = ({
     .map(({ ott, displayName }) => ({ ott, ...grammar.get(displayName) }))
   const listNamesOfForm = (form: NameGrammar[`form`]): number[] =>
     namesWithGrammar.filter(name => name.form === form).map(({ ott }) => ott)
-  // An item for a synonym can have few sitelinks beside its article's item
-  const knownnessOf = (ott: number): number =>
-    Math.max(sitelinksOf(ott), articleSitelinks.get(ott) ?? 0)
   const bestKnown = gameTree.otts
     .filter(Boolean)
     .toSorted((first, second) => knownnessOf(second) - knownnessOf(first))
@@ -432,33 +434,38 @@ const toGameTree = (
  * Pigs. It also keeps the best known where they share a scientific name, such
  * as a species the Dated tree holds under two spellings. The Clade kept in a
  * dropped one's place takes its names as aliases, and its mark as an Answer.
- * Other namesakes, such as two unrelated robins, stay
+ * Other namesakes, such as two unrelated robins, stay. Leaves out the Verdicts
+ * of Clades the tree lacks
  */
 const dropRedundantNamesakes = (
   tree: DatedTree,
   verdicts: AcceptedVerdict[],
+  knownnessOf: (ott: number) => number,
   sitelinksOf: (ott: number) => number,
   taxonLineages: ReadonlyMap<number, number[]>,
 ): Map<number, AcceptedVerdict> => {
   const nodesByOtt = indexNodesByOtt(tree.otts)
+  // A Verdict outlives its Clade when the tree changes
+  const inTree = verdicts.filter(({ ott }) => nodesByOtt.has(ott))
   const depths = computeDepths(tree)
   const contains = (ancestorOtt: number, ott: number): boolean => {
-    const ancestor = nodesByOtt.get(ancestorOtt)
-    const node = nodesByOtt.get(ott)
+    const ancestor = nodesByOtt.get(ancestorOtt)!
+    const node = nodesByOtt.get(ott)!
+    // The tree can put a species beside its own genus
     return (
-      ancestor !== undefined &&
-      node !== undefined &&
-      // The tree can put a species beside its own genus
-      (isAncestor(tree, depths, ancestor, node) ||
-        (taxonLineages.get(ott)?.includes(ancestorOtt) ?? false))
+      isAncestor(tree, depths, ancestor, node) ||
+      (taxonLineages.get(ott)?.includes(ancestorOtt) ?? false)
     )
   }
   const dropped = new Set<number>()
   const inheritedNames = new Map<number, string[]>()
   const inheritedAnswers = new Set<number>()
-  for (const namesakes of groupNamesakes(verdicts)) {
+  for (const namesakes of groupNamesakes(inTree)) {
     const ranked = namesakes.toSorted(
-      (first, second) => sitelinksOf(second.ott) - sitelinksOf(first.ott),
+      (first, second) =>
+        knownnessOf(second.ott) - knownnessOf(first.ott) ||
+        // A Clade without an item can share its namesake's article
+        sitelinksOf(second.ott) - sitelinksOf(first.ott),
     )
     for (const [index, verdict] of ranked.entries()) {
       const repeated = ranked
@@ -484,7 +491,7 @@ const dropRedundantNamesakes = (
     }
   }
   return new Map(
-    verdicts
+    inTree
       .filter(({ ott }) => !dropped.has(ott))
       .map(verdict => [
         verdict.ott,
